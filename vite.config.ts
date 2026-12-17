@@ -1,0 +1,18 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+// base: './' => le build fonctionne à la racine, dans un sous-domaine
+// ou dans un sous-dossier du serveur (ex. https://site.fr/visite3d/) sans rien changer.
+export default defineConfig({
+  base: './',
+  plugins: [react()],
+  build: {
+    target: 'es2022',
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        manualChunks: (id: string) => (id.includes('node_modules/three') ? 'three' : undefined),
+      },
+    },
+  },
+});

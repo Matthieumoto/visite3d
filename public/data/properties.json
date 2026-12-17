@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "agents": [
+    {
+      "id": "claire-kremer",
+      "name": "Claire Kremer",
+      "agency": "Joya Romilly-sur-Seine",
+      "network": "Joya",
+      "sector": "Romilly-sur-Seine (10)",
+      "phone": null
+    },
+    {
+      "id": "agent-demo",
+      "name": "Agence Démo",
+      "agency": "Agence exemple",
+      "sector": "Troyes (10)",
+      "phone": null
+    }
+  ],
+  "properties": [
+    {
+      "id": "maison-temoin",
+      "status": "demo",
+      "title": "Maison témoin — 5 pièces sur 2 niveaux",
+      "reference": "DEMO-001",
+      "city": "Romilly-sur-Seine",
+      "postalCode": "10100",
+      "sector": "Romilly-sur-Seine (10)",
+      "agentId": "claire-kremer",
+      "price": 185000,
+      "currency": "EUR",
+      "livingArea": 120,
+      "landArea": 450,
+      "rooms": 5,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "summary": "Maison procédurale servant de démonstration : séjour lumineux, cuisine ouverte, trois chambres et un étage. À remplacer par un vrai modèle Blender.",
+      "model": "maison-temoin.glb",
+      "levels": [
+        {
+          "index": 0,
+          "name": "Rez-de-chaussée",
+          "ceilingHeight": 2.5,
+          "area": 80.0,
+          "rooms": [
+            {
+              "id": "salon",
+              "name": "Séjour",
+              "area": 27.3,
+              "volume": 68.2
+            },
+            {
+              "id": "cuisine",
+              "name": "Cuisine",
+              "area": 11.7,
+              "volume": 29.2
+            },
+            {
+              "id": "entree",
+              "name": "Entrée",
+              "area": 13.8,
+              "volume": 34.5
+            },
+            {
+              "id": "chambre-rdc",
+              "name": "Chambre",
+              "area": 13.7,
+              "volume": 34.1
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "Étage",
+          "ceilingHeight": 2.5,
+          "area": 80.0,
+          "rooms": [
+            {
+              "id": "chambre-1",
+              "name": "Chambre 1",
+              "area": 19.5,
+              "volume": 48.8
+            },
+            {
+              "id": "chambre-2",
+              "name": "Chambre 2",
+              "area": 19.5,
+              "volume": 48.8
+            },
+            {
+              "id": "sdb",
+              "name": "Salle d'eau",
+              "area": 9.4,
+              "volume": 23.6
+            },
+            {
+              "id": "palier",
+              "name": "Palier",
+              "area": 22.1,
+              "volume": 55.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maison-6-pieces-romilly-sur-seine-vm3562",
+      "status": "soon",
+      "title": "Maison « Myosotis » — 6 pièces, 128 m²",
+      "reference": "VM3562",
+      "city": "Romilly-sur-Seine",
+      "postalCode": "10100",
+      "sector": "Romilly-sur-Seine (10)",
+      "agentId": "claire-kremer",
+      "price": 170000,
+      "currency": "EUR",
+      "livingArea": 128,
+      "landArea": 538,
+      "rooms": 6,
+      "bedrooms": 5,
+      "bathrooms": 2,
+      "builtYear": 1985,
+      "energyClass": "D",
+      "sourceUrl": "https://c-claire.fr/biens/maison-6-pieces-romilly-sur-seine-vm3562",
+      "summary": "Maison familiale sur 2 niveaux, séjour de 30 m², double garage. Visite 3D en préparation (premier bien réel à modéliser).",
+      "model": null,
+      "levels": []
+    },
+    {
+      "id": "exemple-troyes",
+      "status": "soon",
+      "title": "Exemple — Pavillon de plain-pied",
+      "reference": "DEMO-002",
+      "city": "Troyes",
+      "postalCode": "10000",
+      "sector": "Troyes (10)",
+      "agentId": "agent-demo",
+      "price": null,
+      "currency": "EUR",
+      "livingArea": 95,
+      "landArea": 400,
+      "rooms": 4,
+      "bedrooms": 3,
+      "bathrooms": 1,
+      "summary": "Fiche d'exemple pour tester le classement par agent et par secteur.",
+      "model": null,
+      "levels": []
+    }
+  ]
+}

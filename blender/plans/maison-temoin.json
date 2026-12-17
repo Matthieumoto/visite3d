@@ -1,0 +1,101 @@
+{
+  "id": "maison-temoin",
+  "_comment": "Même maison que la démo procédurale. Repère : X droite, Y vers le fond, façade en y=-4. at = distance depuis le début du mur (en suivant le sens du mur). Footprint anti-horaire.",
+  "wallHeight": 2.5,
+  "slab": 0.2,
+  "outerWall": 0.25,
+  "innerWall": 0.1,
+  "footprint": [[-5, -4], [5, -4], [5, 4], [-5, 4]],
+  "roof": { "type": "gable", "ridgeAxis": "x", "rise": 2.4, "overhang": 0.5 },
+  "spawn": { "at": [2.1, -2.9], "yaw": 0 },
+  "levels": [
+    {
+      "name": "Rez-de-chaussée",
+      "stairwell": [[[3.8, -3.9], [4.75, -3.9], [4.75, 0.2], [3.8, 0.2]]],
+      "edges": {
+        "0": [
+          { "type": "window", "at": 2.5, "width": 1.4, "name": "cuisine" },
+          { "type": "door", "at": 7.1, "width": 1.0, "height": 2.15, "name": "entree" }
+        ],
+        "1": [{ "type": "window", "at": 6.5, "width": 1.0, "name": "chambre_rdc_est" }],
+        "2": [
+          { "type": "window", "at": 7.5, "width": 2.2, "sill": 0.05, "height": 2.1, "name": "sejour_baie" },
+          { "type": "window", "at": 2.25, "width": 1.2, "name": "chambre_rdc" }
+        ],
+        "3": [
+          { "type": "window", "at": 3.0, "width": 1.6, "name": "sejour_ouest" },
+          { "type": "window", "at": 6.8, "width": 1.0, "name": "cuisine_ouest" }
+        ]
+      },
+      "walls": [
+        { "name": "int_sejour_entree", "from": [0.5, -3.75], "to": [0.5, 3.75], "openings": [
+          { "type": "door", "shape": "arch", "at": 3.25, "width": 1.3, "name": "arche", "height": 2.3 },
+          { "type": "door", "at": 0.95, "width": 0.9, "name": "cuisine" }
+        ] },
+        { "name": "int_sejour_cuisine", "from": [-4.75, -1.5], "to": [0.45, -1.5], "openings": [
+          { "type": "door", "shape": "arch", "at": 2.25, "width": 2.4, "name": "cuisine_ouverte", "height": 2.3 }
+        ] },
+        { "name": "int_chambre_rdc", "from": [0.55, 0.5], "to": [4.75, 0.5], "openings": [
+          { "type": "door", "at": 1.5, "width": 0.9, "name": "chambre_rdc" }
+        ] }
+      ],
+      "stairs": [{ "name": "main", "from": [4.275, -3.85], "to": [4.275, 0.2], "width": 0.95, "steps": 15 }],
+      "furniture": [
+        { "id": "sofa_01", "at": [-3.2, 2.0], "rot": 90 },
+        { "id": "coffee_table_01", "at": [-1.6, 1.9] },
+        { "id": "tv_unit_01", "at": [0.2, 2.0], "rot": -90 },
+        { "id": "dining_table_01", "at": [-2.3, -2.75] },
+        { "id": "bed_01", "at": [2.75, 2.6] },
+        { "id": "plant_01", "at": [-4.2, 3.2] },
+        { "id": "plant_02", "at": [1.0, -3.3] }
+      ],
+      "rooms": [
+        { "id": "salon", "name": "Séjour", "polygon": [[-4.75, -1.5], [0.45, -1.5], [0.45, 3.75], [-4.75, 3.75]] },
+        { "id": "cuisine", "name": "Cuisine", "polygon": [[-4.75, -3.75], [0.45, -3.75], [0.45, -1.5], [-4.75, -1.5]] },
+        { "id": "entree", "name": "Entrée", "polygon": [[0.55, -3.75], [3.8, -3.75], [3.8, 0.5], [0.55, 0.5]] },
+        { "id": "chambre-rdc", "name": "Chambre", "polygon": [[0.55, 0.5], [4.75, 0.5], [4.75, 3.75], [0.55, 3.75]] }
+      ]
+    },
+    {
+      "name": "Étage",
+      "stairwell": [[[3.8, -3.9], [4.75, -3.9], [4.75, 0.2], [3.8, 0.2]]],
+      "edges": {
+        "0": [
+          { "type": "window", "at": 2.5, "width": 1.4, "name": "chambre_2" },
+          { "type": "window", "at": 7.1, "width": 1.2, "name": "palier" }
+        ],
+        "2": [
+          { "type": "window", "at": 7.5, "width": 1.4, "name": "chambre_1" },
+          { "type": "window", "at": 2.25, "width": 0.8, "sill": 1.2, "height": 0.9, "name": "sdb" }
+        ],
+        "3": [
+          { "type": "window", "at": 2.0, "width": 1.2, "name": "chambre_1_ouest" },
+          { "type": "window", "at": 6.0, "width": 1.2, "name": "chambre_2_ouest" }
+        ]
+      },
+      "walls": [
+        { "name": "int_palier", "from": [0.5, -3.75], "to": [0.5, 3.75], "openings": [
+          { "type": "door", "at": 1.75, "width": 0.9, "name": "chambre_2" },
+          { "type": "door", "at": 5.75, "width": 0.9, "name": "chambre_1" }
+        ] },
+        { "name": "int_chambres", "from": [-4.75, 0], "to": [0.45, 0] },
+        { "name": "int_sdb", "from": [0.55, 1.5], "to": [4.75, 1.5], "openings": [
+          { "type": "door", "at": 1.05, "width": 0.9, "name": "sdb" }
+        ] }
+      ],
+      "railings": [
+        { "name": "stairwell", "at": [3.8, -3.8], "rot": 90, "length": 4.0, "height": 1.0 }
+      ],
+      "furniture": [
+        { "id": "bed_01", "at": [-2.5, 2.6] },
+        { "id": "plant_02", "at": [1.1, -3.2] }
+      ],
+      "rooms": [
+        { "id": "chambre-1", "name": "Chambre 1", "polygon": [[-4.75, 0], [0.45, 0], [0.45, 3.75], [-4.75, 3.75]] },
+        { "id": "chambre-2", "name": "Chambre 2", "polygon": [[-4.75, -3.75], [0.45, -3.75], [0.45, 0], [-4.75, 0]] },
+        { "id": "sdb", "name": "Salle d'eau", "polygon": [[0.55, 1.5], [4.75, 1.5], [4.75, 3.75], [0.55, 3.75]] },
+        { "id": "palier", "name": "Palier", "polygon": [[0.55, -3.75], [4.75, -3.75], [4.75, 1.5], [0.55, 1.5]] }
+      ]
+    }
+  ]
+}

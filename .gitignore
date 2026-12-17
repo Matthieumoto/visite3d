@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+# Blender
+*.blend1
+*.blend2
+*.blend@
+# Gros fichiers sources (garder uniquement les .glb optimisés)
+/blender/exports/
+/blender/*.blend
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea/

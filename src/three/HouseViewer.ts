@@ -1,0 +1,705 @@
+/**
+ * HouseViewer : toute la partie Three.js, sans dépendance à React.
+ * L'UI appelle les méthodes publiques (setFurnished, applyPreset, setMode…).
+ */
+import {
+  ACESFilmicToneMapping,
+  Box3,
+  Color,
+  DirectionalLight,
+  Euler,
+  HemisphereLight,
+  MathUtils,
+  Mesh,
+  MeshStandardMaterial,
+  Object3D,
+  PCFShadowMap,
+  PMREMGenerator,
+  PerspectiveCamera,
+  Quaternion,
+  Raycaster,
+  RepeatWrapping,
+  SRGBColorSpace,
+  Scene,
+  Texture,
+  TextureLoader,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import type { AppData, MaterialDef, MaterialTarget, Preset } from '../types';
+import { furnitureIdOf, furnitureRoot, kindOf, levelIndexOf, resolveKind } from './conventions';
+import { buildDemoHouse } from './demoHouse';
+import { proceduralTexture } from './procedural';
+
+export type NavMode = 'orbit' | 'walk';
+export type ViewMode = 'model' | 'exploded' | 'plan';
+
+export interface ViewerEvents {
+  onSelectFurniture?: (furnitureId: string | null) => void;
+  onModeChange?: (mode: NavMode) => void;
+}
+
+interface LevelEntry {
+  index: number;
+  group: Object3D;
+  baseY: number;
+  offset: number;
+}
+
+interface FurnitureEntry {
+  node: Object3D;
+  id: string | null;
+  isPlant: boolean;
+  tintMaterials: MeshStandardMaterial[];
+  allMaterials: MeshStandardMaterial[];
+}
+
+const BASE = import.meta.env.BASE_URL;
+const EYE = 1.62;
+const BODY_RADIUS = 0.28;
+const EXPLODE_GAP = 3.4;
+const HIGHLIGHT = new Color('#0a84ff');
+
+export class HouseViewer {
+  readonly renderer: WebGLRenderer;
+  private scene = new Scene();
+  private camera = new PerspectiveCamera(42, 1, 0.05, 300);
+  private orbit: OrbitControls;
+  private sun = new DirectionalLight('#fff6ea', 2.6);
+  private hemi = new HemisphereLight('#ffffff', '#c9ccd2', 0.55);
+  private raycaster = new Raycaster();
+  private resizeObserver: ResizeObserver;
+  private raf = 0;
+  private lastTime = performance.now();
+  private disposed = false;
+
+  private house: Object3D | null = null;
+  private levels: LevelEntry[] = [];
+  private roofNodes: { node: Object3D; baseY: number }[] = [];
+  private ceilingNodes: Object3D[] = [];
+  private furniture: FurnitureEntry[] = [];
+  private spawn = new Vector3(0, 0, 0);
+  private spawnYaw = 0;
+  private bounds = new Box3();
+  private mats: Record<MaterialTarget, MeshStandardMaterial> = {
+    wall: new MeshStandardMaterial({ name: 'web_wall' }),
+    floor: new MeshStandardMaterial({ name: 'web_floor' }),
+    roof: new MeshStandardMaterial({ name: 'web_roof' }),
+  };
+  private textureCache = new Map<string, Texture>();
+  private textureLoader = new TextureLoader();
+
+  private data: AppData | null = null;
+  private mode: NavMode = 'orbit';
+  private view: ViewMode = 'model';
+  private furnished = true;
+  private plants = true;
+  private roofVisible = true;
+  private roofLift = 0;
+  private selected: FurnitureEntry | null = null;
+
+  // Visite à pied
+  private feet = new Vector3();
+  private yaw = 0;
+  private pitch = 0;
+  private keys = new Set<string>();
+  private moveInput = new Vector2();
+  private wallColliders: Object3D[] = [];
+  private groundColliders: Object3D[] = [];
+  private savedOrbit: { pos: Vector3; target: Vector3 } | null = null;
+
+  // Pointeur
+  private pointerDown: { x: number; y: number; moved: boolean } | null = null;
+
+  // Transition caméra
+  private tween: { fromPos: Vector3; toPos: Vector3; fromTarget: Vector3; toTarget: Vector3; t: number } | null = null;
+
+  constructor(private container: HTMLElement, private events: ViewerEvents = {}) {
+    this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.outputColorSpace = SRGBColorSpace;
+    this.renderer.toneMapping = ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 0.92;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFShadowMap;
+    this.renderer.setClearColor(0x000000, 0);
+    container.appendChild(this.renderer.domElement);
+    this.renderer.domElement.style.touchAction = 'none';
+
+    const pmrem = new PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.35;
+    pmrem.dispose();
+
+    this.sun.position.set(9, 16, 7);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.bias = -0.0004;
+    this.sun.shadow.normalBias = 0.04;
+    const sc = this.sun.shadow.camera;
+    sc.left = sc.bottom = -16;
+    sc.right = sc.top = 16;
+    sc.near = 1;
+    sc.far = 60;
+    this.scene.add(this.sun, this.hemi);
+
+    this.camera.rotation.order = 'YXZ';
+    this.orbit = new OrbitControls(this.camera, this.renderer.domElement);
+    this.orbit.enableDamping = true;
+    this.orbit.dampingFactor = 0.08;
+    this.orbit.maxPolarAngle = Math.PI / 2 - 0.03;
+    this.orbit.minDistance = 4;
+    this.orbit.maxDistance = 60;
+
+    const el = this.renderer.domElement;
+    el.addEventListener('pointerdown', this.onPointerDown);
+    el.addEventListener('pointermove', this.onPointerMove);
+    el.addEventListener('pointerup', this.onPointerUp);
+    window.addEventListener('keydown', this.onKeyDown);
+    window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('blur', this.onBlur);
+
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(container);
+    this.resize();
+    this.loop();
+  }
+
+  // ------------------------------------------------------------------ chargement
+
+  /** Charge un .glb (chemin relatif à public/models/) ou la maison témoin si `model` est null. */
+  async load(model: string | null, data: AppData): Promise<void> {
+    this.data = data;
+    let root: Object3D;
+    if (model) {
+      const loader = new GLTFLoader();
+      const draco = new DRACOLoader();
+      loader.setDRACOLoader(draco);
+      const gltf = await loader.loadAsync(`${BASE}models/${model}`);
+      draco.dispose();
+      root = gltf.scene;
+      root.traverse((o) => {
+        if ((o as Mesh).isMesh) {
+          o.castShadow = true;
+          o.receiveShadow = true;
+        }
+      });
+    } else {
+      root = buildDemoHouse();
+    }
+    if (this.disposed) return;
+    this.ingest(root);
+  }
+
+  /** Indexe la scène d'après la convention de nommage. */
+  private ingest(root: Object3D) {
+    if (this.house) this.scene.remove(this.house);
+    this.house = root;
+    this.scene.add(root);
+    this.levels = [];
+    this.roofNodes = [];
+    this.ceilingNodes = [];
+    this.furniture = [];
+    const catalog = this.data?.furniture.items ?? [];
+    const furnitureRoots: Object3D[] = [];
+    let spawn: Object3D | null = null;
+
+    root.traverse((o) => {
+      const idx = levelIndexOf(o.name);
+      if (idx !== null) this.levels.push({ index: idx, group: o, baseY: o.position.y, offset: 0 });
+      const own = kindOf(o.name);
+      if (own === 'furniture' && !furnitureRoot(o.parent ?? new Object3D())) furnitureRoots.push(o);
+      if (own === 'spawn' && !spawn) spawn = o;
+
+      const mesh = o as Mesh;
+      if (!mesh.isMesh) return;
+      const kind = resolveKind(o);
+      if (o.userData?.keepMaterial) return;
+      if (kind === 'wall' || kind === 'floor' || kind === 'roof') mesh.material = this.mats[kind];
+    });
+
+    // Toit et plafonds : on prend le nœud le plus haut portant le préfixe.
+    root.traverse((o) => {
+      const k = kindOf(o.name);
+      if (k === 'roof' && kindOf(o.parent?.name ?? '') !== 'roof') this.roofNodes.push({ node: o, baseY: o.position.y });
+      if (k === 'ceiling' && kindOf(o.parent?.name ?? '') !== 'ceiling') this.ceilingNodes.push(o);
+    });
+    this.levels.sort((a, b) => a.index - b.index);
+
+    for (const node of furnitureRoots) {
+      const id = furnitureIdOf(node, catalog);
+      const def = catalog.find((f) => f.id === id);
+      const cloned = new Map<MeshStandardMaterial, MeshStandardMaterial>();
+      node.traverse((o) => {
+        const mesh = o as Mesh;
+        if (!mesh.isMesh) return;
+        const src = mesh.material as MeshStandardMaterial;
+        if (!cloned.has(src)) {
+          const c = src.clone();
+          c.name = src.name;
+          cloned.set(src, c);
+        }
+        mesh.material = cloned.get(src)!;
+      });
+      const all = [...cloned.values()];
+      this.furniture.push({
+        node,
+        id,
+        isPlant: def ? def.category === 'plant' : /plant/i.test(node.name),
+        tintMaterials: all.filter((m) => /^tint/i.test(m.name)),
+        allMaterials: all,
+      });
+    }
+
+    // Emprise de la maison (sans le terrain) pour cadrer la caméra.
+    this.bounds.makeEmpty();
+    root.updateMatrixWorld(true);
+    root.traverse((o) => {
+      const m = o as Mesh;
+      if (m.isMesh && resolveKind(o) !== 'terrain') this.bounds.expandByObject(o, true);
+    });
+
+    if (spawn) {
+      (spawn as Object3D).getWorldPosition(this.spawn);
+      this.spawnYaw = new Euler().setFromQuaternion((spawn as Object3D).getWorldQuaternion(new Quaternion()), 'YXZ').y;
+    }
+    else this.bounds.getCenter(this.spawn).setY(this.bounds.min.y + 0.2);
+
+    this.applyVisibility();
+    this.frame(false);
+  }
+
+  // ------------------------------------------------------------------ API publique
+
+  getLevelIndexes(): number[] {
+    return this.levels.map((l) => l.index);
+  }
+
+  setFurnished(on: boolean) {
+    this.furnished = on;
+    if (!on) this.select(null);
+    this.applyVisibility();
+  }
+
+  setPlants(on: boolean) {
+    this.plants = on;
+    this.applyVisibility();
+  }
+
+  setLevelVisible(index: number, visible: boolean) {
+    const l = this.levels.find((x) => x.index === index);
+    if (l) l.group.visible = visible;
+    this.rebuildColliders();
+  }
+
+  setRoofVisible(visible: boolean) {
+    this.roofVisible = visible;
+    this.applyVisibility();
+  }
+
+  setView(view: ViewMode) {
+    this.view = view;
+    this.applyVisibility();
+    if (this.mode === 'orbit') this.frame(true);
+  }
+
+  setMode(mode: NavMode) {
+    if (mode === this.mode) return;
+    this.mode = mode;
+    this.tween = null;
+    if (mode === 'walk') {
+      this.savedOrbit = { pos: this.camera.position.clone(), target: this.orbit.target.clone() };
+      this.orbit.enabled = false;
+      this.view = 'model';
+      for (const l of this.levels) l.group.visible = true;
+      this.snapOffsets();
+      this.applyVisibility();
+      this.feet.copy(this.spawn);
+      this.yaw = this.spawnYaw;
+      this.pitch = 0;
+      this.camera.fov = 68;
+    } else {
+      this.keys.clear();
+      this.orbit.enabled = true;
+      this.camera.fov = 42;
+      this.applyVisibility();
+      if (this.savedOrbit) {
+        this.camera.position.copy(this.savedOrbit.pos);
+        this.orbit.target.copy(this.savedOrbit.target);
+      }
+      this.frame(true);
+    }
+    this.camera.updateProjectionMatrix();
+    this.events.onModeChange?.(mode);
+  }
+
+  /** Entrée du joystick tactile : x = latéral, y = avant/arrière, de -1 à 1. */
+  setMoveInput(x: number, y: number) {
+    this.moveInput.set(x, y);
+  }
+
+  setMaterial(target: MaterialTarget, materialId: string, colorOverride?: string) {
+    const def = this.data?.materials.materials.find((m) => m.id === materialId);
+    if (!def) return;
+    const m = this.mats[target];
+    const tile = def.tileSizeM ?? 1;
+    const prep = (t: Texture | null, srgb: boolean) => {
+      if (!t) return null;
+      t.wrapS = t.wrapT = RepeatWrapping;
+      t.repeat.set(1 / tile, 1 / tile);
+      if (srgb) t.colorSpace = SRGBColorSpace;
+      t.needsUpdate = true;
+      return t;
+    };
+    if (def.maps?.map) {
+      m.map = prep(this.fileTexture(def, def.maps.map), true);
+      m.normalMap = def.maps.normalMap ? prep(this.fileTexture(def, def.maps.normalMap), false) : null;
+      m.roughnessMap = def.maps.roughnessMap ? prep(this.fileTexture(def, def.maps.roughnessMap), false) : null;
+      m.aoMap = def.maps.aoMap ? prep(this.fileTexture(def, def.maps.aoMap), false) : null;
+      m.color.set(colorOverride ?? '#ffffff');
+    } else {
+      const key = `proc:${def.id}`;
+      let tex = this.textureCache.get(key) ?? null;
+      if (!tex) {
+        const src = proceduralTexture(def.procedural);
+        if (src) {
+          tex = src.clone();
+          this.textureCache.set(key, tex);
+        }
+      }
+      m.map = prep(tex, true);
+      m.normalMap = m.roughnessMap = m.aoMap = null;
+      m.color.set(colorOverride ?? def.color);
+    }
+    m.roughness = def.roughness;
+    m.metalness = def.metalness;
+    m.needsUpdate = true;
+  }
+
+  setFurnitureVariant(furnitureId: string, variantId: string) {
+    const def = this.data?.furniture.items.find((f) => f.id === furnitureId);
+    const variant = def?.variants.find((v) => v.id === variantId);
+    if (!variant) return;
+    for (const f of this.furniture)
+      if (f.id === furnitureId) for (const m of f.tintMaterials) m.color.set(variant.color);
+  }
+
+  applyPreset(preset: Preset) {
+    this.setMaterial('wall', preset.wall.materialId, preset.wall.color);
+    this.setMaterial('floor', preset.floor.materialId);
+    this.setMaterial('roof', preset.roof.materialId);
+    for (const [id, variant] of Object.entries(preset.furnitureVariants)) this.setFurnitureVariant(id, variant);
+    this.setPlants(preset.plants);
+    this.sun.intensity = preset.lighting.sun;
+    this.sun.color.set(preset.lighting.sunColor);
+    this.hemi.intensity = preset.lighting.ambient;
+  }
+
+  select(furnitureId: string | null, entry?: FurnitureEntry) {
+    if (this.selected) for (const m of this.selected.allMaterials) m.emissive.set(0x000000);
+    this.selected = furnitureId ? entry ?? this.furniture.find((f) => f.id === furnitureId) ?? null : null;
+    if (this.selected)
+      for (const m of this.selected.allMaterials) {
+        m.emissive.copy(HIGHLIGHT);
+        m.emissiveIntensity = 0.22;
+      }
+  }
+
+  /** Rotation lente automatique (vitrine de la page d'accueil). */
+  setAutoRotate(on: boolean) {
+    this.orbit.autoRotate = on;
+    this.orbit.autoRotateSpeed = 0.7;
+  }
+
+  dispose() {
+    this.disposed = true;
+    cancelAnimationFrame(this.raf);
+    this.resizeObserver.disconnect();
+    const el = this.renderer.domElement;
+    el.removeEventListener('pointerdown', this.onPointerDown);
+    el.removeEventListener('pointermove', this.onPointerMove);
+    el.removeEventListener('pointerup', this.onPointerUp);
+    window.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('blur', this.onBlur);
+    this.orbit.dispose();
+    this.scene.traverse((o) => {
+      const mesh = o as Mesh;
+      if (mesh.isMesh) mesh.geometry.dispose();
+    });
+    for (const t of this.textureCache.values()) t.dispose();
+    this.renderer.dispose();
+    el.remove();
+  }
+
+  // ------------------------------------------------------------------ interne
+
+  private fileTexture(def: MaterialDef, path: string): Texture {
+    const key = `file:${def.id}:${path}`;
+    let t = this.textureCache.get(key);
+    if (!t) {
+      t = this.textureLoader.load(`${BASE}textures/${path}`);
+      this.textureCache.set(key, t);
+    }
+    return t;
+  }
+
+  private applyVisibility() {
+    const walking = this.mode === 'walk';
+    for (const f of this.furniture) f.node.visible = this.furnished && (!f.isPlant || this.plants);
+    // En vue extérieure les plafonds sont masqués pour voir l'intérieur d'en haut.
+    for (const c of this.ceilingNodes) c.visible = walking;
+    for (const r of this.roofNodes) r.node.visible = walking || (this.roofVisible && this.view !== 'plan');
+    this.rebuildColliders();
+  }
+
+  private rebuildColliders() {
+    this.wallColliders = [];
+    this.groundColliders = [];
+    if (!this.house) return;
+    const visible = (o: Object3D) => {
+      for (let p: Object3D | null = o; p; p = p.parent) if (!p.visible) return false;
+      return true;
+    };
+    this.house.traverse((o) => {
+      if (!(o as Mesh).isMesh || !visible(o)) return;
+      const k = resolveKind(o);
+      if (k === 'wall' || k === 'window' || k === 'railing' || k === 'furniture') this.wallColliders.push(o);
+      else if (k === 'floor' || k === 'stairs' || k === 'terrain') this.groundColliders.push(o);
+    });
+  }
+
+  private targetOffset(l: LevelEntry) {
+    return this.view === 'exploded' && this.mode === 'orbit' ? this.levels.indexOf(l) * EXPLODE_GAP : 0;
+  }
+
+  private snapOffsets() {
+    for (const l of this.levels) {
+      l.offset = 0;
+      l.group.position.y = l.baseY;
+    }
+    this.roofLift = 0;
+    for (const r of this.roofNodes) r.node.position.y = r.baseY;
+    this.house?.updateMatrixWorld(true);
+  }
+
+  /** Cadre la maison selon la vue courante. */
+  private frame(animate: boolean) {
+    if (this.bounds.isEmpty()) return;
+    const center = this.bounds.getCenter(new Vector3());
+    const size = this.bounds.getSize(new Vector3());
+    const extra = this.view === 'exploded' ? (this.levels.length - 1) * EXPLODE_GAP + 2 : 0;
+    const radius = Math.max(size.x, size.z, size.y + extra) * 0.5;
+    const aspect = this.camera.aspect || 1;
+    const fit = radius / Math.tan(MathUtils.degToRad(this.camera.fov / 2)) / Math.min(1, aspect * 0.9);
+    const target = center.clone();
+    target.y += extra / 2;
+    let pos: Vector3;
+    if (this.view === 'plan') {
+      target.y = this.bounds.min.y;
+      pos = target.clone().add(new Vector3(0, fit * 1.7, 0.01));
+    } else {
+      pos = target.clone().add(new Vector3(0.75, 0.62, 1).normalize().multiplyScalar(fit * 1.8));
+    }
+    if (animate) {
+      this.tween = { fromPos: this.camera.position.clone(), toPos: pos, fromTarget: this.orbit.target.clone(), toTarget: target, t: 0 };
+    } else {
+      this.camera.position.copy(pos);
+      this.orbit.target.copy(target);
+      this.orbit.update();
+    }
+  }
+
+  private resize() {
+    const w = this.container.clientWidth || 1;
+    const h = this.container.clientHeight || 1;
+    this.renderer.setSize(w, h, false);
+    this.renderer.domElement.style.width = '100%';
+    this.renderer.domElement.style.height = '100%';
+    this.camera.aspect = w / h;
+    this.applyInset(w, h);
+    this.camera.updateProjectionMatrix();
+  }
+
+  private uiInset = 0;
+
+  /** Décale le centre de la vue vers la gauche quand un panneau recouvre le bord droit (en px). */
+  setUiInset(rightPx: number) {
+    this.uiInset = rightPx;
+    this.resize();
+  }
+
+  private applyInset(w: number, h: number) {
+    if (this.uiInset > 0) this.camera.setViewOffset(w, h, this.uiInset / 2, 0, w, h);
+    else this.camera.clearViewOffset();
+  }
+
+  private loop = () => {
+    if (this.disposed) return;
+    this.raf = requestAnimationFrame(this.loop);
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+    this.lastTime = now;
+    this.update(dt);
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  /** Avance la simulation (exposé pour les tests : `viewer.update(dt)`). */
+  update(dt: number) {
+    // Vue éclatée : interpolation douce des niveaux et du toit.
+    const k = 1 - Math.exp(-dt * 7);
+    for (const l of this.levels) {
+      l.offset += (this.targetOffset(l) - l.offset) * k;
+      l.group.position.y = l.baseY + l.offset;
+    }
+    const lift = this.view === 'exploded' && this.mode === 'orbit' ? 1.6 : 0;
+    this.roofLift += (lift - this.roofLift) * k;
+    for (const r of this.roofNodes) r.node.position.y = r.baseY + this.roofLift;
+
+    if (this.mode === 'walk') {
+      this.updateWalk(dt);
+      return;
+    }
+    if (this.tween) {
+      const tw = this.tween;
+      tw.t = Math.min(1, tw.t + dt / 0.9);
+      const e = 1 - Math.pow(1 - tw.t, 3);
+      this.camera.position.lerpVectors(tw.fromPos, tw.toPos, e);
+      this.orbit.target.lerpVectors(tw.fromTarget, tw.toTarget, e);
+      if (tw.t >= 1) this.tween = null;
+    }
+    this.orbit.update();
+  }
+
+  // --- Visite à la première personne
+
+  private hitDistance(origin: Vector3, dir: Vector3, far: number): number | null {
+    this.raycaster.set(origin, dir);
+    this.raycaster.near = 0;
+    this.raycaster.far = far;
+    const hit = this.raycaster.intersectObjects(this.wallColliders, false)[0];
+    return hit ? hit.distance : null;
+  }
+
+  private blocked(from: Vector3, dir: Vector3, dist: number): boolean {
+    const origin = new Vector3();
+    for (const h of [0.5, 1.3]) {
+      origin.set(from.x, from.y + h, from.z);
+      if (this.hitDistance(origin, dir, dist + BODY_RADIUS) !== null) return true;
+    }
+    return false;
+  }
+
+  private groundAt(x: number, y: number, z: number): number | null {
+    this.raycaster.set(new Vector3(x, y + 0.7, z), new Vector3(0, -1, 0));
+    this.raycaster.near = 0;
+    this.raycaster.far = 6;
+    const hit = this.raycaster.intersectObjects(this.groundColliders, false)[0];
+    return hit ? hit.point.y : null;
+  }
+
+  private updateWalk(dt: number) {
+    const k = this.keys;
+    const fwd = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) + this.moveInput.y;
+    const side = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) + this.moveInput.x;
+    const speed = k.has('ShiftLeft') || k.has('ShiftRight') ? 3.4 : 1.9;
+    const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
+    const move = new Vector3(-sin * fwd + cos * side, 0, -cos * fwd - sin * side);
+    if (move.lengthSq() > 1) move.normalize();
+    move.multiplyScalar(speed * dt);
+
+    // Collision axe par axe : on glisse le long des murs.
+    if (move.x !== 0 && !this.blocked(this.feet, new Vector3(Math.sign(move.x), 0, 0), Math.abs(move.x))) {
+      if (this.groundAt(this.feet.x + move.x, this.feet.y, this.feet.z) !== null) this.feet.x += move.x;
+    }
+    if (move.z !== 0 && !this.blocked(this.feet, new Vector3(0, 0, Math.sign(move.z)), Math.abs(move.z))) {
+      if (this.groundAt(this.feet.x, this.feet.y, this.feet.z + move.z) !== null) this.feet.z += move.z;
+    }
+
+    const ground = this.groundAt(this.feet.x, this.feet.y, this.feet.z);
+    if (ground !== null) {
+      if (ground >= this.feet.y) this.feet.y += (ground - this.feet.y) * Math.min(1, dt * 14);
+      else this.feet.y = Math.max(ground, this.feet.y - 6 * dt);
+    }
+
+    this.camera.position.set(this.feet.x, this.feet.y + EYE, this.feet.z);
+    this.camera.rotation.set(this.pitch, this.yaw, 0);
+  }
+
+  // --- Événements
+
+  private onPointerDown = (e: PointerEvent) => {
+    this.pointerDown = { x: e.clientX, y: e.clientY, moved: false };
+    if (this.mode === 'walk') this.renderer.domElement.setPointerCapture(e.pointerId);
+  };
+
+  private onPointerMove = (e: PointerEvent) => {
+    const p = this.pointerDown;
+    if (!p) return;
+    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 5) p.moved = true;
+    if (this.mode === 'walk') {
+      this.yaw -= e.movementX * 0.0042;
+      this.pitch = MathUtils.clamp(this.pitch - e.movementY * 0.0042, -1.35, 1.35);
+    }
+  };
+
+  private onPointerUp = (e: PointerEvent) => {
+    const p = this.pointerDown;
+    this.pointerDown = null;
+    if (!p || p.moved) return;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const ndc = new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    this.pick(ndc);
+  };
+
+  /** Sélection d'un meuble (coordonnées normalisées -1..1). */
+  pick(ndc: Vector2) {
+    if (!this.house) return;
+    this.raycaster.setFromCamera(ndc, this.camera);
+    this.raycaster.near = 0;
+    this.raycaster.far = 200;
+    const hits = this.raycaster.intersectObject(this.house, true);
+    for (const hit of hits) {
+      let visible = true;
+      for (let o: Object3D | null = hit.object; o; o = o.parent) if (!o.visible) visible = false;
+      if (!visible) continue;
+      const mat = (hit.object as Mesh).material as MeshStandardMaterial;
+      if (mat?.transparent && mat.opacity < 0.5) continue; // on clique à travers les vitres
+      const rootNode = furnitureRoot(hit.object);
+      const entry = rootNode ? this.furniture.find((f) => f.node === rootNode) : undefined;
+      if (entry?.id) {
+        this.select(entry.id, entry);
+        this.events.onSelectFurniture?.(entry.id);
+      } else {
+        this.select(null);
+        this.events.onSelectFurniture?.(null);
+      }
+      return;
+    }
+    this.select(null);
+    this.events.onSelectFurniture?.(null);
+  }
+
+  private onKeyDown = (e: KeyboardEvent) => {
+    if (this.mode !== 'walk') return;
+    if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+    if (e.code === 'Escape') {
+      this.setMode('orbit');
+      return;
+    }
+    if (e.code.startsWith('Arrow')) e.preventDefault();
+    this.keys.add(e.code);
+  };
+
+  private onKeyUp = (e: KeyboardEvent) => {
+    this.keys.delete(e.code);
+  };
+
+  private onBlur = () => this.keys.clear();
+}
+
