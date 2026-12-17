@@ -6,12 +6,32 @@
       "name": "Canapé d'angle Nordik",
       "category": "seating",
       "file": null,
-      "dimensions": [2.6, 0.8, 1.6],
+      "dimensions": [
+        2.6,
+        0.8,
+        1.6
+      ],
       "variants": [
-        { "id": "anthracite", "name": "Anthracite", "color": "#44474c" },
-        { "id": "sable", "name": "Sable", "color": "#c9b79c" },
-        { "id": "bleu", "name": "Bleu pétrole", "color": "#2f5a6b" },
-        { "id": "terracotta", "name": "Terracotta", "color": "#b4694a" }
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#44474c"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#c9b79c"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu pétrole",
+          "color": "#2f5a6b"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b4694a"
+        }
       ],
       "defaultVariant": "anthracite",
       "brand": "Exemple Déco",
@@ -19,18 +39,38 @@
       "currency": "EUR",
       "affiliateUrl": "https://example.com/affilie/canape-nordik?ref=visite3d",
       "affiliateProgram": "exemple-partenaire",
-      "styles": ["moderne", "minimaliste", "scandinave"]
+      "styles": [
+        "moderne",
+        "minimaliste",
+        "scandinave"
+      ]
     },
     {
       "id": "coffee_table_01",
       "name": "Table basse ronde Loop",
       "category": "table",
       "file": null,
-      "dimensions": [0.9, 0.38, 0.9],
+      "dimensions": [
+        0.9,
+        0.38,
+        0.9
+      ],
       "variants": [
-        { "id": "chene", "name": "Chêne naturel", "color": "#c49a6c" },
-        { "id": "noir", "name": "Noir mat", "color": "#232527" },
-        { "id": "blanc", "name": "Blanc", "color": "#eeeeea" }
+        {
+          "id": "chene",
+          "name": "Chêne naturel",
+          "color": "#c49a6c"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#232527"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#eeeeea"
+        }
       ],
       "defaultVariant": "chene",
       "brand": "Exemple Déco",
@@ -38,18 +78,38 @@
       "currency": "EUR",
       "affiliateUrl": "https://example.com/affilie/table-basse-loop?ref=visite3d",
       "affiliateProgram": "exemple-partenaire",
-      "styles": ["moderne", "scandinave", "chaleureux"]
+      "styles": [
+        "moderne",
+        "scandinave",
+        "chaleureux"
+      ]
     },
     {
       "id": "dining_table_01",
       "name": "Table à manger Atelier 180",
       "category": "table",
       "file": null,
-      "dimensions": [1.8, 0.75, 0.9],
+      "dimensions": [
+        1.8,
+        0.75,
+        0.9
+      ],
       "variants": [
-        { "id": "chene", "name": "Chêne naturel", "color": "#b98e5f" },
-        { "id": "noyer", "name": "Noyer", "color": "#6a4630" },
-        { "id": "blanc", "name": "Blanc", "color": "#ecebe6" }
+        {
+          "id": "chene",
+          "name": "Chêne naturel",
+          "color": "#b98e5f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#6a4630"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#ecebe6"
+        }
       ],
       "defaultVariant": "chene",
       "brand": "Exemple Maison",
@@ -57,18 +117,38 @@
       "currency": "EUR",
       "affiliateUrl": "https://example.com/affilie/table-atelier-180?ref=visite3d",
       "affiliateProgram": "exemple-partenaire",
-      "styles": ["moderne", "minimaliste", "chaleureux"]
+      "styles": [
+        "moderne",
+        "minimaliste",
+        "chaleureux"
+      ]
     },
     {
       "id": "bed_01",
       "name": "Lit 160 Cocon",
       "category": "bed",
       "file": null,
-      "dimensions": [1.7, 0.9, 2.1],
+      "dimensions": [
+        1.7,
+        0.9,
+        2.1
+      ],
       "variants": [
-        { "id": "ecru", "name": "Écru", "color": "#e5ddcd" },
-        { "id": "gris", "name": "Gris souris", "color": "#8d9096" },
-        { "id": "vert", "name": "Vert sauge", "color": "#8fa088" }
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e5ddcd"
+        },
+        {
+          "id": "gris",
+          "name": "Gris souris",
+          "color": "#8d9096"
+        },
+        {
+          "id": "vert",
+          "name": "Vert sauge",
+          "color": "#8fa088"
+        }
       ],
       "defaultVariant": "ecru",
       "brand": "Exemple Literie",
@@ -76,17 +156,34 @@
       "currency": "EUR",
       "affiliateUrl": "https://example.com/affilie/lit-cocon-160?ref=visite3d",
       "affiliateProgram": "exemple-partenaire",
-      "styles": ["moderne", "minimaliste", "scandinave", "chaleureux"]
+      "styles": [
+        "moderne",
+        "minimaliste",
+        "scandinave",
+        "chaleureux"
+      ]
     },
     {
       "id": "tv_unit_01",
       "name": "Meuble TV Linéa",
       "category": "storage",
       "file": null,
-      "dimensions": [1.8, 0.5, 0.4],
+      "dimensions": [
+        1.8,
+        0.5,
+        0.4
+      ],
       "variants": [
-        { "id": "chene", "name": "Chêne", "color": "#b98e5f" },
-        { "id": "noir", "name": "Noir", "color": "#2a2c2e" }
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#b98e5f"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2a2c2e"
+        }
       ],
       "defaultVariant": "chene",
       "brand": "Exemple Maison",
@@ -94,16 +191,27 @@
       "currency": "EUR",
       "affiliateUrl": "https://example.com/affilie/meuble-tv-linea?ref=visite3d",
       "affiliateProgram": "exemple-partenaire",
-      "styles": ["moderne", "scandinave"]
+      "styles": [
+        "moderne",
+        "scandinave"
+      ]
     },
     {
       "id": "plant_01",
       "name": "Ficus Lyrata 140 cm",
       "category": "plant",
       "file": null,
-      "dimensions": [0.7, 1.4, 0.7],
+      "dimensions": [
+        0.7,
+        1.4,
+        0.7
+      ],
       "variants": [
-        { "id": "vert", "name": "Vert", "color": "#4f7a46" }
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#4f7a46"
+        }
       ],
       "defaultVariant": "vert",
       "brand": "Exemple Jardin",
@@ -111,16 +219,28 @@
       "currency": "EUR",
       "affiliateUrl": "https://example.com/affilie/ficus-lyrata?ref=visite3d",
       "affiliateProgram": "exemple-partenaire",
-      "styles": ["vegetalise", "scandinave", "chaleureux"]
+      "styles": [
+        "vegetalise",
+        "scandinave",
+        "chaleureux"
+      ]
     },
     {
       "id": "plant_02",
       "name": "Monstera Deliciosa 90 cm",
       "category": "plant",
       "file": null,
-      "dimensions": [0.6, 0.9, 0.6],
+      "dimensions": [
+        0.6,
+        0.9,
+        0.6
+      ],
       "variants": [
-        { "id": "vert", "name": "Vert", "color": "#3f6e3e" }
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#3f6e3e"
+        }
       ],
       "defaultVariant": "vert",
       "brand": "Exemple Jardin",
@@ -128,7 +248,81 @@
       "currency": "EUR",
       "affiliateUrl": "https://example.com/affilie/monstera?ref=visite3d",
       "affiliateProgram": "exemple-partenaire",
-      "styles": ["vegetalise", "scandinave"]
+      "styles": [
+        "vegetalise",
+        "scandinave"
+      ]
+    },
+    {
+      "id": "armchair_01",
+      "name": "Fauteuil Lounge",
+      "category": "seating",
+      "file": null,
+      "dimensions": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "variants": [
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#c9b79c"
+        },
+        {
+          "id": "vert",
+          "name": "Vert sauge",
+          "color": "#8e9c84"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#44474c"
+        }
+      ],
+      "defaultVariant": "sable",
+      "brand": "Exemple Déco",
+      "price": 299,
+      "currency": "EUR",
+      "affiliateUrl": "https://example.com/affilie/armchair_01?ref=visite3d",
+      "affiliateProgram": "exemple-partenaire",
+      "styles": [
+        "moderne",
+        "chaleureux"
+      ]
+    },
+    {
+      "id": "chair_01",
+      "name": "Chaise Atelier",
+      "category": "seating",
+      "file": null,
+      "dimensions": [
+        0.45,
+        0.9,
+        0.45
+      ],
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c49a6c"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#232527"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Exemple Déco",
+      "price": 79,
+      "currency": "EUR",
+      "affiliateUrl": "https://example.com/affilie/chair_01?ref=visite3d",
+      "affiliateProgram": "exemple-partenaire",
+      "styles": [
+        "moderne",
+        "scandinave"
+      ]
     }
   ]
 }

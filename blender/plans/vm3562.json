@@ -1,0 +1,929 @@
+{
+ "$schema": "./plan.schema.json",
+ "id": "vm3562",
+ "_comment": "« Myosotis » VM3562, Romilly-sur-Seine. VERSION APPROXIMATIVE : reconstituée depuis l'annonce (tableau des pièces, 128 m²) et la photo de façade, SANS plan coté. À recaler dès réception du plan (npm run plan:check -- blender/plans/vm3562.json). Façade = -Y (rue). Garage intégré dans l'aile en pignon à droite ; mitoyen à droite (x = 9.6).",
+ "source": {
+  "listing": "https://c-claire.fr/biens/maison-6-pieces-romilly-sur-seine-vm3562",
+  "reference": "VM3562",
+  "confidence": "approx"
+ },
+ "wallHeight": 2.5,
+ "slab": 0.2,
+ "outerWall": 0.25,
+ "innerWall": 0.1,
+ "footprint": [
+  [
+   -5,
+   -4
+  ],
+  [
+   5,
+   -4
+  ],
+  [
+   5,
+   -5.2
+  ],
+  [
+   9.6,
+   -5.2
+  ],
+  [
+   9.6,
+   4
+  ],
+  [
+   -5,
+   4
+  ]
+ ],
+ "roof": [
+  {
+   "name": "main",
+   "type": "gable",
+   "rect": [
+    -5,
+    -4,
+    9.6,
+    4
+   ],
+   "ridgeAxis": "x",
+   "rise": 3.0,
+   "overhang": 0.35
+  },
+  {
+   "name": "pignon",
+   "type": "gable",
+   "rect": [
+    5,
+    -5.2,
+    9.6,
+    0
+   ],
+   "ridgeAxis": "y",
+   "rise": 3.0,
+   "overhang": 0.3
+  }
+ ],
+ "chimneys": [
+  {
+   "at": [
+    -4.45,
+    0.7
+   ],
+   "size": [
+    0.55,
+    0.55
+   ],
+   "aboveRidge": 0.45
+  }
+ ],
+ "spawn": {
+  "at": [
+   2.0,
+   -3.2
+  ],
+  "yaw": 0
+ },
+ "levels": [
+  {
+   "name": "Rez-de-chaussée",
+   "stairwell": [],
+   "edges": {
+    "0": [
+     {
+      "type": "window",
+      "at": 2.25,
+      "width": 1.4,
+      "name": "sejour_rue"
+     },
+     {
+      "type": "window",
+      "at": 5.15,
+      "width": 0.5,
+      "sill": 1.4,
+      "height": 0.6,
+      "name": "wc"
+     },
+     {
+      "type": "door",
+      "at": 7.0,
+      "width": 0.9,
+      "height": 2.15,
+      "name": "entree"
+     },
+     {
+      "type": "window",
+      "at": 9.4,
+      "width": 0.45,
+      "sill": 1.3,
+      "height": 0.7,
+      "name": "entree_jour"
+     }
+    ],
+    "2": [
+     {
+      "type": "garage",
+      "at": 2.3,
+      "width": 2.5,
+      "height": 2.1,
+      "name": "garage"
+     }
+    ],
+    "4": [
+     {
+      "type": "door",
+      "at": 2.3,
+      "width": 0.9,
+      "name": "garage_jardin"
+     },
+     {
+      "type": "window",
+      "at": 8.2,
+      "width": 1.2,
+      "name": "cuisine"
+     },
+     {
+      "type": "window",
+      "at": 12.35,
+      "width": 1.4,
+      "sill": 0.02,
+      "height": 2.15,
+      "name": "sejour_jardin"
+     }
+    ],
+    "5": [
+     {
+      "type": "window",
+      "at": 4.0,
+      "width": 1.0,
+      "name": "sejour_pignon"
+     }
+    ]
+   },
+   "canopies": [
+    {
+     "name": "porche",
+     "rect": [
+      1.2,
+      -5.0,
+      4.95,
+      -4
+     ],
+     "z": 2.3,
+     "type": "shed",
+     "low": "front",
+     "rise": 0.45,
+     "overhang": 0.08
+    }
+   ],
+   "walls": [
+    {
+     "name": "int_sejour",
+     "from": [
+      -0.7,
+      -3.75
+     ],
+     "to": [
+      -0.7,
+      3.75
+     ],
+     "openings": [
+      {
+       "type": "door",
+       "at": 2.75,
+       "width": 0.9,
+       "name": "sejour"
+      },
+      {
+       "type": "door",
+       "at": 5.75,
+       "width": 0.9,
+       "name": "sejour_cuisine",
+       "shape": "arch",
+       "height": 2.3
+      }
+     ]
+    },
+    {
+     "name": "int_wc_fond",
+     "from": [
+      -0.65,
+      -1.3
+     ],
+     "to": [
+      0.95,
+      -1.3
+     ]
+    },
+    {
+     "name": "int_wc",
+     "from": [
+      0.95,
+      -3.75
+     ],
+     "to": [
+      0.95,
+      -1.35
+     ],
+     "openings": [
+      {
+       "type": "door",
+       "at": 1.6,
+       "width": 0.7,
+       "name": "wc"
+      }
+     ]
+    },
+    {
+     "name": "int_cuisine",
+     "from": [
+      -0.65,
+      0.25
+     ],
+     "to": [
+      4.9,
+      0.25
+     ],
+     "openings": [
+      {
+       "type": "door",
+       "at": 2.0,
+       "width": 0.9,
+       "name": "cuisine"
+      }
+     ]
+    },
+    {
+     "name": "int_garage",
+     "from": [
+      5.0,
+      -3.75
+     ],
+     "to": [
+      5.0,
+      3.75
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "type": "door",
+       "at": 6.25,
+       "width": 0.8,
+       "name": "garage_cuisine"
+      }
+     ]
+    }
+   ],
+   "stairs": [
+    {
+     "name": "main",
+     "from": [
+      3.4,
+      -3.6
+     ],
+     "to": [
+      3.4,
+      0.15
+     ],
+     "width": 0.9,
+     "steps": 14
+    }
+   ],
+   "furniture": [
+    {
+     "id": "sofa_01",
+     "at": [
+      -3.9,
+      1.6
+     ],
+     "rot": 90
+    },
+    {
+     "id": "coffee_table_01",
+     "at": [
+      -2.4,
+      1.6
+     ]
+    },
+    {
+     "id": "tv_unit_01",
+     "at": [
+      -1.05,
+      1.6
+     ],
+     "rot": -90
+    },
+    {
+     "id": "dining_table_01",
+     "at": [
+      -2.7,
+      -2.2
+     ]
+    },
+    {
+     "id": "plant_01",
+     "at": [
+      -4.3,
+      3.3
+     ]
+    },
+    {
+     "id": "plant_02",
+     "at": [
+      1.4,
+      -3.3
+     ]
+    }
+   ],
+   "rooms": [
+    {
+     "id": "sejour",
+     "name": "Séjour",
+     "expectedArea": 29.65,
+     "polygon": [
+      [
+       -4.75,
+       -3.75
+      ],
+      [
+       -0.75,
+       -3.75
+      ],
+      [
+       -0.75,
+       3.75
+      ],
+      [
+       -4.75,
+       3.75
+      ]
+     ]
+    },
+    {
+     "id": "cuisine",
+     "name": "Cuisine",
+     "expectedArea": 15.09,
+     "polygon": [
+      [
+       -0.65,
+       0.3
+      ],
+      [
+       3.7,
+       0.3
+      ],
+      [
+       3.7,
+       3.75
+      ],
+      [
+       -0.65,
+       3.75
+      ]
+     ]
+    },
+    {
+     "id": "entree",
+     "name": "Entrée",
+     "expectedArea": 8.35,
+     "polygon": [
+      [
+       1.0,
+       -3.75
+      ],
+      [
+       4.9,
+       -3.75
+      ],
+      [
+       4.9,
+       -1.6
+      ],
+      [
+       1.0,
+       -1.6
+      ]
+     ]
+    },
+    {
+     "id": "wc",
+     "name": "Salle d'eau / WC",
+     "expectedArea": 3.83,
+     "polygon": [
+      [
+       -0.65,
+       -3.75
+      ],
+      [
+       0.9,
+       -3.75
+      ],
+      [
+       0.9,
+       -1.3
+      ],
+      [
+       -0.65,
+       -1.3
+      ]
+     ]
+    },
+    {
+     "id": "garage",
+     "name": "Garage double",
+     "polygon": [
+      [
+       5.1,
+       -4.95
+      ],
+      [
+       9.35,
+       -4.95
+      ],
+      [
+       9.35,
+       3.75
+      ],
+      [
+       5.1,
+       3.75
+      ]
+     ],
+     "habitable": false
+    }
+   ]
+  },
+  {
+   "name": "Étage",
+   "height": 2.4,
+   "stairwell": [
+    [
+     [
+      2.9,
+      -3.7
+     ],
+     [
+      3.9,
+      -3.7
+     ],
+     [
+      3.9,
+      0.15
+     ],
+     [
+      2.9,
+      0.15
+     ]
+    ]
+   ],
+   "edges": {
+    "0": [
+     {
+      "type": "window",
+      "at": 1.9,
+      "width": 1.0,
+      "sill": 1.0,
+      "height": 1.0,
+      "name": "ch1_rue"
+     },
+     {
+      "type": "window",
+      "at": 4.55,
+      "width": 0.5,
+      "sill": 1.3,
+      "height": 0.6,
+      "name": "sdb"
+     },
+     {
+      "type": "window",
+      "at": 6.3,
+      "width": 0.5,
+      "sill": 1.2,
+      "height": 0.7,
+      "name": "palier_1"
+     },
+     {
+      "type": "window",
+      "at": 7.6,
+      "width": 0.5,
+      "sill": 1.2,
+      "height": 0.7,
+      "name": "palier_2"
+     }
+    ],
+    "2": [
+     {
+      "type": "window",
+      "at": 2.3,
+      "width": 0.9,
+      "height": 1.15,
+      "name": "ch5_pignon"
+     }
+    ],
+    "4": [
+     {
+      "type": "window",
+      "at": 6.5,
+      "width": 1.0,
+      "name": "ch4"
+     },
+     {
+      "type": "window",
+      "at": 9.6,
+      "width": 0.9,
+      "name": "ch3"
+     },
+     {
+      "type": "window",
+      "at": 12.8,
+      "width": 1.0,
+      "name": "ch2"
+     }
+    ],
+    "5": [
+     {
+      "type": "window",
+      "at": 5.9,
+      "width": 0.8,
+      "name": "ch1_pignon"
+     }
+    ]
+   },
+   "walls": [
+    {
+     "name": "int_ch12",
+     "from": [
+      -1.45,
+      -3.75
+     ],
+     "to": [
+      -1.45,
+      3.75
+     ],
+     "openings": [
+      {
+       "type": "door",
+       "at": 3.3,
+       "width": 0.75,
+       "name": "ch1"
+      },
+      {
+       "type": "door",
+       "at": 4.25,
+       "width": 0.75,
+       "name": "ch2"
+      }
+     ]
+    },
+    {
+     "name": "int_ch1_ch2",
+     "from": [
+      -4.75,
+      -0.05
+     ],
+     "to": [
+      -1.5,
+      -0.05
+     ]
+    },
+    {
+     "name": "int_sdb_fond",
+     "from": [
+      -1.4,
+      -0.95
+     ],
+     "to": [
+      0.3,
+      -0.95
+     ],
+     "openings": [
+      {
+       "type": "door",
+       "at": 0.85,
+       "width": 0.7,
+       "name": "sdb"
+      }
+     ]
+    },
+    {
+     "name": "int_sdb",
+     "from": [
+      0.3,
+      -3.75
+     ],
+     "to": [
+      0.3,
+      -1.0
+     ]
+    },
+    {
+     "name": "int_ch34",
+     "from": [
+      -1.4,
+      0.05
+     ],
+     "to": [
+      4.9,
+      0.05
+     ],
+     "openings": [
+      {
+       "type": "door",
+       "at": 1.4,
+       "width": 0.8,
+       "name": "ch3"
+      },
+      {
+       "type": "door",
+       "at": 4.3,
+       "width": 0.8,
+       "name": "ch4"
+      }
+     ]
+    },
+    {
+     "name": "int_ch3_ch4",
+     "from": [
+      1.45,
+      0.1
+     ],
+     "to": [
+      1.45,
+      3.75
+     ]
+    },
+    {
+     "name": "int_aile",
+     "from": [
+      5.0,
+      -3.75
+     ],
+     "to": [
+      5.0,
+      3.75
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "type": "door",
+       "at": 0.55,
+       "width": 0.75,
+       "name": "ch5"
+      }
+     ]
+    },
+    {
+     "name": "int_ch5_fond",
+     "from": [
+      5.1,
+      -2.45
+     ],
+     "to": [
+      9.35,
+      -2.45
+     ],
+     "openings": [
+      {
+       "type": "door",
+       "at": 3.5,
+       "width": 0.7,
+       "name": "combles"
+      }
+     ]
+    }
+   ],
+   "railings": [
+    {
+     "name": "tremie_ouest",
+     "at": [
+      2.9,
+      -3.7
+     ],
+     "rot": 90,
+     "length": 3.85,
+     "height": 1.0
+    },
+    {
+     "name": "tremie_est",
+     "at": [
+      3.9,
+      -2.9
+     ],
+     "rot": 90,
+     "length": 3.05,
+     "height": 1.0
+    }
+   ],
+   "furniture": [
+    {
+     "id": "bed_01",
+     "at": [
+      -3.1,
+      -2.5
+     ],
+     "rot": 180
+    },
+    {
+     "id": "bed_01",
+     "at": [
+      -3.1,
+      2.5
+     ]
+    },
+    {
+     "id": "bed_01",
+     "at": [
+      0.0,
+      2.6
+     ]
+    },
+    {
+     "id": "bed_01",
+     "at": [
+      3.2,
+      2.6
+     ]
+    },
+    {
+     "id": "bed_01",
+     "at": [
+      7.2,
+      -3.8
+     ],
+     "rot": 180
+    }
+   ],
+   "rooms": [
+    {
+     "id": "ch1",
+     "name": "Chambre 1",
+     "expectedArea": 11.82,
+     "polygon": [
+      [
+       -4.75,
+       -3.75
+      ],
+      [
+       -1.5,
+       -3.75
+      ],
+      [
+       -1.5,
+       -0.1
+      ],
+      [
+       -4.75,
+       -0.1
+      ]
+     ]
+    },
+    {
+     "id": "ch2",
+     "name": "Chambre 2",
+     "expectedArea": 12.58,
+     "polygon": [
+      [
+       -4.75,
+       0.0
+      ],
+      [
+       -1.5,
+       0.0
+      ],
+      [
+       -1.5,
+       3.75
+      ],
+      [
+       -4.75,
+       3.75
+      ]
+     ]
+    },
+    {
+     "id": "sdb",
+     "name": "Salle de bains",
+     "expectedArea": 4.07,
+     "polygon": [
+      [
+       -1.4,
+       -3.75
+      ],
+      [
+       0.25,
+       -3.75
+      ],
+      [
+       0.25,
+       -1.0
+      ],
+      [
+       -1.4,
+       -1.0
+      ]
+     ]
+    },
+    {
+     "id": "palier",
+     "name": "Palier",
+     "expectedArea": 10.97,
+     "polygon": [
+      [
+       0.35,
+       -3.75
+      ],
+      [
+       4.9,
+       -3.75
+      ],
+      [
+       4.9,
+       -1.25
+      ],
+      [
+       0.35,
+       -1.25
+      ]
+     ]
+    },
+    {
+     "id": "ch3",
+     "name": "Chambre 3",
+     "expectedArea": 10.16,
+     "polygon": [
+      [
+       -1.4,
+       0.1
+      ],
+      [
+       1.4,
+       0.1
+      ],
+      [
+       1.4,
+       3.75
+      ],
+      [
+       -1.4,
+       3.75
+      ]
+     ]
+    },
+    {
+     "id": "ch4",
+     "name": "Chambre 4",
+     "expectedArea": 10.91,
+     "polygon": [
+      [
+       1.5,
+       0.1
+      ],
+      [
+       4.9,
+       0.1
+      ],
+      [
+       4.9,
+       3.75
+      ],
+      [
+       1.5,
+       3.75
+      ]
+     ]
+    },
+    {
+     "id": "ch5",
+     "name": "Chambre 5",
+     "expectedArea": 10.75,
+     "polygon": [
+      [
+       5.1,
+       -4.95
+      ],
+      [
+       9.35,
+       -4.95
+      ],
+      [
+       9.35,
+       -2.5
+      ],
+      [
+       5.1,
+       -2.5
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "colors": {
+   "facade": "#d8c7a6",
+   "roof": "#5c4134",
+   "floor": "#cdb38d"
+  }
+ }
+}

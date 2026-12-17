@@ -1,0 +1,741 @@
+{
+ "$schema": "./plan.schema.json",
+ "id": "demo-formes",
+ "_comment": "Démo des formes du générateur v2 : arête courbe (bow-window), toit en croupe + lucarnes, cheminée, garage à toit plat avec acrotère, auvent, mur intérieur courbe, oculus, fenêtres cintrées, escalier hélicoïdal.",
+ "wallHeight": 2.6,
+ "slab": 0.2,
+ "outerWall": 0.3,
+ "innerWall": 0.1,
+ "footprint": [
+  [
+   -6,
+   -4
+  ],
+  [
+   -1,
+   -4
+  ],
+  [
+   6,
+   -4
+  ],
+  [
+   6,
+   4
+  ],
+  [
+   -6,
+   4
+  ]
+ ],
+ "edgeArcs": {
+  "0": 1.3
+ },
+ "roof": {
+  "type": "hip",
+  "rise": 2.6,
+  "overhang": 0.45,
+  "dormers": [
+   {
+    "side": "front",
+    "at": 2.5,
+    "width": 1.4,
+    "height": 1.15
+   },
+   {
+    "side": "back",
+    "at": -2.5,
+    "width": 1.4,
+    "height": 1.15
+   }
+  ]
+ },
+ "chimneys": [
+  {
+   "at": [
+    -3.2,
+    1.6
+   ],
+   "size": [
+    0.6,
+    0.5
+   ]
+  }
+ ],
+ "spawn": {
+  "at": [
+   2.0,
+   -3.2
+  ],
+  "yaw": 0
+ },
+ "annexes": [
+  {
+   "name": "garage",
+   "rect": [
+    6,
+    -4,
+    10,
+    2
+   ],
+   "height": 2.7,
+   "skipEdges": [
+    3
+   ],
+   "edges": {
+    "0": [
+     {
+      "type": "garage",
+      "at": 2.0,
+      "width": 2.6,
+      "name": "garage"
+     }
+    ],
+    "1": [
+     {
+      "type": "window",
+      "at": 3.0,
+      "width": 0.8,
+      "sill": 1.4,
+      "height": 0.6,
+      "name": "garage_est"
+     }
+    ]
+   },
+   "roof": {
+    "type": "flat",
+    "overhang": 0.0,
+    "parapet": 0.3
+   }
+  }
+ ],
+ "levels": [
+  {
+   "name": "Rez-de-chaussée",
+   "stairwell": [
+    [
+     [
+      5.45,
+      -2.2
+     ],
+     [
+      5.414,
+      -1.928
+     ],
+     [
+      5.309,
+      -1.675
+     ],
+     [
+      5.142,
+      -1.458
+     ],
+     [
+      4.925,
+      -1.291
+     ],
+     [
+      4.672,
+      -1.186
+     ],
+     [
+      4.4,
+      -1.15
+     ],
+     [
+      4.128,
+      -1.186
+     ],
+     [
+      3.875,
+      -1.291
+     ],
+     [
+      3.658,
+      -1.458
+     ],
+     [
+      3.491,
+      -1.675
+     ],
+     [
+      3.386,
+      -1.928
+     ],
+     [
+      3.35,
+      -2.2
+     ],
+     [
+      3.386,
+      -2.472
+     ],
+     [
+      3.491,
+      -2.725
+     ],
+     [
+      3.658,
+      -2.942
+     ],
+     [
+      3.875,
+      -3.109
+     ],
+     [
+      4.128,
+      -3.214
+     ],
+     [
+      4.4,
+      -3.25
+     ],
+     [
+      4.672,
+      -3.214
+     ],
+     [
+      4.925,
+      -3.109
+     ],
+     [
+      5.142,
+      -2.942
+     ],
+     [
+      5.309,
+      -2.725
+     ],
+     [
+      5.414,
+      -2.472
+     ]
+    ]
+   ],
+   "edges": {
+    "0": [
+     {
+      "type": "window",
+      "at": 1.6,
+      "width": 1.0,
+      "name": "bow_1"
+     },
+     {
+      "type": "window",
+      "at": 3.6,
+      "width": 1.0,
+      "name": "bow_2"
+     }
+    ],
+    "1": [
+     {
+      "type": "door",
+      "at": 3.0,
+      "width": 1.0,
+      "height": 2.2,
+      "name": "entree"
+     },
+     {
+      "type": "window",
+      "at": 5.2,
+      "width": 0.6,
+      "shape": "round",
+      "sill": 1.3,
+      "name": "oculus"
+     }
+    ],
+    "2": [
+     {
+      "type": "window",
+      "at": 7.0,
+      "width": 0.9,
+      "name": "cuisine_est"
+     }
+    ],
+    "3": [
+     {
+      "type": "window",
+      "at": 3.0,
+      "width": 2.4,
+      "sill": 0.05,
+      "height": 2.2,
+      "name": "baie"
+     },
+     {
+      "type": "window",
+      "at": 8.6,
+      "width": 1.1,
+      "shape": "arch",
+      "height": 1.6,
+      "name": "sejour_cintree"
+     }
+    ],
+    "4": [
+     {
+      "type": "window",
+      "at": 4.0,
+      "width": 1.2,
+      "name": "ouest"
+     }
+    ]
+   },
+   "canopies": [
+    {
+     "name": "entree",
+     "rect": [
+      1.2,
+      -5.1,
+      2.8,
+      -4
+     ],
+     "z": 2.35,
+     "type": "shed",
+     "low": "front",
+     "rise": 0.35,
+     "overhang": 0.08
+    }
+   ],
+   "walls": [
+    {
+     "name": "int_courbe",
+     "from": [
+      0.5,
+      -3.85
+     ],
+     "to": [
+      0.5,
+      3.85
+     ],
+     "arc": 0.9,
+     "openings": [
+      {
+       "type": "door",
+       "shape": "arch",
+       "at": 2.0,
+       "width": 1.2,
+       "height": 2.3,
+       "name": "arche_courbe"
+      }
+     ]
+    },
+    {
+     "name": "int_cuisine",
+     "from": [
+      0.6,
+      0.0
+     ],
+     "to": [
+      5.85,
+      0.0
+     ],
+     "openings": [
+      {
+       "type": "door",
+       "at": 1.0,
+       "width": 0.9,
+       "name": "cuisine"
+      }
+     ]
+    }
+   ],
+   "stairs": [
+    {
+     "type": "spiral",
+     "name": "helice",
+     "center": [
+      4.4,
+      -2.2
+     ],
+     "radius": 1.0,
+     "steps": 15,
+     "turn": 330,
+     "startAngle": 120
+    }
+   ],
+   "furniture": [
+    {
+     "id": "sofa_01",
+     "at": [
+      -3.6,
+      1.8
+     ],
+     "rot": 90
+    },
+    {
+     "id": "coffee_table_01",
+     "at": [
+      -2.0,
+      1.6
+     ]
+    },
+    {
+     "id": "plant_01",
+     "at": [
+      -5.2,
+      3.3
+     ]
+    },
+    {
+     "id": "dining_table_01",
+     "at": [
+      -2.6,
+      -2.0
+     ]
+    },
+    {
+     "id": "armchair_01",
+     "at": [
+      -4.6,
+      -1.8
+     ],
+     "rot": -60
+    }
+   ],
+   "rooms": [
+    {
+     "id": "sejour",
+     "name": "Séjour",
+     "polygon": [
+      [
+       -5.7,
+       -3.7
+      ],
+      [
+       0.4,
+       -3.7
+      ],
+      [
+       0.4,
+       3.7
+      ],
+      [
+       -5.7,
+       3.7
+      ]
+     ]
+    },
+    {
+     "id": "entree",
+     "name": "Entrée",
+     "polygon": [
+      [
+       0.6,
+       -3.7
+      ],
+      [
+       5.7,
+       -3.7
+      ],
+      [
+       5.7,
+       -0.05
+      ],
+      [
+       0.6,
+       -0.05
+      ]
+     ]
+    },
+    {
+     "id": "cuisine",
+     "name": "Cuisine",
+     "polygon": [
+      [
+       0.6,
+       0.05
+      ],
+      [
+       5.7,
+       0.05
+      ],
+      [
+       5.7,
+       3.7
+      ],
+      [
+       0.6,
+       3.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Étage",
+   "height": 2.5,
+   "stairwell": [
+    [
+     [
+      5.45,
+      -2.2
+     ],
+     [
+      5.414,
+      -1.928
+     ],
+     [
+      5.309,
+      -1.675
+     ],
+     [
+      5.142,
+      -1.458
+     ],
+     [
+      4.925,
+      -1.291
+     ],
+     [
+      4.672,
+      -1.186
+     ],
+     [
+      4.4,
+      -1.15
+     ],
+     [
+      4.128,
+      -1.186
+     ],
+     [
+      3.875,
+      -1.291
+     ],
+     [
+      3.658,
+      -1.458
+     ],
+     [
+      3.491,
+      -1.675
+     ],
+     [
+      3.386,
+      -1.928
+     ],
+     [
+      3.35,
+      -2.2
+     ],
+     [
+      3.386,
+      -2.472
+     ],
+     [
+      3.491,
+      -2.725
+     ],
+     [
+      3.658,
+      -2.942
+     ],
+     [
+      3.875,
+      -3.109
+     ],
+     [
+      4.128,
+      -3.214
+     ],
+     [
+      4.4,
+      -3.25
+     ],
+     [
+      4.672,
+      -3.214
+     ],
+     [
+      4.925,
+      -3.109
+     ],
+     [
+      5.142,
+      -2.942
+     ],
+     [
+      5.309,
+      -2.725
+     ],
+     [
+      5.414,
+      -2.472
+     ]
+    ]
+   ],
+   "edges": {
+    "0": [
+     {
+      "type": "window",
+      "at": 2.6,
+      "width": 1.2,
+      "name": "ch1_bow"
+     }
+    ],
+    "1": [
+     {
+      "type": "window",
+      "at": 5.0,
+      "width": 1.0,
+      "name": "palier"
+     }
+    ],
+    "3": [
+     {
+      "type": "window",
+      "at": 3.0,
+      "width": 1.0,
+      "name": "ch2"
+     },
+     {
+      "type": "window",
+      "at": 9.0,
+      "width": 1.0,
+      "name": "ch3"
+     }
+    ],
+    "4": [
+     {
+      "type": "window",
+      "at": 4.0,
+      "width": 0.8,
+      "shape": "round",
+      "sill": 1.0,
+      "name": "oculus_ouest"
+     }
+    ]
+   },
+   "walls": [
+    {
+     "name": "int_ch",
+     "from": [
+      0.0,
+      -3.85
+     ],
+     "to": [
+      0.0,
+      3.85
+     ],
+     "openings": [
+      {
+       "type": "door",
+       "at": 2.5,
+       "width": 0.85,
+       "name": "ch1"
+      },
+      {
+       "type": "door",
+       "at": 5.0,
+       "width": 0.85,
+       "name": "ch2"
+      }
+     ]
+    },
+    {
+     "name": "int_ch_sep",
+     "from": [
+      -5.85,
+      0.0
+     ],
+     "to": [
+      -0.05,
+      0.0
+     ]
+    }
+   ],
+   "railings": [],
+   "furniture": [
+    {
+     "id": "bed_01",
+     "at": [
+      -3.0,
+      2.4
+     ]
+    },
+    {
+     "id": "bed_01",
+     "at": [
+      -3.0,
+      -2.6
+     ],
+     "rot": 180
+    },
+    {
+     "id": "plant_02",
+     "at": [
+      5.2,
+      -3.3
+     ]
+    }
+   ],
+   "rooms": [
+    {
+     "id": "ch1",
+     "name": "Chambre 1",
+     "polygon": [
+      [
+       -5.7,
+       -3.7
+      ],
+      [
+       -0.05,
+       -3.7
+      ],
+      [
+       -0.05,
+       -0.05
+      ],
+      [
+       -5.7,
+       -0.05
+      ]
+     ]
+    },
+    {
+     "id": "ch2",
+     "name": "Chambre 2",
+     "polygon": [
+      [
+       -5.7,
+       0.05
+      ],
+      [
+       -0.05,
+       0.05
+      ],
+      [
+       -0.05,
+       3.7
+      ],
+      [
+       -5.7,
+       3.7
+      ]
+     ]
+    },
+    {
+     "id": "palier",
+     "name": "Palier",
+     "polygon": [
+      [
+       0.05,
+       -3.7
+      ],
+      [
+       5.7,
+       -3.7
+      ],
+      [
+       5.7,
+       3.7
+      ],
+      [
+       0.05,
+       3.7
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

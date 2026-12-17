@@ -1,6 +1,7 @@
 /** Types partagés entre les fichiers JSON de public/data/ et le code. */
 
-export type MaterialTarget = 'wall' | 'floor' | 'roof';
+/** wall = murs intérieurs, facade = faces extérieures des murs (matériau `facade*` dans le .glb). */
+export type MaterialTarget = 'wall' | 'facade' | 'floor' | 'roof';
 
 export type ProceduralKind =
   | 'plain'
@@ -10,7 +11,10 @@ export type ProceduralKind =
   | 'granite'
   | 'roof-tiles'
   | 'metal'
-  | 'concrete';
+  | 'concrete'
+  | 'brick'
+  | 'stone'
+  | 'cladding';
 
 export interface MaterialDef {
   id: string;
@@ -77,9 +81,11 @@ export interface Preset {
   tagline: string;
   /** Couleur d'accent affichée sur la pastille. */
   swatch: string[];
+  /** Les ambiances ne touchent QUE l'intérieur (murs, sols, meubles) : la façade et le toit restent ceux du bien. */
   wall: { materialId: string; color?: string };
   floor: { materialId: string };
-  roof: { materialId: string };
+  /** Ignoré par le viewer depuis la v2 (gardé pour compatibilité). */
+  roof?: { materialId: string };
   /** Variante de meuble imposée par id de meuble. */
   furnitureVariants: Record<string, string>;
   plants: boolean;
@@ -140,6 +146,12 @@ export interface Property {
   summary: string;
   /** Chemin du .glb relatif à public/models/ — null = maison témoin procédurale. */
   model: string | null;
+  /** Aspect réel du bien (ids de public/data/materials.json), appliqué au chargement. */
+  look?: { facade?: string; facadeColor?: string; roof?: string; wall?: string; wallColor?: string; floor?: string };
+  /** Vignette (relative à public/) générée par `npm run house -- … --preview`. */
+  thumbnail?: string;
+  /** 'approx' = modèle reconstitué sans plan coté (à recaler). */
+  modelConfidence?: 'approx' | 'plan';
   levels: LevelInfo[];
 }
 

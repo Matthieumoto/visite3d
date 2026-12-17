@@ -7,7 +7,10 @@ function Card({ p }: { p: Property }) {
   const ready = p.status !== 'soon';
   return (
     <a className="card glass" href={href.visit(p.id)}>
-      <div className={`thumb ${ready ? 'ready' : 'soon'}`}>
+      <div
+        className={`thumb ${ready ? 'ready' : 'soon'}`}
+        style={p.thumbnail ? { backgroundImage: `url(${import.meta.env.BASE_URL}${p.thumbnail})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
+      >
         <span className="chip">{ready ? 'Visite 3D' : 'Bientôt'}</span>
       </div>
       <div className="card-body">

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HouseViewer, type NavMode, type ViewMode } from '../three/HouseViewer';
 import { formatPrice } from '../data';
-import { href } from '../router';
+import { hashParams, href } from '../router';
 import type { AppData, MaterialTarget, Preset, Property } from '../types';
 import { Joystick } from '../ui/Joystick';
 import { Section, Segmented, Swatch, Switch } from '../ui/controls';
@@ -25,23 +25,26 @@ export function Visit({ data, property }: Props) {
   const [plants, setPlants] = useState(true);
   const [roof, setRoof] = useState(true);
   const [levels, setLevels] = useState<number[]>([]);
-  const [hiddenLevels, setHiddenLevels] = useState<Set<number>>(new Set());
+  const [focus, setFocus] = useState<number | null>(null);
   const [panelOpen, setPanelOpen] = useState(() => window.innerWidth > 900);
 
   const defaultPreset = data.presets.presets.find((p) => p.id === data.presets.defaultPresetId) ?? data.presets.presets[0];
   const [presetId, setPresetId] = useState(defaultPreset.id);
+  const firstOf = (t: MaterialTarget) => data.materials.materials.find((m) => m.target === t)?.id ?? '';
+  const look = property.look ?? {};
   const [sel, setSel] = useState<Record<MaterialTarget, string>>({
-    wall: defaultPreset.wall.materialId,
-    floor: defaultPreset.floor.materialId,
-    roof: defaultPreset.roof.materialId,
+    wall: look.wall ?? defaultPreset.wall.materialId,
+    facade: look.facade ?? firstOf('facade'),
+    floor: look.floor ?? defaultPreset.floor.materialId,
+    roof: look.roof ?? firstOf('roof'),
   });
-  const [wallColor, setWallColor] = useState<string | undefined>(defaultPreset.wall.color);
+  const [wallColor, setWallColor] = useState<string | undefined>(look.wallColor ?? defaultPreset.wall.color);
   const [selectedFurniture, setSelectedFurniture] = useState<string | null>(null);
   const [variants, setVariants] = useState<Record<string, string>>({});
 
   const applyPresetToUi = (p: Preset) => {
     setPresetId(p.id);
-    setSel({ wall: p.wall.materialId, floor: p.floor.materialId, roof: p.roof.materialId });
+    setSel((s) => ({ ...s, wall: p.wall.materialId, floor: p.floor.materialId }));
     setWallColor(p.wall.color);
     setPlants(p.plants);
     setVariants((v) => ({ ...v, ...p.furnitureVariants }));
@@ -57,6 +60,16 @@ export function Visit({ data, property }: Props) {
     v.load(property.model, data)
       .then(() => {
         v.applyPreset(defaultPreset);
+        // Aspect réel du bien (façade, toit, et intérieur actuel s'il est renseigné)
+        v.setMaterial('facade', look.facade ?? firstOf('facade'), look.facadeColor);
+        v.setMaterial('roof', look.roof ?? firstOf('roof'));
+        if (look.wall) v.setMaterial('wall', look.wall, look.wallColor);
+        if (look.floor) v.setMaterial('floor', look.floor);
+        // État partageable dans l'URL : #/bien/<id>?niveau=0&toit=0&meubles=0
+        const q = hashParams();
+        if (q.has('niveau')) { const n = Number(q.get('niveau')); setFocus(n); v.setFocusLevel(n); }
+        if (q.get('toit') === '0') { setRoof(false); v.setRoofVisible(false); }
+        if (q.get('meubles') === '0') { setFurnished(false); v.setFurnished(false); }
         setVariants({ ...defaultPreset.furnitureVariants });
         setPlants(defaultPreset.plants);
         setLevels(v.getLevelIndexes());
@@ -123,12 +136,39 @@ export function Visit({ data, property }: Props) {
           />
         )}
         <button
+          className={`pill${roof && focus === null ? ' on' : ''}`}
+          disabled={walking || focus !== null}
+          onClick={() => { const n = !roof; setRoof(n); v()?.setRoofVisible(n); }}
+        >
+          {roof ? 'Toit' : 'Sans toit'}
+        </button>
+        <button
           className={`pill${furnished ? ' on' : ''}`}
           onClick={() => { const n = !furnished; setFurnished(n); v()?.setFurnished(n); if (!n) setSelectedFurniture(null); }}
         >
           {furnished ? 'Meublée' : 'Vide'}
         </button>
       </div>
+
+      {!walking && levels.length > 0 && (
+        <nav className="levels-bar glass" aria-label="Niveaux">
+          <button className={focus === null ? 'on' : ''} onClick={() => { setFocus(null); v()?.setFocusLevel(null); }}>Tout</button>
+          {[...levels].reverse().map((i) => (
+            <button
+              key={i}
+              className={focus === i ? 'on' : ''}
+              onClick={() => { setFocus(i); v()?.setFocusLevel(i); }}
+              title="Affiche ce niveau et ceux du dessous, sans le toit"
+            >
+              {property.levels.find((l) => l.index === i)?.name ?? `Niveau ${i}`}
+            </button>
+          ))}
+        </nav>
+      )}
+
+      {property.modelConfidence === 'approx' && !walking && (
+        <div className="approx-note glass">Modèle approximatif, reconstitué sans plan coté.</div>
+      )}
 
       {walking && (
         <div className="walk-hint glass">
@@ -185,7 +225,12 @@ export function Visit({ data, property }: Props) {
           <Switch label="Plantes" checked={plants} onChange={(x) => { setPlants(x); v()?.setPlants(x); }} disabled={!furnished} />
         </Section>
 
-        <Section title="Murs">
+        <Section title="Façade">
+          <MaterialPicker items={materialsFor('facade')} value={sel.facade} onPick={(m) => { setSel((s) => ({ ...s, facade: m.id })); v()?.setMaterial('facade', m.id); }} />
+          <p className="muted">Les ambiances ne changent que l'intérieur : la façade et le toit restent ceux du bien.</p>
+        </Section>
+
+        <Section title="Murs intérieurs">
           {data.materials.wallPalettes.map((pal) => (
             <div key={pal.id} className="palette">
               <small>{pal.name}</small>
@@ -222,23 +267,6 @@ export function Visit({ data, property }: Props) {
           <MaterialPicker items={materialsFor('roof')} value={sel.roof} onPick={(m) => { setSel((s) => ({ ...s, roof: m.id })); v()?.setMaterial('roof', m.id); }} />
           <Switch label="Afficher le toit" checked={roof} onChange={(x) => { setRoof(x); v()?.setRoofVisible(x); }} />
         </Section>
-
-        {levels.length > 1 && (
-          <Section title="Niveaux">
-            {[...levels].reverse().map((i) => (
-              <Switch
-                key={i}
-                label={property.levels.find((l) => l.index === i)?.name ?? `Niveau ${i}`}
-                checked={!hiddenLevels.has(i)}
-                disabled={walking}
-                onChange={(on) => {
-                  setHiddenLevels((h) => { const n = new Set(h); if (on) n.delete(i); else n.add(i); return n; });
-                  v()?.setLevelVisible(i, on);
-                }}
-              />
-            ))}
-          </Section>
-        )}
 
         <Section title="Le bien">
           <dl className="facts">

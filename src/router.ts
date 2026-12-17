@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 export type Route = { name: 'home' } | { name: 'listings' } | { name: 'visit'; id: string };
 
 function parse(hash: string): Route {
-  const path = hash.replace(/^#/, '');
+  const path = hash.replace(/^#/, '').split('?')[0];
   const visit = /^\/bien\/([^/]+)/.exec(path);
   if (visit) return { name: 'visit', id: decodeURIComponent(visit[1]) };
   if (path.startsWith('/biens')) return { name: 'listings' };
@@ -25,6 +25,12 @@ export function useRoute(): Route {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   return route;
+}
+
+/** Paramètres après « ? » dans le hash (ex. #/bien/vm3562?niveau=0). */
+export function hashParams(): URLSearchParams {
+  const q = window.location.hash.split('?')[1] ?? '';
+  return new URLSearchParams(q);
 }
 
 export const href = {

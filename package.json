@@ -10,7 +10,11 @@
     "typecheck": "tsc --noEmit",
     "validate:glb": "node scripts/validate-glb.mjs",
     "house": "node scripts/make-house.mjs",
-    "optimize:glb": "node scripts/optimize-glb.mjs"
+    "optimize:glb": "node scripts/optimize-glb.mjs",
+    "plan:check": "node scripts/plan-check.mjs",
+    "assets": "node scripts/fetch-assets.mjs",
+    "listing": "node scripts/fetch-listing.mjs",
+    "houses": "node -e \"for (const f of require('fs').readdirSync('blender/plans')) if (f.endsWith('.json') && !f.includes('schema')) { const r = require('child_process').spawnSync('node', ['scripts/make-house.mjs', 'blender/plans/' + f], { stdio: 'inherit' }); if (r.status) process.exit(r.status); }\""
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -24,6 +28,9 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^7.0.2",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1"
   }
 }

@@ -88,6 +88,7 @@ export class HouseViewer {
   private bounds = new Box3();
   private mats: Record<MaterialTarget, MeshStandardMaterial> = {
     wall: new MeshStandardMaterial({ name: 'web_wall' }),
+    facade: new MeshStandardMaterial({ name: 'web_facade' }),
     floor: new MeshStandardMaterial({ name: 'web_floor' }),
     roof: new MeshStandardMaterial({ name: 'web_roof' }),
   };
@@ -100,6 +101,11 @@ export class HouseViewer {
   private furnished = true;
   private plants = true;
   private roofVisible = true;
+  /** Niveau « coupé » (maison de poupée) : on masque ce qui est au-dessus, toit compris. null = tout. */
+  private focusLevel: number | null = null;
+  private hiddenLevels = new Set<number>();
+  private terrainNodes: Object3D[] = [];
+  private levelMinY = new Map<number, number>();
   private roofLift = 0;
   private selected: FurnitureEntry | null = null;
 
@@ -220,7 +226,10 @@ export class HouseViewer {
       if (!mesh.isMesh) return;
       const kind = resolveKind(o);
       if (o.userData?.keepMaterial) return;
-      if (kind === 'wall' || kind === 'floor' || kind === 'roof') mesh.material = this.mats[kind];
+      if (kind === 'wall') {
+        const name = (mesh.material as MeshStandardMaterial).name ?? '';
+        mesh.material = /^facade/i.test(name) ? this.mats.facade : this.mats.wall;
+      } else if (kind === 'floor' || kind === 'roof') mesh.material = this.mats[kind];
     });
 
     // Toit et plafonds : on prend le nœud le plus haut portant le préfixe.
@@ -230,6 +239,15 @@ export class HouseViewer {
       if (k === 'ceiling' && kindOf(o.parent?.name ?? '') !== 'ceiling') this.ceilingNodes.push(o);
     });
     this.levels.sort((a, b) => a.index - b.index);
+    this.terrainNodes = [];
+    root.traverse((o) => { if (kindOf(o.name) === 'terrain') this.terrainNodes.push(o); });
+    root.updateMatrixWorld(true);
+    this.levelMinY.clear();
+    for (const l of this.levels) {
+      const b = new Box3();
+      l.group.traverse((o) => { if ((o as Mesh).isMesh && resolveKind(o) === 'floor') b.expandByObject(o, true); });
+      if (!b.isEmpty()) this.levelMinY.set(l.index, b.max.y);
+    }
 
     for (const node of furnitureRoots) {
       const id = furnitureIdOf(node, catalog);
@@ -292,9 +310,24 @@ export class HouseViewer {
   }
 
   setLevelVisible(index: number, visible: boolean) {
-    const l = this.levels.find((x) => x.index === index);
-    if (l) l.group.visible = visible;
-    this.rebuildColliders();
+    if (visible) this.hiddenLevels.delete(index);
+    else this.hiddenLevels.add(index);
+    this.applyVisibility();
+  }
+
+  /** Maison de poupée : affiche les niveaux jusqu'à `index` inclus, sans toit. null = toute la maison. */
+  setFocusLevel(index: number | null) {
+    this.focusLevel = index;
+    this.applyVisibility();
+  }
+
+  getFocusLevel() {
+    return this.focusLevel;
+  }
+
+  /** true si le niveau est sous le terrain (sous-sol). */
+  isBelowGround(index: number) {
+    return (this.levelMinY.get(index) ?? 0) < -0.3;
   }
 
   setRoofVisible(visible: boolean) {
@@ -316,7 +349,6 @@ export class HouseViewer {
       this.savedOrbit = { pos: this.camera.position.clone(), target: this.orbit.target.clone() };
       this.orbit.enabled = false;
       this.view = 'model';
-      for (const l of this.levels) l.group.visible = true;
       this.snapOffsets();
       this.applyVisibility();
       this.feet.copy(this.spawn);
@@ -390,9 +422,9 @@ export class HouseViewer {
   }
 
   applyPreset(preset: Preset) {
+    // Ambiance = intérieur seulement : la façade et le toit gardent l'aspect réel du bien.
     this.setMaterial('wall', preset.wall.materialId, preset.wall.color);
     this.setMaterial('floor', preset.floor.materialId);
-    this.setMaterial('roof', preset.roof.materialId);
     for (const [id, variant] of Object.entries(preset.furnitureVariants)) this.setFurnitureVariant(id, variant);
     this.setPlants(preset.plants);
     this.sun.intensity = preset.lighting.sun;
@@ -454,7 +486,15 @@ export class HouseViewer {
     for (const f of this.furniture) f.node.visible = this.furnished && (!f.isPlant || this.plants);
     // En vue extérieure les plafonds sont masqués pour voir l'intérieur d'en haut.
     for (const c of this.ceilingNodes) c.visible = walking;
-    for (const r of this.roofNodes) r.node.visible = walking || (this.roofVisible && this.view !== 'plan');
+    const focus = walking ? null : this.focusLevel;
+    for (const l of this.levels) l.group.visible = walking || ((focus === null || l.index <= focus) && !this.hiddenLevels.has(l.index));
+    const topVisible = this.levels.filter((l) => l.group.visible).map((l) => l.index);
+    const roofLevelShown = topVisible.includes(this.levels[this.levels.length - 1]?.index ?? 0);
+    for (const r of this.roofNodes)
+      r.node.visible = walking || (focus === null && roofLevelShown && this.roofVisible && this.view !== 'plan');
+    // Sous-sol : on retire le terrain pour le voir en maquette.
+    const underground = focus !== null && this.isBelowGround(focus);
+    for (const t of this.terrainNodes) t.visible = walking || !underground;
     this.rebuildColliders();
   }
 

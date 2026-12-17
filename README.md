@@ -50,6 +50,16 @@ npm run build        # -> dist/ (~2,5 Mo, base relative './')
 Copier le contenu de `dist/` dans le dossier voulu du serveur (ex. `/var/www/site/visite3d/`). Aucune réécriture d'URL nécessaire (routage par `#`).
 Les `.glb` et `public/data/*.json` peuvent être remplacés à chaud sans rebuild. Poids : viser < 5 Mo par maison.
 
+## Mettre le dépôt sur GitHub et inviter Titox
+```bash
+cd ~/Downloads/visite3d
+gh auth login                                   # une fois
+gh repo create visite3d --private --source=. --push
+gh api -X PUT repos/<ton-pseudo>/visite3d/collaborators/<pseudo-de-titox> -f permission=push
+```
+Sans `gh` : créer le dépôt vide sur github.com, puis `git remote add origin https://github.com/<ton-pseudo>/visite3d.git && git push -u origin main`,
+et inviter Titox dans Settings → Collaborators.
+
 ## Collaboration Git
 Branche `main` protégée à la main : travailler par branches (`feat/...`), pull requests, relecture par l'autre.
 Ne pas committer : `node_modules/`, `dist/`, `*.blend`, `blender/exports/`.

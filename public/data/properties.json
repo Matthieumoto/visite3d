@@ -19,6 +19,128 @@
   ],
   "properties": [
     {
+      "id": "vm3562",
+      "status": "ready",
+      "modelConfidence": "approx",
+      "title": "« Myosotis » — maison familiale 6 pièces",
+      "reference": "VM3562",
+      "city": "Romilly-sur-Seine",
+      "postalCode": "10100",
+      "sector": "Romilly-sur-Seine (10)",
+      "agentId": "claire-kremer",
+      "price": 170000,
+      "currency": "EUR",
+      "livingArea": 128,
+      "landArea": 538,
+      "rooms": 6,
+      "bedrooms": 5,
+      "bathrooms": 2,
+      "builtYear": 1985,
+      "energyClass": "D",
+      "sourceUrl": "https://c-claire.fr/biens/maison-6-pieces-romilly-sur-seine-vm3562",
+      "summary": "Maison familiale de 1985 dans un quartier calme : séjour traversant, cuisine, cinq chambres, deux salles d'eau et grand garage double intégré. Modèle 3D reconstitué depuis l'annonce, en attente du plan coté.",
+      "model": "vm3562.glb",
+      "thumbnail": "models/thumbs/vm3562.jpg",
+      "look": {
+        "facade": "facade-roughcast-beige",
+        "roof": "roof-tiles-brown",
+        "floor": "floor-tiles-beige-old",
+        "wall": "wall-plain-white",
+        "wallColor": "#f2efe9"
+      },
+      "levels": [
+        {
+          "index": 0,
+          "name": "Rez-de-chaussée",
+          "ceilingHeight": 2.5,
+          "area": 122.3,
+          "rooms": [
+            {
+              "id": "sejour",
+              "name": "Séjour",
+              "area": 30,
+              "volume": 75
+            },
+            {
+              "id": "cuisine",
+              "name": "Cuisine",
+              "area": 15,
+              "volume": 37.5
+            },
+            {
+              "id": "entree",
+              "name": "Entrée",
+              "area": 8.4,
+              "volume": 21
+            },
+            {
+              "id": "wc",
+              "name": "Salle d'eau / WC",
+              "area": 3.8,
+              "volume": 9.5
+            },
+            {
+              "id": "garage",
+              "name": "Garage double",
+              "area": 37,
+              "volume": 92.4,
+              "habitable": false
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "Étage",
+          "ceilingHeight": 2.4,
+          "area": 122.3,
+          "rooms": [
+            {
+              "id": "ch1",
+              "name": "Chambre 1",
+              "area": 11.9,
+              "volume": 28.5
+            },
+            {
+              "id": "ch2",
+              "name": "Chambre 2",
+              "area": 12.2,
+              "volume": 29.2
+            },
+            {
+              "id": "sdb",
+              "name": "Salle de bains",
+              "area": 4.5,
+              "volume": 10.9
+            },
+            {
+              "id": "palier",
+              "name": "Palier",
+              "area": 11.4,
+              "volume": 27.3
+            },
+            {
+              "id": "ch3",
+              "name": "Chambre 3",
+              "area": 10.2,
+              "volume": 24.5
+            },
+            {
+              "id": "ch4",
+              "name": "Chambre 4",
+              "area": 12.4,
+              "volume": 29.8
+            },
+            {
+              "id": "ch5",
+              "name": "Chambre 5",
+              "area": 10.4,
+              "volume": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "maison-temoin",
       "status": "demo",
       "title": "Maison témoin — 5 pièces sur 2 niveaux",
@@ -41,7 +163,7 @@
           "index": 0,
           "name": "Rez-de-chaussée",
           "ceilingHeight": 2.5,
-          "area": 80.0,
+          "area": 80,
           "rooms": [
             {
               "id": "salon",
@@ -73,7 +195,7 @@
           "index": 1,
           "name": "Étage",
           "ceilingHeight": 2.5,
-          "area": 80.0,
+          "area": 80,
           "rooms": [
             {
               "id": "chambre-1",
@@ -101,30 +223,12 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "id": "maison-6-pieces-romilly-sur-seine-vm3562",
-      "status": "soon",
-      "title": "Maison « Myosotis » — 6 pièces, 128 m²",
-      "reference": "VM3562",
-      "city": "Romilly-sur-Seine",
-      "postalCode": "10100",
-      "sector": "Romilly-sur-Seine (10)",
-      "agentId": "claire-kremer",
-      "price": 170000,
-      "currency": "EUR",
-      "livingArea": 128,
-      "landArea": 538,
-      "rooms": 6,
-      "bedrooms": 5,
-      "bathrooms": 2,
-      "builtYear": 1985,
-      "energyClass": "D",
-      "sourceUrl": "https://c-claire.fr/biens/maison-6-pieces-romilly-sur-seine-vm3562",
-      "summary": "Maison familiale sur 2 niveaux, séjour de 30 m², double garage. Visite 3D en préparation (premier bien réel à modéliser).",
-      "model": null,
-      "levels": []
+      ],
+      "look": {
+        "facade": "facade-roughcast-white",
+        "roof": "roof-tiles-terracotta"
+      },
+      "thumbnail": "models/thumbs/maison-temoin.jpg"
     },
     {
       "id": "exemple-troyes",
@@ -145,6 +249,84 @@
       "summary": "Fiche d'exemple pour tester le classement par agent et par secteur.",
       "model": null,
       "levels": []
+    },
+    {
+      "id": "demo-formes",
+      "status": "demo",
+      "title": "Démo — formes du générateur v2",
+      "reference": "DEMO-002",
+      "city": "Troyes",
+      "postalCode": "10000",
+      "sector": "Troyes (10)",
+      "agentId": "agent-demo",
+      "price": null,
+      "currency": "EUR",
+      "livingArea": 150,
+      "landArea": null,
+      "rooms": 5,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "summary": "Maison de démonstration : bow-window courbe, toit en croupe avec lucarnes, cheminée, garage à toit plat, auvent, escalier hélicoïdal, oculus et fenêtres cintrées.",
+      "model": "demo-formes.glb",
+      "thumbnail": "models/thumbs/demo-formes.jpg",
+      "look": {
+        "facade": "facade-roughcast-white",
+        "roof": "roof-tiles-slate"
+      },
+      "levels": [
+        {
+          "index": 0,
+          "name": "Rez-de-chaussée",
+          "ceilingHeight": 2.6,
+          "area": 100.6,
+          "rooms": [
+            {
+              "id": "sejour",
+              "name": "Séjour",
+              "area": 45.1,
+              "volume": 117.4
+            },
+            {
+              "id": "entree",
+              "name": "Entrée",
+              "area": 18.6,
+              "volume": 48.4
+            },
+            {
+              "id": "cuisine",
+              "name": "Cuisine",
+              "area": 18.6,
+              "volume": 48.4
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "Étage",
+          "ceilingHeight": 2.5,
+          "area": 100.6,
+          "rooms": [
+            {
+              "id": "ch1",
+              "name": "Chambre 1",
+              "area": 20.6,
+              "volume": 51.6
+            },
+            {
+              "id": "ch2",
+              "name": "Chambre 2",
+              "area": 20.6,
+              "volume": 51.6
+            },
+            {
+              "id": "palier",
+              "name": "Palier",
+              "area": 41.8,
+              "volume": 104.5
+            }
+          ]
+        }
+      ]
     }
   ]
 }

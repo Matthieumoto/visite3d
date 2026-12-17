@@ -5,43 +5,340 @@
       "id": "neutres",
       "name": "Neutres",
       "colors": [
-        { "name": "Blanc cassé", "hex": "#f2efe9" },
-        { "name": "Lin", "hex": "#e4dccd" },
-        { "name": "Gris perle", "hex": "#d5d7d9" },
-        { "name": "Greige", "hex": "#c4bcb0" },
-        { "name": "Anthracite", "hex": "#4a4d52" }
+        {
+          "name": "Blanc cassé",
+          "hex": "#f2efe9"
+        },
+        {
+          "name": "Lin",
+          "hex": "#e4dccd"
+        },
+        {
+          "name": "Gris perle",
+          "hex": "#d5d7d9"
+        },
+        {
+          "name": "Greige",
+          "hex": "#c4bcb0"
+        },
+        {
+          "name": "Anthracite",
+          "hex": "#4a4d52"
+        }
       ]
     },
     {
       "id": "tendance",
       "name": "Tendances",
       "colors": [
-        { "name": "Vert sauge", "hex": "#b7c2ad" },
-        { "name": "Terracotta", "hex": "#c98a6b" },
-        { "name": "Bleu brume", "hex": "#a9bccb" },
-        { "name": "Sable chaud", "hex": "#d9c3a0" },
-        { "name": "Bleu nuit", "hex": "#2f3e56" }
+        {
+          "name": "Vert sauge",
+          "hex": "#b7c2ad"
+        },
+        {
+          "name": "Terracotta",
+          "hex": "#c98a6b"
+        },
+        {
+          "name": "Bleu brume",
+          "hex": "#a9bccb"
+        },
+        {
+          "name": "Sable chaud",
+          "hex": "#d9c3a0"
+        },
+        {
+          "name": "Bleu nuit",
+          "hex": "#2f3e56"
+        }
       ]
     }
   ],
   "materials": [
-    { "id": "wall-plain-white", "name": "Peinture blanche", "target": "wall", "family": "Peintures", "color": "#f2efe9", "roughness": 0.9, "metalness": 0, "procedural": "plain" },
-    { "id": "wall-roughcast-white", "name": "Crépi blanc", "target": "wall", "family": "Crépis", "color": "#ece6da", "roughness": 0.95, "metalness": 0, "procedural": "roughcast", "tileSizeM": 2 },
-    { "id": "wall-roughcast-sand", "name": "Crépi sable", "target": "wall", "family": "Crépis", "color": "#d8c4a0", "roughness": 0.95, "metalness": 0, "procedural": "roughcast", "tileSizeM": 2 },
-    { "id": "wall-roughcast-grey", "name": "Crépi gris", "target": "wall", "family": "Crépis", "color": "#b3b5b6", "roughness": 0.95, "metalness": 0, "procedural": "roughcast", "tileSizeM": 2 },
-    { "id": "wall-concrete", "name": "Béton ciré", "target": "wall", "family": "Béton", "color": "#a9aaa8", "roughness": 0.6, "metalness": 0, "procedural": "concrete", "tileSizeM": 3 },
-    { "id": "wall-granite", "name": "Granit", "target": "wall", "family": "Pierre", "color": "#6d6f73", "roughness": 0.45, "metalness": 0.05, "procedural": "granite", "tileSizeM": 1.5 },
-
-    { "id": "floor-oak-light", "name": "Parquet chêne clair", "target": "floor", "family": "Parquets", "color": "#cfae82", "roughness": 0.55, "metalness": 0, "procedural": "parquet", "tileSizeM": 1.2 },
-    { "id": "floor-oak-dark", "name": "Parquet chêne fumé", "target": "floor", "family": "Parquets", "color": "#6b4a30", "roughness": 0.5, "metalness": 0, "procedural": "parquet", "tileSizeM": 1.2 },
-    { "id": "floor-tiles-grey", "name": "Carrelage gris", "target": "floor", "family": "Carrelages", "color": "#b8b9bb", "roughness": 0.35, "metalness": 0, "procedural": "tiles", "tileSizeM": 1.2 },
-    { "id": "floor-tiles-beige", "name": "Carrelage beige", "target": "floor", "family": "Carrelages", "color": "#d9ccb4", "roughness": 0.35, "metalness": 0, "procedural": "tiles", "tileSizeM": 1.2 },
-    { "id": "floor-granite", "name": "Granit poli", "target": "floor", "family": "Pierre", "color": "#585a5e", "roughness": 0.25, "metalness": 0.05, "procedural": "granite", "tileSizeM": 1.5 },
-    { "id": "floor-concrete", "name": "Béton ciré", "target": "floor", "family": "Béton", "color": "#9c9d9b", "roughness": 0.5, "metalness": 0, "procedural": "concrete", "tileSizeM": 3 },
-
-    { "id": "roof-tiles-terracotta", "name": "Tuiles terre cuite", "target": "roof", "family": "Tuiles", "color": "#b5593a", "roughness": 0.8, "metalness": 0, "procedural": "roof-tiles", "tileSizeM": 1.5 },
-    { "id": "roof-tiles-slate", "name": "Tuiles ardoise", "target": "roof", "family": "Tuiles", "color": "#3b4047", "roughness": 0.7, "metalness": 0.05, "procedural": "roof-tiles", "tileSizeM": 1.5 },
-    { "id": "roof-zinc", "name": "Zinc joint debout", "target": "roof", "family": "Métal", "color": "#8e969c", "roughness": 0.4, "metalness": 0.7, "procedural": "metal", "tileSizeM": 2 },
-    { "id": "roof-bac-anthracite", "name": "Bac acier anthracite", "target": "roof", "family": "Métal", "color": "#33363a", "roughness": 0.45, "metalness": 0.6, "procedural": "metal", "tileSizeM": 2 }
+    {
+      "id": "wall-plain-white",
+      "name": "Peinture blanche",
+      "target": "wall",
+      "family": "Peintures",
+      "color": "#f2efe9",
+      "roughness": 0.9,
+      "metalness": 0,
+      "procedural": "plain"
+    },
+    {
+      "id": "wall-roughcast-white",
+      "name": "Crépi blanc",
+      "target": "wall",
+      "family": "Crépis",
+      "color": "#ece6da",
+      "roughness": 0.95,
+      "metalness": 0,
+      "procedural": "roughcast",
+      "tileSizeM": 2
+    },
+    {
+      "id": "wall-roughcast-sand",
+      "name": "Crépi sable",
+      "target": "wall",
+      "family": "Crépis",
+      "color": "#d8c4a0",
+      "roughness": 0.95,
+      "metalness": 0,
+      "procedural": "roughcast",
+      "tileSizeM": 2
+    },
+    {
+      "id": "wall-roughcast-grey",
+      "name": "Crépi gris",
+      "target": "wall",
+      "family": "Crépis",
+      "color": "#b3b5b6",
+      "roughness": 0.95,
+      "metalness": 0,
+      "procedural": "roughcast",
+      "tileSizeM": 2
+    },
+    {
+      "id": "wall-concrete",
+      "name": "Béton ciré",
+      "target": "wall",
+      "family": "Béton",
+      "color": "#a9aaa8",
+      "roughness": 0.6,
+      "metalness": 0,
+      "procedural": "concrete",
+      "tileSizeM": 3
+    },
+    {
+      "id": "wall-granite",
+      "name": "Granit",
+      "target": "wall",
+      "family": "Pierre",
+      "color": "#6d6f73",
+      "roughness": 0.45,
+      "metalness": 0.05,
+      "procedural": "granite",
+      "tileSizeM": 1.5
+    },
+    {
+      "id": "facade-roughcast-beige",
+      "name": "Crépi beige",
+      "target": "facade",
+      "family": "Crépis",
+      "color": "#dccbb0",
+      "roughness": 0.95,
+      "metalness": 0,
+      "procedural": "roughcast",
+      "tileSizeM": 2
+    },
+    {
+      "id": "facade-roughcast-white",
+      "name": "Crépi blanc cassé",
+      "target": "facade",
+      "family": "Crépis",
+      "color": "#ece6da",
+      "roughness": 0.95,
+      "metalness": 0,
+      "procedural": "roughcast",
+      "tileSizeM": 2
+    },
+    {
+      "id": "facade-roughcast-sand",
+      "name": "Crépi sable",
+      "target": "facade",
+      "family": "Crépis",
+      "color": "#d8c4a0",
+      "roughness": 0.95,
+      "metalness": 0,
+      "procedural": "roughcast",
+      "tileSizeM": 2
+    },
+    {
+      "id": "facade-roughcast-grey",
+      "name": "Crépi gris",
+      "target": "facade",
+      "family": "Crépis",
+      "color": "#b9babb",
+      "roughness": 0.95,
+      "metalness": 0,
+      "procedural": "roughcast",
+      "tileSizeM": 2
+    },
+    {
+      "id": "facade-stone",
+      "name": "Pierre de taille",
+      "target": "facade",
+      "family": "Pierre",
+      "color": "#cdbf9f",
+      "roughness": 0.9,
+      "metalness": 0,
+      "procedural": "stone",
+      "tileSizeM": 2.4
+    },
+    {
+      "id": "facade-brick",
+      "name": "Brique rouge",
+      "target": "facade",
+      "family": "Brique",
+      "color": "#a5553a",
+      "roughness": 0.85,
+      "metalness": 0,
+      "procedural": "brick",
+      "tileSizeM": 1.0
+    },
+    {
+      "id": "facade-cladding-wood",
+      "name": "Bardage bois",
+      "target": "facade",
+      "family": "Bardage",
+      "color": "#a37b55",
+      "roughness": 0.7,
+      "metalness": 0,
+      "procedural": "cladding",
+      "tileSizeM": 1.6
+    },
+    {
+      "id": "facade-cladding-grey",
+      "name": "Bardage gris anthracite",
+      "target": "facade",
+      "family": "Bardage",
+      "color": "#4c5056",
+      "roughness": 0.6,
+      "metalness": 0,
+      "procedural": "cladding",
+      "tileSizeM": 1.6
+    },
+    {
+      "id": "floor-oak-light",
+      "name": "Parquet chêne clair",
+      "target": "floor",
+      "family": "Parquets",
+      "color": "#cfae82",
+      "roughness": 0.55,
+      "metalness": 0,
+      "procedural": "parquet",
+      "tileSizeM": 1.2
+    },
+    {
+      "id": "floor-oak-dark",
+      "name": "Parquet chêne fumé",
+      "target": "floor",
+      "family": "Parquets",
+      "color": "#6b4a30",
+      "roughness": 0.5,
+      "metalness": 0,
+      "procedural": "parquet",
+      "tileSizeM": 1.2
+    },
+    {
+      "id": "floor-tiles-grey",
+      "name": "Carrelage gris",
+      "target": "floor",
+      "family": "Carrelages",
+      "color": "#b8b9bb",
+      "roughness": 0.35,
+      "metalness": 0,
+      "procedural": "tiles",
+      "tileSizeM": 1.2
+    },
+    {
+      "id": "floor-tiles-beige",
+      "name": "Carrelage beige",
+      "target": "floor",
+      "family": "Carrelages",
+      "color": "#d9ccb4",
+      "roughness": 0.35,
+      "metalness": 0,
+      "procedural": "tiles",
+      "tileSizeM": 1.2
+    },
+    {
+      "id": "floor-tiles-beige-old",
+      "name": "Carrelage beige 30×30 (années 80)",
+      "target": "floor",
+      "family": "Carrelages",
+      "color": "#cdb38d",
+      "roughness": 0.4,
+      "metalness": 0,
+      "procedural": "tiles",
+      "tileSizeM": 0.6
+    },
+    {
+      "id": "floor-granite",
+      "name": "Granit poli",
+      "target": "floor",
+      "family": "Pierre",
+      "color": "#585a5e",
+      "roughness": 0.25,
+      "metalness": 0.05,
+      "procedural": "granite",
+      "tileSizeM": 1.5
+    },
+    {
+      "id": "floor-concrete",
+      "name": "Béton ciré",
+      "target": "floor",
+      "family": "Béton",
+      "color": "#9c9d9b",
+      "roughness": 0.5,
+      "metalness": 0,
+      "procedural": "concrete",
+      "tileSizeM": 3
+    },
+    {
+      "id": "roof-tiles-terracotta",
+      "name": "Tuiles terre cuite",
+      "target": "roof",
+      "family": "Tuiles",
+      "color": "#b5593a",
+      "roughness": 0.8,
+      "metalness": 0,
+      "procedural": "roof-tiles",
+      "tileSizeM": 1.5
+    },
+    {
+      "id": "roof-tiles-brown",
+      "name": "Tuiles brun vieilli",
+      "target": "roof",
+      "family": "Tuiles",
+      "color": "#5c4134",
+      "roughness": 0.8,
+      "metalness": 0,
+      "procedural": "roof-tiles",
+      "tileSizeM": 1.5
+    },
+    {
+      "id": "roof-tiles-slate",
+      "name": "Tuiles ardoise",
+      "target": "roof",
+      "family": "Tuiles",
+      "color": "#3b4047",
+      "roughness": 0.7,
+      "metalness": 0.05,
+      "procedural": "roof-tiles",
+      "tileSizeM": 1.5
+    },
+    {
+      "id": "roof-zinc",
+      "name": "Zinc joint debout",
+      "target": "roof",
+      "family": "Métal",
+      "color": "#8e969c",
+      "roughness": 0.4,
+      "metalness": 0.7,
+      "procedural": "metal",
+      "tileSizeM": 2
+    },
+    {
+      "id": "roof-bac-anthracite",
+      "name": "Bac acier anthracite",
+      "target": "roof",
+      "family": "Métal",
+      "color": "#33363a",
+      "roughness": 0.45,
+      "metalness": 0.6,
+      "procedural": "metal",
+      "tileSizeM": 2
+    }
   ]
 }

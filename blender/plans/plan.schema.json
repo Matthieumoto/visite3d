@@ -1,0 +1,1190 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Fiche plan visite3d (plan_to_house.py v2)",
+ "description": "Repère : X droite, Y vers le fond, Z haut ; façade côté -Y ; mètres ; contours anti-horaires.",
+ "type": "object",
+ "required": [
+  "id",
+  "levels"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "_comment": {
+   "type": "string"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+$"
+  },
+  "source": {
+   "type": "object",
+   "description": "Provenance (annonce, plan, niveau de confiance approx|plan)"
+  },
+  "wallHeight": {
+   "type": "number"
+  },
+  "slab": {
+   "type": "number"
+  },
+  "outerWall": {
+   "type": "number"
+  },
+  "innerWall": {
+   "type": "number"
+  },
+  "bevel": {
+   "type": "number"
+  },
+  "footprint": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "number"
+    },
+    "minItems": 2,
+    "maxItems": 2
+   },
+   "minItems": 3
+  },
+  "edgeArcs": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number"
+   },
+   "description": "Arêtes courbes : { \"index\": flèche vers l'extérieur (m) }"
+  },
+  "groundLevel": {
+   "type": "integer",
+   "description": "Index du niveau au ras du terrain (1 s'il y a un sous-sol en levels[0])"
+  },
+  "roof": {
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "enum": [
+        "gable",
+        "hip",
+        "shed",
+        "flat",
+        "none"
+       ],
+       "description": "gable = 2 pans + pignons, hip = croupe (4 pans), shed = appentis, flat = toit-terrasse"
+      },
+      "name": {
+       "type": "string"
+      },
+      "rect": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 4,
+       "maxItems": 4,
+       "description": "[x0,y0,x1,y1] nu extérieur des murs couverts (défaut : emprise du contour). Plusieurs toits = liste."
+      },
+      "ridgeAxis": {
+       "enum": [
+        "x",
+        "y"
+       ]
+      },
+      "rise": {
+       "type": "number",
+       "description": "Hauteur du faîtage au-dessus du haut des murs (m)"
+      },
+      "overhang": {
+       "type": "number"
+      },
+      "thickness": {
+       "type": "number"
+      },
+      "low": {
+       "enum": [
+        "front",
+        "back"
+       ],
+       "description": "Appentis : côté bas"
+      },
+      "parapet": {
+       "type": "number",
+       "description": "Toit plat : hauteur d'acrotère"
+      },
+      "hipInset": {
+       "type": "number"
+      },
+      "zOffset": {
+       "type": "number"
+      },
+      "z": {
+       "type": "number",
+       "description": "Hauteur absolue de la base (relative au niveau) : auvents"
+      },
+      "dormers": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "at"
+        ],
+        "properties": {
+         "side": {
+          "enum": [
+           "front",
+           "back"
+          ]
+         },
+         "at": {
+          "type": "number",
+          "description": "Position le long du faîtage"
+         },
+         "width": {
+          "type": "number"
+         },
+         "height": {
+          "type": "number"
+         },
+         "setback": {
+          "type": "number"
+         },
+         "pitch": {
+          "type": "number"
+         },
+         "windowWidth": {
+          "type": "number"
+         },
+         "windowHeight": {
+          "type": "number"
+         },
+         "name": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "type": {
+        "enum": [
+         "gable",
+         "hip",
+         "shed",
+         "flat",
+         "none"
+        ],
+        "description": "gable = 2 pans + pignons, hip = croupe (4 pans), shed = appentis, flat = toit-terrasse"
+       },
+       "name": {
+        "type": "string"
+       },
+       "rect": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 4,
+        "maxItems": 4,
+        "description": "[x0,y0,x1,y1] nu extérieur des murs couverts (défaut : emprise du contour). Plusieurs toits = liste."
+       },
+       "ridgeAxis": {
+        "enum": [
+         "x",
+         "y"
+        ]
+       },
+       "rise": {
+        "type": "number",
+        "description": "Hauteur du faîtage au-dessus du haut des murs (m)"
+       },
+       "overhang": {
+        "type": "number"
+       },
+       "thickness": {
+        "type": "number"
+       },
+       "low": {
+        "enum": [
+         "front",
+         "back"
+        ],
+        "description": "Appentis : côté bas"
+       },
+       "parapet": {
+        "type": "number",
+        "description": "Toit plat : hauteur d'acrotère"
+       },
+       "hipInset": {
+        "type": "number"
+       },
+       "zOffset": {
+        "type": "number"
+       },
+       "z": {
+        "type": "number",
+        "description": "Hauteur absolue de la base (relative au niveau) : auvents"
+       },
+       "dormers": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "at"
+         ],
+         "properties": {
+          "side": {
+           "enum": [
+            "front",
+            "back"
+           ]
+          },
+          "at": {
+           "type": "number",
+           "description": "Position le long du faîtage"
+          },
+          "width": {
+           "type": "number"
+          },
+          "height": {
+           "type": "number"
+          },
+          "setback": {
+           "type": "number"
+          },
+          "pitch": {
+           "type": "number"
+          },
+          "windowWidth": {
+           "type": "number"
+          },
+          "windowHeight": {
+           "type": "number"
+          },
+          "name": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "chimneys": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "at"
+    ],
+    "properties": {
+     "at": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "size": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "aboveRidge": {
+      "type": "number"
+     },
+     "name": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "annexes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "name",
+     "rect"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "rect": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+     },
+     "height": {
+      "type": "number"
+     },
+     "wallThickness": {
+      "type": "number"
+     },
+     "skipEdges": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "edges": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "type",
+         "at",
+         "width"
+        ],
+        "properties": {
+         "type": {
+          "enum": [
+           "window",
+           "door",
+           "garage"
+          ],
+          "description": "window = fenêtre, door = porte (vantail ouvert) ou passage, garage = porte de garage sectionnelle"
+         },
+         "at": {
+          "type": "number",
+          "description": "Distance (m) du DÉBUT du mur au CENTRE de l'ouverture, en suivant le mur (arêtes : de footprint[i] vers footprint[i+1])"
+         },
+         "width": {
+          "type": "number"
+         },
+         "height": {
+          "type": "number"
+         },
+         "sill": {
+          "type": "number",
+          "description": "Hauteur d'allège (fenêtres, défaut 0,9 m ; 1,2 m pour un oculus)"
+         },
+         "shape": {
+          "enum": [
+           "rect",
+           "arch",
+           "round"
+          ],
+          "description": "arch = cintrée (haut en demi-cercle), round = oculus (diamètre = width)"
+         },
+         "name": {
+          "type": "string"
+         },
+         "leaf": {
+          "type": "boolean",
+          "description": "Porte : vantail (défaut true sauf arche)"
+         },
+         "open": {
+          "type": "number",
+          "description": "Angle d'ouverture du vantail (°)"
+         },
+         "mullion": {
+          "type": "boolean",
+          "description": "Meneau central (défaut si largeur ≥ 1,3 m)"
+         }
+        }
+       }
+      },
+      "description": "Ouvertures des murs extérieurs, par index d'arête du contour"
+     },
+     "roof": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "enum": [
+           "gable",
+           "hip",
+           "shed",
+           "flat",
+           "none"
+          ],
+          "description": "gable = 2 pans + pignons, hip = croupe (4 pans), shed = appentis, flat = toit-terrasse"
+         },
+         "name": {
+          "type": "string"
+         },
+         "rect": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[x0,y0,x1,y1] nu extérieur des murs couverts (défaut : emprise du contour). Plusieurs toits = liste."
+         },
+         "ridgeAxis": {
+          "enum": [
+           "x",
+           "y"
+          ]
+         },
+         "rise": {
+          "type": "number",
+          "description": "Hauteur du faîtage au-dessus du haut des murs (m)"
+         },
+         "overhang": {
+          "type": "number"
+         },
+         "thickness": {
+          "type": "number"
+         },
+         "low": {
+          "enum": [
+           "front",
+           "back"
+          ],
+          "description": "Appentis : côté bas"
+         },
+         "parapet": {
+          "type": "number",
+          "description": "Toit plat : hauteur d'acrotère"
+         },
+         "hipInset": {
+          "type": "number"
+         },
+         "zOffset": {
+          "type": "number"
+         },
+         "z": {
+          "type": "number",
+          "description": "Hauteur absolue de la base (relative au niveau) : auvents"
+         },
+         "dormers": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "at"
+           ],
+           "properties": {
+            "side": {
+             "enum": [
+              "front",
+              "back"
+             ]
+            },
+            "at": {
+             "type": "number",
+             "description": "Position le long du faîtage"
+            },
+            "width": {
+             "type": "number"
+            },
+            "height": {
+             "type": "number"
+            },
+            "setback": {
+             "type": "number"
+            },
+            "pitch": {
+             "type": "number"
+            },
+            "windowWidth": {
+             "type": "number"
+            },
+            "windowHeight": {
+             "type": "number"
+            },
+            "name": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "type": {
+           "enum": [
+            "gable",
+            "hip",
+            "shed",
+            "flat",
+            "none"
+           ],
+           "description": "gable = 2 pans + pignons, hip = croupe (4 pans), shed = appentis, flat = toit-terrasse"
+          },
+          "name": {
+           "type": "string"
+          },
+          "rect": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           },
+           "minItems": 4,
+           "maxItems": 4,
+           "description": "[x0,y0,x1,y1] nu extérieur des murs couverts (défaut : emprise du contour). Plusieurs toits = liste."
+          },
+          "ridgeAxis": {
+           "enum": [
+            "x",
+            "y"
+           ]
+          },
+          "rise": {
+           "type": "number",
+           "description": "Hauteur du faîtage au-dessus du haut des murs (m)"
+          },
+          "overhang": {
+           "type": "number"
+          },
+          "thickness": {
+           "type": "number"
+          },
+          "low": {
+           "enum": [
+            "front",
+            "back"
+           ],
+           "description": "Appentis : côté bas"
+          },
+          "parapet": {
+           "type": "number",
+           "description": "Toit plat : hauteur d'acrotère"
+          },
+          "hipInset": {
+           "type": "number"
+          },
+          "zOffset": {
+           "type": "number"
+          },
+          "z": {
+           "type": "number",
+           "description": "Hauteur absolue de la base (relative au niveau) : auvents"
+          },
+          "dormers": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "at"
+            ],
+            "properties": {
+             "side": {
+              "enum": [
+               "front",
+               "back"
+              ]
+             },
+             "at": {
+              "type": "number",
+              "description": "Position le long du faîtage"
+             },
+             "width": {
+              "type": "number"
+             },
+             "height": {
+              "type": "number"
+             },
+             "setback": {
+              "type": "number"
+             },
+             "pitch": {
+              "type": "number"
+             },
+             "windowWidth": {
+              "type": "number"
+             },
+             "windowHeight": {
+              "type": "number"
+             },
+             "name": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     "furniture": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "at"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "description": "id de public/data/furniture.json"
+        },
+        "at": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "rot": {
+         "type": "number"
+        },
+        "z": {
+         "type": "number"
+        },
+        "name": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "spawn": {
+   "type": "object",
+   "properties": {
+    "at": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "yaw": {
+     "type": "number"
+    }
+   }
+  },
+  "padRadius": {
+   "type": "number"
+  },
+  "look": {
+   "type": "object",
+   "description": "Couleurs pour la vignette Blender : { colors: { facade, roof, floor, wall: \"#hex\" } }"
+  },
+  "underlay": {
+   "description": "Image du plan pour plan:check",
+   "oneOf": [
+    {
+     "type": "object"
+    },
+    {
+     "type": "array"
+    }
+   ]
+  },
+  "levels": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "height": {
+      "type": "number"
+     },
+     "footprint": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "minItems": 3
+     },
+     "outerWall": {
+      "type": "number"
+     },
+     "edgeArcs": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "number"
+      },
+      "description": "Arêtes courbes : { \"index\": flèche vers l'extérieur (m) }"
+     },
+     "edges": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "type",
+         "at",
+         "width"
+        ],
+        "properties": {
+         "type": {
+          "enum": [
+           "window",
+           "door",
+           "garage"
+          ],
+          "description": "window = fenêtre, door = porte (vantail ouvert) ou passage, garage = porte de garage sectionnelle"
+         },
+         "at": {
+          "type": "number",
+          "description": "Distance (m) du DÉBUT du mur au CENTRE de l'ouverture, en suivant le mur (arêtes : de footprint[i] vers footprint[i+1])"
+         },
+         "width": {
+          "type": "number"
+         },
+         "height": {
+          "type": "number"
+         },
+         "sill": {
+          "type": "number",
+          "description": "Hauteur d'allège (fenêtres, défaut 0,9 m ; 1,2 m pour un oculus)"
+         },
+         "shape": {
+          "enum": [
+           "rect",
+           "arch",
+           "round"
+          ],
+          "description": "arch = cintrée (haut en demi-cercle), round = oculus (diamètre = width)"
+         },
+         "name": {
+          "type": "string"
+         },
+         "leaf": {
+          "type": "boolean",
+          "description": "Porte : vantail (défaut true sauf arche)"
+         },
+         "open": {
+          "type": "number",
+          "description": "Angle d'ouverture du vantail (°)"
+         },
+         "mullion": {
+          "type": "boolean",
+          "description": "Meneau central (défaut si largeur ≥ 1,3 m)"
+         }
+        }
+       }
+      },
+      "description": "Ouvertures des murs extérieurs, par index d'arête du contour"
+     },
+     "walls": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "name",
+        "from",
+        "to"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "from": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "to": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "thickness": {
+         "type": "number"
+        },
+        "arc": {
+         "type": "number",
+         "description": "Mur courbe : flèche (m), positive = l'arc passe à gauche du sens from→to"
+        },
+        "height": {
+         "type": "number"
+        },
+        "openings": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "type",
+           "at",
+           "width"
+          ],
+          "properties": {
+           "type": {
+            "enum": [
+             "window",
+             "door",
+             "garage"
+            ],
+            "description": "window = fenêtre, door = porte (vantail ouvert) ou passage, garage = porte de garage sectionnelle"
+           },
+           "at": {
+            "type": "number",
+            "description": "Distance (m) du DÉBUT du mur au CENTRE de l'ouverture, en suivant le mur (arêtes : de footprint[i] vers footprint[i+1])"
+           },
+           "width": {
+            "type": "number"
+           },
+           "height": {
+            "type": "number"
+           },
+           "sill": {
+            "type": "number",
+            "description": "Hauteur d'allège (fenêtres, défaut 0,9 m ; 1,2 m pour un oculus)"
+           },
+           "shape": {
+            "enum": [
+             "rect",
+             "arch",
+             "round"
+            ],
+            "description": "arch = cintrée (haut en demi-cercle), round = oculus (diamètre = width)"
+           },
+           "name": {
+            "type": "string"
+           },
+           "leaf": {
+            "type": "boolean",
+            "description": "Porte : vantail (défaut true sauf arche)"
+           },
+           "open": {
+            "type": "number",
+            "description": "Angle d'ouverture du vantail (°)"
+           },
+           "mullion": {
+            "type": "boolean",
+            "description": "Meneau central (défaut si largeur ≥ 1,3 m)"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "stairs": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "name"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "type": {
+         "enum": [
+          "straight",
+          "spiral"
+         ]
+        },
+        "from": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "to": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "width": {
+         "type": "number"
+        },
+        "steps": {
+         "type": "integer"
+        },
+        "rise": {
+         "type": "number"
+        },
+        "center": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "radius": {
+         "type": "number"
+        },
+        "turn": {
+         "type": "number",
+         "description": "Hélicoïdal : angle total (°)"
+        },
+        "startAngle": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "stairwell": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "minItems": 3
+      }
+     },
+     "railings": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "name",
+        "at",
+        "length"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "at": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "rot": {
+         "type": "number"
+        },
+        "length": {
+         "type": "number"
+        },
+        "height": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "canopies": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "type": {
+         "enum": [
+          "gable",
+          "hip",
+          "shed",
+          "flat",
+          "none"
+         ],
+         "description": "gable = 2 pans + pignons, hip = croupe (4 pans), shed = appentis, flat = toit-terrasse"
+        },
+        "name": {
+         "type": "string"
+        },
+        "rect": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 4,
+         "maxItems": 4,
+         "description": "[x0,y0,x1,y1] nu extérieur des murs couverts (défaut : emprise du contour). Plusieurs toits = liste."
+        },
+        "ridgeAxis": {
+         "enum": [
+          "x",
+          "y"
+         ]
+        },
+        "rise": {
+         "type": "number",
+         "description": "Hauteur du faîtage au-dessus du haut des murs (m)"
+        },
+        "overhang": {
+         "type": "number"
+        },
+        "thickness": {
+         "type": "number"
+        },
+        "low": {
+         "enum": [
+          "front",
+          "back"
+         ],
+         "description": "Appentis : côté bas"
+        },
+        "parapet": {
+         "type": "number",
+         "description": "Toit plat : hauteur d'acrotère"
+        },
+        "hipInset": {
+         "type": "number"
+        },
+        "zOffset": {
+         "type": "number"
+        },
+        "z": {
+         "type": "number",
+         "description": "Hauteur absolue de la base (relative au niveau) : auvents"
+        },
+        "dormers": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "at"
+          ],
+          "properties": {
+           "side": {
+            "enum": [
+             "front",
+             "back"
+            ]
+           },
+           "at": {
+            "type": "number",
+            "description": "Position le long du faîtage"
+           },
+           "width": {
+            "type": "number"
+           },
+           "height": {
+            "type": "number"
+           },
+           "setback": {
+            "type": "number"
+           },
+           "pitch": {
+            "type": "number"
+           },
+           "windowWidth": {
+            "type": "number"
+           },
+           "windowHeight": {
+            "type": "number"
+           },
+           "name": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      },
+      "description": "Auvents / marquises : toit seul (rect + z obligatoires)"
+     },
+     "furniture": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "at"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "description": "id de public/data/furniture.json"
+        },
+        "at": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "rot": {
+         "type": "number"
+        },
+        "z": {
+         "type": "number"
+        },
+        "name": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "rooms": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "name",
+        "polygon"
+       ],
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "polygon": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+         },
+         "minItems": 3
+        },
+        "expectedArea": {
+         "type": "number",
+         "description": "Surface annoncée (m²) : plan:check compare et signale les écarts > 15 %"
+        },
+        "habitable": {
+         "type": "boolean"
+        }
+       }
+      }
+     }
+    }
+   },
+   "minItems": 1
+  }
+ }
+}

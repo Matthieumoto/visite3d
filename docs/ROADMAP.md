@@ -1,19 +1,19 @@
 # Reste à faire (priorisé)
 
 État : MVP fonctionnel (viewer, UI, données, pipeline plan→GLB testé avec Blender 5.3 via `bpy`).
-Tout ce qui suit n'est **pas fait**.
+Pipeline v2 (déc. 2026) : formes courb## Fait (v2)
+- Murs courbes, fenêtres cintrées/rondes, toits croupe/pignon/appentis/plat multi-parties, lucarnes, cheminées, auvents, garage annexe, escalier hélicoïdal, sous-sol.
+- `plan:check` (validation + aperçu du plan, superposition d'image), `listing` (annonce → fiche), `assets` (Poly Haven CC0), skill « nouvelle maison ».
+- Viewer : façade séparée des murs intérieurs, barre des niveaux (masque toit et étages), paramètres d'URL.
 
-## P0 — Pour produire vite chaque maison
-1. **Plan image → fiche JSON** : script/skill qui prend l'image du plan d'une annonce et produit `blender/plans/<id>.json`
-   (détection murs/ouvertures, calage d'échelle sur une cote). Aujourd'hui : écriture manuelle ou assistée par Claude.
-2. **Vrai premier bien** : modéliser « Myosotis » (VM3562, Romilly-sur-Seine) — pas de plan image sur la page c-claire.fr, mais un
-   tableau pièce par pièce + visite Giraffe360 : demander le plan à l'agent (la mère de Matt), puis `npm run house`.
-3. **Formes moins cubiques** : le script utilise Boolean/Bevel/Solidify. À ajouter : murs courbes (`arc`), toits en croupe
-   (`"type":"hip"`), lucarnes, garage/annexes à toit plat, balcons, cheminée, escalier tournant (courbe), portes/fenêtres arrondies.
-4. **Bibliothèque de meubles réels** : importer des modèles CC0 (Kenney Furniture Kit, Quaternius, Poly Haven models) → `public/models/furniture/*.glb`,
-   renseigner `file` dans `furniture.json`, et faire charger/instancier ces .glb par le viewer et par `plan_to_house.py` (aujourd'hui : placeholders arrondis).
-   Les hôtes polyhaven.com / ambientcg.com / kenney.nl **n'étaient pas autorisés** dans la sandbox de dev : à télécharger depuis un poste normal.
-5. **Textures PBR réelles** (voir `public/textures/README.md`) : parquets, carrelages, crépis, tuiles, granit, métal.
+## P0 — Prochaines étapes
+1. **Vrai plan de VM3562** : le modèle actuel est approximatif (photos + surfaces). Avec le plan : corriger `blender/plans/vm3562.json`, `npm run house`.
+2. **Lancer `npm run assets` sur un poste normal** (hôtes bloqués en sandbox) puis régénérer les maisons : meubles et textures réels.
+3. **Escalier quart tournant** (celui de VM3562), balcons, garde-corps de terrasse.
+4. **Plan image → JSON semi-automatique** : aujourd'hui Claude lit l'image et écrit la fiche, `plan:check` superpose pour vérifier. Étape suivante : détection des murs (OpenCV).
+5. Viewer : charger les meubles .glb à la volée (catalogue) pour changer un meuble sans régénérer la maison.
+
+r `public/textures/README.md`) : parquets, carrelages, crépis, tuiles, granit, métal.
 
 ## P1 — Qualité de rendu
 - Ombres douces / AO baked ; éclairage jour/soir ; fenêtres avec lumière entrante ; skybox légère.

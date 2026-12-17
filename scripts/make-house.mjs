@@ -1,44 +1,85 @@
 #!/usr/bin/env node
 /**
- * Fiche plan (JSON) -> public/models/<id>.glb optimisé et validé, en une commande :
- *   npm run house -- blender/plans/ma-maison.json
+ * Fiche plan (JSON) -> maison prête à publier, en UNE commande :
+ *   npm run house -- blender/plans/ma-maison.json [--no-preview] [--blend]
+ *
+ * Étapes : vérification de la fiche (plan-check) -> Blender (plan_to_house.py) -> Draco/WebP (gltf-transform)
+ *          -> validation des noms -> vignette JPEG (public/models/thumbs/<id>.jpg)
+ *          -> surfaces/volumes recopiés dans public/data/properties.json (bien dont model = "<id>.glb").
  *
  * Blender : variable BLENDER (chemin de l'exécutable), sinon `blender` dans le PATH,
  * sinon le module Python `bpy` (pip install bpy, Python 3.13).
  */
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const planPath = process.argv[2];
+const args = process.argv.slice(2);
+const planPath = args.find((a) => !a.startsWith('--'));
 if (!planPath) {
-  console.error('Usage : npm run house -- blender/plans/<maison>.json');
+  console.error('Usage : npm run house -- blender/plans/<maison>.json [--no-preview] [--blend]');
   process.exit(2);
 }
+const preview = !args.includes('--no-preview');
 const root = resolve(import.meta.dirname, '..');
-const id = JSON.parse(readFileSync(planPath, 'utf8')).id;
+const plan = JSON.parse(readFileSync(planPath, 'utf8'));
+const id = plan.id;
 if (!id) throw new Error('Le plan doit avoir un champ "id".');
 mkdirSync(resolve(root, 'blender/exports'), { recursive: true });
 const raw = resolve(root, `blender/exports/${id}.raw.glb`);
 const out = resolve(root, `public/models/${id}.glb`);
 const script = resolve(root, 'blender/plan_to_house.py');
 
-const run = (cmd, args) => spawnSync(cmd, args, { stdio: 'inherit' });
-const has = (cmd, args = ['--version']) => spawnSync(cmd, args, { stdio: 'ignore' }).status === 0;
+const run = (cmd, a) => spawnSync(cmd, a, { stdio: 'inherit' });
+const has = (cmd, a = ['--version']) => spawnSync(cmd, a, { stdio: 'ignore' }).status === 0;
 
+// 0. Vérification rapide de la fiche (erreurs bloquantes uniquement)
+if (run('node', [resolve(root, 'scripts/plan-check.mjs'), planPath, '--quiet']).status !== 0) {
+  console.error(`\nFiche plan invalide : corrigez les erreurs ci-dessus (aperçu : npm run plan:check -- ${planPath}).`);
+  process.exit(1);
+}
+
+// 1. Blender
+const flags = ['--no-draco', ...(preview ? ['--preview'] : []), ...(args.includes('--blend') ? ['--blend'] : [])];
 let status;
 const blender = process.env.BLENDER || 'blender';
 if (has(blender)) {
   console.log(`> Blender : ${blender}`);
-  status = run(blender, ['-b', '-P', script, '--', planPath, raw, '--no-draco']).status;
+  status = run(blender, ['-b', '-P', script, '--', planPath, raw, ...flags]).status;
 } else if (spawnSync('python3', ['-c', 'import bpy'], { stdio: 'ignore' }).status === 0) {
   console.log('> Module Python bpy');
-  status = run('python3', ['-W', 'ignore', script, planPath, raw, '--no-draco']).status;
+  status = run('python3', ['-W', 'ignore', script, planPath, raw, ...flags]).status;
 } else {
   console.error('Blender introuvable : installez Blender (https://www.blender.org), définissez BLENDER=/chemin/vers/blender ou `pip install bpy`.');
   process.exit(1);
 }
 if (status !== 0) process.exit(status ?? 1);
 
+// 2. Compression + 3. validation
 if (run('node', [resolve(root, 'scripts/optimize-glb.mjs'), raw, out]).status !== 0) process.exit(1);
-process.exit(run('node', [resolve(root, 'scripts/validate-glb.mjs'), out]).status ?? 1);
+if (run('node', [resolve(root, 'scripts/validate-glb.mjs'), out]).status !== 0) process.exit(1);
+
+// 4. Vignette
+const png = resolve(root, `blender/exports/${id}.png`);
+if (preview && existsSync(png)) {
+  const { default: sharp } = await import('sharp');
+  mkdirSync(resolve(root, 'public/models/thumbs'), { recursive: true });
+  await sharp(png).resize(800).jpeg({ quality: 78, mozjpeg: true }).toFile(resolve(root, `public/models/thumbs/${id}.jpg`));
+  console.log(`Vignette : public/models/thumbs/${id}.jpg`);
+}
+
+// 5. Surfaces / volumes -> properties.json
+const levelsFile = resolve(root, `blender/exports/${id}.levels.json`);
+const propsFile = resolve(root, 'public/data/properties.json');
+if (existsSync(levelsFile)) {
+  const props = JSON.parse(readFileSync(propsFile, 'utf8'));
+  const p = props.properties.find((x) => x.model === `${id}.glb`);
+  if (p) {
+    p.levels = JSON.parse(readFileSync(levelsFile, 'utf8'));
+    if (preview) p.thumbnail = `models/thumbs/${id}.jpg`;
+    writeFileSync(propsFile, JSON.stringify(props, null, 2) + '\n');
+    console.log(`properties.json : niveaux et pièces de « ${p.title} » mis à jour.`);
+  } else {
+    console.log(`(Aucun bien avec model = "${id}.glb" dans properties.json : ajoutez-le pour le publier.)`);
+  }
+}

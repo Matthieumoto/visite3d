@@ -6,6 +6,11 @@ Lire d'abord : `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/NOUVELLE_MAI
 - `npm run dev` / `npm run build` (tsc + vite) / `npm run typecheck`
 - `npm run house -- blender/plans/<id>.json` : plan JSON → Blender → GLB Draco → validation (`public/models/<id>.glb`)
 - `npm run optimize:glb -- f.glb` · `npm run validate:glb -- f.glb`
+- `npm run plan:check -- blender/plans/<id>.json` : vérifie la fiche + aperçu PNG/SVG du plan (`blender/exports/<id>.plan.png`)
+- `npm run listing -- <url annonce> [--add]` : récupère annonce, pièces, photos HD → `blender/listings/<ref>/`
+- `npm run assets` : télécharge meubles + textures CC0 Poly Haven (`assets/sources.json`), à lancer sur un poste avec Internet
+- `npm run houses` : régénère toutes les maisons de `blender/plans/`
+- Procédure complète « nouvelle maison » : skill `.claude/skills/nouvelle-maison/SKILL.md`
 
 ## Règles
 - Les **noms d'objets** du .glb sont un contrat (`src/three/conventions.ts` ⇄ `docs/CONVENTIONS.md` ⇄ `scripts/validate-glb.mjs` ⇄ `blender/plan_to_house.py`).
@@ -15,4 +20,6 @@ Lire d'abord : `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/NOUVELLE_MAI
 - Test visuel sans GPU : Chrome headless `--use-angle=swiftshader` + puppeteer-core, `window.__viewer` pour piloter le viewer.
   Penser à `npm run build` avant (le preview sert `dist/`).
 - Module pip `bpy` (Python 3.13) : `import bpy` AVANT `bmesh`/`mathutils`. Pas de Draco dedans.
-- Ne pas versionner `.blend`, `node_modules`, `dist`, `blender/exports/`.
+- Ne pas versionner `.blend`, `node_modules`, `dist`, `blender/exports/`, `blender/listings/*/photos/`.
+- Façade ≠ murs intérieurs : les faces extérieures des murs portent le matériau `facade_*` (slot 1), le viewer
+  ne recolore que l'intérieur avec « Murs intérieurs ». Format de fiche : `blender/plans/plan.schema.json`.

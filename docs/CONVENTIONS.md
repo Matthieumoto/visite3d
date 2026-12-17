@@ -23,11 +23,13 @@ spawn_start        (Empty : point de départ de la visite ; sa rotation Z = dire
 ## Préfixes (nom de l'objet, ou d'un de ses parents)
 | Préfixe | Rôle dans le viewer |
 |---|---|
-| `wall_*` | matériau **murs** remplacé par le choix de l'utilisateur ; collision en visite à pied |
+| `wall_*` | matériau **murs intérieurs** remplacé par le choix de l'utilisateur ; collision en visite à pied. Les faces dont le matériau s'appelle `facade*` reçoivent le matériau **Façade** (choix séparé) |
+| `wall_chimney_*`, `wall_dormer_*` | cheminée, joues de lucarne (façade) |
 | `floor_*` | matériau **sols** remplacé ; sol marchable |
 | `ceiling_*` | masqués en vue extérieure (pour voir l'intérieur d'en haut), visibles en visite |
-| `roof_*` | matériau **toiture** remplacé ; bouton « Afficher le toit » ; masqué en vue Plan |
-| `door_*` | vantail (pas de collision : on passe, la porte est ouverte) |
+| `roof_*` | matériau **toiture** remplacé ; bouton « Toit / Sans toit » ; masqué quand on choisit un niveau (barre des niveaux) |
+| `roof_canopy_*` | auvent / marquise (traité comme toiture) |
+| `door_*` | vantail (pas de collision : on passe, la porte est ouverte) ; `door_garage_*` porte sectionnelle |
 | `window_*` | cadre + vitre (la vitre bloque, transparente) |
 | `stairs_*` | marchable (le viewer suit la hauteur des marches) |
 | `railing_*` | garde-corps, bloque |
@@ -36,6 +38,11 @@ spawn_start        (Empty : point de départ de la visite ; sa rotation Z = dire
 | `spawn_*` | point de départ |
 
 Pour garder le matériau Blender d'un objet `wall_/floor_/roof_` : propriété personnalisée **`keepMaterial = 1`**.
+
+## Niveaux et sous-sol
+`level_0` = rez-de-chaussée, `level_-1` = sous-sol (fiche : `"groundLevel": 1` si le premier niveau listé est enterré),
+`level_1` = étage. La barre des niveaux du viewer affiche « niveau N et en dessous » et masque toit/étages au-dessus ;
+pour un niveau enterré le terrain est masqué aussi. URL : `#/bien/<id>?niveau=0&toit=0&meubles=0`.
 
 ## Meubles
 - Nom : `furniture_<id>` où `<id>` est un id de `public/data/furniture.json`. Les copies (`.001` → `001` après export) sont acceptées.

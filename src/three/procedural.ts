@@ -133,6 +133,53 @@ function draw(kind: ProceduralKind, ctx: CanvasRenderingContext2D, S: number) {
       }
       break;
     }
+    case 'brick': {
+      const rows = 8;
+      const h = S / rows;
+      const w = S / 4;
+      for (let y = 0; y < rows; y++)
+        for (let x = -1; x < 4; x++) {
+          const ox = (y % 2) * (w / 2);
+          ctx.fillStyle = grey(0.78 + r() * 0.22);
+          ctx.fillRect(x * w + ox + 2, y * h + 2, w - 4, h - 4);
+        }
+      speckle(ctx, S, 2500, r, 0.15);
+      break;
+    }
+    case 'stone': {
+      // moellons irréguliers à joints clairs
+      let y = 0;
+      while (y < S) {
+        const h = S / 7 + r() * S / 10;
+        let x = -r() * 60;
+        while (x < S) {
+          const w = S / 5 + r() * S / 4;
+          ctx.fillStyle = grey(0.7 + r() * 0.3);
+          ctx.beginPath();
+          ctx.roundRect(x + 3, y + 3, w - 6, h - 6, 10);
+          ctx.fill();
+          x += w;
+        }
+        y += h;
+      }
+      speckle(ctx, S, 5000, r, 0.2);
+      break;
+    }
+    case 'cladding': {
+      const n = 8;
+      for (let i = 0; i < n; i++) {
+        const x = (i * S) / n;
+        ctx.fillStyle = grey(0.86 + r() * 0.14);
+        ctx.fillRect(x, 0, S / n, S);
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.fillRect(x, 0, 2, S);
+        for (let k = 0; k < 30; k++) {
+          ctx.fillStyle = `rgba(0,0,0,${0.03 + r() * 0.05})`;
+          ctx.fillRect(x + r() * (S / n), 0, 1, S);
+        }
+      }
+      break;
+    }
     case 'plain':
     default:
       break;

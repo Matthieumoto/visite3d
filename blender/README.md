@@ -15,6 +15,7 @@ Le script utilise les outils internes de Blender : **Boolean** (ouvertures, arch
 bevel + sphères pour le mobilier arrondi.
 
 ## Schéma de la fiche plan
+Schéma complet et à jour : `blender/plans/plan.schema.json` (exemples : `maison-temoin.json`, `demo-formes.json`, `vm3562.json`).
 Repère : **X droite, Y vers le fond, Z haut ; façade côté -Y**. Mètres. Voir `plans/maison-temoin.json` (exemple complet).
 ```jsonc
 {

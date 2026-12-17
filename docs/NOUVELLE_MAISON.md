@@ -2,7 +2,11 @@
 
 Objectif : annonce immobilière (photos + plan) → visite 3D en ligne. On modélise **toujours la maison vide d'abord**.
 
+> Raccourci : la skill Claude `.claude/skills/nouvelle-maison` enchaîne toutes les étapes ci-dessous.
+
 ## 1. Collecter
+- `npm run listing -- <url de l'annonce> --add` : prix, surfaces, tableau des pièces, photos HD dans `blender/listings/<ref>/`,
+  et le bien ajouté à `properties.json` en statut « bientôt ».
 - Le plan de l'annonce (image ou PDF) + le tableau des surfaces par pièce.
 - La hauteur sous plafond (2,5 m par défaut) et le nombre de niveaux.
 - Les photos (pour reconnaître fenêtres, escalier, style de toit).
@@ -15,12 +19,18 @@ du contour), `walls` (cloisons), `stairs`, `stairwell` (trémie), `rooms` (polyg
 > **Astuce IA** : donner à Claude l'image du plan + `blender/plans/maison-temoin.json` + `blender/README.md` et demander :
 > « Produis la fiche plan JSON de cette maison. Échelle : <une cote connue> ». Vérifier les cotes principales à la main.
 
+Formes disponibles : murs courbes (`edgeArcs`, `arc` sur une cloison), fenêtres cintrées / œil-de-bœuf, toits `hip`/`gable`/`shed`/`flat`
+en plusieurs parties, lucarnes, cheminées, auvents, annexes (garage à toit plat), escalier droit ou hélicoïdal, sous-sol.
+Avec une image de plan : `"underlay"` (calage px/m) pour la superposer dans l'aperçu.
+
+Puis : `npm run plan:check -- blender/plans/<id>.json` et ouvrir `blender/exports/<id>.plan.png` (cotes, ouvertures, surfaces vs annonce).
+
 ## 3. Générer, compresser, valider (une commande)
 ```bash
 npm run house -- blender/plans/<id>.json      # -> public/models/<id>.glb
 ```
 (Blender installé : fonctionne seul ; sinon `pip install bpy` avec Python 3.13, ou `BLENDER=/chemin/blender`.)
-Le script écrit aussi `blender/exports/<id>.levels.json` : surfaces et volumes par pièce, à coller dans `properties.json`.
+Le script fait aussi un rendu de contrôle (`blender/exports/<id>.preview.png`), une vignette `public/models/thumbs/<id>.jpg`, et recopie surfaces/volumes par pièce dans `properties.json`.
 
 ## 4. Retoucher dans Blender (optionnel, pour un rendu plus harmonieux)
 `npm run house -- … ` ne produit pas de `.blend` ; lancer `python blender/plan_to_house.py plan.json out.glb --blend` pour obtenir
@@ -35,4 +45,4 @@ Ne **jamais** renommer les objets sans respecter `docs/CONVENTIONS.md`.
 
 ## Mobilier
 - D'abord reproduire l'existant (photos) avec des meubles du catalogue (`furniture` dans la fiche).
-- Nouveaux meubles : voir `docs/ROADMAP.md` (bibliothèque de modèles CC0 à intégrer : Kenney, Quaternius, Poly Haven).
+- Meubles réels CC0 : `npm run assets` (Poly Haven, liste dans `assets/sources.json`) → `public/models/furniture/*.glb`, utilisés automatiquement par `plan_to_house.py`.
