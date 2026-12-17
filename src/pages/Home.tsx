@@ -25,7 +25,7 @@ export function Home({ data }: { data: AppData }) {
     return () => v.dispose();
   }, [data]);
 
-  const first = data.properties.properties.find((p) => p.status === 'demo');
+  const first = data.properties.properties.find((p) => p.status === 'ready' && p.model);
 
   return (
     <>
@@ -37,7 +37,7 @@ export function Home({ data }: { data: AppData }) {
             <h1>Entrez dans la maison<br />avant de la visiter.</h1>
             <p className="lead">{SITE.baseline} Volumes réels, mobilier, ambiances : l’acheteur se projette, l’agent gagne du temps.</p>
             <div className="cta">
-              {first && <a className="btn primary" href={href.visit(first.id)}>Essayer la maison témoin</a>}
+              {first && <a className="btn primary" href={href.visit(first.id)}>Essayer la visite 3D</a>}
               <a className="btn" href={href.listings}>Voir les biens</a>
             </div>
           </div>
