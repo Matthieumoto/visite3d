@@ -346,6 +346,20 @@ class ArcPath:
         return [self.pos(self.length * i / n) for i in range(n + 1)]
 
 
+def prism_bm(poly, height):
+    """Prisme droit : polygone 2D (anti-horaire) extrudé de 0 à height."""
+    bm = bmesh.new()
+    lo = [bm.verts.new((x, y, 0)) for x, y in poly]
+    hi = [bm.verts.new((x, y, height)) for x, y in poly]
+    bm.faces.new(lo[::-1])
+    bm.faces.new(hi)
+    k = len(poly)
+    for j in range(k):
+        bm.faces.new([lo[j], lo[(j + 1) % k], hi[(j + 1) % k], hi[j]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return bm
+
+
 def band_bm(points, thickness, height, angles):
     """Mur suivant une polyligne (murs courbes) : bande épaisse extrudée en hauteur."""
     bm = bmesh.new()
@@ -437,9 +451,14 @@ def build_wall(spec, ctx, M, cfg):
         bm = band_bm(pts, t, h, angs)
         transform_bm(bm, Matrix.Translation((0, 0, z0)))
     else:
-        ext = spec.get("extend", (0, 0))
-        x0, x1 = -ext[0], path.length + ext[1]
-        bm = box_bm((x1 - x0, t, h), ((x0 + x1) / 2, 0, h / 2))
+        if spec.get("miter"):
+            o0, o1, i0, i1 = spec["miter"]
+            L = path.length
+            bm = prism_bm([(-o0, -t / 2), (L + o1, -t / 2), (L + i1, t / 2), (-i0, t / 2)], h)
+        else:
+            ext = spec.get("extend", (0, 0))
+            x0, x1 = -ext[0], path.length + ext[1]
+            bm = box_bm((x1 - x0, t, h), ((x0 + x1) / 2, 0, h / 2))
         transform_bm(bm, frame_matrix(path.a, path.angle, z0))
     wall = mesh_obj(f"wall_{name}", bm, [M["wall"]], col, parent)
 
@@ -449,7 +468,7 @@ def build_wall(spec, ctx, M, cfg):
         for o in openings:
             opening_cutter(cb, o, t, h, frame_matrix(path.pos(o["at"]), path.ang(o["at"]), z0))
         boolean_cut(wall, cb)
-    if not path.curved:
+    if not path.curved and not spec.get("miter"):  # pas de chanfrein sur les onglets : il creuserait l'angle
         add_bevel(wall, cfg.get("bevel", 0.012), 2)
         apply_modifiers(wall)
     if spec.get("exterior"):
@@ -1070,6 +1089,7 @@ def footprint_walls(footprint, thickness, edges, arcs=None, skip=()):
     out = []
     arcs = arcs or {}
     skip = {int(s) for s in skip}
+    inner = inset_polygon(footprint, thickness)
     for i in range(n):
         if i in skip:
             continue
@@ -1083,9 +1103,19 @@ def footprint_walls(footprint, thickness, edges, arcs=None, skip=()):
         d = (q - p).normalized()
         inward = Vector((-d.y, d.x))  # normale gauche = intérieur pour un polygone anti-horaire
         off = inward * (thickness / 2)
+        c, L = p + off, (q - p).length
+        # Angles en onglet : la face extérieure s'arrête au sommet du contour, la face intérieure au sommet
+        # du contour décalé -> jonction propre quel que soit l'angle (saillant ou rentrant), sans chevauchement.
+        e_in0 = -(Vector(inner[i]) - c).dot(d)
+        e_in1 = (Vector(inner[(i + 1) % n]) - c).dot(d) - L
+        miter = [0.0, 0.0, e_in0, e_in1]
+        if (i - 1) % n in skip:  # voisin absent (annexe) : bout droit prolongé comme avant
+            miter[0] = miter[2] = thickness / 2
+        if (i + 1) % n in skip:
+            miter[1] = miter[3] = thickness / 2
         out.append({
-            "name": f"ext_{i}", "from": list(p + off), "to": list(q + off), "thickness": thickness,
-            "extend": (thickness / 2, thickness / 2), "openings": openings, "exterior": True,
+            "name": f"ext_{i}", "from": list(c), "to": list(q + off), "thickness": thickness,
+            "miter": miter, "openings": openings, "exterior": True,
         })
     return out
 
