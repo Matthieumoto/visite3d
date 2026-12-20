@@ -14,7 +14,7 @@
     {
       "id": "vm3562",
       "status": "ready",
-      "modelConfidence": "approx",
+      "modelConfidence": "plan",
       "title": "« Myosotis » — maison familiale 6 pièces",
       "reference": "VM3562",
       "city": "Romilly-sur-Seine",
@@ -39,38 +39,48 @@
         "roof": "roof-tiles-brown",
         "floor": "floor-tiles-vm3562",
         "wall": "wall-paint-plaster",
-        "wallColor": "#f2efe9"
+        "wallColor": "#f2efe9",
+        "floorByLevel": {
+          "1": "floor-laminate-light"
+        }
       },
       "levels": [
         {
           "index": 0,
           "name": "Rez-de-chaussée",
           "ceilingHeight": 2.5,
-          "area": 122.3,
+          "area": 100.3,
           "rooms": [
             {
               "id": "sejour",
               "name": "Séjour",
-              "area": 27.7,
-              "volume": 69.2
+              "area": 27.6,
+              "volume": 69.1
             },
             {
               "id": "cuisine",
               "name": "Cuisine",
-              "area": 17.3,
-              "volume": 43.1
+              "area": 12.4,
+              "volume": 31
             },
             {
               "id": "entree",
-              "name": "Entrée",
-              "area": 8.4,
-              "volume": 21
+              "name": "Vestibule",
+              "area": 7,
+              "volume": 17.6
+            },
+            {
+              "id": "wc",
+              "name": "WC",
+              "area": 1.5,
+              "volume": 3.9,
+              "habitable": false
             },
             {
               "id": "garage",
-              "name": "Garage double",
-              "area": 37,
-              "volume": 92.4,
+              "name": "Garage",
+              "area": 26.3,
+              "volume": 65.7,
               "habitable": false
             }
           ]
@@ -79,49 +89,62 @@
           "index": 1,
           "name": "Étage",
           "ceilingHeight": 2.4,
-          "area": 122.3,
+          "area": 100.3,
           "rooms": [
             {
               "id": "ch1",
               "name": "Chambre 1",
-              "area": 11.9,
-              "volume": 28.5
+              "area": 11.8,
+              "volume": 28.4
             },
             {
               "id": "ch2",
               "name": "Chambre 2",
-              "area": 12.2,
-              "volume": 29.2
-            },
-            {
-              "id": "sdb",
-              "name": "Salle de bains",
-              "area": 4.5,
-              "volume": 10.9
-            },
-            {
-              "id": "palier",
-              "name": "Palier",
-              "area": 11.4,
-              "volume": 27.3
+              "area": 11,
+              "volume": 26.5
             },
             {
               "id": "ch3",
               "name": "Chambre 3",
-              "area": 10.2,
-              "volume": 24.5
+              "area": 10.1,
+              "volume": 24.2
             },
             {
               "id": "ch4",
               "name": "Chambre 4",
-              "area": 12.4,
-              "volume": 29.8
+              "area": 11.6,
+              "volume": 27.8
             },
             {
               "id": "ch5",
               "name": "Chambre 5",
-              "area": 10.4,
-              "volume": 25
+              "area": 9.9,
+              "volume": 23.8
+            },
+            {
+              "id": "sdb",
+              "name": "Salle de bains",
+              "area": 3.8,
+              "volume": 9.2
+            },
+            {
+              "id": "sdb2",
+              "name": "Salle de bains 2",
+              "area": 3.3,
+              "volume": 8
+            },
+            {
+              "id": "palier",
+              "name": "Palier",
+              "area": 12.8,
+              "volume": 30.7
+            },
+            {
+              "id": "rangement_etage",
+              "name": "Rangement",
+              "area": 1.7,
+              "volume": 4,
+              "habitable": false
             }
           ]
         }

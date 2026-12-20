@@ -616,6 +616,8 @@ def slab_with_holes(name, poly, holes, z_bottom, z_top, mat, ctx, cfg=None):
 def build_stairs(spec, ctx, M):
     if spec.get("type") == "spiral":
         return build_spiral_stairs(spec, ctx, M)
+    if spec.get("type") == "winder":
+        return build_winder_stairs(spec, ctx, M)
     a, b = Vector(spec["from"]), Vector(spec["to"])
     n = spec.get("steps", 15)
     rise = spec.get("rise", ctx["wall_h"] + ctx["slab"])
@@ -632,6 +634,213 @@ def build_stairs(spec, ctx, M):
     obj.rotation_euler.z = ang
     box_uv_meters(obj)
     return obj
+
+
+# --------------------------------------------------------------------------- escalier balancé (quarts tournants)
+
+def _poly_len(pts):
+    return [0.0] + list(__import__("itertools").accumulate((Vector(b) - Vector(a)).length for a, b in zip(pts, pts[1:])))
+
+
+def _poly_at(pts, cum, s):
+    s = max(0.0, min(cum[-1], s))
+    for i in range(len(pts) - 1):
+        if s <= cum[i + 1] + 1e-9:
+            seg = cum[i + 1] - cum[i]
+            u = 0.0 if seg < 1e-9 else (s - cum[i]) / seg
+            return Vector(pts[i]).lerp(Vector(pts[i + 1]), u), i
+    return Vector(pts[-1]), len(pts) - 2
+
+
+def _poly_param(pts, cum, p):
+    """Abscisse curviligne du point de la polyligne le plus proche de p."""
+    best, best_s = 1e9, 0.0
+    for i in range(len(pts) - 1):
+        a, b = Vector(pts[i]), Vector(pts[i + 1])
+        d = b - a
+        L2 = d.length_squared
+        u = 0.0 if L2 < 1e-12 else max(0.0, min(1.0, (p - a).dot(d) / L2))
+        q = a + d * u
+        if (q - p).length < best:
+            best, best_s = (q - p).length, cum[i] + u * math.sqrt(L2)
+    return best_s
+
+
+def _poly_sub(pts, cum, s0, s1):
+    out = [_poly_at(pts, cum, s0)[0]]
+    for i in range(1, len(pts) - 1):
+        if s0 + 1e-6 < cum[i] < s1 - 1e-6:
+            out.append(Vector(pts[i]))
+    out.append(_poly_at(pts, cum, s1)[0])
+    return out
+
+
+def _ray_hit(origin, through, pts):
+    """Intersection de la demi-droite origin→through (au-delà de through) avec la polyligne pts."""
+    d = (through - origin)
+    best = None
+    for a, b in zip(pts, pts[1:]):
+        a, b = Vector(a), Vector(b)
+        e = b - a
+        den = d.x * e.y - d.y * e.x
+        if abs(den) < 1e-12:
+            continue
+        w = a - origin
+        t = (w.x * e.y - w.y * e.x) / den
+        u = (w.x * d.y - w.y * d.x) / den
+        if t >= 1.0 - 1e-6 and -1e-6 <= u <= 1 + 1e-6 and (best is None or t < best):
+            best = t
+    return origin + d * best if best is not None else through
+
+
+def _beam(bm, a, b, za, zb, w, h, mat=0):
+    """Poutre droite (limon, main courante) de a(za) à b(zb), section w × h, haut à z."""
+    a, b = Vector((a[0], a[1], 0)), Vector((b[0], b[1], 0))
+    d = b - a
+    if d.length < 1e-4:
+        return
+    n = Vector((-d.y, d.x, 0)).normalized() * (w / 2)
+    vs = []
+    for p, z in ((a, za), (b, zb)):
+        for off in (n, -n):
+            vs.append(bm.verts.new((p.x + off.x, p.y + off.y, z)))
+            vs.append(bm.verts.new((p.x + off.x, p.y + off.y, z - h)))
+    # vs : a+top, a+bot, a-top, a-bot, b+top, b+bot, b-top, b-bot
+    F = [(0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6), (0, 1, 3, 2), (4, 6, 7, 5)]
+    for f in F:
+        try:
+            face = bm.faces.new([vs[i] for i in f])
+            face.material_index = mat
+        except ValueError:
+            pass
+
+
+def build_winder_stairs(spec, ctx, M):
+    """Escalier balancé : marches ouvertes découpées le long de la ligne de foulée.
+
+    spec : outer / inner / walkline = polylignes (mêmes coins), flightWidth, steps (hauteurs).
+    Dans un carré de quart tournant, chaque ligne de nez passe par le coin intérieur (marches
+    balancées rayonnantes) ; ailleurs elle est perpendiculaire à la foulée (volée droite).
+    """
+    O = [tuple(p) for p in spec["outer"]]
+    I = [tuple(p) for p in spec["inner"]]
+    W = [tuple(p) for p in spec["walkline"]]
+    n = spec.get("steps", 15)                       # nombre de hauteurs
+    rise = spec.get("rise", ctx["wall_h"] + ctx["slab"])
+    fw = spec.get("flightWidth", 0.85)
+    tt = spec.get("treadThickness", 0.045)
+    cO, cI, cW = _poly_len(O), _poly_len(I), _poly_len(W)
+    zone = fw / 2
+    cuts = []
+    for k in range(n):                              # n-1 marches → n lignes de nez (0 = départ, n-1 = arrivée)
+        s = cW[-1] * k / (n - 1)
+        p, seg = _poly_at(W, cW, s)
+        pivot = None
+        for v in range(1, len(W) - 1):
+            if abs(s - cW[v]) < zone - 1e-6:
+                pivot = Vector(I[v])
+        if pivot is not None:
+            inner, outer = pivot, _ray_hit(pivot, p, O)
+        else:
+            d = (Vector(W[seg + 1]) - Vector(W[seg])).normalized()
+            nrm = Vector((-d.y, d.x))
+            a_, b_ = p + nrm * zone, p - nrm * zone   # bords de la volée, perpendiculaires à la foulée
+            da = (a_ - _poly_at(I, cI, _poly_param(I, cI, a_))[0]).length
+            db = (b_ - _poly_at(I, cI, _poly_param(I, cI, b_))[0]).length
+            inner, outer = (a_, b_) if da < db else (b_, a_)
+        cuts.append((_poly_param(I, cI, inner), _poly_param(O, cO, outer)))
+    bm = bmesh.new()
+    for k in range(n - 1):
+        (si0, so0), (si1, so1) = cuts[k], cuts[k + 1]
+        poly = _poly_sub(O, cO, so0, so1) + _poly_sub(I, cI, si0, si1)[::-1]
+        clean = []
+        for q in poly:
+            if not clean or (q - clean[-1]).length > 1e-4:
+                clean.append(q)
+        if len(clean) > 2 and (clean[0] - clean[-1]).length < 1e-4:
+            clean.pop()
+        pts = [(q.x, q.y) for q in clean]
+        if signed_area(pts) < 0:
+            pts = pts[::-1]
+        z1 = rise * (k + 1) / n
+        _merge(bm, poly_prism(pts, z1 - tt, z1))
+    # Limons (bois) le long des deux bords, sous les nez de marche ; poteaux aux coins intérieurs.
+    hb = lambda k: rise * (k + 1) / n + 0.02  # noqa: E731
+    for poly_pts, cum, side in ((O, cO, 1), (I, cI, 0)):
+        samples = sorted({(cuts[k][side], hb(k)) for k in range(n - 1)})
+        prev = None
+        for s_, z_ in samples:
+            q = _poly_at(poly_pts, cum, s_)[0]
+            if prev is not None and (q - prev[0]).length > 1e-3:
+                # suit les coins de la polyligne
+                mids = _poly_sub(poly_pts, cum, prev[2], s_)
+                zs = [prev[1] + (z_ - prev[1]) * i / (len(mids) - 1) for i in range(len(mids))]
+                for (a, za), (b, zb2) in zip(zip(mids, zs), list(zip(mids, zs))[1:]):
+                    _beam(bm, a, b, za, zb2, 0.04, 0.24)
+            prev = (q, z_, s_)
+    obj = mesh_obj(f"stairs_{spec['name']}", bm, [M["stairs"]], ctx["col"], ctx["empty"])
+    obj.location = (0, 0, ctx["z"])
+    box_uv_meters(obj)
+    # Garde-corps de l'escalier (bois) : poteaux aux coins intérieurs + main courante côté jour.
+    rb = bmesh.new()
+    zmax = rise + 0.95
+    for v in range(1, len(I) - 1):
+        k_at = [k for k in range(n - 1) if abs(cuts[k][0] - cI[v]) < 1e-3]
+        top = (hb(max(k_at)) if k_at else rise) + 0.95
+        _merge(rb, box_bm((0.08, 0.08, min(top, zmax)), (I[v][0], I[v][1], min(top, zmax) / 2)))
+    _merge(rb, box_bm((0.08, 0.08, hb(0) + 0.95), (I[0][0], I[0][1], (hb(0) + 0.95) / 2)))
+    rails = spec.get("rails", ["inner"])
+    for side_name, poly_pts, cum, side in (("inner", I, cI, 0), ("outer", O, cO, 1)):
+        if side_name not in rails:
+            continue
+        upto = spec.get("outerRailUpTo", cO[-1]) if side == 1 else cI[-1]
+        prev = None
+        for k in range(n - 1):
+            s_ = cuts[k][side]
+            if s_ > upto + 1e-6:
+                break
+            q = _poly_at(poly_pts, cum, s_)[0]
+            z_ = hb(k) + 0.9
+            _merge(rb, box_bm((0.025, 0.025, 0.9), (q.x, q.y, hb(k) + 0.45)))  # balustre
+            if prev is not None and (q - prev[0]).length > 1e-3:
+                mids = _poly_sub(poly_pts, cum, prev[2], s_)
+                zs = [prev[1] + (z_ - prev[1]) * i / (len(mids) - 1) for i in range(len(mids))]
+                for (a, za), (b, zb2) in zip(zip(mids, zs), list(zip(mids, zs))[1:]):
+                    _beam(rb, a, b, za, zb2, 0.05, 0.05)
+            prev = (q, z_, s_)
+    rail = mesh_obj(f"railing_{spec['name']}_escalier", rb, [M["stairs"]], ctx["col"], ctx["empty"])
+    rail.location = obj.location
+    return obj
+
+
+def build_railing(r, ctx, M):
+    """Garde-corps. style « wood » : lisses haute et basse + balustres (bois) ; sinon vitre."""
+    if "from" in r:
+        a, b = Vector(r["from"]), Vector(r["to"])
+    else:
+        a = Vector(r["at"])
+        ang = math.radians(r.get("rot", 0))
+        b = a + Vector((math.cos(ang), math.sin(ang))) * r["length"]
+    h = r.get("height", 1.0)
+    L = (b - a).length
+    ang = math.atan2(b.y - a.y, b.x - a.x)
+    bm = bmesh.new()
+    if r.get("style", "glass") == "wood":
+        _merge(bm, box_bm((L, 0.06, 0.05), (L / 2, 0, h - 0.025)))       # main courante
+        _merge(bm, box_bm((L, 0.04, 0.04), (L / 2, 0, 0.08)))           # lisse basse
+        for x in (0.04, L - 0.04):
+            _merge(bm, box_bm((0.08, 0.08, h), (x, 0, h / 2)))           # poteaux
+        nb = max(1, int(L / r.get("spacing", 0.12)))
+        for i in range(1, nb):
+            _merge(bm, box_bm((0.025, 0.025, h - 0.1), (L * i / nb, 0, 0.05 + (h - 0.1) / 2)))
+        mat = M["stairs"]
+    else:
+        _merge(bm, box_bm((L, 0.03, h), (L / 2, 0, h / 2)))
+        mat = M["glass"]
+    o = mesh_obj(f"railing_{r['name']}", bm, [mat], ctx["col"], ctx["empty"])
+    o.location = (a.x, a.y, ctx["z"])
+    o.rotation_euler.z = ang
+    return o
 
 
 def build_spiral_stairs(spec, ctx, M):
@@ -1226,10 +1435,7 @@ def build(plan, M, catalog):
         for s in lv.get("stairs", []):
             build_stairs(s, ctx, M)
         for r in lv.get("railings", []):
-            bm = box_bm((r["length"], 0.03, r.get("height", 1.0)), (r["length"] / 2, 0, r.get("height", 1.0) / 2))
-            o = mesh_obj(f"railing_{r['name']}", bm, [M["glass"]], col, root)
-            o.location = (r["at"][0], r["at"][1], z)
-            o.rotation_euler.z = math.radians(r.get("rot", 0))
+            build_railing(r, ctx, M)
         for f in lv.get("furniture", []):
             build_furniture(f, ctx, M, catalog, used)
         for k, cpy in enumerate(lv.get("canopies", [])):  # auvents / marquises (toit seul, sans murs)
