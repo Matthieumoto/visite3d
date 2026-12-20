@@ -207,7 +207,7 @@
         "sofa": "sofa_indus",
         "armchair": "armchair_indus",
         "coffee_table": "coffee_indus",
-        "media": "media_indus",
+        "media": "media_indus_bas",
         "dining_table": "table_indus",
         "chair": "chair_indus",
         "plant": "plant_ficus"

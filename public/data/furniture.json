@@ -658,8 +658,43 @@
       }
     },
     {
+      "id": "media_indus_bas",
+      "name": "Banc TV chêne et acier",
+      "category": "storage",
+      "slot": "media",
+      "style": "industriel",
+      "file": null,
+      "dimensions": [
+        1.6,
+        0.5,
+        0.42
+      ],
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#8d6a48"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "refName": "BESTÅ banc TV 180 cm",
+      "refUrl": "https://www.ikea.com/fr/fr/p/besta-banc-tv-avec-portes-blanc-lappviken-blanc-s89330691/",
+      "styles": [
+        "industriel"
+      ],
+      "procedural": {
+        "kind": "media",
+        "width": 1.6,
+        "depth": 0.42,
+        "height": 0.5
+      }
+    },
+    {
       "id": "media_indus",
-      "name": "Meuble à tiroirs métal",
+      "name": "Commode haute à tiroirs métal",
       "category": "storage",
       "slot": "media",
       "style": "industriel",
@@ -855,19 +890,29 @@
     },
     {
       "id": "coffee_classique",
-      "name": "Table basse sculptée",
+      "name": "Table basse noyer, pieds tournés",
       "category": "table",
       "slot": "coffee_table",
       "style": "classique",
-      "file": "coffee_classique.glb",
       "dimensions": [
-        1.44,
-        0.56,
-        1.44
+        0.6,
+        0.45,
+        1.1
       ],
-      "variants": [],
-      "defaultVariant": "",
-      "brand": "Poly Haven",
+      "variants": [
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#5a3b27"
+        },
+        {
+          "id": "merisier",
+          "name": "Merisier",
+          "color": "#7a3f2a"
+        }
+      ],
+      "defaultVariant": "noyer",
+      "brand": "Modèle maison",
       "price": null,
       "currency": "EUR",
       "refName": "LACK table basse 90 × 55",
@@ -875,14 +920,13 @@
       "styles": [
         "classique"
       ],
-      "thumb": "coffee_classique.webp",
-      "triangles": 12000,
-      "source": {
-        "provider": "Poly Haven",
-        "id": "gothic_coffee_table",
-        "license": "CC0-1.0",
-        "author": "Ulan Cabanilla",
-        "url": "https://polyhaven.com/a/gothic_coffee_table"
+      "file": null,
+      "procedural": {
+        "kind": "table",
+        "width": 0.6,
+        "depth": 1.1,
+        "height": 0.45,
+        "legs": "turned"
       }
     },
     {

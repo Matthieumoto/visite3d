@@ -106,14 +106,6 @@
       "author": "Kirill Sannikov"
     },
     {
-      "id": "coffee_classique",
-      "polyhaven": "gothic_coffee_table",
-      "maxTris": 12000,
-      "url": "https://polyhaven.com/a/gothic_coffee_table",
-      "license": "CC0-1.0",
-      "author": "Ulan Cabanilla"
-    },
-    {
       "id": "media_classique",
       "polyhaven": "ClassicConsole_01",
       "url": "https://polyhaven.com/a/ClassicConsole_01",

@@ -1,6 +1,6 @@
 /**
  * Meubles générés dans le code, pour les emplacements où aucun modèle CC0 crédible n'existe
- * (canapé scandinave, tables à manger). Aucune licence tierce. Origine au sol, au centre ; face avant vers +Z.
+ * (canapé scandinave, tables à manger, banc TV industriel). Aucune licence tierce. Origine au sol, au centre ; face avant vers +Z.
  * Les matériaux `tint_*` sont recolorés par les variantes du catalogue.
  */
 import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial, type BufferGeometry } from 'three';
@@ -76,6 +76,21 @@ function table(p: ProceduralFurniture, color: string): Group {
   return g;
 }
 
+/** Banc TV bas : plateau et étagère en bois, cadre en acier (style atelier). */
+function media(p: ProceduralFurniture, color: string): Group {
+  const g = new Group();
+  const wood = new MeshStandardMaterial({ name: 'tint_wood', color, roughness: 0.6 });
+  const m = steel();
+  const { width: W, depth: D, height: H } = p;
+  const t = 0.03, boardT = 0.035;
+  add(g, new BoxGeometry(W, boardT, D), wood, 0, H - boardT / 2, 0);
+  add(g, new BoxGeometry(W - 2 * t, boardT, D - 2 * t), wood, 0, 0.14, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(g, new BoxGeometry(t, H - boardT, t), m, sx * (W / 2 - t / 2), (H - boardT) / 2, sz * (D / 2 - t / 2));
+  for (const sz of [-1, 1]) add(g, new BoxGeometry(W - 2 * t, t, t), m, 0, H - boardT - t / 2, sz * (D / 2 - t / 2));
+  for (const sx of [-1, 1]) add(g, new BoxGeometry(t, t, D - 2 * t), m, sx * (W / 2 - t / 2), H - boardT - t / 2, 0);
+  return g;
+}
+
 export function buildProceduralFurniture(p: ProceduralFurniture, color: string): Group {
-  return p.kind === 'sofa' ? sofa(p, color) : table(p, color);
+  return p.kind === 'sofa' ? sofa(p, color) : p.kind === 'media' ? media(p, color) : table(p, color);
 }

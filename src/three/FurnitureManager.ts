@@ -6,7 +6,7 @@
  * Repère : le layout est en coordonnées du plan (Blender, X droite, Y vers le fond, rot autour de Z).
  * Three.js : x = x, z = -y, rotation.y = rot. Face avant d'un meuble : -Y Blender = +Z Three.js.
  */
-import { Box3, Group, MathUtils, Mesh, MeshStandardMaterial, Object3D, Raycaster, Vector3, type WebGLRenderer } from 'three';
+import { Box3, BoxGeometry, Group, MathUtils, Mesh, MeshStandardMaterial, Object3D, Raycaster, Vector3, type WebGLRenderer } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
@@ -365,6 +365,8 @@ export class FurnitureManager {
     model.position.z -= c.z;
     model.position.y -= box.min.y;
     const size = box.getSize(new Vector3());
+    // Meuble TV bas : on pose un téléviseur 55" dessus (aucun modèle CC0 de TV crédible), face avant vers +Z.
+    if (def.slot === 'media' && size.x >= 1.3 && size.y <= 1.0) node.add(buildTv(size.y));
     return {
       node,
       half: [size.x / 2, size.z / 2] as [number, number],
@@ -449,6 +451,25 @@ export class FurnitureManager {
     }
     return false;
   }
+}
+
+/** Téléviseur 55" (1,23 × 0,71 m) sur pied central, posé à la hauteur `top`. */
+function buildTv(top: number): Group {
+  const g = new Group();
+  const black = new MeshStandardMaterial({ name: 'tv_frame', color: '#141416', roughness: 0.35, metalness: 0.3 });
+  const glass = new MeshStandardMaterial({ name: 'tv_screen', color: '#0b0d12', roughness: 0.12, metalness: 0.1 });
+  const W = 1.23, H = 0.71, T = 0.03, lift = 0.07;
+  const part = (geo: BoxGeometry, m: MeshStandardMaterial, y: number, z: number) => {
+    const mesh = new Mesh(geo, m);
+    mesh.position.set(0, top + y, z);
+    mesh.castShadow = mesh.receiveShadow = true;
+    g.add(mesh);
+  };
+  part(new BoxGeometry(0.32, 0.012, 0.2), black, 0.006, 0);
+  part(new BoxGeometry(0.06, lift, 0.025), black, lift / 2, -0.02);
+  part(new BoxGeometry(W, H, T), black, lift + H / 2, 0);
+  part(new BoxGeometry(W - 0.02, H - 0.02, 0.002), glass, lift + H / 2, T / 2 + 0.001);
+  return g;
 }
 
 const round = (v: number) => Math.round(v * 1000) / 1000;
