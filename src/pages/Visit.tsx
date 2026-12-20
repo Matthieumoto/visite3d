@@ -71,6 +71,7 @@ export function Visit({ data, property }: Props) {
         v.setMaterial('roof', look.roof ?? firstOf('roof'));
         if (look.wall) v.setMaterial('wall', look.wall, look.wallColor);
         if (look.floor) v.setMaterial('floor', look.floor);
+        for (const [lv, id] of Object.entries(look.floorByLevel ?? {})) v.setLevelFloor(Number(lv), id);
         // État partageable dans l'URL : #/bien/<id>?niveau=0&toit=0&meubles=0
         const q = hashParams();
         if (q.has('niveau')) { const n = Number(q.get('niveau')); setFocus(n); v.setFocusLevel(n); }
