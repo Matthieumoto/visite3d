@@ -70,8 +70,8 @@
               "volume": 17.6
             },
             {
-              "id": "rangement",
-              "name": "Rangement",
+              "id": "wc",
+              "name": "WC",
               "area": 1.5,
               "volume": 3.9,
               "habitable": false

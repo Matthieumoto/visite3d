@@ -241,6 +241,15 @@
           "to": [
             2.41,
             0.605
+          ],
+          "openings": [
+            {
+              "type": "door",
+              "at": 1.01,
+              "width": 0.6,
+              "height": 1.8,
+              "name": "placard_escalier"
+            }
           ]
         },
         {
@@ -291,7 +300,7 @@
               "type": "door",
               "at": 0.6,
               "width": 0.73,
-              "name": "rangement"
+              "name": "wc"
             }
           ]
         },
@@ -332,68 +341,68 @@
           "name": "main",
           "type": "winder",
           "steps": 15,
-          "flightWidth": 0.85,
+          "flightWidth": 0.78,
           "treadThickness": 0.045,
           "outer": [
             [
               0.44,
-              -1.2
+              -1.16
+            ],
+            [
+              2.4,
+              -1.16
+            ],
+            [
+              2.4,
+              0.53
             ],
             [
               0.44,
               0.53
-            ],
-            [
-              2.4,
-              0.53
-            ],
-            [
-              2.4,
-              -1.23
             ]
           ],
           "inner": [
             [
-              1.29,
-              -1.2
+              0.44,
+              -0.38
             ],
             [
-              1.29,
-              -0.32
+              1.55,
+              -0.38
             ],
             [
               1.55,
               -0.32
             ],
             [
-              1.55,
-              -1.23
+              0.44,
+              -0.32
             ]
           ],
           "walkline": [
             [
-              0.865,
-              -1.2
+              0.44,
+              -0.77
             ],
             [
-              0.865,
-              0.105
+              1.975,
+              -0.77
             ],
             [
               1.975,
               0.105
             ],
             [
-              1.975,
-              -1.23
+              0.44,
+              0.105
             ]
           ],
           "rails": [
             "inner",
             "outer"
           ],
-          "outerRailUpTo": 0.9,
-          "_comment": "Deux quarts tournants (plan p23 + trémie p24 2,02 × 1,87 m) : départ dans le vestibule vers le jardin, tourne vers l'est puis vers la rue, arrivée sur le palier au droit de la cloison y = -1,23 du RDC. 15 hauteurs de 18 cm, giron ≈ 27 cm."
+          "outerRailUpTo": 1.96,
+          "_comment": "Deux quarts tournants à gauche (photo 2 de l'annonce + flèche de la trémie p24, confirmé par Matt) : première volée vers l'est le long du vestibule, retour vers l'ouest au fond, arrivée vers l'ouest sur le palier. 15 hauteurs de 18 cm, giron ≈ 28 cm. Placard sous l'escalier ouvert sur la cuisine."
         }
       ],
       "furniture": [],
@@ -500,8 +509,8 @@
           ]
         },
         {
-          "id": "rangement",
-          "name": "Rangement",
+          "id": "wc",
+          "name": "WC",
           "habitable": false,
           "polygon": [
             [
@@ -854,7 +863,7 @@
           ],
           "to": [
             0.44,
-            0.53
+            -0.36
           ],
           "height": 0.95,
           "style": "wood"
@@ -866,7 +875,7 @@
             -1.28
           ],
           "to": [
-            1.52,
+            2.4,
             -1.28
           ],
           "height": 0.95,

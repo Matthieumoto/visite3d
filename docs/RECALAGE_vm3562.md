@@ -26,7 +26,7 @@ Les murs ont été relevés comme rectangles sombres (canvas, au pixel), puis co
 | Cuisine | rectangle 4,35 × 3,45 | L de 3,89 × 3,88 (hors tout), porte vitrée jardin, porte garage, porte vestibule |
 | Vestibule | 3,9 × 2,15 | 2,42 × 3,45, escalier, placard, rangement près de l'entrée |
 | Porte séjour → dégagement | décalée de 40 cm | y = -0,12 → 0,80 (comme le plan) |
-| Escalier | droit, 14 × 19,3 cm, 3,75 m | deux quarts tournants, 15 × 18 cm, giron ≈ 27 cm, marches ouvertes, limons et garde-corps bois |
+| Escalier | droit, 14 × 19,3 cm, 3,75 m | deux quarts tournants à gauche, 15 × 18 cm, giron ≈ 28 cm, marches ouvertes, limons et garde-corps bois, placard dessous ouvert sur la cuisine |
 | Trémie | 1,0 × 3,85 m le long de la façade | 2,02 × 1,87 m au centre de l'étage |
 | Étage | palier côté rue, 1 SdB | palier central 4,14 × 2,65, 5 chambres, 2 salles de bains, 2 rangements |
 | Garde-corps | verre | bois (lisses + balustres) |
@@ -35,10 +35,10 @@ Les murs ont été relevés comme rectangles sombres (canvas, au pixel), puis co
 
 ## Lectures incertaines (à confirmer sur place ou avec d'autres photos)
 
-- **Sens de l'escalier** : le plan RDC montre le départ dans le vestibule vers le jardin et le premier quart à
-  droite ; la trémie de l'étage (2,02 × 1,87 m) et la cloison du RDC à y = -1,23 donnent l'arrivée vers la rue.
+- **Sens de l'escalier** (corrigé avec Matt, d'après la photo 2) : première volée vers l'est le long du vestibule,
+  deux quarts tournants à gauche, volée haute vers l'ouest au fond, arrivée vers l'ouest sur le palier (flèche du plan p24).
 - **Pièce grise près de l'entrée** (0,82 → 2,41 × -3,75 → -2,78) : porte sur le vestibule, sans nom sur le plan.
-  Les photos parlent de « placard / WC ». Modélisée comme « Rangement », sans sanitaire.
+  Les photos parlent de « placard / WC » : marquée « WC » (avis de Matt), sans sanitaire modélisé.
 - **Placards fermés** de l'étage (à côté de la SdB est) : murs du plan, sans porte dessinée, donc sans porte.
 - **Fenêtres** : seulement celles du plan. Hauteurs d'allège non cotées : valeurs par défaut, sauf la petite
   fenêtre de la SdB rue (allège 1,20 m).
