@@ -137,6 +137,7 @@ export function Visit({ data, property }: Props) {
   return (
     <div className="visit">
       <div ref={mount} className="canvas-host" />
+      {hashParams().has('fps') && <FpsMeter />}
 
       {!ready && !error && <div className="center-screen overlay"><div className="spinner" aria-label="Chargement du modèle 3D" /></div>}
       {error && <div className="center-screen overlay">Modèle indisponible : {error}</div>}
@@ -460,4 +461,20 @@ function MaterialPicker(props: { items: import('../types').MaterialDef[]; value:
       ))}
     </div>
   );
+}
+
+/** Compteur d'images/s (moyenne glissante sur 1 s), affiché avec `?fps` dans l'URL : mesure sur un vrai téléphone. */
+function FpsMeter() {
+  const [fps, setFps] = useState(0);
+  useEffect(() => {
+    let raf = 0, n = 0, t0 = performance.now();
+    const tick = (t: number) => {
+      n++;
+      if (t - t0 >= 1000) { setFps(Math.round((n * 1000) / (t - t0))); n = 0; t0 = t; }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return <div className="fps-meter glass" aria-hidden="true">{fps} img/s</div>;
 }
