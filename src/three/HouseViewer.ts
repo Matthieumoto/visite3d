@@ -68,6 +68,8 @@ interface FurnitureEntry {
 const BASE = import.meta.env.BASE_URL;
 const EYE = 1.62;
 const BODY_RADIUS = 0.28;
+/** Descente maximale d'un pas (une marche fait 18 cm). */
+const MAX_STEP_DOWN = 0.35;
 const EXPLODE_GAP = 3.4;
 const HIGHLIGHT = new Color('#0a84ff');
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -788,6 +790,15 @@ export class HouseViewer {
     return hit ? hit.point.y : null;
   }
 
+  /**
+   * Un pas est permis s'il y a un sol et qu'il ne descend pas de plus d'une marche :
+   * on ne tombe ni dans la trémie, ni entre les volées, ni par-dessus un garde-corps.
+   */
+  private canStep(x: number, z: number): boolean {
+    const g = this.groundAt(x, this.feet.y, z);
+    return g !== null && g >= this.feet.y - MAX_STEP_DOWN;
+  }
+
   private updateWalk(dt: number) {
     const k = this.keys;
     const fwd = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) + this.moveInput.y;
@@ -800,10 +811,10 @@ export class HouseViewer {
 
     // Collision axe par axe : on glisse le long des murs.
     if (move.x !== 0 && !this.blocked(this.feet, new Vector3(Math.sign(move.x), 0, 0), Math.abs(move.x))) {
-      if (this.groundAt(this.feet.x + move.x, this.feet.y, this.feet.z) !== null) this.feet.x += move.x;
+      if (this.canStep(this.feet.x + move.x, this.feet.z)) this.feet.x += move.x;
     }
     if (move.z !== 0 && !this.blocked(this.feet, new Vector3(0, 0, Math.sign(move.z)), Math.abs(move.z))) {
-      if (this.groundAt(this.feet.x, this.feet.y, this.feet.z + move.z) !== null) this.feet.z += move.z;
+      if (this.canStep(this.feet.x, this.feet.z + move.z)) this.feet.z += move.z;
     }
 
     const ground = this.groundAt(this.feet.x, this.feet.y, this.feet.z);
