@@ -67,7 +67,7 @@ export type FurnitureSlot = 'sofa' | 'armchair' | 'coffee_table' | 'media' | 'di
 
 /** Meuble généré dans le code (src/three/proceduralFurniture.ts), sans fichier ni licence tierce. */
 export interface ProceduralFurniture {
-  kind: 'sofa' | 'table';
+  kind: 'sofa' | 'table' | 'media';
   width: number;
   depth: number;
   height: number;
@@ -157,6 +157,8 @@ export interface LayoutItem {
   at: [number, number];
   /** Rotation en degrés autour de Z (sens trigonométrique, comme dans Blender). 0 = face avant vers -Y. */
   rot: number;
+  /** Pourquoi ce meuble est là (une ligne, pour la relecture humaine). */
+  why?: string;
 }
 
 export interface Layout {

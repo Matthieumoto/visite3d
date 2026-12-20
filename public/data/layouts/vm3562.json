@@ -3,17 +3,127 @@
   "property": "vm3562",
   "zone": "Séjour (RDC)",
   "defaultStyle": "scandinave",
-  "_comment": "Aménagement d'origine (home staging plausible : la maison est vide sur les photos de l'annonce). Coordonnées du plan blender/plans/vm3562.json : X droite, Y vers le fond (jardin), rot en degrés autour de Z, 0 = face avant vers la rue (-Y).",
+  "_comment": "Home staging (maison vide sur les photos). Option A validée par Matt le 20/12/2026 : salon côté jardin, repas côté rue. Schéma coté : voir docs/AMENAGEMENT_vm3562.md. Coordonnées du plan blender/plans/vm3562.json : X droite, Y vers le jardin, rot en degrés (sens trigo), 0 = face avant vers la rue (-Y), 90 = vers l'est.",
   "items": [
-    { "uid": "sejour_media", "slot": "media", "label": "Meuble TV", "level": 0, "at": [-4.45, -1.6], "rot": 90 },
-    { "uid": "sejour_sofa", "slot": "sofa", "label": "Canapé", "level": 0, "at": [-2.2, -1.6], "rot": -90 },
-    { "uid": "sejour_coffee", "slot": "coffee_table", "label": "Table basse", "level": 0, "at": [-3.3, -1.6], "rot": 0 },
-    { "uid": "sejour_armchair", "slot": "armchair", "label": "Fauteuil", "level": 0, "at": [-4.05, -3.05], "rot": 160 },
-    { "uid": "sejour_table", "slot": "dining_table", "label": "Table à manger", "level": 0, "at": [-3.2, 2.2], "rot": 0 },
-    { "uid": "sejour_chair_1", "slot": "chair", "label": "Chaise 1", "level": 0, "at": [-3.6, 1.45], "rot": 180 },
-    { "uid": "sejour_chair_2", "slot": "chair", "label": "Chaise 2", "level": 0, "at": [-2.8, 1.45], "rot": 180 },
-    { "uid": "sejour_chair_3", "slot": "chair", "label": "Chaise 3", "level": 0, "at": [-3.6, 2.95], "rot": 0 },
-    { "uid": "sejour_chair_4", "slot": "chair", "label": "Chaise 4", "level": 0, "at": [-2.8, 2.95], "rot": 0 },
-    { "uid": "sejour_plant", "slot": "plant", "label": "Plante", "level": 0, "at": [-4.35, 3.35], "rot": 0 }
+    {
+      "uid": "sejour_media",
+      "slot": "media",
+      "label": "Meuble TV",
+      "level": 0,
+      "at": [
+        -4.43,
+        2.05
+      ],
+      "rot": 90,
+      "why": "Sur le pignon ouest, seul grand mur plein du séjour ; les deux portes-fenêtres sont sur les côtés, donc pas de reflet dans l'écran."
+    },
+    {
+      "uid": "sejour_sofa",
+      "slot": "sofa",
+      "label": "Canapé",
+      "level": 0,
+      "at": [
+        -2.08,
+        1.95
+      ],
+      "rot": -90,
+      "why": "Dos au mur plein de la cuisine, face à la TV (≈2,3 m) ; aucune porte derrière lui, la baie jardin éclaire de côté."
+    },
+    {
+      "uid": "sejour_coffee",
+      "slot": "coffee_table",
+      "label": "Table basse",
+      "level": 0,
+      "at": [
+        -3.13,
+        1.95
+      ],
+      "rot": 0,
+      "why": "À 30 cm du canapé, à portée de main ; laisse 0,75 à 0,95 m entre elle et le meuble TV pour rejoindre la porte-fenêtre jardin."
+    },
+    {
+      "uid": "sejour_table",
+      "slot": "dining_table",
+      "label": "Table à manger",
+      "level": 0,
+      "at": [
+        -3.4,
+        -1.1
+      ],
+      "rot": 90,
+      "why": "Côté rue, à 1,5 m de la porte qui mène à la cuisine et éclairée par la porte-fenêtre rue ; longueur parallèle au mur pour garder 1,3 m de passage côté portes."
+    },
+    {
+      "uid": "sejour_chair_1",
+      "slot": "chair",
+      "label": "Chaise 1",
+      "level": 0,
+      "at": [
+        -4.15,
+        -1.5
+      ],
+      "rot": 90,
+      "why": "Côté mur ouest, face à la table."
+    },
+    {
+      "uid": "sejour_chair_2",
+      "slot": "chair",
+      "label": "Chaise 2",
+      "level": 0,
+      "at": [
+        -4.15,
+        -0.7
+      ],
+      "rot": 90,
+      "why": "Côté mur ouest, face à la table."
+    },
+    {
+      "uid": "sejour_chair_3",
+      "slot": "chair",
+      "label": "Chaise 3",
+      "level": 0,
+      "at": [
+        -2.65,
+        -1.5
+      ],
+      "rot": -90,
+      "why": "Côté passage, reste hors du débattement de la double porte."
+    },
+    {
+      "uid": "sejour_chair_4",
+      "slot": "chair",
+      "label": "Chaise 4",
+      "level": 0,
+      "at": [
+        -2.65,
+        -0.7
+      ],
+      "rot": -90,
+      "why": "Côté passage, reste hors du débattement de la double porte."
+    },
+    {
+      "uid": "sejour_armchair",
+      "slot": "armchair",
+      "label": "Fauteuil",
+      "level": 0,
+      "at": [
+        -4.13,
+        -2.5
+      ],
+      "rot": 90,
+      "why": "Coin lecture près de la porte-fenêtre rue (lumière à sa droite), hors du débattement des vantaux."
+    },
+    {
+      "uid": "sejour_plant",
+      "slot": "plant",
+      "label": "Plante",
+      "level": 0,
+      "at": [
+        -1.15,
+        -3.35
+      ],
+      "rot": 0,
+      "why": "Dans l'angle libre entre la porte-fenêtre rue et la double porte, à la lumière, sans gêner aucun passage."
+    }
   ]
 }
