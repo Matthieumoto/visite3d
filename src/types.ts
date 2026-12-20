@@ -227,6 +227,8 @@ export interface Property {
   thumbnail?: string;
   /** 'approx' = modèle reconstitué sans plan coté (à recaler). */
   modelConfidence?: 'approx' | 'plan';
+  /** Lieu et orientation, pour le soleil réel : northDeg = angle du nord dans le repère du plan (depuis +Y, sens trigo). */
+  site?: { lat: number; lon: number; northDeg: number; note?: string };
   levels: LevelInfo[];
 }
 

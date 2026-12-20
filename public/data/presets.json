@@ -191,7 +191,8 @@
         "media": "media_scandi",
         "dining_table": "table_scandi",
         "chair": "chair_scandi",
-        "plant": "plant_monstera"
+        "plant": "plant_monstera",
+        "nightstand": "nightstand_scandi"
       }
     },
     {
@@ -210,7 +211,8 @@
         "media": "media_indus_bas",
         "dining_table": "table_indus",
         "chair": "chair_indus",
-        "plant": "plant_ficus"
+        "plant": "plant_ficus",
+        "nightstand": "nightstand_scandi"
       }
     },
     {
@@ -229,7 +231,8 @@
         "media": "media_classique",
         "dining_table": "table_classique",
         "chair": "chair_classique",
-        "plant": "plant_ficus"
+        "plant": "plant_ficus",
+        "nightstand": "nightstand_classique"
       }
     }
   ]

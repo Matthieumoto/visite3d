@@ -1028,6 +1028,71 @@
         "author": "Ulan Cabanilla",
         "url": "https://polyhaven.com/a/gallinera_chair"
       }
+    },
+    {
+      "category": "storage",
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "id": "nightstand_scandi",
+      "name": "Chevet bois peint",
+      "slot": "nightstand",
+      "style": "scandinave",
+      "styles": [
+        "scandinave",
+        "industriel"
+      ],
+      "refName": "HEMNES chevet",
+      "refUrl": "https://www.ikea.com/fr/fr/p/hemnes-chevet-blanc-60200453/",
+      "file": "nightstand_scandi.glb",
+      "thumb": "nightstand_scandi.webp",
+      "dimensions": [
+        0.5,
+        0.62,
+        0.51
+      ],
+      "triangles": 470,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "painted_wooden_nightstand",
+        "license": "CC0-1.0",
+        "author": "Kirill Sannikov",
+        "url": "https://polyhaven.com/a/painted_wooden_nightstand"
+      }
+    },
+    {
+      "category": "storage",
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "id": "nightstand_classique",
+      "name": "Chevet classique",
+      "slot": "nightstand",
+      "style": "classique",
+      "styles": [
+        "classique"
+      ],
+      "refName": "HEMNES chevet",
+      "refUrl": "https://www.ikea.com/fr/fr/p/hemnes-chevet-blanc-60200453/",
+      "file": "nightstand_classique.glb",
+      "thumb": "nightstand_classique.webp",
+      "dimensions": [
+        0.57,
+        0.7,
+        0.42
+      ],
+      "triangles": 2002,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "ClassicNightstand_01",
+        "license": "CC0-1.0",
+        "author": "Kirill Sannikov",
+        "url": "https://polyhaven.com/a/ClassicNightstand_01"
+      }
     }
   ]
 }

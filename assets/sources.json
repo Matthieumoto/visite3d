@@ -119,6 +119,20 @@
       "url": "https://polyhaven.com/a/gallinera_chair",
       "license": "CC0-1.0",
       "author": "Ulan Cabanilla"
+    },
+    {
+      "id": "nightstand_scandi",
+      "polyhaven": "painted_wooden_nightstand",
+      "url": "https://polyhaven.com/a/painted_wooden_nightstand",
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov"
+    },
+    {
+      "id": "nightstand_classique",
+      "polyhaven": "ClassicNightstand_01",
+      "url": "https://polyhaven.com/a/ClassicNightstand_01",
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov"
     }
   ],
   "textures": [

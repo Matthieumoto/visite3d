@@ -213,3 +213,8 @@ summary { cursor: pointer; font-weight: 500; }
   .furniture-card { top: 136px; max-height: calc(100% - 136px - 172px); }
 }
 .fps-meter { position: absolute; z-index: 20; right: 12px; top: 84px; padding: 4px 10px; border-radius: 999px; font: 600 12px ui-monospace, monospace; pointer-events: none; }
+
+.sun-controls { display: grid; gap: 10px; }
+.sun-hour { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.sun-hour input { width: 100%; min-height: 44px; }
+.sun-controls .hint { font-size: 12px; color: var(--muted); margin: 0; }

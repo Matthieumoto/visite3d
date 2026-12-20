@@ -1,7 +1,7 @@
 {
   "version": 1,
   "property": "vm3562",
-  "zone": "Séjour (RDC)",
+  "zone": "Séjour et chambres",
   "defaultStyle": "scandinave",
   "_comment": "Home staging (maison vide sur les photos). Option A validée par Matt le 20/12/2026 : salon côté jardin, repas côté rue. Schéma coté : voir docs/AMENAGEMENT_vm3562.md. Coordonnées du plan blender/plans/vm3562.json : X droite, Y vers le jardin, rot en degrés (sens trigo), 0 = face avant vers la rue (-Y), 90 = vers l'est.",
   "items": [
@@ -124,6 +124,114 @@
       ],
       "rot": 0,
       "why": "Dans l'angle libre entre la porte-fenêtre rue et la double porte, à la lumière, sans gêner aucun passage."
+    },
+    {
+      "uid": "ch1_chevet_o",
+      "slot": "nightstand",
+      "label": "Chevet chambre 1",
+      "level": 1,
+      "at": [
+        -4.46,
+        3.44
+      ],
+      "rot": 0,
+      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
+    },
+    {
+      "uid": "ch1_chevet_e",
+      "slot": "nightstand",
+      "label": "Chevet chambre 1",
+      "level": 1,
+      "at": [
+        -2.23,
+        3.44
+      ],
+      "rot": 0,
+      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
+    },
+    {
+      "uid": "ch2_chevet_s",
+      "slot": "nightstand",
+      "label": "Chevet chambre 2",
+      "level": 1,
+      "at": [
+        2.12,
+        1.11
+      ],
+      "rot": -90,
+      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
+    },
+    {
+      "uid": "ch2_chevet_n",
+      "slot": "nightstand",
+      "label": "Chevet chambre 2",
+      "level": 1,
+      "at": [
+        2.12,
+        3.29
+      ],
+      "rot": -90,
+      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
+    },
+    {
+      "uid": "ch3_chevet_s",
+      "slot": "nightstand",
+      "label": "Chevet chambre 3",
+      "level": 1,
+      "at": [
+        5.72,
+        1.11
+      ],
+      "rot": -90,
+      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
+    },
+    {
+      "uid": "ch3_chevet_n",
+      "slot": "nightstand",
+      "label": "Chevet chambre 3",
+      "level": 1,
+      "at": [
+        5.72,
+        3.29
+      ],
+      "rot": -90,
+      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
+    },
+    {
+      "uid": "ch4_chevet",
+      "slot": "nightstand",
+      "label": "Chevet chambre 4",
+      "level": 1,
+      "at": [
+        -4.49,
+        -3.29
+      ],
+      "rot": 90,
+      "why": "Un seul chevet, côté rue : de l'autre côté du lit, le conduit de cheminée occupe l'angle."
+    },
+    {
+      "uid": "ch5_chevet_s",
+      "slot": "nightstand",
+      "label": "Chevet chambre 5",
+      "level": 1,
+      "at": [
+        5.72,
+        -4.49
+      ],
+      "rot": -90,
+      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
+    },
+    {
+      "uid": "ch5_chevet_n",
+      "slot": "nightstand",
+      "label": "Chevet chambre 5",
+      "level": 1,
+      "at": [
+        5.72,
+        -2.31
+      ],
+      "rot": -90,
+      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
     }
   ]
 }
