@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HouseViewer, type NavMode, type ViewMode } from '../three/HouseViewer';
-import { formatPrice } from '../data';
+import { formatPrice, loadLayout } from '../data';
 import { hashParams, href } from '../router';
-import type { AppData, MaterialTarget, Preset, Property } from '../types';
+import type { AppData, AssetSource, FurnitureDef, MaterialTarget, Preset, Property } from '../types';
 import { Joystick } from '../ui/Joystick';
 import { Section, Segmented, Swatch, Switch } from '../ui/controls';
 
@@ -40,6 +40,11 @@ export function Visit({ data, property }: Props) {
   });
   const [wallColor, setWallColor] = useState<string | undefined>(look.wallColor ?? defaultPreset.wall.color);
   const [selectedFurniture, setSelectedFurniture] = useState<string | null>(null);
+  const [selectedUid, setSelectedUid] = useState<string | null>(null);
+  const [, setLayoutTick] = useState(0);
+  const [hasLayout, setHasLayout] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [creditsOpen, setCreditsOpen] = useState(false);
   const [variants, setVariants] = useState<Record<string, string>>({});
 
   const applyPresetToUi = (p: Preset) => {
@@ -53,7 +58,8 @@ export function Visit({ data, property }: Props) {
   useEffect(() => {
     if (!mount.current) return;
     const v = new HouseViewer(mount.current, {
-      onSelectFurniture: setSelectedFurniture,
+      onSelectFurniture: (id, uid) => { setSelectedFurniture(id); setSelectedUid(uid ?? null); },
+      onLayoutChange: () => setLayoutTick((t) => t + 1),
       onModeChange: (m) => { setMode(m); if (m === 'walk') setPanelOpen(false); },
     });
     viewer.current = v;
@@ -74,6 +80,14 @@ export function Visit({ data, property }: Props) {
         setPlants(defaultPreset.plants);
         setLevels(v.getLevelIndexes());
         setReady(true);
+        // Aménagement modifiable (meubles hors du .glb) : chargé après la maison pour ne pas retarder l'affichage.
+        return loadLayout(property.id).then(async (layout) => {
+          if (!layout || viewer.current !== v) return;
+          await v.loadLayout(layout);
+          setHasLayout(true);
+          if (v.layout?.state.emptied) setFurnished(false);
+          else if (q.get('meubles') === '0') v.setFurnished(false);
+        });
       })
       .catch((e: Error) => setError(e.message));
     return () => {
@@ -92,8 +106,26 @@ export function Visit({ data, property }: Props) {
     viewer.current?.setUiInset(panelOpen && window.innerWidth > 900 ? 352 : 0);
   }, [panelOpen, ready]);
 
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
+
   const v = () => viewer.current;
-  const furnitureDef = useMemo(() => data.furniture.items.find((f) => f.id === selectedFurniture), [data, selectedFurniture]);
+  const layout = v()?.layout ?? null;
+  const placed = selectedUid ? layout?.get(selectedUid) ?? null : null;
+  const catalogDef = useMemo(() => data.furniture.items.find((f) => f.id === selectedFurniture), [data, selectedFurniture]);
+  // Un meuble de l'aménagement peut avoir été remplacé : la fiche suit le modèle posé.
+  const furnitureDef = placed?.def ?? catalogDef;
+  const removed = layout ? layout.layout.items.filter((i) => layout.state.items[i.uid]?.removed) : [];
+  const closeCard = () => { v()?.select(null); setSelectedFurniture(null); setSelectedUid(null); };
+  const toggleEmpty = () => {
+    const empty = furnished;
+    setFurnished(!empty);
+    if (empty) closeCard();
+    void v()?.setEmptied(empty);
+  };
   const materialsFor = (t: MaterialTarget) => data.materials.materials.filter((m) => m.target === t);
 
   const sameAgent = data.properties.properties.filter((p) => p.agentId === property.agentId && p.id !== property.id);
@@ -142,11 +174,8 @@ export function Visit({ data, property }: Props) {
         >
           {roof ? 'Toit' : 'Sans toit'}
         </button>
-        <button
-          className={`pill${furnished ? ' on' : ''}`}
-          onClick={() => { const n = !furnished; setFurnished(n); v()?.setFurnished(n); if (!n) setSelectedFurniture(null); }}
-        >
-          {furnished ? 'Meublée' : 'Vide'}
+        <button className="pill" onClick={toggleEmpty} title={furnished ? 'Retirer tous les meubles' : "Remettre l'aménagement d'origine"}>
+          {furnished ? 'Vider' : 'Remeubler'}
         </button>
       </div>
 
@@ -177,7 +206,47 @@ export function Visit({ data, property }: Props) {
       )}
       {walking && isTouch && <Joystick onMove={(x, y) => v()?.setMoveInput(x, y)} />}
 
-      {furnitureDef && (
+      {toast && <div className="toast glass" role="status">{toast}</div>}
+
+      {furnitureDef && placed && layout && (
+        <aside className="furniture-card glass" aria-live="polite">
+          <button className="close" onClick={closeCard} aria-label="Fermer">×</button>
+          <small>{placed.item.label}{furnitureDef.style ? ` · ${layout.styles().find((s) => s.id === furnitureDef.style)?.name ?? furnitureDef.style}` : ''}</small>
+          <h4>{furnitureDef.name}</h4>
+          <p className="muted">
+            {(placed.half[0] * 200).toFixed(0)} × {(placed.half[1] * 200).toFixed(0)} cm au sol
+            {furnitureDef.refUrl && <> · cotes d'après <a href={furnitureDef.refUrl} target="_blank" rel="noopener noreferrer">{furnitureDef.refName}</a></>}
+          </p>
+          <div className="card-actions">
+            <button className="act" onClick={() => { if (!v()?.layout?.rotate(placed.uid, 90)) setToast('Pas la place de le tourner ici'); }} aria-label="Pivoter de 90 degrés à gauche">↺ 90°</button>
+            <button className="act" onClick={() => { if (!v()?.layout?.rotate(placed.uid, -15)) setToast('Pas la place de le tourner ici'); }} aria-label="Pivoter de 15 degrés à droite">↻ 15°</button>
+            <button className="act" onClick={() => void v()?.layout?.reset(placed.uid)}>Réinitialiser</button>
+            <button className="act danger" onClick={() => { v()?.layout?.remove(placed.uid); closeCard(); }}>Retirer</button>
+          </div>
+          <p className="muted hint">{isTouch ? 'Faites glisser le meuble pour le déplacer.' : 'Glissez le meuble à la souris pour le déplacer.'}</p>
+          {furnitureDef.variants.length > 1 && (
+            <div className="swatches">
+              {furnitureDef.variants.map((vr) => (
+                <Swatch
+                  key={vr.id}
+                  color={vr.color}
+                  label={vr.name}
+                  selected={(layout.state.items[placed.uid]?.variant ?? furnitureDef.defaultVariant) === vr.id}
+                  onClick={() => v()?.layout?.setVariant(placed.uid, vr.id)}
+                />
+              ))}
+            </div>
+          )}
+          <small className="label">Remplacer par</small>
+          <div className="alternatives">
+            {layout.alternatives(placed.uid).map((alt) => (
+              <AltButton key={alt.id} def={alt} current={alt.id === furnitureDef.id} styleName={layout.styles().find((s) => s.id === alt.style)?.name} onPick={() => void v()?.layout?.replace(placed.uid, alt.id)} />
+            ))}
+          </div>
+        </aside>
+      )}
+
+      {furnitureDef && !placed && (
         <aside className="furniture-card glass" aria-live="polite">
           <button className="close" onClick={() => { v()?.select(null); setSelectedFurniture(null); }} aria-label="Fermer">×</button>
           <small>{furnitureDef.brand}</small>
@@ -196,15 +265,45 @@ export function Visit({ data, property }: Props) {
               />
             ))}
           </div>
-          <div className="price-row">
-            <span className="price">{furnitureDef.price !== null ? formatPrice(furnitureDef.price) : '—'}</span>
-            <a className="btn primary small" href={furnitureDef.affiliateUrl} target="_blank" rel="sponsored noopener noreferrer">Voir le produit</a>
-          </div>
-          <small className="muted">Lien partenaire : nous pouvons percevoir une commission.</small>
+          {furnitureDef.affiliateUrl && (
+            <>
+              <div className="price-row">
+                <span className="price">{furnitureDef.price !== null ? formatPrice(furnitureDef.price) : '—'}</span>
+                <a className="btn primary small" href={furnitureDef.affiliateUrl} target="_blank" rel="sponsored noopener noreferrer">Voir le produit</a>
+              </div>
+              <small className="muted">Lien partenaire : nous pouvons percevoir une commission.</small>
+            </>
+          )}
         </aside>
       )}
 
       <aside className={`panel glass${panelOpen ? ' open' : ''}`} aria-hidden={!panelOpen}>
+        {hasLayout && layout && (
+          <Section title={`Mobilier · ${layout.layout.zone}`}>
+            <div className="presets">
+              {layout.styles().map((st) => (
+                <button
+                  key={st.id}
+                  className={`preset${st.id === layout.state.style ? ' on' : ''}`}
+                  onClick={() => { setFurnished(true); v()?.setFurnished(true); void layout.setStyle(st.id); }}
+                >
+                  <span className="dots">{st.swatch.map((c) => <i key={c} style={{ background: c }} />)}</span>
+                  <b>{st.name}</b>
+                  <small>{st.tagline}</small>
+                </button>
+              ))}
+            </div>
+            <p className="muted">Touchez un meuble pour le retirer, le remplacer, le tourner ou le déplacer.</p>
+            {removed.length > 0 && furnished && (
+              <ul className="removed">
+                {removed.map((i) => (
+                  <li key={i.uid}><span>{i.label}</span><button className="act" onClick={() => layout.restore(i.uid)}>Remettre</button></li>
+                ))}
+              </ul>
+            )}
+            <button className="act wide" onClick={toggleEmpty}>{furnished ? 'Vider la maison' : "Remeubler (aménagement d'origine)"}</button>
+          </Section>
+        )}
         <Section title="Ambiance">
           <div className="presets">
             {data.presets.presets.map((p) => (
@@ -286,6 +385,7 @@ export function Visit({ data, property }: Props) {
             </details>
           ))}
           <p className="muted">Surfaces et volumes indicatifs, calculés depuis le modèle 3D.</p>
+          <button className="act wide" onClick={() => setCreditsOpen(true)}>Crédits des modèles et textures</button>
         </Section>
 
         {(sameAgent.length > 0 || sameSector.length > 0) && (
@@ -300,7 +400,52 @@ export function Visit({ data, property }: Props) {
           </Section>
         )}
       </aside>
+
+      {creditsOpen && <Credits data={data} onClose={() => setCreditsOpen(false)} />}
     </div>
+  );
+}
+
+function AltButton(props: { def: FurnitureDef; current: boolean; styleName?: string; onPick: () => void }) {
+  const { def } = props;
+  const BASE = import.meta.env.BASE_URL;
+  return (
+    <button className={`alt${props.current ? ' on' : ''}`} onClick={props.onPick} disabled={props.current} title={def.name} aria-label={`${def.name}${props.styleName ? `, style ${props.styleName}` : ''}`}>
+      {def.thumb ? <img src={`${BASE}models/furniture/thumbs/${def.thumb}`} alt="" loading="lazy" width="64" height="64" /> : <i style={{ background: def.variants[0]?.color ?? '#ccc' }} />}
+      <span>{props.styleName ?? def.name}</span>
+    </button>
+  );
+}
+
+/** Crédits obligatoires (CC-BY) et remerciements (CC0) des assets tiers. */
+function Credits(props: { data: AppData; onClose: () => void }) {
+  const rows: { what: string; src: AssetSource }[] = [];
+  const seen = new Set<string>();
+  for (const f of props.data.furniture.items)
+    if (f.source && !seen.has(f.source.url)) { seen.add(f.source.url); rows.push({ what: f.name, src: f.source }); }
+  for (const m of props.data.materials.materials)
+    if (m.source && !seen.has(m.source.url)) { seen.add(m.source.url); rows.push({ what: `Texture · ${m.name}`, src: m.source }); }
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { ref.current?.showModal(); }, []);
+  return (
+    <dialog ref={ref} className="credits glass" onClose={props.onClose} aria-labelledby="credits-title">
+      <h3 id="credits-title">Crédits</h3>
+      <p className="muted">
+        Modèles 3D et textures tiers utilisés dans la visite. Les meubles « Modèle maison » sont générés par le site.
+        Les liens IKEA ne servent que de référence de dimensions et de style.
+      </p>
+      <ul>
+        {rows.map(({ what, src }) => (
+          <li key={src.url}>
+            <b>{what}</b>
+            <span>
+              <a href={src.url} target="_blank" rel="noopener noreferrer">{src.provider}</a> · {src.author} · {src.license === 'CC0-1.0' ? 'CC0 (domaine public)' : src.license}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <form method="dialog"><button className="btn primary small">Fermer</button></form>
+    </dialog>
   );
 }
 

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "property": "vm3562",
+  "zone": "Séjour (RDC)",
+  "defaultStyle": "scandinave",
+  "_comment": "Aménagement d'origine (home staging plausible : la maison est vide sur les photos de l'annonce). Coordonnées du plan blender/plans/vm3562.json : X droite, Y vers le fond (jardin), rot en degrés autour de Z, 0 = face avant vers la rue (-Y).",
+  "items": [
+    { "uid": "sejour_media", "slot": "media", "label": "Meuble TV", "level": 0, "at": [-4.45, -1.6], "rot": 90 },
+    { "uid": "sejour_sofa", "slot": "sofa", "label": "Canapé", "level": 0, "at": [-2.2, -1.6], "rot": -90 },
+    { "uid": "sejour_coffee", "slot": "coffee_table", "label": "Table basse", "level": 0, "at": [-3.3, -1.6], "rot": 0 },
+    { "uid": "sejour_armchair", "slot": "armchair", "label": "Fauteuil", "level": 0, "at": [-4.05, -3.05], "rot": 160 },
+    { "uid": "sejour_table", "slot": "dining_table", "label": "Table à manger", "level": 0, "at": [-3.2, 2.2], "rot": 0 },
+    { "uid": "sejour_chair_1", "slot": "chair", "label": "Chaise 1", "level": 0, "at": [-3.6, 1.45], "rot": 180 },
+    { "uid": "sejour_chair_2", "slot": "chair", "label": "Chaise 2", "level": 0, "at": [-2.8, 1.45], "rot": 180 },
+    { "uid": "sejour_chair_3", "slot": "chair", "label": "Chaise 3", "level": 0, "at": [-3.6, 2.95], "rot": 0 },
+    { "uid": "sejour_chair_4", "slot": "chair", "label": "Chaise 4", "level": 0, "at": [-2.8, 2.95], "rot": 0 },
+    { "uid": "sejour_plant", "slot": "plant", "label": "Plante", "level": 0, "at": [-4.35, 3.35], "rot": 0 }
+  ]
+}

@@ -11,11 +11,14 @@ import {
   HemisphereLight,
   MathUtils,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
   PCFShadowMap,
   PMREMGenerator,
   PerspectiveCamera,
+  Plane,
+  PlaneGeometry,
   Quaternion,
   Raycaster,
   RepeatWrapping,
@@ -28,10 +31,9 @@ import {
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import type { AppData, MaterialDef, MaterialTarget, Preset } from '../types';
+import type { AppData, Layout, MaterialDef, MaterialTarget, Preset } from '../types';
+import { FurnitureManager, disposeSharedLoaders, sharedLoaders } from './FurnitureManager';
 import { furnitureIdOf, furnitureRoot, kindOf, levelIndexOf, resolveKind } from './conventions';
 import { buildDemoHouse } from './demoHouse';
 import { proceduralTexture } from './procedural';
@@ -40,7 +42,10 @@ export type NavMode = 'orbit' | 'walk';
 export type ViewMode = 'model' | 'exploded' | 'plan';
 
 export interface ViewerEvents {
-  onSelectFurniture?: (furnitureId: string | null) => void;
+  /** `uid` : emplacement de l'aménagement (meubles posés à l'exécution), absent pour les meubles du .glb. */
+  onSelectFurniture?: (furnitureId: string | null, uid?: string) => void;
+  /** L'aménagement a changé (retrait, remplacement, déplacement, style…). */
+  onLayoutChange?: () => void;
   onModeChange?: (mode: NavMode) => void;
 }
 
@@ -57,6 +62,7 @@ interface FurnitureEntry {
   isPlant: boolean;
   tintMaterials: MeshStandardMaterial[];
   allMaterials: MeshStandardMaterial[];
+  uid?: string;
 }
 
 const BASE = import.meta.env.BASE_URL;
@@ -64,6 +70,8 @@ const EYE = 1.62;
 const BODY_RADIUS = 0.28;
 const EXPLODE_GAP = 3.4;
 const HIGHLIGHT = new Color('#0a84ff');
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarsePointer = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
 export class HouseViewer {
   readonly renderer: WebGLRenderer;
@@ -92,8 +100,20 @@ export class HouseViewer {
     floor: new MeshStandardMaterial({ name: 'web_floor' }),
     roof: new MeshStandardMaterial({ name: 'web_roof' }),
   };
-  private textureCache = new Map<string, Texture>();
+  private textureCache = new Map<string, Promise<Texture>>();
   private textureLoader = new TextureLoader();
+  private matRequest: Partial<Record<MaterialTarget, string>> = {};
+  private furnisher: FurnitureManager | null = null;
+  private drag: { uid: string; plane: Plane; grab: Vector3; pointerId: number } | null = null;
+  /** Empreinte au sol du meuble sélectionné (1 × 1 m, mise à l'échelle). */
+  private footprint = (() => {
+    const geo = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    const m = new Mesh(geo, new MeshBasicMaterial({ color: HIGHLIGHT, transparent: true, opacity: 0.28, depthWrite: false }));
+    m.position.y = 0.006;
+    m.renderOrder = 1;
+    m.raycast = () => {}; // jamais cliquable ni obstacle
+    return m;
+  })();
 
   private data: AppData | null = null;
   private mode: NavMode = 'orbit';
@@ -101,6 +121,7 @@ export class HouseViewer {
   private furnished = true;
   private plants = true;
   private roofVisible = true;
+  private ambient = 0.55;
   /** Niveau « coupé » (maison de poupée) : on masque ce qui est au-dessus, toit compris. null = tout. */
   private focusLevel: number | null = null;
   private hiddenLevels = new Set<number>();
@@ -127,7 +148,8 @@ export class HouseViewer {
 
   constructor(private container: HTMLElement, private events: ViewerEvents = {}) {
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // Profil mobile : moins de pixels et une ombre plus légère (le GPU d'un téléphone est vite saturé).
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, coarsePointer ? 1.5 : 2));
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.92;
@@ -144,7 +166,7 @@ export class HouseViewer {
 
     this.sun.position.set(9, 16, 7);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.mapSize.set(coarsePointer ? 1024 : 2048, coarsePointer ? 1024 : 2048);
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.04;
     const sc = this.sun.shadow.camera;
@@ -183,11 +205,7 @@ export class HouseViewer {
     this.data = data;
     let root: Object3D;
     if (model) {
-      const loader = new GLTFLoader();
-      const draco = new DRACOLoader();
-      loader.setDRACOLoader(draco);
-      const gltf = await loader.loadAsync(`${BASE}models/${model}`);
-      draco.dispose();
+      const gltf = await sharedLoaders(this.renderer).gltf.loadAsync(`${BASE}models/${model}`);
       root = gltf.scene;
       root.traverse((o) => {
         if ((o as Mesh).isMesh) {
@@ -205,6 +223,8 @@ export class HouseViewer {
   /** Indexe la scène d'après la convention de nommage. */
   private ingest(root: Object3D) {
     if (this.house) this.scene.remove(this.house);
+    this.furnisher?.dispose();
+    this.furnisher = null;
     this.house = root;
     this.scene.add(root);
     this.levels = [];
@@ -298,8 +318,70 @@ export class HouseViewer {
     return this.levels.map((l) => l.index);
   }
 
+  // --- Aménagement modifiable (meubles posés à l'exécution)
+
+  /** Pose l'aménagement d'origine du bien (et les modifications sauvegardées de l'acheteur). */
+  async loadLayout(layout: Layout) {
+    if (!this.data || !this.house) return;
+    const levelOf = (i: number) => this.levels.find((l) => l.index === i) ?? null;
+    const f = new FurnitureManager(this.renderer, this.data, layout, {
+      levelGroup: (i) => levelOf(i)?.group ?? null,
+      floorLocalY: (i) => (this.levelMinY.get(i) ?? 0) - (levelOf(i)?.baseY ?? 0),
+      onChange: () => this.syncLayout(),
+    });
+    this.furnisher = f;
+    await f.init();
+    if (this.furnisher !== f) return;
+    if (f.state.emptied) this.furnished = false;
+    this.syncLayout();
+  }
+
+  /** Gestionnaire de l'aménagement (null si le bien n'en a pas). */
+  get layout() {
+    return this.furnisher;
+  }
+
+  /** « Vider » / « Remeubler » : vide tout, ou remet l'aménagement d'origine dans le style courant. */
+  async setEmptied(empty: boolean) {
+    if (empty) {
+      this.furnisher?.setEmptied(true);
+      this.setFurnished(false);
+    } else {
+      this.setFurnished(true);
+      await this.furnisher?.refurnish();
+    }
+  }
+
+  /** Meuble sélectionné (uid d'emplacement) : null si rien, ou un meuble du .glb. */
+  getSelectedUid() {
+    return this.selected?.uid ?? null;
+  }
+
+  private syncLayout() {
+    const f = this.furnisher;
+    if (!f) return;
+    const selectedUid = this.selected?.uid;
+    if (selectedUid) this.select(null);
+    this.furniture = this.furniture.filter((e) => !e.uid);
+    for (const p of f.items())
+      this.furniture.push({
+        node: p.node,
+        id: p.def.id,
+        isPlant: p.def.category === 'plant',
+        tintMaterials: p.tintMaterials,
+        allMaterials: p.materials,
+        uid: p.uid,
+      });
+    const again = selectedUid ? this.furniture.find((e) => e.uid === selectedUid) : undefined;
+    if (again && !f.isHidden(again.uid!)) this.select(again.id, again);
+    else if (selectedUid) this.events.onSelectFurniture?.(null);
+    this.applyVisibility();
+    this.events.onLayoutChange?.();
+  }
+
   setFurnished(on: boolean) {
     this.furnished = on;
+    if (this.furnisher && this.furnisher.state.emptied === on) this.furnisher.setEmptied(!on);
     if (!on) this.select(null);
     this.applyVisibility();
   }
@@ -355,10 +437,15 @@ export class HouseViewer {
       this.yaw = this.spawnYaw;
       this.pitch = 0;
       this.camera.fov = 68;
+      // À l'intérieur, plafonds visibles : sans appoint la pièce serait sombre (pas de lampes modélisées).
+      this.scene.environmentIntensity = 0.9;
+      this.hemi.intensity = this.ambient * 1.5;
     } else {
       this.keys.clear();
       this.orbit.enabled = true;
       this.camera.fov = 42;
+      this.scene.environmentIntensity = 0.35;
+      this.hemi.intensity = this.ambient;
       this.applyVisibility();
       if (this.savedOrbit) {
         this.camera.position.copy(this.savedOrbit.pos);
@@ -388,29 +475,45 @@ export class HouseViewer {
       t.needsUpdate = true;
       return t;
     };
-    if (def.maps?.map) {
-      m.map = prep(this.fileTexture(def, def.maps.map), true);
-      m.normalMap = def.maps.normalMap ? prep(this.fileTexture(def, def.maps.normalMap), false) : null;
-      m.roughnessMap = def.maps.roughnessMap ? prep(this.fileTexture(def, def.maps.roughnessMap), false) : null;
-      m.aoMap = def.maps.aoMap ? prep(this.fileTexture(def, def.maps.aoMap), false) : null;
-      m.color.set(colorOverride ?? '#ffffff');
+    const request = `${materialId}|${colorOverride ?? ''}`;
+    this.matRequest[target] = request;
+    const finish = (map: Texture | null, normal: Texture | null, rough: Texture | null, ao: Texture | null, color: string) => {
+      if (this.matRequest[target] !== request) return; // un autre choix est arrivé entre-temps
+      m.map = prep(map, true);
+      m.normalMap = prep(normal, false);
+      m.roughnessMap = prep(rough, false);
+      m.aoMap = prep(ao, false);
+      m.color.set(color);
+      m.roughness = def.roughness;
+      m.metalness = def.metalness;
+      m.needsUpdate = true;
+    };
+    const maps = def.maps;
+    if (maps?.map || maps?.normalMap) {
+      const load = (path?: string) => (path ? this.fileTexture(def, path) : Promise.resolve(null));
+      Promise.all([load(maps.map), load(maps.normalMap), load(maps.roughnessMap), load(maps.aoMap)])
+        .then(([a, b, c, d]) => finish(a, b, c, d, colorOverride ?? (a ? '#ffffff' : def.color)))
+        .catch((e) => {
+          console.warn(`Texture ${def.id} indisponible, repli procédural`, e);
+          finish(this.proceduralFor(def), null, null, null, colorOverride ?? def.color);
+        });
     } else {
-      const key = `proc:${def.id}`;
-      let tex = this.textureCache.get(key) ?? null;
-      if (!tex) {
-        const src = proceduralTexture(def.procedural);
-        if (src) {
-          tex = src.clone();
-          this.textureCache.set(key, tex);
-        }
-      }
-      m.map = prep(tex, true);
-      m.normalMap = m.roughnessMap = m.aoMap = null;
-      m.color.set(colorOverride ?? def.color);
+      finish(this.proceduralFor(def), null, null, null, colorOverride ?? def.color);
     }
-    m.roughness = def.roughness;
-    m.metalness = def.metalness;
-    m.needsUpdate = true;
+  }
+
+  private proceduralTextures = new Map<string, Texture>();
+
+  private proceduralFor(def: MaterialDef): Texture | null {
+    let tex = this.proceduralTextures.get(def.id) ?? null;
+    if (!tex) {
+      const src = proceduralTexture(def.procedural);
+      if (src) {
+        tex = src.clone();
+        this.proceduralTextures.set(def.id, tex);
+      }
+    }
+    return tex;
   }
 
   setFurnitureVariant(furnitureId: string, variantId: string) {
@@ -429,22 +532,30 @@ export class HouseViewer {
     this.setPlants(preset.plants);
     this.sun.intensity = preset.lighting.sun;
     this.sun.color.set(preset.lighting.sunColor);
-    this.hemi.intensity = preset.lighting.ambient;
+    this.ambient = preset.lighting.ambient;
+    this.hemi.intensity = this.mode === 'walk' ? this.ambient * 1.5 : this.ambient;
   }
 
   select(furnitureId: string | null, entry?: FurnitureEntry) {
     if (this.selected) for (const m of this.selected.allMaterials) m.emissive.set(0x000000);
+    this.footprint.removeFromParent();
     this.selected = furnitureId ? entry ?? this.furniture.find((f) => f.id === furnitureId) ?? null : null;
+    const placed = this.selected?.uid ? this.furnisher?.get(this.selected.uid) : null;
+    if (placed) {
+      // Meuble déplaçable : empreinte au sol (lisible même sur un meuble sombre) et léger reflet.
+      this.footprint.scale.set(placed.half[0] * 2 + 0.12, 1, placed.half[1] * 2 + 0.12);
+      placed.node.add(this.footprint);
+    }
     if (this.selected)
       for (const m of this.selected.allMaterials) {
         m.emissive.copy(HIGHLIGHT);
-        m.emissiveIntensity = 0.22;
+        m.emissiveIntensity = placed ? 0.05 : 0.14;
       }
   }
 
   /** Rotation lente automatique (vitrine de la page d'accueil). */
   setAutoRotate(on: boolean) {
-    this.orbit.autoRotate = on;
+    this.orbit.autoRotate = on && !reducedMotion();
     this.orbit.autoRotateSpeed = 0.7;
   }
 
@@ -464,26 +575,34 @@ export class HouseViewer {
       const mesh = o as Mesh;
       if (mesh.isMesh) mesh.geometry.dispose();
     });
-    for (const t of this.textureCache.values()) t.dispose();
+    for (const t of this.textureCache.values()) t.then((x) => x.dispose(), () => undefined);
+    for (const t of this.proceduralTextures.values()) t.dispose();
+    this.furnisher?.dispose();
+    disposeSharedLoaders();
     this.renderer.dispose();
     el.remove();
   }
 
   // ------------------------------------------------------------------ interne
 
-  private fileTexture(def: MaterialDef, path: string): Texture {
+  /** Texture de public/textures (KTX2 compressée ou image), une instance par matériau (répétition propre). */
+  private fileTexture(def: MaterialDef, path: string): Promise<Texture> {
     const key = `file:${def.id}:${path}`;
     let t = this.textureCache.get(key);
     if (!t) {
-      t = this.textureLoader.load(`${BASE}textures/${path}`);
+      const url = `${BASE}textures/${path}`;
+      t = /\.ktx2$/i.test(path) ? sharedLoaders(this.renderer).ktx2.loadAsync(url) : this.textureLoader.loadAsync(url);
       this.textureCache.set(key, t);
+      t.catch(() => this.textureCache.delete(key));
     }
     return t;
   }
 
   private applyVisibility() {
     const walking = this.mode === 'walk';
-    for (const f of this.furniture) f.node.visible = this.furnished && (!f.isPlant || this.plants);
+    for (const f of this.furniture)
+      f.node.visible =
+        this.furnished && (!f.isPlant || this.plants) && !(f.uid && this.furnisher?.isHidden(f.uid));
     // En vue extérieure les plafonds sont masqués pour voir l'intérieur d'en haut.
     for (const c of this.ceilingNodes) c.visible = walking;
     const focus = walking ? null : this.focusLevel;
@@ -546,7 +665,7 @@ export class HouseViewer {
     } else {
       pos = target.clone().add(new Vector3(0.75, 0.62, 1).normalize().multiplyScalar(fit * 1.8));
     }
-    if (animate) {
+    if (animate && !reducedMotion()) {
       this.tween = { fromPos: this.camera.position.clone(), toPos: pos, fromTarget: this.orbit.target.clone(), toTarget: target, t: 0 };
     } else {
       this.camera.position.copy(pos);
@@ -592,7 +711,7 @@ export class HouseViewer {
   /** Avance la simulation (exposé pour les tests : `viewer.update(dt)`). */
   update(dt: number) {
     // Vue éclatée : interpolation douce des niveaux et du toit.
-    const k = 1 - Math.exp(-dt * 7);
+    const k = reducedMotion() ? 1 : 1 - Math.exp(-dt * 7);
     for (const l of this.levels) {
       l.offset += (this.targetOffset(l) - l.offset) * k;
       l.group.position.y = l.baseY + l.offset;
@@ -673,12 +792,79 @@ export class HouseViewer {
 
   // --- Événements
 
+  private ndcOf(e: PointerEvent) {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    return new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+  }
+
+  /** Premier objet visible et opaque sous le pointeur. */
+  private hitUnder(ndc: Vector2) {
+    if (!this.house) return null;
+    this.raycaster.setFromCamera(ndc, this.camera);
+    this.raycaster.near = 0;
+    this.raycaster.far = 200;
+    for (const hit of this.raycaster.intersectObject(this.house, true)) {
+      let visible = true;
+      for (let o: Object3D | null = hit.object; o; o = o.parent) if (!o.visible) visible = false;
+      if (!visible) continue;
+      const mat = (hit.object as Mesh).material as MeshStandardMaterial;
+      if (mat?.transparent && mat.opacity < 0.5) continue; // on clique à travers les vitres
+      return hit;
+    }
+    return null;
+  }
+
+  /** Glisser un meuble sélectionné : on l'attrape là où on a cliqué, sur le plan de son sol. */
+  private startDrag(e: PointerEvent): boolean {
+    const sel = this.selected;
+    if (!sel?.uid || !this.furnisher) return false;
+    const hit = this.hitUnder(this.ndcOf(e));
+    if (!hit || furnitureRoot(hit.object) !== sel.node) return false;
+    const floor = sel.node.getWorldPosition(new Vector3());
+    const plane = new Plane(new Vector3(0, 1, 0), -floor.y);
+    const at = this.raycaster.ray.intersectPlane(plane, new Vector3());
+    if (!at) return false;
+    this.drag = { uid: sel.uid, plane, grab: at.sub(floor), pointerId: e.pointerId };
+    this.orbit.enabled = false;
+    this.renderer.domElement.setPointerCapture(e.pointerId);
+    this.renderer.domElement.style.cursor = 'grabbing';
+    return true;
+  }
+
+  private updateDrag(e: PointerEvent) {
+    const d = this.drag!;
+    const sel = this.selected;
+    if (!sel?.node.parent) return;
+    this.raycaster.setFromCamera(this.ndcOf(e), this.camera);
+    const at = this.raycaster.ray.intersectPlane(d.plane, new Vector3());
+    if (!at) return;
+    const local = sel.node.parent.worldToLocal(at.sub(d.grab));
+    this.furnisher?.moveTo(d.uid, local.x, local.z, false);
+  }
+
+  private endDrag() {
+    const d = this.drag;
+    if (!d) return;
+    this.drag = null;
+    this.orbit.enabled = this.mode === 'orbit';
+    this.renderer.domElement.style.cursor = '';
+    this.furnisher?.saveMove(d.uid);
+  }
+
   private onPointerDown = (e: PointerEvent) => {
     this.pointerDown = { x: e.clientX, y: e.clientY, moved: false };
+    if (e.button === 0 && this.startDrag(e)) {
+      this.pointerDown.moved = true; // un glisser n'est pas un clic de sélection
+      return;
+    }
     if (this.mode === 'walk') this.renderer.domElement.setPointerCapture(e.pointerId);
   };
 
   private onPointerMove = (e: PointerEvent) => {
+    if (this.drag) {
+      if (e.pointerId === this.drag.pointerId) this.updateDrag(e);
+      return;
+    }
     const p = this.pointerDown;
     if (!p) return;
     if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 5) p.moved = true;
@@ -689,40 +875,31 @@ export class HouseViewer {
   };
 
   private onPointerUp = (e: PointerEvent) => {
+    if (this.drag) this.endDrag();
     const p = this.pointerDown;
     this.pointerDown = null;
     if (!p || p.moved) return;
-    const rect = this.renderer.domElement.getBoundingClientRect();
-    const ndc = new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-    this.pick(ndc);
+    this.pick(this.ndcOf(e));
   };
 
   /** Sélection d'un meuble (coordonnées normalisées -1..1). */
   pick(ndc: Vector2) {
-    if (!this.house) return;
-    this.raycaster.setFromCamera(ndc, this.camera);
-    this.raycaster.near = 0;
-    this.raycaster.far = 200;
-    const hits = this.raycaster.intersectObject(this.house, true);
-    for (const hit of hits) {
-      let visible = true;
-      for (let o: Object3D | null = hit.object; o; o = o.parent) if (!o.visible) visible = false;
-      if (!visible) continue;
-      const mat = (hit.object as Mesh).material as MeshStandardMaterial;
-      if (mat?.transparent && mat.opacity < 0.5) continue; // on clique à travers les vitres
-      const rootNode = furnitureRoot(hit.object);
-      const entry = rootNode ? this.furniture.find((f) => f.node === rootNode) : undefined;
-      if (entry?.id) {
-        this.select(entry.id, entry);
-        this.events.onSelectFurniture?.(entry.id);
-      } else {
-        this.select(null);
-        this.events.onSelectFurniture?.(null);
-      }
-      return;
+    const hit = this.hitUnder(ndc);
+    const rootNode = hit ? furnitureRoot(hit.object) : null;
+    const entry = rootNode ? this.furniture.find((f) => f.node === rootNode) : undefined;
+    if (entry?.id) {
+      this.select(entry.id, entry);
+      this.events.onSelectFurniture?.(entry.id, entry.uid);
+    } else {
+      this.select(null);
+      this.events.onSelectFurniture?.(null);
     }
-    this.select(null);
-    this.events.onSelectFurniture?.(null);
+  }
+
+  /** Sélectionne un emplacement de l'aménagement (depuis l'UI). */
+  selectUid(uid: string | null) {
+    const entry = uid ? this.furniture.find((f) => f.uid === uid) : undefined;
+    this.select(entry?.id ?? null, entry);
   }
 
   private onKeyDown = (e: KeyboardEvent) => {
@@ -740,6 +917,9 @@ export class HouseViewer {
     this.keys.delete(e.code);
   };
 
-  private onBlur = () => this.keys.clear();
+  private onBlur = () => {
+    this.keys.clear();
+    this.endDrag();
+  };
 }
 
