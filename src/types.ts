@@ -36,6 +36,17 @@ export interface MaterialDef {
   };
   /** Taille réelle (en mètres) couverte par une répétition de texture. */
   tileSizeM?: number;
+  source?: AssetSource;
+}
+
+/** Provenance d'un asset tiers (affichée dans « Crédits »). */
+export interface AssetSource {
+  provider: string;
+  id: string;
+  /** Identifiant SPDX : CC0-1.0, CC-BY-4.0… */
+  license: string;
+  author: string;
+  url: string;
 }
 
 export interface MaterialBank {
@@ -51,10 +62,35 @@ export interface FurnitureVariant {
   color: string;
 }
 
+/** Emplacement fonctionnel : deux meubles du même emplacement sont interchangeables (« Remplacer »). */
+export type FurnitureSlot = 'sofa' | 'armchair' | 'coffee_table' | 'media' | 'dining_table' | 'chair' | 'plant' | 'bed';
+
+/** Meuble généré dans le code (src/three/proceduralFurniture.ts), sans fichier ni licence tierce. */
+export interface ProceduralFurniture {
+  kind: 'sofa' | 'table' | 'media';
+  width: number;
+  depth: number;
+  height: number;
+  legs?: 'steel' | 'turned' | 'wood';
+}
+
 export interface FurnitureDef {
   id: string;
   name: string;
   category: 'seating' | 'table' | 'bed' | 'storage' | 'lighting' | 'plant' | 'decor';
+  slot?: FurnitureSlot;
+  /** Style principal (id d'un style de presets.json → furnitureStyles). */
+  style?: string;
+  procedural?: ProceduralFurniture;
+  /** Vignette (public/models/furniture/thumbs/). */
+  thumb?: string;
+  triangles?: number;
+  /** Rotation (degrés) à appliquer si le modèle ne regarde pas vers +Z (Three.js). */
+  fileRotation?: number;
+  source?: AssetSource;
+  /** Produit réel servant de référence de cotes et de style (ex. IKEA). Ce n'est pas le modèle 3D. */
+  refName?: string;
+  refUrl?: string;
   /** Nom du fichier .glb (public/models/furniture/) — null tant que le modèle est factice. */
   file: string | null;
   /** Dimensions en mètres [largeur, hauteur, profondeur]. */
@@ -64,8 +100,8 @@ export interface FurnitureDef {
   brand: string;
   price: number | null;
   currency: 'EUR';
-  /** Lien d'affiliation (monétisation). Exemple factice pour le MVP. */
-  affiliateUrl: string;
+  /** Lien d'affiliation (monétisation). Absent = pas de lien « Voir le produit ». */
+  affiliateUrl?: string;
   affiliateProgram?: string;
   styles: string[];
 }
@@ -92,10 +128,45 @@ export interface Preset {
   lighting: { sun: number; sunColor: string; ambient: number; sky: string };
 }
 
+/** Style de mobilier : pour chaque emplacement, le meuble à poser (« Remeubler » dans ce style). */
+export interface FurnitureStyle {
+  id: string;
+  name: string;
+  tagline: string;
+  swatch: string[];
+  slots: Partial<Record<FurnitureSlot, string>>;
+}
+
 export interface PresetFile {
   version: number;
   defaultPresetId: string;
   presets: Preset[];
+  defaultFurnitureStyle?: string;
+  furnitureStyles?: FurnitureStyle[];
+}
+
+/** Aménagement d'origine d'un bien (public/data/layouts/<id>.json), en coordonnées du plan (Blender, mètres). */
+export interface LayoutItem {
+  /** Identifiant stable de l'emplacement (sauvegarde des modifications). */
+  uid: string;
+  slot: FurnitureSlot;
+  /** Libellé affiché (« Chaise 2 »). */
+  label: string;
+  level: number;
+  /** [x, y] du plan : X droite, Y vers le fond. */
+  at: [number, number];
+  /** Rotation en degrés autour de Z (sens trigonométrique, comme dans Blender). 0 = face avant vers -Y. */
+  rot: number;
+  /** Pourquoi ce meuble est là (une ligne, pour la relecture humaine). */
+  why?: string;
+}
+
+export interface Layout {
+  version: number;
+  property: string;
+  zone: string;
+  defaultStyle: string;
+  items: LayoutItem[];
 }
 
 export interface RoomInfo {
@@ -164,6 +235,8 @@ export interface PropertyFile {
 export interface AppData {
   materials: MaterialBank;
   furniture: FurnitureCatalog;
+  /** Aménagements par bien (chargés à la demande). */
+  layouts?: Record<string, Layout | null>;
   presets: PresetFile;
   properties: PropertyFile;
 }

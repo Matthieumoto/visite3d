@@ -14,6 +14,7 @@
     "plan:check": "node scripts/plan-check.mjs",
     "assets": "node scripts/fetch-assets.mjs",
     "listing": "node scripts/fetch-listing.mjs",
+    "smoke": "node scripts/smoke-viewer.mjs",
     "houses": "node -e \"for (const f of require('fs').readdirSync('blender/plans')) if (f.endsWith('.json') && !f.includes('schema')) { const r = require('child_process').spawnSync('node', ['scripts/make-house.mjs', 'blender/plans/' + f], { stdio: 'inherit' }); if (r.status) process.exit(r.status); }\""
   },
   "dependencies": {
@@ -23,14 +24,15 @@
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "ktx2-encoder": "^0.6.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.4",
-    "@gltf-transform/core": "^4.5.1",
-    "@gltf-transform/functions": "^4.5.1",
-    "@gltf-transform/extensions": "^4.5.1"
+    "vite": "^8.4.4"
   }
 }

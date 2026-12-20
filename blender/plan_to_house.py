@@ -484,7 +484,14 @@ def build_wall(spec, ctx, M, cfg):
             _garage_door(oname, pos, ang, o, t, z0, h, ctx, M, spec.get("exterior", False))
         elif o["type"] == "door" and o.get("leaf", o.get("shape", "rect") == "rect"):
             s_h = o["at"] - o["width"] / 2 + 0.02
-            _door(oname, path.pos(s_h), path.ang(s_h), o, z0, h, ctx, M)
+            if o.get("leaves", 1) == 2:
+                # Porte double : deux vantaux de demi-largeur, charnières aux deux tableaux, ouverts du même côté.
+                half = dict(o, width=o["width"] / 2 - 0.02)
+                s_b = o["at"] + o["width"] / 2 - 0.02
+                _door(oname, path.pos(s_h), path.ang(s_h), half, z0, h, ctx, M)
+                _door(f"{oname}_2", path.pos(s_b), path.ang(s_b) + math.pi, dict(half, open=-o.get("open", 75)), z0, h, ctx, M)
+            else:
+                _door(oname, path.pos(s_h), path.ang(s_h), o, z0, h, ctx, M)
     return wall
 
 
@@ -561,7 +568,19 @@ def _door(name, hinge, ang, o, z0, wall_h, ctx, M):
     h = min(o.get("height", 2.1), wall_h - 0.05)
     col = ctx["col"]
     root = empty(f"door_{name}", col, ctx["empty"], (hinge.x, hinge.y, z0), ang + math.radians(o.get("open", 75)))
-    bm = box_bm((w - 0.04, 0.04, h - 0.02), ((w - 0.04) / 2, 0, (h - 0.02) / 2))
+    lw, lh = w - 0.04, h - 0.02
+    if o.get("glazed"):
+        # Vantail vitré : montants et traverses pleins, un vitrage au centre.
+        st, top, bot = 0.24, 0.2, 0.42  # vitrage étroit, comme les portes de séjour des années 80-90
+        bm, gb = bmesh.new(), bmesh.new()
+        for size, c in (((st, 0.04, lh), (st / 2, 0, lh / 2)), ((st, 0.04, lh), (lw - st / 2, 0, lh / 2)),
+                        ((lw - 2 * st, 0.04, top), (lw / 2, 0, lh - top / 2)), ((lw - 2 * st, 0.04, bot), (lw / 2, 0, bot / 2))):
+            _merge(bm, box_bm(size, c))
+        _merge(gb, box_bm((lw - 2 * st, 0.012, lh - top - bot), (lw / 2, 0, bot + (lh - top - bot) / 2)))
+        glass = mesh_obj(f"door_{name}_glass", gb, [M["glass"]], col, root)
+        box_uv_meters(glass)
+    else:
+        bm = box_bm((lw, 0.04, lh), (lw / 2, 0, lh / 2))
     leaf = mesh_obj(f"door_{name}_leaf", bm, [M["door"]], col, root)
     box_uv_meters(leaf)
 
@@ -1195,7 +1214,7 @@ def build(plan, M, catalog):
         slab_with_holes(f"floor_slab_{idx}", slab_poly, holes, z - S, z, M["floor"], ctx, cfg)
         if idx > 0:
             prev = contexts[idx - 1]  # plafond du niveau inférieur, enfant du niveau inférieur
-            slab_with_holes(f"ceiling_{idx - 1}", slab_poly, holes, prev["z"] + prev["wall_h"], prev["z"] + prev["wall_h"] + 0.02, M["ceiling"], prev, cfg)
+            slab_with_holes(f"ceiling_{idx - 1}", slab_poly, holes, prev["z"] + prev["wall_h"] - 0.02, prev["z"] + prev["wall_h"], M["ceiling"], prev, cfg)
         for w in footprint_walls(fp_raw, ow, lv.get("edges", {}), arcs):
             if idx < n_levels - 1:
                 w["height"] = lh + S  # le mur extérieur monte jusqu'au plancher du dessus

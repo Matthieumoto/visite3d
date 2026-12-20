@@ -175,6 +175,41 @@ summary { cursor: pointer; font-weight: 500; }
 .approx-note { position: absolute; z-index: 9; left: 12px; bottom: 84px; padding: 8px 14px; border-radius: 999px; font-size: 12px; color: var(--muted); }
 .pill:disabled { opacity: .45; cursor: default; }
 @media (max-width: 700px) {
-  .levels-bar { flex-direction: row; top: auto; bottom: 84px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); overflow-x: auto; }
+  /* Sous l'en-tête : en bas, le dock passe sur plusieurs lignes à 375 px et recouvrait la barre. */
+  .levels-bar { flex-direction: row; top: 84px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); overflow-x: auto; }
   .approx-note { display: none; }
 }
+
+/* --- Aménagement modifiable (fiche meuble, styles, crédits) --- */
+.furniture-card .label { display: block; margin: 10px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.furniture-card .hint { margin: 6px 0 4px; font-size: 12px; }
+.furniture-card a { color: var(--accent); }
+.card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.act { padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; background: rgba(0,0,0,.06); transition: background .2s; }
+.act:hover { background: rgba(0,0,0,.11); }
+.act.danger { color: #c4302b; }
+.act.wide { display: block; width: 100%; margin-top: 10px; padding: 10px 12px; }
+.alternatives { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.alt { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border-radius: 14px; background: rgba(255,255,255,.6); border: 1.5px solid transparent; font-size: 11px; color: var(--muted); }
+.alt img, .alt i { width: 56px; height: 56px; border-radius: 10px; object-fit: contain; display: block; }
+.alt.on { border-color: var(--accent); background: #fff; color: inherit; cursor: default; }
+.alt:not(.on):hover { background: #fff; }
+.removed { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.removed li { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.toast { position: absolute; z-index: 20; left: 50%; top: 84px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; font-size: 14px; }
+.credits { border: 0; border-radius: 24px; padding: 22px; width: min(560px, calc(100% - 24px)); max-height: min(80vh, 720px); overflow: auto; }
+.credits::backdrop { background: rgba(0,0,0,.35); }
+.credits h3 { margin: 0 0 6px; }
+.credits ul { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 8px; }
+.credits li { display: grid; gap: 2px; font-size: 14px; }
+.credits li span { color: var(--muted); font-size: 13px; }
+.credits a { color: var(--accent); }
+@media (max-width: 900px) {
+  .furniture-card { max-height: calc(100% - 190px); overflow: auto; }
+}
+
+/* Après le bloc 900 px : à 375 px, fiche meuble sous la barre des niveaux et au-dessus du dock (3 lignes). */
+@media (max-width: 700px) {
+  .furniture-card { top: 136px; max-height: calc(100% - 136px - 172px); }
+}
+.fps-meter { position: absolute; z-index: 20; right: 12px; top: 84px; padding: 4px 10px; border-radius: 999px; font: 600 12px ui-monospace, monospace; pointer-events: none; }
