@@ -14,6 +14,7 @@
     "plan:check": "node scripts/plan-check.mjs",
     "assets": "node scripts/fetch-assets.mjs",
     "listing": "node scripts/fetch-listing.mjs",
+    "smoke": "node scripts/smoke-viewer.mjs",
     "houses": "node -e \"for (const f of require('fs').readdirSync('blender/plans')) if (f.endsWith('.json') && !f.includes('schema')) { const r = require('child_process').spawnSync('node', ['scripts/make-house.mjs', 'blender/plans/' + f], { stdio: 'inherit' }); if (r.status) process.exit(r.status); }\""
   },
   "dependencies": {

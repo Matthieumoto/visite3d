@@ -6,6 +6,7 @@ Lire d'abord : `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/NOUVELLE_MAI
 - `npm run dev` / `npm run build` (tsc + vite) / `npm run typecheck`
 - `npm run house -- blender/plans/<id>.json` : plan JSON → Blender → GLB Draco → validation (`public/models/<id>.glb`)
 - `npm run optimize:glb -- f.glb` · `npm run validate:glb -- f.glb`
+- `npm run build && npm run smoke [-- <id>]` : test navigateur sans GPU (desktop + mobile 375 px : collisions des 3 styles, actions sur les meubles, captures dans `blender/exports/smoke/`)
 - `npm run plan:check -- blender/plans/<id>.json` : vérifie la fiche + aperçu PNG/SVG du plan (`blender/exports/<id>.plan.png`)
 - `npm run listing -- <url annonce> [--add]` : récupère annonce, pièces, photos HD → `blender/listings/<ref>/`
 - `npm run assets` : télécharge meubles + textures CC0 Poly Haven (`assets/sources.json`), à lancer sur un poste avec Internet
