@@ -150,7 +150,12 @@ const levelsOut = [];
   for (const f of lv.furniture ?? []) {
     if (!catalog.some((c) => c.id === f.id)) E(`${tag} : meuble « ${f.id} » absent de public/data/furniture.json.`);
   }
-  for (const s of lv.stairs ?? []) if (s.type !== 'spiral' && (!s.from || !s.to)) E(`${tag} : escalier « ${s.name} » sans from/to.`);
+  for (const s of lv.stairs ?? []) {
+    if (s.type === 'winder') {
+      const n = s.outer?.length;
+      if (!n || n < 2 || s.inner?.length !== n || s.walkline?.length !== n) E(`${tag} : escalier balancé « ${s.name} » : outer, inner et walkline doivent avoir le même nombre de sommets.`);
+    } else if (s.type !== 'spiral' && (!s.from || !s.to)) E(`${tag} : escalier « ${s.name} » sans from/to.`);
+  }
   levelsOut.push({ li, lv, fp, segs, rooms, lh });
 });
 const roofs = Array.isArray(plan.roof) ? plan.roof : [plan.roof ?? { type: 'gable' }];
@@ -235,6 +240,7 @@ const panels = levelsOut.map((L) => {
   });
   for (const s of L.lv.stairs ?? []) {
     if (s.type === 'spiral') g.push(`<circle cx="${X(s.center[0])}" cy="${Y(s.center[1])}" r="${(s.radius ?? 0.9) * S}" class="stairs"/>`);
+    else if (s.type === 'winder') g.push(`<polygon points="${[...s.outer, ...[...s.inner].reverse()].map((p) => `${X(p[0])},${Y(p[1])}`).join(' ')}" class="stairs" stroke-width="2"/><polyline points="${s.walkline.map((p) => `${X(p[0])},${Y(p[1])}`).join(' ')}" fill="none" stroke="#b99468" stroke-dasharray="4 3"/>`);
     else g.push(`<line x1="${X(s.from[0])}" y1="${Y(s.from[1])}" x2="${X(s.to[0])}" y2="${Y(s.to[1])}" class="stairs" stroke-width="${(s.width ?? 0.95) * S}"/>`);
   }
   for (const f of L.lv.furniture ?? []) g.push(`<circle cx="${X(f.at[0])}" cy="${Y(f.at[1])}" r="5" class="furn"/><text x="${+X(f.at[0]) + 7}" y="${+Y(f.at[1]) + 4}" class="fid">${esc(f.id)}</text>`);
