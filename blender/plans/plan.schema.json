@@ -397,6 +397,15 @@
           "type": "number",
           "description": "Angle d'ouverture du vantail (°)"
          },
+         "leaves": {
+          "type": "integer",
+          "enum": [1, 2],
+          "description": "Porte : 1 vantail (défaut) ou 2 vantaux (porte double, s'ouvrant du même côté)"
+         },
+         "glazed": {
+          "type": "boolean",
+          "description": "Porte : vantail vitré (cadre + vitrage), ex. porte de séjour"
+         },
          "mullion": {
           "type": "boolean",
           "description": "Meneau central (défaut si largeur ≥ 1,3 m)"
@@ -780,6 +789,15 @@
          "open": {
           "type": "number",
           "description": "Angle d'ouverture du vantail (°)"
+         },
+         "leaves": {
+          "type": "integer",
+          "enum": [1, 2],
+          "description": "Porte : 1 vantail (défaut) ou 2 vantaux (porte double, s'ouvrant du même côté)"
+         },
+         "glazed": {
+          "type": "boolean",
+          "description": "Porte : vantail vitré (cadre + vitrage), ex. porte de séjour"
          },
          "mullion": {
           "type": "boolean",

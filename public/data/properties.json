@@ -37,8 +37,8 @@
       "look": {
         "facade": "facade-roughcast-beige",
         "roof": "roof-tiles-brown",
-        "floor": "floor-tiles-beige-old",
-        "wall": "wall-plain-white",
+        "floor": "floor-tiles-vm3562",
+        "wall": "wall-paint-plaster",
         "wallColor": "#f2efe9"
       },
       "levels": [
@@ -51,26 +51,20 @@
             {
               "id": "sejour",
               "name": "Séjour",
-              "area": 30,
-              "volume": 75
+              "area": 27.7,
+              "volume": 69.2
             },
             {
               "id": "cuisine",
               "name": "Cuisine",
-              "area": 15,
-              "volume": 37.5
+              "area": 17.3,
+              "volume": 43.1
             },
             {
               "id": "entree",
               "name": "Entrée",
               "area": 8.4,
               "volume": 21
-            },
-            {
-              "id": "wc",
-              "name": "Salle d'eau / WC",
-              "area": 3.8,
-              "volume": 9.5
             },
             {
               "id": "garage",

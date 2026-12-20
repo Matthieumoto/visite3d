@@ -48,7 +48,7 @@
     4
    ],
    "ridgeAxis": "x",
-   "rise": 3.0,
+   "rise": 3,
    "overhang": 0.35
   },
   {
@@ -61,7 +61,7 @@
     0
    ],
    "ridgeAxis": "y",
-   "rise": 3.0,
+   "rise": 3,
    "overhang": 0.3
   }
  ],
@@ -80,7 +80,7 @@
  ],
  "spawn": {
   "at": [
-   2.0,
+   2,
    -3.2
   ],
   "yaw": 0
@@ -93,21 +93,15 @@
     "0": [
      {
       "type": "window",
-      "at": 2.25,
-      "width": 1.4,
-      "name": "sejour_rue"
-     },
-     {
-      "type": "window",
-      "at": 5.15,
-      "width": 0.5,
-      "sill": 1.4,
-      "height": 0.6,
-      "name": "wc"
+      "at": 2.03,
+      "width": 1.5,
+      "name": "sejour_rue",
+      "sill": 0.02,
+      "height": 2.15
      },
      {
       "type": "door",
-      "at": 7.0,
+      "at": 7,
       "width": 0.9,
       "height": 2.15,
       "name": "entree"
@@ -145,19 +139,11 @@
      },
      {
       "type": "window",
-      "at": 12.35,
-      "width": 1.4,
+      "at": 12.57,
+      "width": 1.5,
       "sill": 0.02,
       "height": 2.15,
       "name": "sejour_jardin"
-     }
-    ],
-    "5": [
-     {
-      "type": "window",
-      "at": 4.0,
-      "width": 1.0,
-      "name": "sejour_pignon"
      }
     ]
    },
@@ -166,7 +152,7 @@
      "name": "porche",
      "rect": [
       1.2,
-      -5.0,
+      -5,
       4.95,
       -4
      ],
@@ -186,53 +172,46 @@
      ],
      "to": [
       -0.7,
-      3.75
+      1.14
      ],
      "openings": [
       {
        "type": "door",
-       "at": 2.75,
-       "width": 0.9,
+       "at": 1.68,
+       "width": 1.6,
+       "height": 2.15,
+       "leaves": 2,
+       "glazed": true,
        "name": "sejour"
       },
       {
        "type": "door",
-       "at": 5.75,
-       "width": 0.9,
-       "name": "sejour_cuisine",
-       "shape": "arch",
-       "height": 2.3
+       "at": 4.43,
+       "width": 0.73,
+       "name": "sejour_degagement"
       }
      ]
     },
     {
-     "name": "int_wc_fond",
+     "name": "int_sejour_retour",
      "from": [
+      -1.61,
+      1.09
+     ],
+     "to": [
       -0.65,
-      -1.3
-     ],
-     "to": [
-      0.95,
-      -1.3
+      1.09
      ]
     },
     {
-     "name": "int_wc",
+     "name": "int_sejour_cuisine",
      "from": [
-      0.95,
-      -3.75
+      -1.56,
+      1.04
      ],
      "to": [
-      0.95,
-      -1.35
-     ],
-     "openings": [
-      {
-       "type": "door",
-       "at": 1.6,
-       "width": 0.7,
-       "name": "wc"
-      }
+      -1.56,
+      3.75
      ]
     },
     {
@@ -248,7 +227,7 @@
      "openings": [
       {
        "type": "door",
-       "at": 2.0,
+       "at": 2,
        "width": 0.9,
        "name": "cuisine"
       }
@@ -257,11 +236,11 @@
     {
      "name": "int_garage",
      "from": [
-      5.0,
+      5,
       -3.75
      ],
      "to": [
-      5.0,
+      5,
       3.75
      ],
      "thickness": 0.2,
@@ -292,43 +271,6 @@
    ],
    "furniture": [
     {
-     "id": "sofa_01",
-     "at": [
-      -3.9,
-      1.6
-     ],
-     "rot": 90
-    },
-    {
-     "id": "coffee_table_01",
-     "at": [
-      -2.4,
-      1.6
-     ]
-    },
-    {
-     "id": "tv_unit_01",
-     "at": [
-      -1.05,
-      1.6
-     ],
-     "rot": -90
-    },
-    {
-     "id": "dining_table_01",
-     "at": [
-      -2.7,
-      -2.2
-     ]
-    },
-    {
-     "id": "plant_01",
-     "at": [
-      -4.3,
-      3.3
-     ]
-    },
-    {
      "id": "plant_02",
      "at": [
       1.4,
@@ -340,7 +282,7 @@
     {
      "id": "sejour",
      "name": "Séjour",
-     "expectedArea": 29.65,
+     "expectedArea": 27.25,
      "polygon": [
       [
        -4.75,
@@ -352,6 +294,14 @@
       ],
       [
        -0.75,
+       1.04
+      ],
+      [
+       -1.61,
+       1.04
+      ],
+      [
+       -1.61,
        3.75
       ],
       [
@@ -366,6 +316,14 @@
      "expectedArea": 15.09,
      "polygon": [
       [
+       -1.51,
+       1.14
+      ],
+      [
+       -0.65,
+       1.14
+      ],
+      [
        -0.65,
        0.3
       ],
@@ -378,7 +336,7 @@
        3.75
       ],
       [
-       -0.65,
+       -1.51,
        3.75
       ]
      ]
@@ -389,7 +347,7 @@
      "expectedArea": 8.35,
      "polygon": [
       [
-       1.0,
+       1,
        -3.75
       ],
       [
@@ -401,31 +359,8 @@
        -1.6
       ],
       [
-       1.0,
+       1,
        -1.6
-      ]
-     ]
-    },
-    {
-     "id": "wc",
-     "name": "Salle d'eau / WC",
-     "expectedArea": 3.83,
-     "polygon": [
-      [
-       -0.65,
-       -3.75
-      ],
-      [
-       0.9,
-       -3.75
-      ],
-      [
-       0.9,
-       -1.3
-      ],
-      [
-       -0.65,
-       -1.3
       ]
      ]
     },
@@ -482,9 +417,9 @@
      {
       "type": "window",
       "at": 1.9,
-      "width": 1.0,
-      "sill": 1.0,
-      "height": 1.0,
+      "width": 1,
+      "sill": 1,
+      "height": 1,
       "name": "ch1_rue"
      },
      {
@@ -525,7 +460,7 @@
      {
       "type": "window",
       "at": 6.5,
-      "width": 1.0,
+      "width": 1,
       "name": "ch4"
      },
      {
@@ -537,7 +472,7 @@
      {
       "type": "window",
       "at": 12.8,
-      "width": 1.0,
+      "width": 1,
       "name": "ch2"
      }
     ],
@@ -614,7 +549,7 @@
      ],
      "to": [
       0.3,
-      -1.0
+      -1
      ]
     },
     {
@@ -656,11 +591,11 @@
     {
      "name": "int_aile",
      "from": [
-      5.0,
+      5,
       -3.75
      ],
      "to": [
-      5.0,
+      5,
       3.75
      ],
      "thickness": 0.2,
@@ -702,7 +637,7 @@
      ],
      "rot": 90,
      "length": 3.85,
-     "height": 1.0
+     "height": 1
     },
     {
      "name": "tremie_est",
@@ -712,7 +647,7 @@
      ],
      "rot": 90,
      "length": 3.05,
-     "height": 1.0
+     "height": 1
     }
    ],
    "furniture": [
@@ -734,7 +669,7 @@
     {
      "id": "bed_01",
      "at": [
-      0.0,
+      0,
       2.6
      ]
     },
@@ -785,11 +720,11 @@
      "polygon": [
       [
        -4.75,
-       0.0
+       0
       ],
       [
        -1.5,
-       0.0
+       0
       ],
       [
        -1.5,
@@ -816,11 +751,11 @@
       ],
       [
        0.25,
-       -1.0
+       -1
       ],
       [
        -1.4,
-       -1.0
+       -1
       ]
      ]
     },
