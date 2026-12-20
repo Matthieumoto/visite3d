@@ -39,7 +39,7 @@
         "roof": "roof-tiles-brown",
         "floor": "floor-tiles-vm3562",
         "wall": "wall-paint-plaster",
-        "wallColor": "#f2efe9",
+        "wallColor": "#ebe4d8",
         "floorByLevel": {
           "1": "floor-laminate-light"
         }

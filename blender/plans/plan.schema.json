@@ -165,6 +165,16 @@
          }
         }
        }
+      },
+      "skipGables": {
+       "type": "array",
+       "items": {
+        "enum": [
+         "a",
+         "b"
+        ]
+       },
+       "description": "Pignons à ne pas construire (a = début de l'axe du faîtage, b = fin), ex. pignon noyé dans un autre toit"
       }
      }
     },
@@ -273,6 +283,16 @@
           }
          }
         }
+       },
+       "skipGables": {
+        "type": "array",
+        "items": {
+         "enum": [
+          "a",
+          "b"
+         ]
+        },
+        "description": "Pignons à ne pas construire (a = début de l'axe du faîtage, b = fin), ex. pignon noyé dans un autre toit"
        }
       }
      }
@@ -523,6 +543,16 @@
             }
            }
           }
+         },
+         "skipGables": {
+          "type": "array",
+          "items": {
+           "enum": [
+            "a",
+            "b"
+           ]
+          },
+          "description": "Pignons à ne pas construire (a = début de l'axe du faîtage, b = fin), ex. pignon noyé dans un autre toit"
          }
         }
        },
@@ -631,6 +661,16 @@
              }
             }
            }
+          },
+          "skipGables": {
+           "type": "array",
+           "items": {
+            "enum": [
+             "a",
+             "b"
+            ]
+           },
+           "description": "Pignons à ne pas construire (a = début de l'axe du faîtage, b = fin), ex. pignon noyé dans un autre toit"
           }
          }
         }
@@ -1216,6 +1256,16 @@
            }
           }
          }
+        },
+        "skipGables": {
+         "type": "array",
+         "items": {
+          "enum": [
+           "a",
+           "b"
+          ]
+         },
+         "description": "Pignons à ne pas construire (a = début de l'axe du faîtage, b = fin), ex. pignon noyé dans un autre toit"
         }
        }
       },

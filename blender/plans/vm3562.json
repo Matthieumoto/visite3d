@@ -62,7 +62,10 @@
       ],
       "ridgeAxis": "y",
       "rise": 3,
-      "overhang": 0.3
+      "overhang": 0.3,
+      "skipGables": [
+        "b"
+      ]
     }
   ],
   "chimneys": [

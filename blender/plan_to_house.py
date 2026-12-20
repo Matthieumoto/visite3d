@@ -104,6 +104,7 @@ def mats():
         "light": material("fabric_light", "#f7f5f0", 0.95),
         "metal": material("metal_dark", "#3a3d42", 0.45, 0.6),
         "garage": material("garage_door", "#7a3b2e", 0.6),
+        "plinth": material("plinth_wood", "#cbb89a", 0.6),
     }
 
 
@@ -813,6 +814,68 @@ def build_winder_stairs(spec, ctx, M):
     return obj
 
 
+def door_marks(lv, fp_raw):
+    """Portes du niveau : (centre, direction du mur, largeur), pour couper les plinthes."""
+    marks = []
+    for w in lv.get("walls", []):
+        a, b = Vector(w["from"]), Vector(w["to"])
+        d = (b - a).normalized()
+        for o in w.get("openings", []):
+            if o.get("type") in ("door", "garage"):
+                marks.append((a + d * o["at"], d, o["width"]))
+    n = len(fp_raw)
+    for k, ops in lv.get("edges", {}).items():
+        a, b = Vector(fp_raw[int(k)]), Vector(fp_raw[(int(k) + 1) % n])
+        d = (b - a).normalized()
+        for o in ops:
+            if o.get("type") in ("door", "garage") or (o.get("type") == "window" and o.get("sill", 1) < 0.1):
+                marks.append((a + d * o["at"], d, o["width"]))
+    return marks
+
+
+def build_plinths(lv, fp_raw, ctx, M, h=0.08, t=0.012):
+    """Plinthes le long des murs de chaque pièce (polygones `rooms`), coupées aux portes et portes-fenêtres."""
+    marks = door_marks(lv, fp_raw)
+    bm = bmesh.new()
+    for room in lv.get("rooms", []):
+        poly = [Vector(p) for p in room["polygon"]]
+        if signed_area([tuple(p) for p in poly]) < 0:
+            poly = poly[::-1]
+        for i in range(len(poly)):
+            a, b = poly[i], poly[(i + 1) % len(poly)]
+            L = (b - a).length
+            if L < 0.05:
+                continue
+            d = (b - a) / L
+            inward = Vector((-d.y, d.x))
+            cuts = []
+            for c, dd, w in marks:
+                if abs(dd.dot(d)) < 0.9:
+                    continue
+                rel = c - a
+                if abs(rel.x * inward.x + rel.y * inward.y) < 0.3:
+                    u = rel.dot(d)
+                    cuts.append((u - w / 2 - 0.05, u + w / 2 + 0.05))
+            segs, cur = [], 0.0
+            for c0, c1 in sorted(cuts):
+                if c0 > cur:
+                    segs.append((cur, min(c0, L)))
+                cur = max(cur, c1)
+            if cur < L:
+                segs.append((cur, L))
+            for u0, u1 in segs:
+                if u1 - u0 < 0.04:
+                    continue
+                p0, p1 = a + d * u0 + inward * (t / 2), a + d * u1 + inward * (t / 2)
+                _beam(bm, p0, p1, h, h, t, h)
+    if not bm.verts:
+        return None
+    o = mesh_obj(f"wall_plinth_{ctx['idx']}", bm, [M["plinth"]], ctx["col"], ctx["empty"])
+    o.location = (0, 0, ctx["z"])
+    o["keepMaterial"] = True
+    return o
+
+
 def build_railing(r, ctx, M):
     """Garde-corps. style « wood » : lisses haute et basse + balustres (bois) ; sinon vitre."""
     if "from" in r:
@@ -1021,7 +1084,10 @@ def build_roof_part(r, rect, top_z, ctx, M, wall_t, prefix="roof", gable_prefix=
     gt = r.get("gableThickness", wall_t)
     hh, dz = half - 0.1, 0.1 * slope  # légèrement plus petit que le toit : pas de z-fighting
     tri = [(mid - hh, top_z), (mid + hh, top_z), (mid, top_z + rise - dz)]
+    skip = set(r.get("skipGables", []))  # "a" (début de l'axe) / "b" (fin) : pignon noyé dans un autre toit
     for i, u in enumerate((u0, u1) if r.get("infill", True) else ()):
+        if "ab"[i] in skip:
+            continue
         out.append(prism_wall_obj(f"{gable_prefix}_{'ab'[i]}", tri, wall_axis, u, gt, ctx, M, -1 if i == 0 else 1))
     return out, geo
 
@@ -1168,12 +1234,26 @@ def furn_dining_table(bm):
 
 
 def furn_bed(bm):
-    rbox(bm, (1.7, 2.1, 0.22), (0, 0, 0.13), 0.04, mat=1)
-    rbox(bm, (1.6, 2.0, 0.2), (0, 0, 0.34), 0.08, mat=2)
-    rbox(bm, (1.66, 1.35, 0.1), (0, -0.33, 0.46), 0.045)
-    rbox(bm, (1.7, 0.1, 0.95), (0, 1.06, 0.47), 0.045)
+    """Lit 160 × 200 : cadre bois sur pieds, matelas, couette qui retombe, oreillers, plaid, tête de lit capitonnée."""
+    W, L = 1.66, 2.06
+    rbox(bm, (W, L, 0.16), (0, 0, 0.22), 0.025, mat=3, seg=2)                    # cadre (bois clair)
+    for x in (-W / 2 + 0.06, W / 2 - 0.06):
+        for y in (-L / 2 + 0.06, L / 2 - 0.12):
+            rbox(bm, (0.06, 0.06, 0.14), (x, y, 0.07), 0.01, mat=1, seg=1)       # pieds
+    rbox(bm, (1.6, 2.0, 0.2), (0, -0.01, 0.4), 0.06, mat=2, seg=3)              # matelas
+    rbox(bm, (1.7, 1.55, 0.06), (0, -0.26, 0.52), 0.03, mat=0, seg=3)           # couette (dessus)
+    for x in (-0.84, 0.84):
+        rbox(bm, (0.03, 1.55, 0.3), (x, -0.26, 0.4), 0.015, mat=0, seg=2)       # couette qui retombe
+    rbox(bm, (1.7, 0.03, 0.3), (0, -1.035, 0.4), 0.015, mat=0, seg=2)
+    rbox(bm, (1.7, 0.22, 0.09), (0, 0.49, 0.535), 0.04, mat=2, seg=3)           # revers du drap
     for x in (-0.4, 0.4):
-        rbox(bm, (0.62, 0.4, 0.14), (x, 0.72, 0.5), 0.065, mat=2)
+        rbox(bm, (0.66, 0.42, 0.16), (x, 0.76, 0.6), 0.075, mat=2, seg=4)       # oreillers
+        rbox(bm, (0.6, 0.36, 0.13), (x * 0.95, 0.66, 0.64), 0.06, mat=0, seg=3)  # coussins déco
+    rbox(bm, (1.72, 0.5, 0.035), (0, -0.78, 0.565), 0.015, mat=4, seg=2)         # plaid au pied
+    rbox(bm, (1.76, 0.08, 1.05), (0, 1.07, 0.525), 0.03, mat=3, seg=2)          # tête de lit (cadre)
+    for k in range(6):                                                           # capitons verticaux
+        x = -0.72 + k * 0.288
+        rbox(bm, (0.27, 0.06, 0.62), (x, 1.02, 0.78), 0.03, mat=0, seg=3)
 
 
 def furn_tv_unit(bm):
@@ -1434,6 +1514,8 @@ def build(plan, M, catalog):
             build_wall(w, ctx, M, cfg)
         for s in lv.get("stairs", []):
             build_stairs(s, ctx, M)
+        if plan.get("plinths", True):
+            build_plinths(lv, fp_raw, ctx, M)
         for r in lv.get("railings", []):
             build_railing(r, ctx, M)
         for f in lv.get("furniture", []):
