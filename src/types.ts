@@ -218,7 +218,11 @@ export interface Property {
   /** Chemin du .glb relatif à public/models/ — null = maison témoin procédurale. */
   model: string | null;
   /** Aspect réel du bien (ids de public/data/materials.json), appliqué au chargement. */
-  look?: { facade?: string; facadeColor?: string; roof?: string; wall?: string; wallColor?: string; floor?: string };
+  look?: {
+    facade?: string; facadeColor?: string; roof?: string; wall?: string; wallColor?: string; floor?: string;
+    /** Sol réel propre à un niveau, ex. { "1": "floor-laminate-light" } (stratifié à l'étage). */
+    floorByLevel?: Record<string, string>;
+  };
   /** Vignette (relative à public/) générée par `npm run house -- … --preview`. */
   thumbnail?: string;
   /** 'approx' = modèle reconstitué sans plan coté (à recaler). */

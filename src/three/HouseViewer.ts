@@ -34,7 +34,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { AppData, Layout, MaterialDef, MaterialTarget, Preset } from '../types';
 import { FurnitureManager, disposeSharedLoaders, sharedLoaders } from './FurnitureManager';
-import { furnitureIdOf, furnitureRoot, kindOf, levelIndexOf, resolveKind } from './conventions';
+import { furnitureIdOf, furnitureRoot, kindOf, levelIndexOf, levelOf as levelOfNode, resolveKind } from './conventions';
 import { buildDemoHouse } from './demoHouse';
 import { proceduralTexture } from './procedural';
 
@@ -94,7 +94,8 @@ export class HouseViewer {
   private spawn = new Vector3(0, 0, 0);
   private spawnYaw = 0;
   private bounds = new Box3();
-  private mats: Record<MaterialTarget, MeshStandardMaterial> = {
+  /** Cibles de matériau : les 4 du preset + `floor@N` (sol propre à un niveau, ex. stratifié à l'étage). */
+  private mats: Record<string, MeshStandardMaterial> = {
     wall: new MeshStandardMaterial({ name: 'web_wall' }),
     facade: new MeshStandardMaterial({ name: 'web_facade' }),
     floor: new MeshStandardMaterial({ name: 'web_floor' }),
@@ -102,7 +103,9 @@ export class HouseViewer {
   };
   private textureCache = new Map<string, Promise<Texture>>();
   private textureLoader = new TextureLoader();
-  private matRequest: Partial<Record<MaterialTarget, string>> = {};
+  private matRequest: Record<string, string> = {};
+  /** Dalles de sol par niveau, pour les sols propres à un niveau (`setLevelFloor`). */
+  private floorMeshes = new Map<number, Mesh[]>();
   private furnisher: FurnitureManager | null = null;
   private drag: { uid: string; plane: Plane; grab: Vector3; pointerId: number } | null = null;
   /** Empreinte au sol du meuble sélectionné (1 × 1 m, mise à l'échelle). */
@@ -249,7 +252,13 @@ export class HouseViewer {
       if (kind === 'wall') {
         const name = (mesh.material as MeshStandardMaterial).name ?? '';
         mesh.material = /^facade/i.test(name) ? this.mats.facade : this.mats.wall;
-      } else if (kind === 'floor' || kind === 'roof') mesh.material = this.mats[kind];
+      } else if (kind === 'floor' || kind === 'roof') {
+        mesh.material = this.mats[kind];
+        if (kind === 'floor') {
+          const lv = levelOfNode(o) ?? 0;
+          this.floorMeshes.set(lv, [...(this.floorMeshes.get(lv) ?? []), mesh]);
+        }
+      }
     });
 
     // Toit et plafonds : on prend le nœud le plus haut portant le préfixe.
@@ -462,7 +471,24 @@ export class HouseViewer {
     this.moveInput.set(x, y);
   }
 
-  setMaterial(target: MaterialTarget, materialId: string, colorOverride?: string) {
+  /**
+   * Sol propre à un niveau (ex. carrelage au RDC, stratifié à l'étage). Ce niveau ne suit plus
+   * le choix « Sol » général ; `null` le remet sur le sol général.
+   */
+  setLevelFloor(level: number, materialId: string | null) {
+    const key = `floor@${level}` as const;
+    const meshes = this.floorMeshes.get(level) ?? [];
+    if (!materialId) {
+      meshes.forEach((m) => { m.material = this.mats.floor; });
+      delete this.matRequest[key];
+      return;
+    }
+    this.mats[key] ??= new MeshStandardMaterial({ name: `web_floor_${level}` });
+    meshes.forEach((m) => { m.material = this.mats[key]; });
+    this.setMaterial(key, materialId);
+  }
+
+  setMaterial(target: MaterialTarget | `floor@${number}`, materialId: string, colorOverride?: string) {
     const def = this.data?.materials.materials.find((m) => m.id === materialId);
     if (!def) return;
     const m = this.mats[target];

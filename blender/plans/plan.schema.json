@@ -399,7 +399,10 @@
          },
          "leaves": {
           "type": "integer",
-          "enum": [1, 2],
+          "enum": [
+           1,
+           2
+          ],
           "description": "Porte : 1 vantail (défaut) ou 2 vantaux (porte double, s'ouvrant du même côté)"
          },
          "glazed": {
@@ -792,7 +795,10 @@
          },
          "leaves": {
           "type": "integer",
-          "enum": [1, 2],
+          "enum": [
+           1,
+           2
+          ],
           "description": "Porte : 1 vantail (défaut) ou 2 vantaux (porte double, s'ouvrant du même côté)"
          },
          "glazed": {
@@ -921,8 +927,9 @@
         },
         "type": {
          "enum": [
+          "spiral",
           "straight",
-          "spiral"
+          "winder"
          ]
         },
         "from": {
@@ -967,6 +974,68 @@
         },
         "startAngle": {
          "type": "number"
+        },
+        "outer": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+         },
+         "minItems": 2,
+         "description": "winder : bord extérieur (polyligne, un sommet par coin)"
+        },
+        "inner": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+         },
+         "minItems": 2,
+         "description": "winder : bord intérieur (jour), mêmes coins"
+        },
+        "walkline": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+         },
+         "minItems": 2,
+         "description": "winder : ligne de foulée (milieu de volée), mêmes coins"
+        },
+        "flightWidth": {
+         "type": "number",
+         "description": "winder : largeur de volée (m)"
+        },
+        "treadThickness": {
+         "type": "number"
+        },
+        "rails": {
+         "type": "array",
+         "items": {
+          "enum": [
+           "inner",
+           "outer"
+          ]
+         }
+        },
+        "outerRailUpTo": {
+         "type": "number",
+         "description": "winder : longueur (m, le long du bord extérieur) couverte par la main courante extérieure"
+        },
+        "_comment": {
+         "type": "string"
         }
        }
       }
@@ -991,9 +1060,7 @@
       "items": {
        "type": "object",
        "required": [
-        "name",
-        "at",
-        "length"
+        "name"
        ],
        "properties": {
         "name": {
@@ -1014,6 +1081,31 @@
          "type": "number"
         },
         "height": {
+         "type": "number"
+        },
+        "from": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "to": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "style": {
+         "enum": [
+          "glass",
+          "wood"
+         ]
+        },
+        "spacing": {
          "type": "number"
         }
        }
