@@ -203,7 +203,7 @@ export function Visit({ data, property }: Props) {
 
       {walking && (
         <div className="walk-hint glass">
-          {isTouch ? 'Glissez pour regarder · joystick pour avancer' : 'ZQSD / WASD ou flèches pour avancer · glissez la souris pour regarder · Maj pour courir · Échap pour quitter'}
+          {isTouch ? 'Glissez pour regarder · joystick pour avancer · touchez une porte pour l\'ouvrir ou la fermer' : 'ZQSD / WASD ou flèches pour avancer · glissez la souris pour regarder · clic ou E sur une porte pour l\'ouvrir ou la fermer · Échap pour quitter'}
         </div>
       )}
       {walking && isTouch && <Joystick onMove={(x, y) => v()?.setMoveInput(x, y)} />}
@@ -364,6 +364,12 @@ export function Visit({ data, property }: Props) {
           <MaterialPicker items={materialsFor('floor')} value={sel.floor} onPick={(m) => { setSel((s) => ({ ...s, floor: m.id })); v()?.setMaterial('floor', m.id); }} />
         </Section>
 
+        {property.site && (
+          <Section title="Soleil">
+            <SunControls site={property.site} viewer={v} ready={ready} />
+          </Section>
+        )}
+
         <Section title="Toiture">
           <MaterialPicker items={materialsFor('roof')} value={sel.roof} onPick={(m) => { setSel((s) => ({ ...s, roof: m.id })); v()?.setMaterial('roof', m.id); }} />
           <Switch label="Afficher le toit" checked={roof} onChange={(x) => { setRoof(x); v()?.setRoofVisible(x); }} />
@@ -478,4 +484,48 @@ function FpsMeter() {
     return () => cancelAnimationFrame(raf);
   }, []);
   return <div className="fps-meter glass" aria-hidden="true">{fps} img/s</div>;
+}
+
+
+const SEASONS = [
+  { label: 'Hiver', month: 11, day: 21 },
+  { label: 'Mi-saison', month: 2, day: 21 },
+  { label: 'Été', month: 5, day: 21 },
+];
+
+/** Soleil réel selon la saison et l'heure (heure légale du navigateur), maison orientée d'après l'annonce. */
+function SunControls({ site, viewer, ready }: { site: NonNullable<Property['site']>; viewer: () => HouseViewer | null; ready: boolean }) {
+  const [season, setSeason] = useState(2);
+  const [hour, setHour] = useState(15);
+  const [info, setInfo] = useState<{ altitude: number; azimuth: number } | null>(null);
+  useEffect(() => {
+    const s = SEASONS[season];
+    const d = new Date(new Date().getFullYear(), s.month, s.day, Math.floor(hour), Math.round((hour % 1) * 60));
+    const r = viewer()?.setSun(d, site);
+    if (r) setInfo(r);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [season, hour, site, ready]);
+  const hh = `${Math.floor(hour)} h ${String(Math.round((hour % 1) * 60)).padStart(2, '0')}`;
+  return (
+    <div className="sun-controls">
+      <div className="segmented">
+        {SEASONS.map((s, i) => (
+          <button key={s.label} className={i === season ? 'on' : ''} onClick={() => setSeason(i)}>{s.label}</button>
+        ))}
+      </div>
+      <label className="sun-hour">
+        <span>{hh}</span>
+        <input type="range" min={6} max={21.5} step={0.25} value={hour} onChange={(e) => setHour(Number(e.target.value))} aria-label="Heure" />
+      </label>
+      <p className="hint">
+        {info && info.altitude <= 0 ? 'Soleil couché.' : info ? `Soleil à ${Math.round(info.altitude)}° de hauteur, ${compass(info.azimuth)}.` : ''}
+        {site.note ? ` ${site.note}` : ''}
+      </p>
+    </div>
+  );
+}
+
+function compass(az: number) {
+  const names = ['au nord', 'au nord-est', 'à l\'est', 'au sud-est', 'au sud', 'au sud-ouest', 'à l\'ouest', 'au nord-ouest'];
+  return names[Math.round(az / 45) % 8];
 }

@@ -148,7 +148,13 @@
             }
           ]
         }
-      ]
+      ],
+      "site": {
+        "lat": 48.5167,
+        "lon": 3.7263,
+        "northDeg": 90,
+        "note": "Orientation d'après l'annonce (exposition est : jardin à l'est, rue à l'ouest)."
+      }
     }
   ]
 }

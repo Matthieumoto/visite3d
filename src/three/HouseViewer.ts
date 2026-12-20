@@ -141,6 +141,8 @@ export class HouseViewer {
   private pitch = 0;
   private keys = new Set<string>();
   private moveInput = new Vector2();
+  /** Portes battantes : clic (ou touche E en visite) pour ouvrir / fermer. Fermées, elles bloquent le passage. */
+  private doors: { root: Object3D; openY: number; closedY: number; open: boolean }[] = [];
   private wallColliders: Object3D[] = [];
   private groundColliders: Object3D[] = [];
   private savedOrbit: { pos: Vector3; target: Vector3 } | null = null;
@@ -179,7 +181,7 @@ export class HouseViewer {
     sc.right = sc.top = 16;
     sc.near = 1;
     sc.far = 60;
-    this.scene.add(this.sun, this.hemi);
+    this.scene.add(this.sun, this.sun.target, this.hemi);
 
     this.camera.rotation.order = 'YXZ';
     this.orbit = new OrbitControls(this.camera, this.renderer.domElement);
@@ -233,6 +235,7 @@ export class HouseViewer {
     this.house = root;
     this.scene.add(root);
     this.levels = [];
+    this.doors = [];
     this.roofNodes = [];
     this.ceilingNodes = [];
     this.furniture = [];
@@ -246,6 +249,10 @@ export class HouseViewer {
       const own = kindOf(o.name);
       if (own === 'furniture' && !furnitureRoot(o.parent ?? new Object3D())) furnitureRoots.push(o);
       if (own === 'spawn' && !spawn) spawn = o;
+      if (own === 'door' && o.children.some((c) => c.name === `${o.name}_leaf`)) {
+        const deg = Number(o.userData?.openDeg ?? 75);
+        this.doors.push({ root: o, openY: o.rotation.y, closedY: o.rotation.y - MathUtils.degToRad(deg), open: true });
+      }
 
       const mesh = o as Mesh;
       if (!mesh.isMesh) return;
@@ -552,14 +559,42 @@ export class HouseViewer {
       if (f.id === furnitureId) for (const m of f.tintMaterials) m.color.set(variant.color);
   }
 
+  private sunBase = 2.6;
+  private sunState: { date: Date; site: SunSite } | null = null;
+
+  /**
+   * Soleil réel : position calculée pour la date / l'heure et le lieu, maison orientée par
+   * `northDeg` (angle du nord dans le repère du plan, compté depuis +Y vers la gauche).
+   */
+  setSun(date: Date, site: SunSite) {
+    this.sunState = { date, site };
+    const { alt, az } = solarPosition(date, site.lat, site.lon);
+    const n = MathUtils.degToRad(site.northDeg);
+    const N = [-Math.sin(n), Math.cos(n)], E = [Math.cos(n), Math.sin(n)];
+    const h = Math.cos(alt);
+    const px = h * (Math.sin(az) * E[0] + Math.cos(az) * N[0]);
+    const py = h * (Math.sin(az) * E[1] + Math.cos(az) * N[1]);
+    const c = this.bounds.isEmpty() ? new Vector3() : this.bounds.getCenter(new Vector3());
+    this.sun.position.set(c.x + px * 30, c.y + Math.sin(alt) * 30, c.z - py * 30);
+    this.sun.target.position.copy(c);
+    this.sun.target.updateMatrixWorld();
+    const up = Math.max(0, Math.sin(alt));
+    this.sun.intensity = this.sunBase * Math.min(1, up * 2.2);
+    this.sun.color.setHSL(0.09, 0.9 - 0.6 * Math.min(1, up * 2), 0.75 + 0.2 * Math.min(1, up * 2));
+    this.sun.castShadow = up > 0.02;
+    return { altitude: MathUtils.radToDeg(alt), azimuth: MathUtils.radToDeg(az) };
+  }
+
   applyPreset(preset: Preset) {
     // Ambiance = intérieur seulement : la façade et le toit gardent l'aspect réel du bien.
     this.setMaterial('wall', preset.wall.materialId, preset.wall.color);
     this.setMaterial('floor', preset.floor.materialId);
     for (const [id, variant] of Object.entries(preset.furnitureVariants)) this.setFurnitureVariant(id, variant);
     this.setPlants(preset.plants);
+    this.sunBase = preset.lighting.sun;
     this.sun.intensity = preset.lighting.sun;
     this.sun.color.set(preset.lighting.sunColor);
+    if (this.sunState) this.setSun(this.sunState.date, this.sunState.site);
     this.ambient = preset.lighting.ambient;
     this.hemi.intensity = this.mode === 'walk' ? this.ambient * 1.5 : this.ambient;
   }
@@ -656,7 +691,7 @@ export class HouseViewer {
     this.house.traverse((o) => {
       if (!(o as Mesh).isMesh || !visible(o)) return;
       const k = resolveKind(o);
-      if (k === 'wall' || k === 'window' || k === 'railing' || k === 'furniture') this.wallColliders.push(o);
+      if (k === 'wall' || k === 'window' || k === 'railing' || k === 'furniture' || k === 'door') this.wallColliders.push(o);
       else if (k === 'floor' || k === 'stairs' || k === 'terrain') this.groundColliders.push(o);
     });
   }
@@ -748,6 +783,11 @@ export class HouseViewer {
     this.roofLift += (lift - this.roofLift) * k;
     for (const r of this.roofNodes) r.node.position.y = r.baseY + this.roofLift;
 
+    for (const d of this.doors) {
+      const target = d.open ? d.openY : d.closedY;
+      const r = d.root.rotation;
+      r.y += (target - r.y) * (reducedMotion() ? 1 : Math.min(1, dt * 8));
+    }
     if (this.mode === 'walk') {
       this.updateWalk(dt);
       return;
@@ -922,6 +962,11 @@ export class HouseViewer {
   /** Sélection d'un meuble (coordonnées normalisées -1..1). */
   pick(ndc: Vector2) {
     const hit = this.hitUnder(ndc);
+    const door = hit ? this.doorOf(hit.object) : null;
+    if (door && hit!.distance < 8) {
+      door.open = !door.open;
+      return;
+    }
     const rootNode = hit ? furnitureRoot(hit.object) : null;
     const entry = rootNode ? this.furniture.find((f) => f.node === rootNode) : undefined;
     if (entry?.id) {
@@ -931,6 +976,32 @@ export class HouseViewer {
       this.select(null);
       this.events.onSelectFurniture?.(null);
     }
+  }
+
+  private doorOf(o: Object3D | null) {
+    for (let p = o; p; p = p.parent) {
+      const d = this.doors.find((x) => x.root === p);
+      if (d) return d;
+    }
+    return null;
+  }
+
+  /** Ouvre ou ferme la porte la plus proche devant soi (touche E en visite). */
+  toggleNearestDoor() {
+    const fwd = new Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+    let best: (typeof this.doors)[number] | null = null, bestD = 2.2;
+    for (const d of this.doors) {
+      const p = d.root.getWorldPosition(new Vector3()).sub(this.feet);
+      p.y = 0;
+      const dist = p.length();
+      if (dist < bestD && p.normalize().dot(fwd) > 0.2) { best = d; bestD = dist; }
+    }
+    if (best) best.open = !best.open;
+  }
+
+  /** Ouvre (true) ou ferme (false) toutes les portes. */
+  setDoorsOpen(open: boolean) {
+    for (const d of this.doors) d.open = open;
   }
 
   /** Sélectionne un emplacement de l'aménagement (depuis l'UI). */
@@ -944,6 +1015,10 @@ export class HouseViewer {
     if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
     if (e.code === 'Escape') {
       this.setMode('orbit');
+      return;
+    }
+    if (e.code === 'KeyE') {
+      this.toggleNearestDoor();
       return;
     }
     if (e.code.startsWith('Arrow')) e.preventDefault();
@@ -960,3 +1035,22 @@ export class HouseViewer {
   };
 }
 
+
+
+export interface SunSite { lat: number; lon: number; northDeg: number }
+
+/** Position du soleil (approximation NOAA, ± 1°) : altitude et azimut (depuis le nord, sens horaire), en radians. */
+export function solarPosition(date: Date, lat: number, lon: number) {
+  const rad = Math.PI / 180;
+  const start = Date.UTC(date.getUTCFullYear(), 0, 0);
+  const day = Math.floor((date.getTime() - start) / 86400000);
+  const utcMin = date.getUTCHours() * 60 + date.getUTCMinutes();
+  const decl = 23.44 * rad * Math.sin((2 * Math.PI * (284 + day)) / 365);
+  const B = (2 * Math.PI * (day - 81)) / 364;
+  const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+  const H = ((utcMin + 4 * lon + eot) / 4 - 180) * rad;
+  const phi = lat * rad;
+  const alt = Math.asin(Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(H));
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(decl) * Math.cos(phi)) + Math.PI;
+  return { alt, az };
+}

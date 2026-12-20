@@ -29,7 +29,7 @@ spawn_start        (Empty : point de départ de la visite ; sa rotation Z = dire
 | `ceiling_*` | masqués en vue extérieure (pour voir l'intérieur d'en haut), visibles en visite |
 | `roof_*` | matériau **toiture** remplacé ; bouton « Toit / Sans toit » ; masqué quand on choisit un niveau (barre des niveaux) |
 | `roof_canopy_*` | auvent / marquise (traité comme toiture) |
-| `door_*` | vantail (pas de collision : on passe, la porte est ouverte) ; `door_garage_*` porte sectionnelle |
+| `door_*` | porte battante : nœud racine à la charnière (prop. `openDeg`), enfant `door_*_leaf` ; clic ou touche E pour ouvrir / fermer, le vantail bloque le passage ; `door_garage_*` porte sectionnelle |
 | `window_*` | cadre + vitre (la vitre bloque, transparente) |
 | `stairs_*` | marchable (le viewer suit la hauteur des marches) |
 | `railing_*` | garde-corps, bloque |

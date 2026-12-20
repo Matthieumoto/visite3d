@@ -93,7 +93,7 @@ def mats():
         "ceiling": material("ceiling_default", "#fafafa", 0.95),
         "roof": material("roof_default", "#b5593a", 0.8),
         "stairs": material("stairs_wood", "#b99468", 0.6),
-        "door": material("door_wood", "#e9e4da", 0.6),
+        "door": material("door_wood", "#a27850", 0.55),             # vantaux chêne moyen : se détachent des murs
         "frame": material("frame_alu", "#3a3d42", 0.5, 0.4),
         "glass": material("glass", "#cfe4f2", 0.05, 0.1, 0.28),
         "terrain": material("terrain_pad", "#e9ecef", 1.0),
@@ -493,7 +493,25 @@ def build_wall(spec, ctx, M, cfg):
                 _door(f"{oname}_2", path.pos(s_b), path.ang(s_b) + math.pi, dict(half, open=-o.get("open", 75)), z0, h, ctx, M)
             else:
                 _door(oname, path.pos(s_h), path.ang(s_h), o, z0, h, ctx, M)
+            _door_frame(oname, pos, ang, o, t, z0, h, ctx, M)
     return wall
+
+
+def _door_frame(name, pos, ang, o, t, z0, wall_h, ctx, M, cw=0.07, proud=0.015):
+    """Chambranle (bois) sur les deux faces du mur : deux montants et une traverse autour de la baie."""
+    w = o["width"]
+    h = min(o.get("height", 2.1), wall_h - 0.05)
+    bm = bmesh.new()
+    for side in (-1, 1):
+        y = side * (t / 2 + proud / 2)
+        for x in (-w / 2 - cw / 2, w / 2 + cw / 2):
+            _merge(bm, box_bm((cw, proud, h + cw), (x, y, (h + cw) / 2)))
+        _merge(bm, box_bm((w + 2 * cw, proud, cw), (0, y, h + cw / 2)))
+    transform_bm(bm, frame_matrix(pos, ang, 0))
+    obj = mesh_obj(f"wall_chambranle_{name}", bm, [M["plinth"]], ctx["col"], ctx["empty"])
+    obj.location = (0, 0, z0)
+    obj["keepMaterial"] = True
+    return obj
 
 
 def mark_facade(wall, path, M):
@@ -569,6 +587,7 @@ def _door(name, hinge, ang, o, z0, wall_h, ctx, M):
     h = min(o.get("height", 2.1), wall_h - 0.05)
     col = ctx["col"]
     root = empty(f"door_{name}", col, ctx["empty"], (hinge.x, hinge.y, z0), ang + math.radians(o.get("open", 75)))
+    root["openDeg"] = o.get("open", 75)  # le viewer referme la porte en tournant de -openDeg autour de la charnière
     lw, lh = w - 0.04, h - 0.02
     if o.get("glazed"):
         # Vantail vitré : montants et traverses pleins, un vitrage au centre.
@@ -784,11 +803,10 @@ def build_winder_stairs(spec, ctx, M):
     box_uv_meters(obj)
     # Garde-corps de l'escalier (bois) : poteaux aux coins intérieurs + main courante côté jour.
     rb = bmesh.new()
-    zmax = rise + 0.95
     for v in range(1, len(I) - 1):
         k_at = [k for k in range(n - 1) if abs(cuts[k][0] - cI[v]) < 1e-3]
-        top = (hb(max(k_at)) if k_at else rise) + 0.95
-        _merge(rb, box_bm((0.08, 0.08, min(top, zmax)), (I[v][0], I[v][1], min(top, zmax) / 2)))
+        top = min((hb(max(k_at)) if k_at else rise) + 0.95, rise - 0.02)  # ne dépasse jamais le plancher de l'étage
+        _merge(rb, box_bm((0.08, 0.08, top), (I[v][0], I[v][1], top / 2)))
     _merge(rb, box_bm((0.08, 0.08, hb(0) + 0.95), (I[0][0], I[0][1], (hb(0) + 0.95) / 2)))
     rails = spec.get("rails", ["inner"])
     for side_name, poly_pts, cum, side in (("inner", I, cI, 0), ("outer", O, cO, 1)):
@@ -802,6 +820,8 @@ def build_winder_stairs(spec, ctx, M):
                 break
             q = _poly_at(poly_pts, cum, s_)[0]
             z_ = hb(k) + 0.9
+            if z_ > rise + 0.05:  # au-dessus du plancher de l'étage : le garde-corps de la trémie prend le relais
+                break
             _merge(rb, box_bm((0.025, 0.025, 0.9), (q.x, q.y, hb(k) + 0.45)))  # balustre
             if prev is not None and (q - prev[0]).length > 1e-3:
                 mids = _poly_sub(poly_pts, cum, prev[2], s_)
