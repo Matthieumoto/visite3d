@@ -132,8 +132,8 @@ IKEA sert uniquement de référence de cotes et de style (ses modèles 3D ne son
 |---|---|---|---|---|
 | Canapé 3 places | [KIVIK](https://www.ikea.com/fr/fr/p/kivik-canape-3-places-kelinge-rouille-s79634966/), [SÖDERHAMN](https://www.ikea.com/fr/fr/p/soederhamn-canape-3-places-fridtuna-beige-clair-s89449690/) | modèle maison (procédural) | `sofa_02` | `Sofa_01` |
 | Fauteuil | [STRANDMON](https://www.ikea.com/fr/fr/p/strandmon-fauteuil-a-oreilles-tibbleby-beige-fonce-60646592/), [POÄNG](https://www.ikea.com/fr/fr/p/poaeng-fauteuil-plaque-bouleau-gunnared-beige-clair-s29641592/) | `modern_arm_chair_01` | `mid_century_lounge_chair` | `ArmChair_01` |
-| Table basse | [LACK 90 × 55](https://www.ikea.com/fr/fr/p/lack-table-basse-effet-chene-blanchi-50319029/), [VITTSJÖ](https://www.ikea.com/fr/fr/p/vittsjoe-table-basse-beige-clair-verre-30604348/) | `modern_coffee_table_01` | `industrial_coffee_table` | `gothic_coffee_table` |
-| Meuble bas / TV | [BESTÅ 180](https://www.ikea.com/fr/fr/p/besta-banc-tv-avec-portes-blanc-lappviken-blanc-s89330691/), [HEMNES](https://www.ikea.com/fr/fr/p/hemnes-banc-tv-teinte-blanc-brun-clair-50413526/) | `modern_wooden_cabinet` | `drawer_cabinet` | `ClassicConsole_01` |
+| Table basse | [LACK 90 × 55](https://www.ikea.com/fr/fr/p/lack-table-basse-effet-chene-blanchi-50319029/), [VITTSJÖ](https://www.ikea.com/fr/fr/p/vittsjoe-table-basse-beige-clair-verre-30604348/) | `modern_coffee_table_01` | `industrial_coffee_table` | modèle maison (noyer, 1,10 × 0,60) |
+| Meuble bas / TV | [BESTÅ 180](https://www.ikea.com/fr/fr/p/besta-banc-tv-avec-portes-blanc-lappviken-blanc-s89330691/), [HEMNES](https://www.ikea.com/fr/fr/p/hemnes-banc-tv-teinte-blanc-brun-clair-50413526/) | `modern_wooden_cabinet` | modèle maison (banc chêne et acier ; `drawer_cabinet`, commode de 1,88 m, reste en alternative) | `ClassicConsole_01` |
 | Table à manger 4 pers. | [LISABO 140 × 78](https://www.ikea.com/fr/fr/p/lisabo-table-plaque-frene-70294339/) | `wooden_table_02` | modèle maison (acier + chêne) | modèle maison (noyer) |
 | Chaises × 4 | [LISABO](https://www.ikea.com/fr/fr/p/lisabo-chaise-frene-00457235/), [ODGER](https://www.ikea.com/fr/fr/p/odger-chaise-anthracite-50457313/) | `painted_wooden_chair_01` | `dining_chair_02` | `gallinera_chair` |
 | Plante | [FEJKA](https://www.ikea.com/fr/fr/p/fejka-plante-artificielle-interieur-exterieur-monstera-60615232/) | `potted_plant_02` | `potted_plant_01` | `potted_plant_02` |
@@ -149,8 +149,9 @@ tierce), utilisé là où Poly Haven n'a rien de crédible (pas de canapé scand
   licence CC-BY de chaque modèle au téléchargement. Les crédits CC-BY sont déjà affichés dans l'app (écran « Crédits »).
 - **IKEA** : références de dimensions et de style seulement (liens ci-dessus).
 - Licence floue rencontrée : aucune pour l'instant.
-- Textures retenues pour la démo (Poly Haven, CC0) : `floor_tiles_04` (carrelage beige en pose décalée, comme sur les
-  photos 2, 3, 7), `painted_plaster_wall` (peinture blanche). Pour l'étage plus tard : `laminate_floor_02` (stratifié clair).
+- Textures utilisées dans la démo (Poly Haven, CC0, voir `assets/sources.json`) : `floor-tiles-vm3562` (carrelage beige en
+  pose décalée) et `wall-paint-plaster` (relief seul, couleur unie). Le carreau du modèle reste plus grand et plus orangé que
+  sur les photos 3 et 7 (petit format beige clair) : à reprendre. `floor-laminate-light` est téléchargée mais pas encore utilisée.
 
 ## 5. Plan priorisé
 
@@ -159,16 +160,16 @@ Impact : effet sur la fidélité perçue et sur la démo client. Effort : S < 0,
 | Prio | Action | Impact | Effort |
 |---|---|---|---|
 | P0 | Corriger `listing` : récupérer les 24 originaux (dont les plans) | fort (toutes les maisons) | S |
-| P0 | Meubles hors du GLB : catalogue chargé à la volée, aménagement par bien, édition à l'unité (retirer, remplacer, déplacer, tourner), état sauvegardé | fort (cœur produit) | L → **fait dans la démo** |
+| P0 | Meubles hors du GLB : catalogue chargé à la volée, aménagement par bien, édition à l'unité (retirer, remplacer, déplacer, tourner), état sauvegardé | fort (cœur produit) | L → **fait pour le séjour** (testé, voir §7) |
 | P0 | Textures PBR réelles + compression KTX2 (`optimize-glb.mjs`, `ktx2-encoder`) | fort | M → **fait pour le séjour** |
 | P0 | Recaler `vm3562.json` sur les plans cotés (emprise 7,97 m, garage 1 place, pièces, palier central, 2 SdB à l'étage) | fort | M |
 | P0 | Escalier `winder` (deux quarts tournants, 15 × 18 cm) + garde-corps bois à balustres + trémie 2,07 × 1,87 m | fort (défaut le plus visible) | M |
-| P1 | Matériaux par pièce (carrelage RDC, stratifié étage, faïence cuisine/SdB) | fort | M → **amorcé dans la démo** |
-| P1 | Éclairage intérieur (lumière d'appoint en visite, exposition) | fort | S → **fait dans la démo** |
-| P1 | Corriger B1 (plafond décalé de 2 mm) et la dalle à 1 cm du terrain | moyen | S |
+| P1 | Matériaux par pièce (carrelage RDC, stratifié étage, faïence cuisine/SdB) | fort | M → **pas fait** : un seul matériau de sol pour toute la maison |
+| P1 | Éclairage intérieur (lumière d'appoint en visite, exposition) | fort | S → **en partie** : appoint en mode visite seulement, aucune lampe modélisée |
+| P1 | Corriger B1 (plafond décalé de 2 mm) et la dalle à 1 cm du terrain | moyen | S → **B1 fait**, dalle non |
 | P1 | Équipements fixes (évier, douches, lavabos, placards, convecteurs, volets) | moyen | M |
 | P2 | `plan:check` : comparer aussi les cotes (largeur × profondeur) et la position des pièces, pas seulement les m² | moyen | S |
-| P2 | Profil mobile (ombres, DPR), `prefers-reduced-motion` côté JS, cibles tactiles 44 px | moyen | S |
+| P2 | Profil mobile (ombres, DPR), `prefers-reduced-motion` côté JS, cibles tactiles 44 px | moyen | S → **en partie** : DPR 1,5, ombre 1024, reduced-motion JS faits ; cibles 44 px non vérifiées |
 | P2 | Sketchfab CC-BY (après création d'un compte et d'un jeton par toi) | moyen | S |
 
 ## 6. Zone témoin retenue pour la démo : le séjour
@@ -177,3 +178,41 @@ Le séjour est la seule zone où « meubles d'origine éditables » a un sens (l
 c'est la pièce la mieux documentée (photos 3 et 7) et sa géométrie se corrige sans déplacer le reste de la maison.
 L'escalier et le palier demandent de recaler toute la fiche (trémie, palier central, cuisine, vestibule) : c'est le
 premier chantier de l'étape 3, détaillé ci-dessus.
+
+## 7. État réel de la démo séjour (reprise du 20/12/2026, soir)
+
+**Aménagement refait** (`public/data/layouts/vm3562.json`, une raison par meuble dans le champ `why`), validé par Matt :
+salon côté jardin, repas côté rue. Schéma coté et justification : [AMENAGEMENT_vm3562.md](AMENAGEMENT_vm3562.md).
+
+**Vérifié dans le navigateur** par `npm run smoke` (Chrome headless SwiftShader, desktop 1440 × 900 et mobile 375 × 812 DPR 3
+avec CPU ralenti ×4) : dans les 3 styles, aucun meuble dans un mur ni sur un autre ; retirer / remettre, remplacer, glisser
+(butée au mur), pivoter (15° accepté, 90° du meuble TV contre le mur refusé), recharger (état conservé), vider / remeubler,
+ouvrir la fiche au doigt ; aucune erreur en console. Pour comparaison, l'ancien aménagement échouait : fauteuil dans le mur
+en industriel et fauteuil sur le meuble TV dans deux styles.
+
+**Images/s** : 2,2 (desktop) et 5,5 (mobile émulé) **en rendu logiciel SwiftShader**, donc sans valeur pour un vrai
+téléphone. Mesure réelle à faire : ouvrir `#/bien/vm3562?fps` sur le téléphone (compteur en haut à droite).
+Scène séjour meublé : ≈ 250 appels de dessin et 129 000 triangles en desktop, 198 appels et 102 000 triangles en mobile.
+
+**Poids** (fichiers téléchargés pour une visite du séjour) :
+
+| Élément | Poids |
+|---|---|
+| Maison `vm3562.glb` (Draco) | 0,15 Mo |
+| Textures sol + murs (KTX2) | 2,3 Mo |
+| Meubles style scandinave | 7,1 Mo (plante 2,1 Mo) |
+| Meubles style industriel | 7,3 Mo (plante 2,8 Mo) |
+| Meubles style classique | 8,2 Mo (plante 2,8 Mo) |
+| JS (three + app) | ≈ 1 Mo (≈ 0,3 Mo gzip) |
+
+**Corrigé pendant la reprise** : barre des niveaux et fiche meuble recouvertes par le dock à 375 px ; table basse classique
+(1,44 m → 1,10 × 0,60 m, modèle maison, aucune table CC0 « classique » de 1,0 à 1,2 m sur Poly Haven) ; meuble TV industriel
+(commode haute de 1,88 m → banc bas) ; téléviseur 55" ajouté sur les meubles TV bas.
+
+**Toujours faux ou pas fait** :
+- Porte séjour → dégagement décalée de ≈ 40 cm vers le jardin (modèle y 0,32 → 1,05, plan coté y -0,12 → 0,80), parce que
+  `int_cuisine` (y = 0,25) coupe le dégagement en deux. À corriger avec l'entrée et l'escalier (étape 3).
+- Glisser un meuble ne bute que sur les murs : il peut passer sur un autre meuble.
+- Plantes lourdes (2,1 et 2,8 Mo) : `maxTris` plus bas ou textures 512 px pour mobile.
+- Badge « Modèle approximatif » toujours affiché : juste pour la maison, plus pour le séjour.
+- Matériaux par pièce, éclairage réel, équipements fixes (convecteur sous la porte-fenêtre rue visible photo 3).
