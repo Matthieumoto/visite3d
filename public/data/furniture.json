@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "items": [
     {
       "id": "sofa_01",
@@ -323,6 +323,667 @@
         "moderne",
         "scandinave"
       ]
+    },
+    {
+      "id": "sofa_scandi",
+      "name": "Canapé 3 places tissu clair",
+      "category": "seating",
+      "slot": "sofa",
+      "style": "scandinave",
+      "file": null,
+      "dimensions": [
+        2.1,
+        0.8,
+        0.9
+      ],
+      "variants": [
+        {
+          "id": "gris",
+          "name": "Gris perle",
+          "color": "#c9c7c2"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8c8ae"
+        },
+        {
+          "id": "vert",
+          "name": "Vert sauge",
+          "color": "#9fae95"
+        }
+      ],
+      "defaultVariant": "gris",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "refName": "KIVIK canapé 3 places",
+      "refUrl": "https://www.ikea.com/fr/fr/p/kivik-canape-3-places-kelinge-rouille-s79634966/",
+      "styles": [
+        "scandinave"
+      ],
+      "procedural": {
+        "kind": "sofa",
+        "width": 2.1,
+        "depth": 0.9,
+        "height": 0.8
+      }
+    },
+    {
+      "id": "armchair_scandi",
+      "name": "Fauteuil bois et cuir",
+      "category": "seating",
+      "slot": "armchair",
+      "style": "scandinave",
+      "file": "armchair_scandi.glb",
+      "dimensions": [
+        0.82,
+        1.02,
+        0.99
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "STRANDMON fauteuil",
+      "refUrl": "https://www.ikea.com/fr/fr/p/strandmon-fauteuil-a-oreilles-tibbleby-beige-fonce-60646592/",
+      "styles": [
+        "scandinave"
+      ],
+      "thumb": "armchair_scandi.webp",
+      "triangles": 8916,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "modern_arm_chair_01",
+        "license": "CC0-1.0",
+        "author": "Vibrant Nordic",
+        "url": "https://polyhaven.com/a/modern_arm_chair_01"
+      }
+    },
+    {
+      "id": "coffee_scandi",
+      "name": "Table basse béton et chêne",
+      "category": "table",
+      "slot": "coffee_table",
+      "style": "scandinave",
+      "file": "coffee_scandi.glb",
+      "dimensions": [
+        0.6,
+        0.39,
+        1.2
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "LACK table basse 90 × 55",
+      "refUrl": "https://www.ikea.com/fr/fr/p/lack-table-basse-effet-chene-blanchi-50319029/",
+      "styles": [
+        "scandinave"
+      ],
+      "thumb": "coffee_scandi.webp",
+      "triangles": 4504,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "modern_coffee_table_01",
+        "license": "CC0-1.0",
+        "author": "Amin",
+        "url": "https://polyhaven.com/a/modern_coffee_table_01"
+      }
+    },
+    {
+      "id": "media_scandi",
+      "name": "Meuble bas à lattes",
+      "category": "storage",
+      "slot": "media",
+      "style": "scandinave",
+      "file": "media_scandi.glb",
+      "dimensions": [
+        2.44,
+        0.68,
+        0.52
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "BESTÅ banc TV 180 cm",
+      "refUrl": "https://www.ikea.com/fr/fr/p/besta-banc-tv-avec-portes-blanc-lappviken-blanc-s89330691/",
+      "styles": [
+        "scandinave"
+      ],
+      "thumb": "media_scandi.webp",
+      "triangles": 17538,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "modern_wooden_cabinet",
+        "license": "CC0-1.0",
+        "author": "Patrik Pangerl",
+        "url": "https://polyhaven.com/a/modern_wooden_cabinet"
+      }
+    },
+    {
+      "id": "table_scandi",
+      "name": "Table en bois 4 personnes",
+      "category": "table",
+      "slot": "dining_table",
+      "style": "scandinave",
+      "file": "table_scandi.glb",
+      "dimensions": [
+        1.13,
+        0.8,
+        0.71
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "LISABO table 140 × 78",
+      "refUrl": "https://www.ikea.com/fr/fr/p/lisabo-table-plaque-frene-70294339/",
+      "styles": [
+        "scandinave"
+      ],
+      "thumb": "table_scandi.webp",
+      "triangles": 196,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "wooden_table_02",
+        "license": "CC0-1.0",
+        "author": "Serhii Khromov",
+        "url": "https://polyhaven.com/a/wooden_table_02"
+      }
+    },
+    {
+      "id": "chair_scandi",
+      "name": "Chaise en bois peint blanc",
+      "category": "seating",
+      "slot": "chair",
+      "style": "scandinave",
+      "file": "chair_scandi.glb",
+      "dimensions": [
+        0.43,
+        0.96,
+        0.54
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "LISABO chaise",
+      "refUrl": "https://www.ikea.com/fr/fr/p/lisabo-chaise-frene-00457235/",
+      "styles": [
+        "scandinave"
+      ],
+      "thumb": "chair_scandi.webp",
+      "triangles": 724,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "painted_wooden_chair_01",
+        "license": "CC0-1.0",
+        "author": "Kuutti Siitonen",
+        "url": "https://polyhaven.com/a/painted_wooden_chair_01"
+      }
+    },
+    {
+      "id": "plant_monstera",
+      "name": "Plante en pot (feuilles larges)",
+      "category": "plant",
+      "slot": "plant",
+      "style": "scandinave",
+      "file": "plant_monstera.glb",
+      "dimensions": [
+        0.7,
+        0.84,
+        0.66
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "FEJKA plante artificielle",
+      "refUrl": "https://www.ikea.com/fr/fr/p/fejka-plante-artificielle-interieur-exterieur-monstera-60615232/",
+      "styles": [
+        "scandinave"
+      ],
+      "thumb": "plant_monstera.webp",
+      "triangles": 44738,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "potted_plant_02",
+        "license": "CC0-1.0",
+        "author": "Rico Cilliers",
+        "url": "https://polyhaven.com/a/potted_plant_02"
+      }
+    },
+    {
+      "id": "sofa_indus",
+      "name": "Canapé cuir noir capitonné",
+      "category": "seating",
+      "slot": "sofa",
+      "style": "industriel",
+      "file": "sofa_indus.glb",
+      "dimensions": [
+        1.81,
+        0.71,
+        0.82
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "KIVIK canapé 3 places",
+      "refUrl": "https://www.ikea.com/fr/fr/p/kivik-canape-3-places-kelinge-rouille-s79634966/",
+      "styles": [
+        "industriel"
+      ],
+      "thumb": "sofa_indus.webp",
+      "triangles": 2728,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "sofa_02",
+        "license": "CC0-1.0",
+        "author": "Kirill Sannikov",
+        "url": "https://polyhaven.com/a/sofa_02"
+      }
+    },
+    {
+      "id": "armchair_indus",
+      "name": "Fauteuil lounge cuir",
+      "category": "seating",
+      "slot": "armchair",
+      "style": "industriel",
+      "file": "armchair_indus.glb",
+      "dimensions": [
+        1.01,
+        1.17,
+        1.19
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "STRANDMON fauteuil",
+      "refUrl": "https://www.ikea.com/fr/fr/p/strandmon-fauteuil-a-oreilles-tibbleby-beige-fonce-60646592/",
+      "styles": [
+        "industriel"
+      ],
+      "thumb": "armchair_indus.webp",
+      "triangles": 6148,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "mid_century_lounge_chair",
+        "license": "CC0-1.0",
+        "author": "Kuutti Siitonen",
+        "url": "https://polyhaven.com/a/mid_century_lounge_chair"
+      }
+    },
+    {
+      "id": "coffee_indus",
+      "name": "Table basse bois et acier",
+      "category": "table",
+      "slot": "coffee_table",
+      "style": "industriel",
+      "file": "coffee_indus.glb",
+      "dimensions": [
+        0.78,
+        0.64,
+        0.76
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "LACK table basse 90 × 55",
+      "refUrl": "https://www.ikea.com/fr/fr/p/lack-table-basse-effet-chene-blanchi-50319029/",
+      "styles": [
+        "industriel"
+      ],
+      "thumb": "coffee_indus.webp",
+      "triangles": 14906,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "industrial_coffee_table",
+        "license": "CC0-1.0",
+        "author": "Ulan Cabanilla",
+        "url": "https://polyhaven.com/a/industrial_coffee_table"
+      }
+    },
+    {
+      "id": "media_indus",
+      "name": "Meuble à tiroirs métal",
+      "category": "storage",
+      "slot": "media",
+      "style": "industriel",
+      "file": "media_indus.glb",
+      "dimensions": [
+        1.14,
+        1.88,
+        0.49
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "BESTÅ banc TV 180 cm",
+      "refUrl": "https://www.ikea.com/fr/fr/p/besta-banc-tv-avec-portes-blanc-lappviken-blanc-s89330691/",
+      "styles": [
+        "industriel"
+      ],
+      "thumb": "media_indus.webp",
+      "triangles": 11996,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "drawer_cabinet",
+        "license": "CC0-1.0",
+        "author": "Ulan Cabanilla",
+        "url": "https://polyhaven.com/a/drawer_cabinet"
+      }
+    },
+    {
+      "id": "table_indus",
+      "name": "Table chêne et acier noir",
+      "category": "table",
+      "slot": "dining_table",
+      "style": "industriel",
+      "file": null,
+      "dimensions": [
+        1.6,
+        0.75,
+        0.9
+      ],
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#9a7350"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "refName": "LISABO table 140 × 78",
+      "refUrl": "https://www.ikea.com/fr/fr/p/lisabo-table-plaque-frene-70294339/",
+      "styles": [
+        "industriel"
+      ],
+      "procedural": {
+        "kind": "table",
+        "width": 1.6,
+        "depth": 0.9,
+        "height": 0.75,
+        "legs": "steel"
+      }
+    },
+    {
+      "id": "chair_indus",
+      "name": "Chaise cuir capitonnée",
+      "category": "seating",
+      "slot": "chair",
+      "style": "industriel",
+      "file": "chair_indus.glb",
+      "dimensions": [
+        0.43,
+        0.97,
+        0.58
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "LISABO chaise",
+      "refUrl": "https://www.ikea.com/fr/fr/p/lisabo-chaise-frene-00457235/",
+      "styles": [
+        "industriel"
+      ],
+      "thumb": "chair_indus.webp",
+      "triangles": 5999,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "dining_chair_02",
+        "license": "CC0-1.0",
+        "author": "James Ray Cock",
+        "url": "https://polyhaven.com/a/dining_chair_02"
+      }
+    },
+    {
+      "id": "plant_ficus",
+      "name": "Plante en pot (ficus)",
+      "category": "plant",
+      "slot": "plant",
+      "style": "industriel",
+      "file": "plant_ficus.glb",
+      "dimensions": [
+        0.59,
+        1.34,
+        0.63
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "FEJKA plante artificielle",
+      "refUrl": "https://www.ikea.com/fr/fr/p/fejka-plante-artificielle-interieur-exterieur-monstera-60615232/",
+      "styles": [
+        "industriel"
+      ],
+      "thumb": "plant_ficus.webp",
+      "triangles": 53520,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "potted_plant_01",
+        "license": "CC0-1.0",
+        "author": "Rico Cilliers",
+        "url": "https://polyhaven.com/a/potted_plant_01"
+      }
+    },
+    {
+      "id": "sofa_classique",
+      "name": "Canapé de style Louis XV",
+      "category": "seating",
+      "slot": "sofa",
+      "style": "classique",
+      "file": "sofa_classique.glb",
+      "dimensions": [
+        1.57,
+        0.8,
+        0.66
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "KIVIK canapé 3 places",
+      "refUrl": "https://www.ikea.com/fr/fr/p/kivik-canape-3-places-kelinge-rouille-s79634966/",
+      "styles": [
+        "classique"
+      ],
+      "thumb": "sofa_classique.webp",
+      "triangles": 4101,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "Sofa_01",
+        "license": "CC0-1.0",
+        "author": "Kirill Sannikov",
+        "url": "https://polyhaven.com/a/Sofa_01"
+      }
+    },
+    {
+      "id": "armchair_classique",
+      "name": "Bergère",
+      "category": "seating",
+      "slot": "armchair",
+      "style": "classique",
+      "file": "armchair_classique.glb",
+      "dimensions": [
+        0.85,
+        1.07,
+        0.77
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "STRANDMON fauteuil",
+      "refUrl": "https://www.ikea.com/fr/fr/p/strandmon-fauteuil-a-oreilles-tibbleby-beige-fonce-60646592/",
+      "styles": [
+        "classique"
+      ],
+      "thumb": "armchair_classique.webp",
+      "triangles": 5626,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "ArmChair_01",
+        "license": "CC0-1.0",
+        "author": "Kirill Sannikov",
+        "url": "https://polyhaven.com/a/ArmChair_01"
+      }
+    },
+    {
+      "id": "coffee_classique",
+      "name": "Table basse sculptée",
+      "category": "table",
+      "slot": "coffee_table",
+      "style": "classique",
+      "file": "coffee_classique.glb",
+      "dimensions": [
+        1.44,
+        0.56,
+        1.44
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "LACK table basse 90 × 55",
+      "refUrl": "https://www.ikea.com/fr/fr/p/lack-table-basse-effet-chene-blanchi-50319029/",
+      "styles": [
+        "classique"
+      ],
+      "thumb": "coffee_classique.webp",
+      "triangles": 12000,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "gothic_coffee_table",
+        "license": "CC0-1.0",
+        "author": "Ulan Cabanilla",
+        "url": "https://polyhaven.com/a/gothic_coffee_table"
+      }
+    },
+    {
+      "id": "media_classique",
+      "name": "Console classique",
+      "category": "storage",
+      "slot": "media",
+      "style": "classique",
+      "file": "media_classique.glb",
+      "dimensions": [
+        1.54,
+        0.95,
+        0.59
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "BESTÅ banc TV 180 cm",
+      "refUrl": "https://www.ikea.com/fr/fr/p/besta-banc-tv-avec-portes-blanc-lappviken-blanc-s89330691/",
+      "styles": [
+        "classique"
+      ],
+      "thumb": "media_classique.webp",
+      "triangles": 7566,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "ClassicConsole_01",
+        "license": "CC0-1.0",
+        "author": "Kirill Sannikov",
+        "url": "https://polyhaven.com/a/ClassicConsole_01"
+      }
+    },
+    {
+      "id": "table_classique",
+      "name": "Table en noyer 4 personnes",
+      "category": "table",
+      "slot": "dining_table",
+      "style": "classique",
+      "file": null,
+      "dimensions": [
+        1.4,
+        0.76,
+        0.85
+      ],
+      "variants": [
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#5a3b27"
+        }
+      ],
+      "defaultVariant": "noyer",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "refName": "LISABO table 140 × 78",
+      "refUrl": "https://www.ikea.com/fr/fr/p/lisabo-table-plaque-frene-70294339/",
+      "styles": [
+        "classique"
+      ],
+      "procedural": {
+        "kind": "table",
+        "width": 1.4,
+        "depth": 0.85,
+        "height": 0.76,
+        "legs": "turned"
+      }
+    },
+    {
+      "id": "chair_classique",
+      "name": "Chaise sculptée bois foncé",
+      "category": "seating",
+      "slot": "chair",
+      "style": "classique",
+      "file": "chair_classique.glb",
+      "dimensions": [
+        0.58,
+        1.03,
+        0.6
+      ],
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Poly Haven",
+      "price": null,
+      "currency": "EUR",
+      "refName": "LISABO chaise",
+      "refUrl": "https://www.ikea.com/fr/fr/p/lisabo-chaise-frene-00457235/",
+      "styles": [
+        "classique"
+      ],
+      "thumb": "chair_classique.webp",
+      "triangles": 6000,
+      "source": {
+        "provider": "Poly Haven",
+        "id": "gallinera_chair",
+        "license": "CC0-1.0",
+        "author": "Ulan Cabanilla",
+        "url": "https://polyhaven.com/a/gallinera_chair"
+      }
     }
   ]
 }

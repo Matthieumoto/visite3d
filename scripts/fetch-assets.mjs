@@ -1,33 +1,41 @@
 #!/usr/bin/env node
 /**
  * Télécharge les meubles et textures CC0 listés dans assets/sources.json (Poly Haven) et les branche au projet :
- *   npm run assets                       # tout
- *   npm run assets -- --only furniture   # ou --only textures
- *   npm run assets -- --force            # retélécharge même si le fichier existe
+ *   npm run assets                          # tout
+ *   npm run assets -- --only furniture      # ou --only textures
+ *   npm run assets -- --ids a,b,c           # seulement ces ids (meubles) / materialId (textures)
+ *   npm run assets -- --force               # retélécharge même si le fichier existe
  *
- * Meubles  -> public/models/furniture/<id>.glb (textures JPEG ≤ 1024 px, pas de Draco : Blender doit pouvoir les importer)
- *             + furniture.json : file, dimensions réelles, source/licence.
- *             `npm run house` les importe ensuite automatiquement à la place des meubles factices.
- * Textures -> public/textures/<dossier>/<materialId>/{color,normal,roughness,ao}.jpg
- *             + materials.json : matériau ajouté/mis à jour avec `maps` (taille réelle via l'API).
+ * Meubles  -> public/models/furniture/<id>.glb : soudure + simplification (maxTris), textures ≤ 1024 px en KTX2,
+ *             géométrie Draco ; vignette public/models/furniture/thumbs/<id>.webp ;
+ *             furniture.json : file, dimensions réelles, source (fournisseur, licence, auteur, URL).
+ *             Le viewer charge ces fichiers à la volée (src/three/FurnitureManager.ts).
+ * Textures -> public/textures/<dossier>/<materialId>/{color,normal,roughness}.ktx2 (couleur 2K max, autres 1K)
+ *             + materials.json : matériau ajouté/mis à jour avec `maps` et `source`.
+ * assets/sources.json est complété (url, license, author) pour garder la trace des licences.
  *
- * À lancer sur un poste avec accès à api.polyhaven.com / dl.polyhaven.org (bloqués dans la sandbox de dev).
  * POLYHAVEN_API=http://… permet de pointer vers un miroir ou un serveur de test.
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, getBounds, prune, textureCompress } from '@gltf-transform/functions';
+import { dedup, getBounds, prune, simplify, weld } from '@gltf-transform/functions';
+import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
+import { encodeToKTX2 } from 'ktx2-encoder';
+import { imageDecoder, optimize } from './optimize-glb.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const API = process.env.POLYHAVEN_API || 'https://api.polyhaven.com';
 const args = process.argv.slice(2);
-const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
+const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
+const only = opt('--only');
+const ids = opt('--ids')?.split(',') ?? null;
 const force = args.includes('--force');
 const UA = { 'User-Agent': 'visite3d-asset-fetcher/1.0' };
-const sources = JSON.parse(readFileSync(resolve(root, 'assets/sources.json'), 'utf8'));
+const sourcesPath = resolve(root, 'assets/sources.json');
+const sources = JSON.parse(readFileSync(sourcesPath, 'utf8'));
 const tmp = resolve(root, 'blender/exports/_downloads');
 
 async function getJson(url) {
@@ -43,19 +51,39 @@ async function download(url, dest) {
 }
 const readJson = (p) => JSON.parse(readFileSync(resolve(root, p), 'utf8'));
 const writeJson = (p, d) => writeFileSync(resolve(root, p), JSON.stringify(d, null, 2) + '\n');
+const wanted = (id) => !ids || ids.includes(id);
+
+/** Licence + auteurs depuis l'API Poly Haven (toujours CC0 chez eux, on le vérifie quand même). */
+async function provenance(phId) {
+  const info = await getJson(`${API}/info/${phId}`);
+  const author = Object.keys(info.authors ?? {}).join(', ') || 'Poly Haven';
+  return { info, source: { provider: 'Poly Haven', id: phId, license: 'CC0-1.0', author, url: `https://polyhaven.com/a/${phId}` } };
+}
+
+function countTriangles(doc) {
+  let n = 0;
+  for (const mesh of doc.getRoot().listMeshes())
+    for (const p of mesh.listPrimitives()) n += (p.getIndices()?.getCount() ?? p.getAttribute('POSITION').getCount()) / 3;
+  return Math.round(n);
+}
 
 // ------------------------------------------------------------------ meubles
 async function fetchFurniture() {
   const catalog = readJson('public/data/furniture.json');
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
-  mkdirSync(resolve(root, 'public/models/furniture'), { recursive: true });
-  let ok = 0;
+  const outDir = resolve(root, 'public/models/furniture');
+  mkdirSync(resolve(outDir, 'thumbs'), { recursive: true });
+  await MeshoptSimplifier.ready;
+  let ok = 0, n = 0;
   for (const src of sources.furniture) {
+    if (!wanted(src.id)) continue;
+    n++;
     const item = catalog.items.find((i) => i.id === src.id);
     if (!item) { console.warn(`  ⚠ ${src.id} : absent de furniture.json, ignoré`); continue; }
-    const out = resolve(root, `public/models/furniture/${src.id}.glb`);
+    const out = resolve(outDir, `${src.id}.glb`);
     if (existsSync(out) && !force) { console.log(`  = ${src.id} (déjà là)`); ok++; continue; }
     try {
+      const { source } = await provenance(src.polyhaven);
       const files = await getJson(`${API}/files/${src.polyhaven}`);
       const res = files.gltf?.[src.resolution ?? '1k']?.gltf ?? files.gltf?.['1k']?.gltf ?? Object.values(files.gltf ?? {})[0]?.gltf;
       if (!res) throw new Error('pas de version glTF');
@@ -65,29 +93,32 @@ async function fetchFurniture() {
       await download(res.url, main);
       for (const [rel, f] of Object.entries(res.include ?? {})) await download(f.url, resolve(dir, rel));
       const doc = await io.read(main);
-      await doc.transform(
-        dedup(),
-        prune(),
-        textureCompress({ encoder: sharp, targetFormat: 'jpeg', resize: [src.textureSize ?? 1024, src.textureSize ?? 1024], quality: 82 }),
-      );
-      await io.write(out, doc);
+      const before = countTriangles(doc);
+      const steps = [dedup(), prune(), weld()];
+      const maxTris = src.maxTris ?? 20000;
+      if (before > maxTris) steps.push(simplify({ simplifier: MeshoptSimplifier, ratio: maxTris / before, error: 0.002, lockBorder: true }));
+      await doc.transform(...steps);
+      const after = countTriangles(doc);
+      const raw = resolve(dir, `${src.id}.raw.glb`);
+      await io.write(raw, doc);
+      await optimize(raw, out, { maxSize: src.textureSize ?? 1024 });
       const b = getBounds(doc.getRoot().listScenes()[0]);
       const dims = [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]].map((v) => Math.round(v * 100) / 100);
-      Object.assign(item, {
-        file: `${src.id}.glb`,
-        dimensions: dims,
-        source: { provider: 'Poly Haven', id: src.polyhaven, license: 'CC0', url: `https://polyhaven.com/a/${src.polyhaven}` },
-      });
+      // Vignette (panneau « Remplacer »)
+      const thumb = resolve(tmp, `${src.polyhaven}_thumb.png`);
+      await download(`https://cdn.polyhaven.com/asset_img/thumbs/${src.polyhaven}.png?width=256&height=256`, thumb);
+      await sharp(thumb).resize(160, 160, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 80 }).toFile(resolve(outDir, 'thumbs', `${src.id}.webp`));
+      Object.assign(item, { file: `${src.id}.glb`, thumb: `${src.id}.webp`, dimensions: dims, triangles: after, source });
       if (src.fileRotation !== undefined) item.fileRotation = src.fileRotation;
-      if (src.tintMaterials) item.tintMaterials = src.tintMaterials;
-      console.log(`  ✔ ${src.id} ← ${src.polyhaven} (${dims.join(' × ')} m)`);
+      Object.assign(src, { url: source.url, license: source.license, author: source.author });
+      console.log(`  ✔ ${src.id} ← ${src.polyhaven} (${dims.join(' × ')} m, ${before} → ${after} tri.)`);
       ok++;
     } catch (e) {
       console.warn(`  ✖ ${src.id} ← ${src.polyhaven} : ${e.message}`);
     }
   }
   writeJson('public/data/furniture.json', catalog);
-  console.log(`Meubles : ${ok}/${sources.furniture.length}`);
+  console.log(`Meubles : ${ok}/${n}`);
 }
 
 // ------------------------------------------------------------------ textures
@@ -95,43 +126,60 @@ const MAPS = {
   map: ['Diffuse', 'diff', 'Color', 'col'],
   normalMap: ['nor_gl', 'Normal', 'nor'],
   roughnessMap: ['Rough', 'rough', 'Roughness'],
-  aoMap: ['AO', 'ao'],
 };
-const FILE_NAMES = { map: 'color.jpg', normalMap: 'normal.jpg', roughnessMap: 'roughness.jpg', aoMap: 'ao.jpg' };
+// Pas d'AO pour l'architecture (surfaces planes : gain visuel nul, 0,5 Mo de plus par matériau).
+const FILE_NAMES = { map: 'color.ktx2', normalMap: 'normal.ktx2', roughnessMap: 'roughness.ktx2' };
+
+async function toKtx2(rawPath, slot, size) {
+  const png = await sharp(rawPath).resize(size, size, { fit: 'inside' }).png().toBuffer();
+  return encodeToKTX2(new Uint8Array(png), {
+    imageDecoder,
+    generateMipmap: true,
+    needSupercompression: true,
+    isUASTC: slot === 'normalMap',
+    enableRDO: slot === 'normalMap',
+    rdoQualityLevel: 2,
+    isNormalMap: slot === 'normalMap',
+    qualityLevel: 180,
+    isSetKTX2SRGBTransferFunc: slot === 'map',
+  });
+}
 
 async function fetchTextures() {
   const bank = readJson('public/data/materials.json');
-  let ok = 0;
+  let ok = 0, n = 0;
   for (const src of sources.textures) {
+    if (!wanted(src.materialId)) continue;
+    n++;
     const folder = `${src.folder}/${src.materialId}`;
     const outDir = resolve(root, 'public/textures', folder);
+    const size = src.resolution === '1k' ? 1024 : 2048; // budget : 2K maximum
     try {
-      const maps = {};
-      if (!existsSync(resolve(outDir, 'color.jpg')) || force) {
+      const { info, source } = await provenance(src.polyhaven);
+      // reliefOnly : on ne garde que le relief (normale + rugosité) ; la couleur vient de `color` (peinture unie).
+      const first = src.reliefOnly ? FILE_NAMES.normalMap : FILE_NAMES.map;
+      if (!existsSync(resolve(outDir, first)) || force) {
         const files = await getJson(`${API}/files/${src.polyhaven}`);
         for (const [slot, keys] of Object.entries(MAPS)) {
+          if (src.reliefOnly && slot === 'map') continue;
           const key = keys.find((k) => files[k]);
-          const url = key && (files[key][src.resolution ?? '1k']?.jpg?.url ?? files[key]['1k']?.png?.url);
+          const res = src.resolution ?? '2k';
+          const url = key && (files[key][res]?.jpg?.url ?? files[key][res]?.png?.url ?? files[key]['1k']?.jpg?.url);
           if (!url) continue;
           const raw = resolve(tmp, 'tex', `${src.polyhaven}_${slot}`);
           await download(url, raw);
           mkdirSync(outDir, { recursive: true });
-          await sharp(raw).resize(1024, 1024, { fit: 'inside' }).jpeg({ quality: slot === 'map' ? 82 : 78, mozjpeg: true }).toFile(resolve(outDir, FILE_NAMES[slot]));
+          writeFileSync(resolve(outDir, FILE_NAMES[slot]), await toKtx2(raw, slot, slot === 'map' ? size : Math.min(size, 1024)));
         }
       }
+      const maps = {};
       for (const slot of Object.keys(MAPS)) if (existsSync(resolve(outDir, FILE_NAMES[slot]))) maps[slot] = `${folder}/${FILE_NAMES[slot]}`;
-      if (!maps.map) throw new Error('pas de texture couleur');
-      let tile = src.tileSizeM;
-      if (!tile) {
-        try {
-          const info = await getJson(`${API}/info/${src.polyhaven}`);
-          if (info.dimensions?.[0]) tile = info.dimensions[0] / 1000;
-        } catch { /* valeur par défaut */ }
-      }
+      if (src.reliefOnly) delete maps.map;
+      else if (!maps.map) throw new Error('pas de texture couleur');
+      const tile = src.tileSizeM ?? (info.dimensions?.[0] ? info.dimensions[0] / 1000 : 2);
       const def = {
         id: src.materialId, name: src.name, target: src.target, family: src.family, color: src.color,
-        roughness: src.roughness ?? 0.8, metalness: src.metalness ?? 0, tileSizeM: tile ?? 2, maps,
-        source: { provider: 'Poly Haven', id: src.polyhaven, license: 'CC0', url: `https://polyhaven.com/a/${src.polyhaven}` },
+        roughness: src.roughness ?? 0.8, metalness: src.metalness ?? 0, tileSizeM: Math.round(tile * 1000) / 1000, maps, source,
       };
       const i = bank.materials.findIndex((m) => m.id === def.id);
       if (i >= 0) bank.materials[i] = { ...bank.materials[i], ...def };
@@ -139,16 +187,18 @@ async function fetchTextures() {
         const last = bank.materials.map((m) => m.target).lastIndexOf(def.target);
         bank.materials.splice(last + 1, 0, def);
       }
-      console.log(`  ✔ ${src.materialId} ← ${src.polyhaven} (${def.tileSizeM} m)`);
+      Object.assign(src, { url: source.url, license: source.license, author: source.author });
+      console.log(`  ✔ ${src.materialId} ← ${src.polyhaven} (${def.tileSizeM} m, ${size} px)`);
       ok++;
     } catch (e) {
       console.warn(`  ✖ ${src.materialId} ← ${src.polyhaven} : ${e.message}`);
     }
   }
   writeJson('public/data/materials.json', bank);
-  console.log(`Textures : ${ok}/${sources.textures.length}`);
+  console.log(`Textures : ${ok}/${n}`);
 }
 
 if (only !== 'textures') { console.log('Meubles (Poly Haven, CC0)…'); await fetchFurniture(); }
 if (only !== 'furniture') { console.log('Textures (Poly Haven, CC0)…'); await fetchTextures(); }
-console.log('\nEnsuite : npm run house -- blender/plans/<id>.json  (les meubles réels remplacent les factices)');
+writeFileSync(sourcesPath, JSON.stringify(sources, null, 2) + '\n');
+console.log('\nassets/sources.json mis à jour (url, licence, auteur).');

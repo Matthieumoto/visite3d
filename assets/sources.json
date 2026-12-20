@@ -1,27 +1,304 @@
 {
-  "_comment": "Sources des modèles et textures CC0 téléchargés par `npm run assets` (Poly Haven, licence CC0 : usage commercial libre, sans attribution obligatoire). Ids vérifiés sur api.polyhaven.com le 17/12/2026. Ajouter une ligne = un meuble/texture de plus. fileRotation (degrés) corrige l'orientation si le meuble ne regarde pas vers -Y (face avant) une fois importé.",
+  "_comment": "Sources des modèles et textures téléchargés par `npm run assets` (Poly Haven, licence CC0 : usage commercial libre, attribution non obligatoire mais affichée dans l'app, écran « Crédits »). `author` et `url` sont recopiés dans public/data/*.json au téléchargement. Ids vérifiés sur api.polyhaven.com le 20/12/2026. Les meubles `procedural` sont générés dans le code (src/three/proceduralFurniture.ts) : aucune licence tierce. Sketchfab CC-BY : non utilisé (téléchargement soumis à un compte + jeton API). fileRotation (degrés) corrige l'orientation si le meuble ne regarde pas vers -Y Blender (+Z Three.js). maxTris : simplification meshoptimizer au-delà.",
   "furniture": [
-    { "id": "sofa_01", "polyhaven": "sofa_02" },
-    { "id": "armchair_01", "polyhaven": "modern_arm_chair_01" },
-    { "id": "coffee_table_01", "polyhaven": "coffee_table_round_01" },
-    { "id": "dining_table_01", "polyhaven": "dining_table" },
-    { "id": "chair_01", "polyhaven": "dining_chair_02" },
-    { "id": "tv_unit_01", "polyhaven": "modern_wooden_cabinet" },
-    { "id": "plant_01", "polyhaven": "potted_plant_01" },
-    { "id": "plant_02", "polyhaven": "potted_plant_04" }
+    {
+      "id": "armchair_scandi",
+      "polyhaven": "modern_arm_chair_01",
+      "url": "https://polyhaven.com/a/modern_arm_chair_01",
+      "license": "CC0-1.0",
+      "author": "Vibrant Nordic"
+    },
+    {
+      "id": "coffee_scandi",
+      "polyhaven": "modern_coffee_table_01",
+      "url": "https://polyhaven.com/a/modern_coffee_table_01",
+      "license": "CC0-1.0",
+      "author": "Amin"
+    },
+    {
+      "id": "media_scandi",
+      "polyhaven": "modern_wooden_cabinet",
+      "maxTris": 15000,
+      "url": "https://polyhaven.com/a/modern_wooden_cabinet",
+      "license": "CC0-1.0",
+      "author": "Patrik Pangerl"
+    },
+    {
+      "id": "table_scandi",
+      "polyhaven": "wooden_table_02",
+      "url": "https://polyhaven.com/a/wooden_table_02",
+      "license": "CC0-1.0",
+      "author": "Serhii Khromov"
+    },
+    {
+      "id": "chair_scandi",
+      "polyhaven": "painted_wooden_chair_01",
+      "url": "https://polyhaven.com/a/painted_wooden_chair_01",
+      "license": "CC0-1.0",
+      "author": "Kuutti Siitonen"
+    },
+    {
+      "id": "plant_monstera",
+      "polyhaven": "potted_plant_02",
+      "maxTris": 12000,
+      "url": "https://polyhaven.com/a/potted_plant_02",
+      "license": "CC0-1.0",
+      "author": "Rico Cilliers"
+    },
+    {
+      "id": "sofa_indus",
+      "polyhaven": "sofa_02",
+      "url": "https://polyhaven.com/a/sofa_02",
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov"
+    },
+    {
+      "id": "armchair_indus",
+      "polyhaven": "mid_century_lounge_chair",
+      "url": "https://polyhaven.com/a/mid_century_lounge_chair",
+      "license": "CC0-1.0",
+      "author": "Kuutti Siitonen"
+    },
+    {
+      "id": "coffee_indus",
+      "polyhaven": "industrial_coffee_table",
+      "maxTris": 12000,
+      "url": "https://polyhaven.com/a/industrial_coffee_table",
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla"
+    },
+    {
+      "id": "media_indus",
+      "polyhaven": "drawer_cabinet",
+      "maxTris": 12000,
+      "url": "https://polyhaven.com/a/drawer_cabinet",
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla"
+    },
+    {
+      "id": "chair_indus",
+      "polyhaven": "dining_chair_02",
+      "maxTris": 6000,
+      "url": "https://polyhaven.com/a/dining_chair_02",
+      "license": "CC0-1.0",
+      "author": "James Ray Cock"
+    },
+    {
+      "id": "plant_ficus",
+      "polyhaven": "potted_plant_01",
+      "maxTris": 12000,
+      "url": "https://polyhaven.com/a/potted_plant_01",
+      "license": "CC0-1.0",
+      "author": "Rico Cilliers"
+    },
+    {
+      "id": "sofa_classique",
+      "polyhaven": "Sofa_01",
+      "url": "https://polyhaven.com/a/Sofa_01",
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov"
+    },
+    {
+      "id": "armchair_classique",
+      "polyhaven": "ArmChair_01",
+      "url": "https://polyhaven.com/a/ArmChair_01",
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov"
+    },
+    {
+      "id": "coffee_classique",
+      "polyhaven": "gothic_coffee_table",
+      "maxTris": 12000,
+      "url": "https://polyhaven.com/a/gothic_coffee_table",
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla"
+    },
+    {
+      "id": "media_classique",
+      "polyhaven": "ClassicConsole_01",
+      "url": "https://polyhaven.com/a/ClassicConsole_01",
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov"
+    },
+    {
+      "id": "chair_classique",
+      "polyhaven": "gallinera_chair",
+      "maxTris": 6000,
+      "url": "https://polyhaven.com/a/gallinera_chair",
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla"
+    }
   ],
   "textures": [
-    { "materialId": "floor-parquet-diagonal", "polyhaven": "diagonal_parquet", "name": "Parquet diagonal", "target": "floor", "family": "Parquets", "folder": "floors", "color": "#b48a5e", "roughness": 0.55 },
-    { "materialId": "floor-planks-oak", "polyhaven": "embedded_plank_flooring", "name": "Lames de chêne", "target": "floor", "family": "Parquets", "folder": "floors", "color": "#b99067", "roughness": 0.55 },
-    { "materialId": "floor-marble-beige", "polyhaven": "floor_tiles_02", "name": "Dalles marbre beige", "target": "floor", "family": "Carrelages", "folder": "floors", "color": "#d8ccb7", "roughness": 0.3 },
-    { "materialId": "floor-ceramic-beige", "polyhaven": "floor_tiles_08", "name": "Carrelage céramique beige", "target": "floor", "family": "Carrelages", "folder": "floors", "color": "#d3c3a6", "roughness": 0.35 },
-    { "materialId": "floor-granite-tiles", "polyhaven": "granite_tile_02", "name": "Dalles de granit", "target": "floor", "family": "Pierre", "folder": "stone", "color": "#77797c", "roughness": 0.3 },
-    { "materialId": "floor-concrete-brushed", "polyhaven": "brushed_concrete", "name": "Béton brossé", "target": "floor", "family": "Béton", "folder": "floors", "color": "#9d9c98", "roughness": 0.6 },
-    { "materialId": "wall-plaster-white", "polyhaven": "concrete_wall_001", "name": "Enduit peint blanc", "target": "wall", "family": "Enduits", "folder": "walls", "color": "#ece9e2", "roughness": 0.9 },
-    { "materialId": "facade-stucco-white", "polyhaven": "white_stucco", "name": "Crépi blanc (photo)", "target": "facade", "family": "Crépis", "folder": "walls", "color": "#ebe6dc", "roughness": 0.95 },
-    { "materialId": "facade-plaster-beige", "polyhaven": "beige_wall_001", "name": "Enduit beige (photo)", "target": "facade", "family": "Crépis", "folder": "walls", "color": "#d9c8aa", "roughness": 0.95 },
-    { "materialId": "facade-brick-photo", "polyhaven": "brick_wall_001", "name": "Brique (photo)", "target": "facade", "family": "Brique", "folder": "walls", "color": "#9e5a43", "roughness": 0.85 },
-    { "materialId": "roof-ceramic-tiles", "polyhaven": "ceramic_roof_01", "name": "Tuiles céramique (photo)", "target": "roof", "family": "Tuiles", "folder": "roofs", "color": "#9b4f37", "roughness": 0.8 },
-    { "materialId": "roof-metal-sheet", "polyhaven": "box_profile_metal_sheet", "name": "Bac acier (photo)", "target": "roof", "family": "Métal", "folder": "metals", "color": "#7b8086", "roughness": 0.45, "metalness": 0.6 }
-  ]
+    {
+      "materialId": "floor-tiles-vm3562",
+      "polyhaven": "patio_tiles",
+      "name": "Carrelage beige pose décalée (photo)",
+      "target": "floor",
+      "family": "Carrelages",
+      "folder": "floors",
+      "color": "#ffffff",
+      "roughness": 0.45,
+      "resolution": "2k",
+      "license": "CC0-1.0",
+      "url": "https://polyhaven.com/a/patio_tiles",
+      "author": "Dario Barresi"
+    },
+    {
+      "materialId": "wall-paint-plaster",
+      "polyhaven": "painted_plaster_wall",
+      "name": "Peinture blanche sur enduit (photo)",
+      "target": "wall",
+      "family": "Enduits",
+      "folder": "walls",
+      "color": "#f3f1ec",
+      "roughness": 0.92,
+      "resolution": "2k",
+      "url": "https://polyhaven.com/a/painted_plaster_wall",
+      "license": "CC0-1.0",
+      "author": "Amal Kumar",
+      "reliefOnly": true
+    },
+    {
+      "materialId": "floor-laminate-light",
+      "polyhaven": "laminate_floor_02",
+      "name": "Stratifié chêne clair (photo)",
+      "target": "floor",
+      "family": "Parquets",
+      "folder": "floors",
+      "color": "#ffffff",
+      "roughness": 0.5,
+      "resolution": "2k",
+      "url": "https://polyhaven.com/a/laminate_floor_02",
+      "license": "CC0-1.0",
+      "author": "Dario Barresi, Charlotte Baglioni"
+    },
+    {
+      "materialId": "floor-parquet-diagonal",
+      "polyhaven": "diagonal_parquet",
+      "name": "Parquet diagonal",
+      "target": "floor",
+      "family": "Parquets",
+      "folder": "floors",
+      "color": "#b48a5e",
+      "roughness": 0.55
+    },
+    {
+      "materialId": "floor-planks-oak",
+      "polyhaven": "embedded_plank_flooring",
+      "name": "Lames de chêne",
+      "target": "floor",
+      "family": "Parquets",
+      "folder": "floors",
+      "color": "#b99067",
+      "roughness": 0.55
+    },
+    {
+      "materialId": "floor-marble-beige",
+      "polyhaven": "floor_tiles_02",
+      "name": "Dalles marbre beige",
+      "target": "floor",
+      "family": "Carrelages",
+      "folder": "floors",
+      "color": "#d8ccb7",
+      "roughness": 0.3
+    },
+    {
+      "materialId": "floor-ceramic-beige",
+      "polyhaven": "floor_tiles_08",
+      "name": "Carrelage céramique beige",
+      "target": "floor",
+      "family": "Carrelages",
+      "folder": "floors",
+      "color": "#d3c3a6",
+      "roughness": 0.35
+    },
+    {
+      "materialId": "floor-granite-tiles",
+      "polyhaven": "granite_tile_02",
+      "name": "Dalles de granit",
+      "target": "floor",
+      "family": "Pierre",
+      "folder": "stone",
+      "color": "#77797c",
+      "roughness": 0.3
+    },
+    {
+      "materialId": "floor-concrete-brushed",
+      "polyhaven": "brushed_concrete",
+      "name": "Béton brossé",
+      "target": "floor",
+      "family": "Béton",
+      "folder": "floors",
+      "color": "#9d9c98",
+      "roughness": 0.6
+    },
+    {
+      "materialId": "wall-plaster-white",
+      "polyhaven": "concrete_wall_001",
+      "name": "Enduit peint blanc",
+      "target": "wall",
+      "family": "Enduits",
+      "folder": "walls",
+      "color": "#ece9e2",
+      "roughness": 0.9
+    },
+    {
+      "materialId": "facade-stucco-white",
+      "polyhaven": "white_stucco",
+      "name": "Crépi blanc (photo)",
+      "target": "facade",
+      "family": "Crépis",
+      "folder": "walls",
+      "color": "#ebe6dc",
+      "roughness": 0.95
+    },
+    {
+      "materialId": "facade-plaster-beige",
+      "polyhaven": "beige_wall_001",
+      "name": "Enduit beige (photo)",
+      "target": "facade",
+      "family": "Crépis",
+      "folder": "walls",
+      "color": "#d9c8aa",
+      "roughness": 0.95
+    },
+    {
+      "materialId": "facade-brick-photo",
+      "polyhaven": "brick_wall_001",
+      "name": "Brique (photo)",
+      "target": "facade",
+      "family": "Brique",
+      "folder": "walls",
+      "color": "#9e5a43",
+      "roughness": 0.85
+    },
+    {
+      "materialId": "roof-ceramic-tiles",
+      "polyhaven": "ceramic_roof_01",
+      "name": "Tuiles céramique (photo)",
+      "target": "roof",
+      "family": "Tuiles",
+      "folder": "roofs",
+      "color": "#9b4f37",
+      "roughness": 0.8
+    },
+    {
+      "materialId": "roof-metal-sheet",
+      "polyhaven": "box_profile_metal_sheet",
+      "name": "Bac acier (photo)",
+      "target": "roof",
+      "family": "Métal",
+      "folder": "metals",
+      "color": "#7b8086",
+      "roughness": 0.45,
+      "metalness": 0.6
+    }
+  ],
+  "license": {
+    "Poly Haven": {
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/license"
+    }
+  }
 }

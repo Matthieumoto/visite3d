@@ -121,6 +121,27 @@
       "tileSizeM": 1.5
     },
     {
+      "id": "wall-paint-plaster",
+      "name": "Peinture blanche sur enduit (photo)",
+      "target": "wall",
+      "family": "Enduits",
+      "color": "#f3f1ec",
+      "roughness": 0.92,
+      "metalness": 0,
+      "tileSizeM": 2,
+      "maps": {
+        "normalMap": "walls/wall-paint-plaster/normal.ktx2",
+        "roughnessMap": "walls/wall-paint-plaster/roughness.ktx2"
+      },
+      "source": {
+        "provider": "Poly Haven",
+        "id": "painted_plaster_wall",
+        "license": "CC0-1.0",
+        "author": "Amal Kumar",
+        "url": "https://polyhaven.com/a/painted_plaster_wall"
+      }
+    },
+    {
       "id": "facade-roughcast-beige",
       "name": "Crépi beige",
       "target": "facade",
@@ -184,7 +205,7 @@
       "roughness": 0.85,
       "metalness": 0,
       "procedural": "brick",
-      "tileSizeM": 1.0
+      "tileSizeM": 1
     },
     {
       "id": "facade-cladding-wood",
@@ -284,6 +305,50 @@
       "metalness": 0,
       "procedural": "concrete",
       "tileSizeM": 3
+    },
+    {
+      "id": "floor-tiles-vm3562",
+      "name": "Carrelage beige pose décalée (photo)",
+      "target": "floor",
+      "family": "Carrelages",
+      "color": "#ffffff",
+      "roughness": 0.45,
+      "metalness": 0,
+      "tileSizeM": 2.15,
+      "maps": {
+        "map": "floors/floor-tiles-vm3562/color.ktx2",
+        "normalMap": "floors/floor-tiles-vm3562/normal.ktx2",
+        "roughnessMap": "floors/floor-tiles-vm3562/roughness.ktx2"
+      },
+      "source": {
+        "provider": "Poly Haven",
+        "id": "patio_tiles",
+        "license": "CC0-1.0",
+        "author": "Dario Barresi",
+        "url": "https://polyhaven.com/a/patio_tiles"
+      }
+    },
+    {
+      "id": "floor-laminate-light",
+      "name": "Stratifié chêne clair (photo)",
+      "target": "floor",
+      "family": "Parquets",
+      "color": "#ffffff",
+      "roughness": 0.5,
+      "metalness": 0,
+      "tileSizeM": 1.7,
+      "maps": {
+        "map": "floors/floor-laminate-light/color.ktx2",
+        "normalMap": "floors/floor-laminate-light/normal.ktx2",
+        "roughnessMap": "floors/floor-laminate-light/roughness.ktx2"
+      },
+      "source": {
+        "provider": "Poly Haven",
+        "id": "laminate_floor_02",
+        "license": "CC0-1.0",
+        "author": "Dario Barresi, Charlotte Baglioni",
+        "url": "https://polyhaven.com/a/laminate_floor_02"
+      }
     },
     {
       "id": "roof-tiles-terracotta",
