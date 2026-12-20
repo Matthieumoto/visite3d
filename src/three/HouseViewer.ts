@@ -70,6 +70,7 @@ const EYE = 1.62;
 const BODY_RADIUS = 0.28;
 /** Descente maximale d'un pas (une marche fait 18 cm). */
 const MAX_STEP_DOWN = 0.35;
+const FOOT_SAMPLES: [number, number][] = [[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]];
 const EXPLODE_GAP = 3.4;
 const HIGHLIGHT = new Color('#0a84ff');
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -831,11 +832,24 @@ export class HouseViewer {
   }
 
   /**
+   * Sol sous le corps (centre + 4 points à 12 cm) : on garde le plus haut, pour ne pas
+   * tomber dans une fente de quelques centimètres (jonction marche / palier, seuils).
+   */
+  private groundUnder(x: number, y: number, z: number): number | null {
+    let best: number | null = null;
+    for (const [dx, dz] of FOOT_SAMPLES) {
+      const g = this.groundAt(x + dx, y, z + dz);
+      if (g !== null && (best === null || g > best)) best = g;
+    }
+    return best;
+  }
+
+  /**
    * Un pas est permis s'il y a un sol et qu'il ne descend pas de plus d'une marche :
    * on ne tombe ni dans la trémie, ni entre les volées, ni par-dessus un garde-corps.
    */
   private canStep(x: number, z: number): boolean {
-    const g = this.groundAt(x, this.feet.y, z);
+    const g = this.groundUnder(x, this.feet.y, z);
     return g !== null && g >= this.feet.y - MAX_STEP_DOWN;
   }
 
@@ -857,7 +871,7 @@ export class HouseViewer {
       if (this.canStep(this.feet.x, this.feet.z + move.z)) this.feet.z += move.z;
     }
 
-    const ground = this.groundAt(this.feet.x, this.feet.y, this.feet.z);
+    const ground = this.groundUnder(this.feet.x, this.feet.y, this.feet.z);
     if (ground !== null) {
       if (ground >= this.feet.y) this.feet.y += (ground - this.feet.y) * Math.min(1, dt * 14);
       else this.feet.y = Math.max(ground, this.feet.y - 6 * dt);

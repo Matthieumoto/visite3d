@@ -805,7 +805,7 @@ def build_winder_stairs(spec, ctx, M):
     rb = bmesh.new()
     for v in range(1, len(I) - 1):
         k_at = [k for k in range(n - 1) if abs(cuts[k][0] - cI[v]) < 1e-3]
-        top = min((hb(max(k_at)) if k_at else rise) + 0.95, rise - 0.02)  # ne dépasse jamais le plancher de l'étage
+        top = min((hb(max(k_at)) if k_at else rise) + 0.95, rise + 0.95)  # jamais plus haut que le garde-corps du palier
         _merge(rb, box_bm((0.08, 0.08, top), (I[v][0], I[v][1], top / 2)))
     _merge(rb, box_bm((0.08, 0.08, hb(0) + 0.95), (I[0][0], I[0][1], (hb(0) + 0.95) / 2)))
     rails = spec.get("rails", ["inner"])
@@ -820,7 +820,7 @@ def build_winder_stairs(spec, ctx, M):
                 break
             q = _poly_at(poly_pts, cum, s_)[0]
             z_ = hb(k) + 0.9
-            if z_ > rise + 0.05:  # au-dessus du plancher de l'étage : le garde-corps de la trémie prend le relais
+            if hb(k) > rise - 0.05:  # marche au niveau du palier : le garde-corps de la trémie prend le relais
                 break
             _merge(rb, box_bm((0.025, 0.025, 0.9), (q.x, q.y, hb(k) + 0.45)))  # balustre
             if prev is not None and (q - prev[0]).length > 1e-3:
