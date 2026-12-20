@@ -68,6 +68,9 @@ Date : 20/12/2026 · Base : `main` @ `8735d4e` · Annonce : <https://c-claire.fr
 
 ## 2. Cohérence de la maison (plans cotés + photos ⇄ modèle)
 
+> **Mise à jour du 20/12 (soir)** : la colonne « Modèle » ci-dessous décrit l'ancien modèle. Emprise, pièces, escalier, trémie,
+> garde-corps et sol de l'étage sont recalés sur la branche `feat/vm3562-realisme` (détail : `docs/RECALAGE_vm3562.md`). B2 et B3 n'existent plus.
+
 Échelle relevée sur les plans : RDC ≈ 152,5 px/m, étage ≈ 116 px/m (cotes des pièces recoupées à ±3 %).
 
 ### Emprise
@@ -162,9 +165,9 @@ Impact : effet sur la fidélité perçue et sur la démo client. Effort : S < 0,
 | P0 | Corriger `listing` : récupérer les 24 originaux (dont les plans) | fort (toutes les maisons) | S |
 | P0 | Meubles hors du GLB : catalogue chargé à la volée, aménagement par bien, édition à l'unité (retirer, remplacer, déplacer, tourner), état sauvegardé | fort (cœur produit) | L → **fait pour le séjour** (testé, voir §7) |
 | P0 | Textures PBR réelles + compression KTX2 (`optimize-glb.mjs`, `ktx2-encoder`) | fort | M → **fait pour le séjour** |
-| P0 | Recaler `vm3562.json` sur les plans cotés (emprise 7,97 m, garage 1 place, pièces, palier central, 2 SdB à l'étage) | fort | M |
-| P0 | Escalier `winder` (deux quarts tournants, 15 × 18 cm) + garde-corps bois à balustres + trémie 2,07 × 1,87 m | fort (défaut le plus visible) | M |
-| P1 | Matériaux par pièce (carrelage RDC, stratifié étage, faïence cuisine/SdB) | fort | M → **pas fait** : un seul matériau de sol pour toute la maison |
+| P0 | Recaler `vm3562.json` sur les plans cotés (emprise 7,97 m, garage 1 place, pièces, palier central, 2 SdB à l'étage) | fort | M → **fait** (branche `feat/vm3562-realisme`, voir `docs/RECALAGE_vm3562.md`) |
+| P0 | Escalier `winder` (deux quarts tournants, 15 × 18 cm) + garde-corps bois à balustres + trémie 2,07 × 1,87 m | fort (défaut le plus visible) | M → **fait** : type `winder` dans le générateur, trémie 2,02 × 1,87 m |
+| P1 | Matériaux par pièce (carrelage RDC, stratifié étage, faïence cuisine/SdB) | fort | M → **en partie** : sol par niveau (carrelage RDC, stratifié étage) ; pas encore par pièce ni faïence |
 | P1 | Éclairage intérieur (lumière d'appoint en visite, exposition) | fort | S → **en partie** : appoint en mode visite seulement, aucune lampe modélisée |
 | P1 | Corriger B1 (plafond décalé de 2 mm) et la dalle à 1 cm du terrain | moyen | S → **B1 fait**, dalle non |
 | P1 | Équipements fixes (évier, douches, lavabos, placards, convecteurs, volets) | moyen | M |
