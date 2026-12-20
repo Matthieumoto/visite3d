@@ -58,7 +58,7 @@ const pageHelpers = () => {
   const rect = (p) => {
     const r = p.node.rotation.y, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
     const [hx, hz] = p.half;
-    return { uid: p.uid, x: p.node.position.x, z: p.node.position.z, ex: hx * c + hz * s, ez: hx * s + hz * c };
+    return { uid: p.uid, level: p.item.level ?? 0, x: p.node.position.x, z: p.node.position.z, ex: hx * c + hz * s, ez: hx * s + hz * c };
   };
   const visible = () => L.items().filter((p) => p.node.visible && !L.isHidden(p.uid));
   window.__smoke = {
@@ -67,6 +67,7 @@ const pageHelpers = () => {
       const rs = visible().map(rect), hits = [];
       for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
         const a = rs[i], b = rs[j];
+        if (a.level !== b.level) continue; // niveaux différents : pas de chevauchement possible
         const ox = Math.min(a.x + a.ex, b.x + b.ex) - Math.max(a.x - a.ex, b.x - b.ex);
         const oz = Math.min(a.z + a.ez, b.z + b.ez) - Math.max(a.z - a.ez, b.z - b.ez);
         if (ox > 0.02 && oz > 0.02) hits.push(`${a.uid}×${b.uid}`);
