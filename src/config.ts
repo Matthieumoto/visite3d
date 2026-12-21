@@ -1,6 +1,8 @@
-/** Réglages du site faciles à changer (nom de marque, textes de contact…). */
+/** Réglages du site faciles à changer. */
 export const SITE = {
   brand: 'Volume',
-  baseline: 'La visite 3D qui aide à se projeter.',
-  contactEmail: 'contact@example.com',
+  /** Bien montré sur l'accueil (id de public/data/properties.json). */
+  featured: 'vm3562',
+  /** Adresse affichée en bas de l'accueil. Vide : aucun bouton de contact. */
+  contactEmail: '',
 };

@@ -1,0 +1,196 @@
+/*
+ * Accueil. La page est une suite de murs peints : la maison devant le premier, les meubles debout contre un autre, et la
+ * couleur de chaque mur vient de ce qu'on y montre.
+ */
+.accueil { --marge: clamp(20px, 4.4vw, 72px); --haut: clamp(72px, 10vw, 150px); overflow-x: clip; }
+.accueil h2 { font-size: clamp(2.1rem, 4.2vw, 3.9rem); line-height: 1; letter-spacing: -0.025em; }
+.accueil p { font-size: clamp(1.06rem, 1.25vw, 1.25rem); max-width: 36em; }
+.btn.grand { min-height: 58px; padding-inline: 1.5em; font-size: 1.15rem; }
+
+/* Mur qu'on repeint au rouleau : sept bandes, une sur deux monte. */
+.peinture { position: absolute; inset: 0; overflow: hidden; }
+.peinture i { position: absolute; top: -4%; height: 108%; left: calc(var(--bande) * 100% / 7 - 1px); width: calc(100% / 7 + 2px); translate: 0 -103%; border-radius: 0 0 12px 22px / 0 0 34px 10px; animation: rouler 0.62s cubic-bezier(0.32, 0.08, 0.2, 1) calc(var(--bande) * 65ms) forwards; }
+.peinture i:nth-child(even) { translate: 0 103%; border-radius: 20px 10px 0 0 / 10px 30px 0 0; }
+@keyframes rouler { to { translate: 0 0; } }
+
+/* Images en fondu */
+.fondu { position: relative; }
+.fondu img { width: 100%; opacity: 0; transition: opacity 0.45s; }
+.fondu img:not(:first-child) { position: absolute; inset: 0; }
+.fondu img.la { opacity: 1; }
+.fondu.detoure img.la:not(:last-child) { opacity: 0; }
+
+/* ------------------------------------------------------------------ la maison */
+.scene-maison { position: relative; height: 420svh; color: var(--sur); }
+.cadre { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; transition: color 0.4s; }
+.entete-site { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: clamp(14px, 2vw, 26px) var(--marge, clamp(20px, 4.4vw, 72px)); }
+.entete-site .plaque { font-size: 1.25rem; }
+.entete-site nav { display: flex; gap: clamp(14px, 2.4vw, 34px); }
+.entete-site nav :is(a, button) { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; text-decoration: none; }
+.entete-site nav :is(a, button):hover { text-decoration: underline; }
+
+.maison, .live { position: absolute; inset: 0; }
+.live { opacity: 0; transition: opacity 0.7s; cursor: grab; }
+.live:active { cursor: grabbing; }
+.en-vrai .live { opacity: 1; }
+.maison > .fondu { position: absolute; inset: 0; transition: opacity 0.5s 0.25s; }
+.en-vrai > .fondu { opacity: 0; }
+/* L'image est prise avec la même caméra que la 3D : même hauteur, même centre, elles se remplacent sans saut. */
+.maison .fondu img { position: absolute; inset: 0 auto auto 68%; width: auto; max-width: none; height: 100%; translate: -50% 0; }
+
+.ouverture { position: absolute; z-index: 2; left: var(--marge); bottom: clamp(18px, 4.6svh, 48px); width: min(41rem, 46vw); display: grid; justify-items: start; gap: clamp(14px, 2.4svh, 26px); pointer-events: none; transition: opacity 0.35s, translate 0.6s var(--sortie); }
+.ouverture > :is(.btn, .pots) { pointer-events: auto; }
+.ouverture h1 { font-size: clamp(3rem, 6.9vw, 6rem); line-height: 0.9; letter-spacing: -0.035em; max-width: 8.6ch; }
+.ouverture p { max-width: 30em; }
+.ouverture .btn { color: var(--encre); }
+.scene-maison:not([data-etape='0']) .ouverture { opacity: 0; translate: 0 -40px; }
+
+/* Nuancier : une carte par teinte, comme au rayon peinture. */
+.pots { margin: clamp(4px, 1.6svh, 18px) 0 0; padding: 0; border: 0; min-width: 0; max-width: 100%; }
+.pots legend { padding: 0 0 8px; font-weight: 700; }
+.pots > div { display: flex; gap: 8px; }
+.pots button { width: 88px; padding: 5px 5px 8px; border-radius: 9px; background: var(--craie); color: var(--encre); font-size: 14px; line-height: 1.15; text-align: left; box-shadow: 0 1px 2px rgba(22, 32, 58, 0.16); transition: translate 0.25s var(--sortie), box-shadow 0.25s; }
+.pots i { display: block; height: 46px; margin-bottom: 6px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(22, 32, 58, 0.08); }
+.pots button:hover { translate: 0 -4px; }
+.pots button[aria-pressed='true'] { translate: 0 -8px; box-shadow: 0 0 0 3px var(--encre), 0 12px 22px rgba(22, 32, 58, 0.24); }
+[data-nuit] .pots button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--coeur); }
+.pot-brique { background: url('/textures/thumbs/walls-brick-red-color.webp') center / 74px; }
+.pot-nuit { background-image: linear-gradient(var(--coeur) 0 0), linear-gradient(var(--coeur) 0 0); background-size: 11px 13px; background-position: 34% 62%, 62% 62%; background-repeat: no-repeat; }
+
+.legende { position: absolute; z-index: 2; left: var(--marge); bottom: clamp(48px, 13svh, 130px); width: min(33rem, 40vw); display: grid; justify-items: start; gap: 18px; opacity: 0; translate: 0 36px; pointer-events: none; transition: opacity 0.4s, translate 0.7s var(--sortie); }
+.accueil .legende h2 { font-size: clamp(2.4rem, 5.4vw, 5rem); line-height: 0.94; }
+[data-etape='1'] [data-pour='1'], [data-etape='2'] [data-pour='2'], [data-etape='3'] [data-pour='3'] { opacity: 1; translate: 0 0; transition-delay: 0.12s; }
+.legende .btn { color: var(--encre); pointer-events: auto; }
+
+/* La porte d'entrée s'ouvre sur le séjour, puis prend tout l'écran. */
+.seuil { position: absolute; z-index: 1; inset: 0; visibility: hidden; transition: visibility 0s 0.6s; }
+.seuil img { width: 100%; height: 100%; object-fit: cover; clip-path: inset(43% 30% 41% 66.5% round 3px); opacity: 0; transition: clip-path 0.7s cubic-bezier(0.6, 0, 0.2, 1), opacity 0.2s 0.45s; }
+.seuil::after { content: ''; position: absolute; inset: 0; background: linear-gradient(22deg, rgba(16, 23, 44, 0.86) 8%, rgba(16, 23, 44, 0.28) 42%, transparent 62%), linear-gradient(rgba(16, 23, 44, 0.5), transparent 20%); opacity: 0; transition: opacity 0.4s; }
+[data-etape='3'] .seuil { visibility: visible; transition-delay: 0s; }
+[data-etape='3'] .seuil img { clip-path: inset(0); opacity: 1; transition: clip-path 1s cubic-bezier(0.6, 0, 0.15, 1), opacity 0.15s; }
+[data-etape='3'] .seuil::after { opacity: 1; transition-delay: 0.5s; }
+
+/* ------------------------------------------------------------------ le plan */
+.visite-plan { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; align-items: center; gap: clamp(28px, 5vw, 84px); padding: var(--haut) var(--marge); }
+.plans { display: grid; justify-items: start; gap: 22px; }
+.plans .dessin { width: 100%; max-height: 62svh; }
+.dessin { display: block; overflow: visible; }
+.dessin .sol { fill: var(--craie); }
+.dessin .piece { fill: var(--brume); transition: fill 0.2s; }
+.dessin a { cursor: pointer; outline: none; }
+.dessin a:hover .piece { fill: var(--myosotis-pale); }
+.dessin .piece.ici, .dessin a:hover .piece.ici { fill: var(--coeur); }
+.dessin a:focus-visible .piece { stroke: var(--myosotis-fonce); stroke-width: 0.14; }
+.dessin .traits { pointer-events: none; fill: none; stroke: var(--encre); }
+.dessin .mur { stroke-linecap: square; }
+.dessin .jour { stroke: var(--craie); }
+.dessin .vitre { stroke-width: 0.035; }
+.dessin .battant { stroke-width: 0.035; }
+.dessin .marches { stroke-width: 0.03; }
+.dessin text { font-size: 0.44px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: var(--encre); pointer-events: none; }
+
+.vue { margin: 0; }
+.vue .fondu { border-radius: var(--rayon-grand); overflow: hidden; background: var(--brume); aspect-ratio: 16 / 10; }
+.vue .fondu img { height: 100%; object-fit: cover; }
+.vue figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-top: 16px; font-size: 1.15rem; }
+.vue strong { font-size: 1.6rem; line-height: 1.1; }
+.vue .btn { margin-left: auto; }
+
+/* ------------------------------------------------------------------ vide / meublée */
+.compare { position: relative; height: min(100svh, 62vw); min-height: 420px; overflow: hidden; cursor: ew-resize; touch-action: pan-y; user-select: none; }
+.compare > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.compare .vide { clip-path: inset(0 calc(100% - var(--coupe)) 0 0); }
+.compare h2 { position: absolute; inset: auto var(--marge) clamp(20px, 4vw, 52px); display: flex; justify-content: space-between; gap: 12px; font-size: clamp(1.35rem, 3.1vw, 3rem); pointer-events: none; }
+.compare h2 span { padding: 0.32em 0.5em 0.3em; border-radius: 0.3em; }
+.compare h2 span:first-child { background: var(--craie); }
+.compare h2 span:last-child { background: var(--coeur); }
+.compare input { position: absolute; opacity: 0; pointer-events: none; }
+.limite { position: absolute; inset: 0 auto 0 var(--coupe); width: 4px; margin-left: -2px; background: var(--craie); pointer-events: none; }
+.limite i { position: absolute; top: 46%; left: 50%; translate: -50% -50%; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--craie); color: var(--encre); box-shadow: var(--ombre); }
+.compare input:focus-visible ~ .limite i { outline: 4px solid var(--myosotis-fonce); outline-offset: 3px; }
+
+/* ------------------------------------------------------------------ les meubles, debout contre le mur */
+.alignement { position: relative; padding-top: var(--haut); background: var(--feuille); color: var(--craie); }
+.alignement > :is(h2, p) { margin-inline: var(--marge); }
+.alignement > p { margin-top: 18px; }
+.alignement .mur { --m: clamp(104px, 13vw, 200px); --parquet: clamp(76px, 8vw, 120px); overflow-x: auto; scrollbar-width: none; cursor: grab; background: linear-gradient(to top, transparent var(--parquet), #f3f1ea 0 calc(var(--parquet) + var(--m) * 0.09), rgba(16, 40, 28, 0.35) 0 calc(var(--parquet) + var(--m) * 0.09 + 2px), transparent 0) local, url('/textures/thumbs/floors-parquet-color.webp') bottom left / auto var(--parquet) repeat-x; }
+.alignement .mur::-webkit-scrollbar { display: none; }
+.alignement .mur:active { cursor: grabbing; }
+.rang { position: relative; height: calc(var(--m) * 2.55 + var(--parquet)); width: calc(var(--longueur) * var(--m) + var(--marge) * 2 + 60px); }
+.rang figure { position: absolute; margin: 0; left: calc(var(--marge) + 60px + var(--x) * var(--m)); bottom: calc(var(--parquet) + var(--bas) * var(--m)); width: calc(var(--l) * var(--m)); height: calc(var(--h) * var(--m)); }
+.rang img { width: 100%; height: 100%; pointer-events: none; }
+.rang figcaption { position: absolute; top: calc(100% + 16px); inset-inline: 0; padding-top: 7px; border-top: 2px solid var(--encre); color: var(--encre); font-size: 15px; font-weight: 700; line-height: 1; text-align: center; white-space: nowrap; }
+.rang figcaption::before, .rang figcaption::after { content: ''; position: absolute; top: -7px; height: 12px; border-left: 2px solid var(--encre); }
+.rang figcaption::before { left: 0; }
+.rang figcaption::after { right: 0; }
+.toise { position: absolute; left: var(--marge); bottom: var(--parquet); height: calc(var(--m) * 2.2); border-left: 3px solid var(--craie); }
+.toise i { position: absolute; left: 0; bottom: calc(var(--h) * var(--m)); padding: 0 0 2px 7px; border-bottom: 2px solid var(--craie); font-style: normal; font-size: 13px; line-height: 1; white-space: nowrap; }
+
+/* ------------------------------------------------------------------ les ambiances */
+.repeindre { position: relative; display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; align-items: center; gap: clamp(28px, 5vw, 84px); padding: var(--haut) var(--marge); color: var(--sur); transition: color 0.4s; }
+.repeindre > :not(.peinture) { position: relative; }
+.choix-ambiance { display: grid; gap: 18px; }
+.choix-ambiance [role='radiogroup'] { display: grid; margin-top: 8px; border-top: 2px solid currentColor; }
+.choix-ambiance button { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 6px 2px; border-bottom: 1px solid color-mix(in srgb, currentColor 36%, transparent); font-size: clamp(1.15rem, 1.7vw, 1.55rem); text-align: left; transition: padding 0.3s var(--sortie); }
+.choix-ambiance button:hover { padding-left: 10px; }
+.choix-ambiance button[aria-checked='true'] { font-weight: 700; padding-left: 16px; }
+.choix-ambiance span { display: flex; }
+.choix-ambiance i { width: 26px; height: 26px; margin-left: -7px; border-radius: 50%; box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 55%, transparent); }
+.repeindre > .fondu { border-radius: var(--rayon-grand); overflow: hidden; aspect-ratio: 4 / 3; background: rgba(255, 255, 255, 0.3); box-shadow: 0 24px 60px rgba(22, 32, 58, 0.22); }
+.repeindre .fondu img { height: 100%; object-fit: cover; }
+
+/* ------------------------------------------------------------------ comment on fait */
+.fabrique { padding: var(--haut) var(--marge); }
+.etapes { position: relative; width: min(100%, 1080px); margin: clamp(28px, 4vw, 56px) auto 0; }
+.etapes > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.etapes .dessin { clip-path: inset(0 66.667% 0 0); }
+.etapes .bati { clip-path: inset(0 33.333% 0 33.333%); }
+.etapes .habite { clip-path: inset(0 0 0 66.667%); }
+.fabrique ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; width: min(100%, 1080px); margin: 20px auto 0; padding: 0; list-style: none; }
+.fabrique li { padding: 0 clamp(12px, 2vw, 28px); border-left: 2px solid var(--encre); font-size: 1.06rem; }
+.fabrique li strong { display: block; font-size: 1.3rem; line-height: 1.2; }
+
+/* ------------------------------------------------------------------ nous, et la fin */
+.nous { background: var(--coeur); padding: var(--haut) var(--marge); display: grid; gap: clamp(28px, 4vw, 60px); }
+.accueil .nous h2 { font-size: clamp(2.2rem, 5.6vw, 5.4rem); line-height: 0.98; max-width: 17ch; }
+.nous > div { display: grid; justify-items: start; gap: 22px; margin-left: min(38vw, 34rem); }
+.nous p { font-size: clamp(1.15rem, 1.5vw, 1.45rem); }
+
+.fin { position: relative; display: grid; align-content: end; justify-items: start; gap: 24px; min-height: min(100svh, 70vw); padding: var(--haut) var(--marge) clamp(40px, 7vw, 96px); overflow: hidden; background: var(--encre); color: var(--craie); }
+.fin img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.fin > :not(img) { position: relative; }
+.accueil .fin h2 { font-size: clamp(2.6rem, 6vw, 5.8rem); max-width: 9ch; }
+.fin .btn { color: var(--encre); }
+
+.pied { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 26px var(--marge); background: var(--encre); color: var(--craie); border-top: 1px solid rgba(255, 255, 255, 0.16); }
+.pied .plaque { background: var(--craie); color: var(--encre); }
+.accueil .pied p { margin-left: auto; font-size: 15px; color: #c4cce0; }
+
+/* ------------------------------------------------------------------ téléphone et tablette debout */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .maison .fondu img { inset: 41svh auto auto 50%; height: auto; width: max(142vw, 62svh); translate: -50% -50%; }
+  .ouverture { top: 78px; bottom: 14px; width: auto; right: var(--marge); grid-template-rows: auto 1fr auto auto; }
+  .ouverture h1 { font-size: clamp(2.7rem, 13.4vw, 5rem); }
+  .ouverture p { align-self: end; font-size: 1rem; line-height: 1.4; }
+  .pots { width: calc(100% + var(--marge) * 2); max-width: none; margin-inline: calc(var(--marge) * -1); }
+  .pots legend { padding-inline: var(--marge); }
+  .pots > div { padding: 8px var(--marge) 6px; margin-top: -8px; overflow-x: auto; scrollbar-width: none; }
+  .pots button { flex: none; width: 80px; }
+  .pots i { height: 34px; }
+  .legende { right: var(--marge); width: auto; bottom: clamp(32px, 8svh, 80px); gap: 12px; }
+  .accueil .legende h2 { font-size: clamp(2.3rem, 10.5vw, 4rem); }
+  .seuil img { clip-path: inset(38% 45% 50% 45% round 3px); }
+
+  .visite-plan, .repeindre { grid-template-columns: 1fr; }
+  .visite-plan .plans { order: 2; }
+  .visite-plan h2 { font-size: clamp(2rem, 8.4vw, 3.2rem); }
+  .plans .dessin { max-height: none; }
+  .vue .btn { margin-left: 0; width: 100%; }
+  .compare { height: 118vw; max-height: 86svh; }
+  .compare h2 { flex-direction: column; align-items: start; }
+  .compare h2 span:last-child { align-self: end; }
+  .fabrique ol { gap: 18px; grid-template-columns: 1fr; }
+  .nous > div { margin-left: 0; }
+  .fin { min-height: 92svh; }
+  .accueil .pied p { margin-left: 0; }
+}

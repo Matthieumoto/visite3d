@@ -94,6 +94,44 @@ describe('HouseModel', () => {
     expect(h.animate(1 / 60, false, false)).toBe(false);
   });
 
+  it('soulève le toit comme un couvercle, puis le repose exactement à sa place', () => {
+    const root = house();
+    const h = new HouseModel(root);
+    const roof = root.getObjectByName('roof_pans')!;
+    h.show({ ...VIEW, roof: false }, true);
+    expect(roof.visible).toBe(true);
+    h.animate(0.3, false, false);
+    expect(roof.position.y).toBeGreaterThan(2.6);
+    let last = roof.position.y;
+    for (let i = 0; i < 90; i++) {
+      h.animate(1 / 60, false, false);
+      expect(roof.position.y).toBeGreaterThanOrEqual(last - 1e-9);
+      last = roof.position.y;
+    }
+    expect(roof.visible).toBe(false);
+    h.show(VIEW, true);
+    expect(roof.visible).toBe(true);
+    for (let i = 0; i < 90; i++) h.animate(1 / 60, false, false);
+    expect(roof.position.y).toBe(2.6);
+    expect(h.animate(1 / 60, false, false)).toBe(false);
+  });
+
+  it('change d’avis en plein vol, et la visite à pied remet tout en place d’un coup', () => {
+    const h = new HouseModel(house());
+    h.show({ ...VIEW, focus: 0 }, true);
+    h.animate(0.4, false, false);
+    const flying = h.levels[1].group.position.y;
+    expect(flying).toBeGreaterThan(2.7);
+    h.show(VIEW, true);
+    h.animate(0.1, false, false);
+    expect(h.levels[1].group.position.y).toBeLessThan(flying);
+    h.show({ ...VIEW, focus: 0 }, true);
+    h.animate(0.4, false, false);
+    h.show({ ...VIEW, walking: true });
+    h.snap();
+    expect([h.levels[1].group.position.y, h.levels[1].group.visible]).toEqual([2.7, true]);
+  });
+
   it('dit à quel étage se trouve une hauteur', () => {
     const h = new HouseModel(house());
     expect(h.levelAt(0.1)).toBe(0);

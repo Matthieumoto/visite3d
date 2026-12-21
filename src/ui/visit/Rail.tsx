@@ -1,0 +1,44 @@
+/** Outils de la visite : colonne à droite sur ordinateur, barre et volet en bas sur téléphone. */
+import type { ReactNode } from 'react';
+import { Icon, type IconName } from '../icons';
+
+export type Tab = 'meubles' | 'couleurs' | 'ambiances' | 'lumiere' | 'bien';
+
+const TABS: readonly { id: Tab; label: string; icon: IconName }[] = [
+  { id: 'meubles', label: 'Meubles', icon: 'sofa' },
+  { id: 'couleurs', label: 'Couleurs', icon: 'roller' },
+  { id: 'ambiances', label: 'Ambiances', icon: 'swatches' },
+  { id: 'lumiere', label: 'Lumière', icon: 'sun' },
+  { id: 'bien', label: 'Le bien', icon: 'home' },
+];
+
+interface Props {
+  tab: Tab | null;
+  onTab: (tab: Tab | null) => void;
+  children: ReactNode;
+}
+
+export function Rail({ tab, onTab, children }: Props) {
+  const title = TABS.find((t) => t.id === tab)?.label;
+  return (
+    <aside className="outils" aria-label="Aménager la maison">
+      {tab && (
+        <section className="volet" aria-label={title}>
+          <header>
+            <h2>{title}</h2>
+            <button className="rond" onClick={() => onTab(null)} aria-label="Fermer le volet"><Icon name="close" /></button>
+          </header>
+          {children}
+        </section>
+      )}
+      <nav className="rail">
+        {TABS.map((t) => (
+          <button key={t.id} aria-expanded={t.id === tab} onClick={() => onTab(t.id === tab ? null : t.id)}>
+            <Icon name={t.icon} size={24} />
+            {t.label}
+          </button>
+        ))}
+      </nav>
+    </aside>
+  );
+}

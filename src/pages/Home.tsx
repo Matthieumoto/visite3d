@@ -35,7 +35,7 @@ export function Home({ data }: { data: AppData }) {
           <div className="hero-text">
             <p className="eyebrow">Visite 3D immobilière</p>
             <h1>Entrez dans la maison<br />avant de la visiter.</h1>
-            <p className="lead">{SITE.baseline} Volumes réels, mobilier, ambiances : l’acheteur se projette, l’agent gagne du temps.</p>
+            <p className="lead">La visite 3D qui aide à se projeter. Volumes réels, mobilier, ambiances : l’acheteur se projette, l’agent gagne du temps.</p>
             <div className="cta">
               {first && <a className="btn primary" href={href.visit(first.id)}>Essayer la visite 3D</a>}
               <a className="btn" href={href.listings}>Voir les biens</a>

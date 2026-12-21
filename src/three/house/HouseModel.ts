@@ -1,6 +1,7 @@
 /**
  * La maison chargée, lue d'après la convention de nommage (docs/CONVENTIONS.md) : étages, toit, plafonds, terrain,
- * point de départ. Dit aussi ce qu'on montre selon la vue, et écarte les étages en vue éclatée.
+ * point de départ. Dit aussi ce qu'on montre selon la vue, écarte les étages en vue éclatée et soulève le toit ou un
+ * étage comme un couvercle.
  */
 import { Box3, Euler, Quaternion, Vector3, type Mesh, type Object3D } from 'three';
 import { kindOf, levelIndexOf, resolveKind, type NodeKind } from '../conventions';
@@ -11,6 +12,9 @@ const ROOF_LIFT = 1.6;
 /** Vitesse de la vue éclatée (1/s) et distance où l'on considère que c'est fini. */
 const EXPLODE_RATE = 7;
 const SETTLED = 1e-3;
+/** Un étage ou un toit qu'on ôte monte jusque-là (m), en ce temps (s), puis disparaît. */
+const LID_HEIGHT = 13;
+const LID_SECONDS = 0.9;
 /** Un pied posé jusqu'à cette hauteur sous un plancher appartient déjà à cet étage (dernière marche). */
 const LEVEL_TOLERANCE = 0.4;
 const UNDERGROUND = -0.3;
@@ -22,6 +26,13 @@ export interface LevelEntry {
   baseY: number;
   /** Décalage courant (vue éclatée). */
   offset: number;
+  lid: Lid;
+}
+
+/** Couvercle : 0 = posé, 1 = ôté. */
+interface Lid {
+  wanted: boolean;
+  t: number;
 }
 
 /** Ce que l'on regarde : décide de ce qui est visible. */
@@ -38,7 +49,12 @@ export interface HouseView {
 interface Raised {
   node: Object3D;
   baseY: number;
+  lid: Lid;
 }
+
+const laid = (): Lid => ({ wanted: true, t: 0 });
+/** Départ et arrivée en douceur. */
+const lidHeight = ({ t }: Lid) => LID_HEIGHT * t * t * (3 - 2 * t);
 
 export class HouseModel {
   readonly levels: LevelEntry[] = [];
@@ -58,8 +74,8 @@ export class HouseModel {
     root.updateMatrixWorld(true);
     root.traverse((o) => {
       const index = levelIndexOf(o.name);
-      if (index !== null) this.levels.push({ index, group: o, baseY: o.position.y, offset: 0 });
-      if (isTop(o, 'roof')) this.roofs.push({ node: o, baseY: o.position.y });
+      if (index !== null) this.levels.push({ index, group: o, baseY: o.position.y, offset: 0, lid: laid() });
+      if (isTop(o, 'roof')) this.roofs.push({ node: o, baseY: o.position.y, lid: laid() });
       if (isTop(o, 'ceiling')) this.ceilings.push(o);
       if (isTop(o, 'terrain')) this.terrain.push(o);
       if (!start && kindOf(o.name) === 'spawn') start = o;
@@ -96,19 +112,24 @@ export class HouseModel {
     return this.floorY(index) < UNDERGROUND;
   }
 
-  /** Montre ou cache étages, toit, plafonds et terrain. */
-  show({ walking, plan, focus: wanted, roof, hidden }: HouseView): void {
+  /** Montre ou cache étages, toit, plafonds et terrain. `smooth` : ce qu'on ôte s'envole au lieu de disparaître (`animate`). */
+  show({ walking, plan, focus: wanted, roof, hidden }: HouseView, smooth = false): void {
     const focus = walking ? null : wanted;
-    for (const l of this.levels) l.group.visible = walking || ((focus === null || l.index <= focus) && !hidden.has(l.index));
+    const lay = (node: Object3D, lid: Lid, shown: boolean) => {
+      lid.wanted = shown;
+      if (!smooth) lid.t = shown ? 0 : 1;
+      node.visible = lid.t < 1 || shown;
+    };
+    for (const l of this.levels) lay(l.group, l.lid, walking || ((focus === null || l.index <= focus) && !hidden.has(l.index)));
     // Vus d'en haut, les plafonds cacheraient les pièces.
     for (const c of this.ceilings) c.visible = walking;
-    const topShown = this.levels[this.levels.length - 1]?.group.visible ?? true;
-    for (const r of this.roofs) r.node.visible = walking || (roof && !plan && focus === null && topShown);
+    const topShown = this.levels[this.levels.length - 1]?.lid.wanted ?? true;
+    for (const r of this.roofs) lay(r.node, r.lid, walking || (roof && !plan && focus === null && topShown));
     const underground = focus !== null && this.isBelowGround(focus);
     for (const t of this.terrain) t.visible = !underground;
   }
 
-  /** Écarte ou rassemble les étages en douceur. Renvoie vrai tant que ça bouge. */
+  /** Écarte ou rassemble les étages, soulève ou repose les couvercles. Renvoie vrai tant que ça bouge. */
   animate(dt: number, exploded: boolean, instant: boolean): boolean {
     const step = instant ? 1 : 1 - Math.exp(-dt * EXPLODE_RATE);
     let moving = false;
@@ -117,12 +138,24 @@ export class HouseModel {
       moving = true;
       return from + (to - from) * step;
     };
+    const slide = (node: Object3D, lid: Lid) => {
+      const goal = lid.wanted ? 0 : 1;
+      if (lid.t === goal) return;
+      const by = instant ? 1 : dt / LID_SECONDS;
+      lid.t = Math.min(1, Math.max(0, lid.t + (lid.wanted ? -by : by)));
+      node.visible = lid.wanted || lid.t < 1;
+      moving = true;
+    };
     this.levels.forEach((l, i) => {
+      slide(l.group, l.lid);
       l.offset = towards(l.offset, exploded ? i * EXPLODE_GAP : 0);
-      l.group.position.y = l.baseY + l.offset;
+      l.group.position.y = l.baseY + l.offset + lidHeight(l.lid);
     });
     this.roofLift = towards(this.roofLift, exploded ? ROOF_LIFT : 0);
-    for (const r of this.roofs) r.node.position.y = r.baseY + this.roofLift;
+    for (const r of this.roofs) {
+      slide(r.node, r.lid);
+      r.node.position.y = r.baseY + this.roofLift + lidHeight(r.lid);
+    }
     return moving;
   }
 
