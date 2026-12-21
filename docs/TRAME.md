@@ -97,6 +97,8 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Escalier : collisions correctes | À faire |
 | Maison vivante : chambres habillées, salon, cuisine, toilettes, tapis | À faire |
 | Catalogue de meubles sur le côté, pose libre, partage | À faire |
+| Ambiances (presets) réussies, avec de vrais meubles, et toutes les couleurs modifiables ensuite | À faire |
+| Beaucoup plus de meubles : plusieurs modèles, tailles et styles par famille, un vrai choix (visé : plus de 200) | À faire |
 | Tenir cette trame | En place |
 
 ## 8. Pistes abandonnées

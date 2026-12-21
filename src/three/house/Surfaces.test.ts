@@ -1,0 +1,108 @@
+import { describe, expect, it, vi } from 'vitest';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Texture } from 'three';
+import type { MaterialDef } from '../../types';
+import { Surfaces, parseSurface } from './Surfaces';
+
+const def = (id: string, target: MaterialDef['target'], extra: Partial<MaterialDef> = {}): MaterialDef =>
+  ({ id, name: id, target, family: '', color: '#808080', roughness: 0.5, metalness: 0, ...extra });
+
+const BANK = [
+  def('wall-plain-white', 'wall'),
+  def('wall-plaster', 'wall', { maps: { normalMap: 'w/n.ktx2' } }),
+  def('floor-oak', 'floor', { maps: { map: 'f/c.ktx2' }, tileSizeM: 2 }),
+  def('floor-tiles', 'floor'),
+  def('facade-beige', 'facade'),
+];
+
+function setup() {
+  const root = new Group();
+  const meshes: Record<string, Mesh> = {};
+  for (const level of [0, 1]) {
+    const g = new Group();
+    g.name = `level_${level}`;
+    root.add(g);
+    for (const [kind, material] of [['wall', `wall_default@r${level}`], ['wall', 'wall_default'], ['wall', 'facade_default'], ['floor', `floor_default@r${level}`], ['wall', 'lib_steel'], ['wall', 'plinth_wood']]) {
+      const m = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ name: material }));
+      m.name = `${kind}_x`;
+      g.add(m);
+      meshes[`${level}:${material}`] = m;
+    }
+  }
+  const steel = new MeshStandardMaterial({ name: 'lib_steel' });
+  const patch = vi.fn();
+  const loadTexture = vi.fn(async (_path: string) => new Texture());
+  const surfaces = new Surfaces(BANK, { lib: { get: (name: string) => (name === 'steel' ? steel : null) }, patch, loadTexture });
+  surfaces.attach(root);
+  const of = (key: string) => meshes[key].material as MeshStandardMaterial;
+  return { surfaces, of, steel, patch, loadTexture, flush: () => new Promise((r) => setTimeout(r)) };
+}
+
+describe('parseSurface', () => {
+  it('lit la surface et la pièce dans le nom de la matière', () => {
+    expect(parseSurface('wall_default@sejour')).toEqual({ target: 'wall', room: 'sejour' });
+    expect(parseSurface('facade_default')).toEqual({ target: 'facade', room: null });
+    expect(parseSurface('plinth_wood')).toBeNull();
+    expect(parseSurface('lib_oak')).toBeNull();
+  });
+});
+
+describe('Surfaces', () => {
+  it('peint tous les murs, mais ni la façade ni les plinthes', () => {
+    const { surfaces, of } = setup();
+    surfaces.set('wall', { materialId: 'wall-plain-white', color: '#ff0000' });
+    expect(of('0:wall_default@r0').color.getHexString()).toBe('ff0000');
+    expect(of('1:wall_default')).toBe(of('0:wall_default@r0'));
+    expect(of('0:facade_default').color.getHexString()).not.toBe('ff0000');
+    expect(of('0:plinth_wood').name).toBe('plinth_wood');
+  });
+
+  it('donne la priorité à la pièce, puis à l’étage, puis au choix général', () => {
+    const { surfaces, of } = setup();
+    surfaces.set('floor', { materialId: 'floor-tiles', color: '#111111' });
+    surfaces.setLevelFloor(1, 'floor-oak');
+    expect(of('0:floor_default@r0').name).toBe('floor');
+    expect(of('1:floor_default@r1').name).toBe('floor#1');
+    surfaces.setRooms({ r1: { floor: { materialId: 'floor-tiles' } } });
+    expect(of('1:floor_default@r1').name).toBe('floor@r1');
+    surfaces.setRooms({});
+    expect(of('1:floor_default@r1').name).toBe('floor#1');
+    surfaces.setLevelFloor(1, null);
+    expect(of('1:floor_default@r1')).toBe(of('0:floor_default@r0'));
+  });
+
+  it('peint une seule pièce avec une couleur libre, sans matière précisée', () => {
+    const { surfaces, of } = setup();
+    surfaces.set('wall', { materialId: 'wall-plain-white', color: '#ffffff' });
+    surfaces.setRooms({ r0: { wall: { color: '#00ff00' } } });
+    expect(of('0:wall_default@r0').color.getHexString()).toBe('00ff00');
+    expect(of('1:wall_default@r1').color.getHexString()).toBe('ffffff');
+    expect(surfaces.choiceFor('wall', 'r0', 0)).toEqual({ materialId: 'wall-plain-white', color: '#00ff00' });
+  });
+
+  it('règle la répétition de la texture et garde le blanc quand la photo porte la couleur', async () => {
+    const { surfaces, of, flush } = setup();
+    surfaces.set('floor', { materialId: 'floor-oak' });
+    await flush();
+    const m = of('0:floor_default@r0');
+    expect(m.map!.repeat.x).toBe(0.5);
+    expect(m.color.getHexString()).toBe('ffffff');
+  });
+
+  it('ignore une texture arrivée après un autre choix', async () => {
+    const { surfaces, of, flush } = setup();
+    surfaces.set('floor', { materialId: 'floor-oak' });
+    surfaces.set('floor', { materialId: 'floor-tiles', color: '#123456' });
+    await flush();
+    const m = of('0:floor_default@r0');
+    expect(m.map).toBeNull();
+    expect(m.color.getHexString()).toBe('123456');
+  });
+
+  it('remplace les matières communes et passe tout par l’éclairage', () => {
+    const { of, steel, patch } = setup();
+    expect(of('0:lib_steel')).toBe(steel);
+    const lit = patch.mock.calls.map(([m]) => (m as MeshStandardMaterial).name);
+    expect(lit).toContain('plinth_wood');
+    expect(lit).toContain('wall');
+  });
+});
