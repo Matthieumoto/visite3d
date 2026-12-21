@@ -34,8 +34,10 @@ export interface MaterialDef {
     roughnessMap?: string;
     aoMap?: string;
   };
-  /** Taille réelle (en mètres) couverte par une répétition de texture. */
-  tileSizeM?: number;
+  /** Taille réelle (en mètres) couverte par une répétition de texture : côté, ou [largeur, hauteur]. */
+  tileSizeM?: number | [number, number];
+  /** La carte porte ses propres couleurs (carreaux de ciment, photo) : pas de teinte au choix. */
+  fixedColor?: true;
   source?: AssetSource;
 }
 
@@ -225,7 +227,7 @@ export interface Layout {
 /** Finitions d'une pièce : ids de materials.json, couleur libre pour les murs peints. */
 export interface RoomFinish {
   wall?: { materialId?: string; color?: string };
-  floor?: { materialId: string };
+  floor?: { materialId: string; color?: string };
 }
 
 /** Modification d'un meuble d'origine (clé = uid de l'emplacement). */

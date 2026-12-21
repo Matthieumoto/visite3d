@@ -8,7 +8,6 @@
 import { MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, type Mesh, type Object3D, type Texture } from 'three';
 import type { MaterialDef, MaterialTarget, RoomFinish } from '../../types';
 import { levelOf, resolveKind } from '../conventions';
-import { proceduralTexture } from '../procedural';
 import { parseLibName } from '../render/libMaterials';
 
 export interface SurfaceChoice {
@@ -59,7 +58,6 @@ export class Surfaces {
   private readonly bank: ReadonlyMap<string, MaterialDef>;
   private readonly slots = new Map<string, Slot>();
   private readonly textures = new Map<string, Promise<Texture>>();
-  private readonly drawn = new Map<string, Texture>();
   private surfaces: readonly Surface[] = [];
 
   constructor(bank: readonly MaterialDef[], private readonly options: SurfaceOptions) {
@@ -104,7 +102,7 @@ export class Surfaces {
     for (const key of this.slots.keys()) if (key.includes('@') && !choiceIn(finishes, key)) this.paint(key, null);
     for (const [room, { wall, floor }] of Object.entries(finishes)) {
       if (wall) this.paint(`wall@${room}`, { materialId: wall.materialId ?? PAINT, color: wall.color });
-      if (floor) this.paint(`floor@${room}`, { materialId: floor.materialId });
+      if (floor) this.paint(`floor@${room}`, { materialId: floor.materialId, color: floor.color });
     }
     this.dress();
   }
@@ -117,7 +115,6 @@ export class Surfaces {
   dispose(): void {
     for (const { material } of this.slots.values()) material.dispose();
     for (const t of this.textures.values()) t.then((x) => x.dispose(), () => undefined);
-    for (const t of this.drawn.values()) t.dispose();
     this.slots.clear();
     this.surfaces = [];
   }
@@ -150,71 +147,51 @@ export class Surfaces {
     const def = this.bank.get(choice.materialId);
     if (!def) return;
     const { material, choice: before } = this.slot(key);
-    if (before?.materialId === choice.materialId && before.color === choice.color) return;
     this.slots.set(key, { material, choice });
-    // Même matière, autre couleur : rien à recharger.
-    if (before?.materialId === choice.materialId && choice.color) {
-      material.color.set(choice.color);
-      return;
-    }
-    void this.load(key, def, choice);
+    // La couleur teinte la matière : la changer ne recharge et ne recompile rien.
+    material.color.set(choice.color ?? def.color);
+    if (before?.materialId !== choice.materialId) void this.load(key, def);
   }
 
-  private async load(key: string, def: MaterialDef, choice: SurfaceChoice): Promise<void> {
-    const { maps } = def;
-    if (!maps?.map && !maps?.normalMap) {
-      this.apply(key, def, choice, { map: this.pattern(def) }, choice.color ?? def.color);
-      return;
-    }
-    const get = (path?: string) => (path ? this.texture(def, path) : null);
+  private async load(key: string, def: MaterialDef): Promise<void> {
+    const { map, normalMap, roughnessMap, aoMap } = def.maps ?? {};
     try {
-      const [map, normalMap, roughnessMap, aoMap] = await Promise.all([get(maps.map), get(maps.normalMap), get(maps.roughnessMap), get(maps.aoMap)]);
-      if (this.slots.get(key)?.choice?.materialId !== choice.materialId) return; // un autre choix est arrivé entre-temps
-      this.apply(key, def, choice, { map, normalMap, roughnessMap, aoMap }, this.slots.get(key)?.choice?.color ?? (map ? '#ffffff' : def.color));
+      const maps = await Promise.all([map, normalMap, roughnessMap, aoMap].map((path) => (path ? this.texture(def, path) : null)));
+      if (this.slots.get(key)?.choice?.materialId === def.id) this.apply(key, def, maps); // sinon, un autre choix est arrivé entre-temps
     } catch (e) {
-      console.warn(`Texture ${def.id} indisponible, motif simple à la place`, e);
-      this.apply(key, def, choice, { map: this.pattern(def) }, choice.color ?? def.color);
+      console.warn(`Matière ${def.id} : fichiers indisponibles, couleur unie à la place`, e);
+      if (this.slots.get(key)?.choice?.materialId === def.id) this.apply(key, def, []);
     }
   }
 
-  private apply(key: string, def: MaterialDef, _choice: SurfaceChoice, maps: { map?: Texture | null; normalMap?: Texture | null; roughnessMap?: Texture | null; aoMap?: Texture | null }, color: string): void {
+  private apply(key: string, def: MaterialDef, [map, normalMap, roughnessMap, aoMap]: readonly (Texture | null)[]): void {
     const { material } = this.slot(key);
-    material.map = maps.map ?? null;
-    material.normalMap = maps.normalMap ?? null;
-    material.roughnessMap = maps.roughnessMap ?? null;
-    material.aoMap = maps.aoMap ?? null;
-    material.color.set(color);
+    Object.assign(material, { map: map ?? null, normalMap: normalMap ?? null, roughnessMap: roughnessMap ?? null, aoMap: aoMap ?? null });
+    // Le vert de la carte de normales pointe vers le haut de l'image, alors que v descend (convention glTF).
+    material.normalScale.set(1, -1);
     material.roughness = def.roughness;
     material.metalness = def.metalness;
     material.needsUpdate = true;
   }
 
+  /** Un même fichier à la même échelle n'est chargé qu'une fois, même s'il sert à plusieurs matières. */
   private texture(def: MaterialDef, path: string): Promise<Texture> {
-    const key = `${def.id}:${path}`;
+    const key = `${path}@${def.tileSizeM}`;
     const known = this.textures.get(key);
     if (known) return known;
-    const srgb = path === def.maps?.map;
-    const loading = this.options.loadTexture(path).then((t) => this.tiled(t, def, srgb));
+    const loading = this.options.loadTexture(path).then((t) => this.tiled(t, def, path === def.maps?.map));
     this.textures.set(key, loading);
     loading.catch(() => this.textures.delete(key));
     return loading;
   }
 
-  /** Motif dessiné dans le navigateur, pour les matières sans image. */
-  private pattern(def: MaterialDef): Texture | null {
-    const known = this.drawn.get(def.id);
-    if (known) return known;
-    const source = proceduralTexture(def.procedural);
-    if (!source) return null;
-    const t = this.tiled(source.clone(), def, true);
-    this.drawn.set(def.id, t);
-    return t;
-  }
-
-  private tiled(t: Texture, def: MaterialDef, srgb: boolean): Texture {
-    const size = def.tileSizeM ?? 1;
+  /** Échelle réelle, haut de l'image vers le haut du mur, premier rang entier au ras du sol. */
+  private tiled(t: Texture, { tileSizeM = 1 }: MaterialDef, srgb: boolean): Texture {
+    const [w, h] = typeof tileSizeM === 'number' ? [tileSizeM, tileSizeM] : tileSizeM;
+    t.flipY = false;
     t.wrapS = t.wrapT = RepeatWrapping;
-    t.repeat.set(1 / size, 1 / size);
+    t.repeat.set(1 / w, 1 / h);
+    t.offset.set(0, -1 / h);
     t.anisotropy = this.options.anisotropy ?? 4;
     if (srgb) t.colorSpace = SRGBColorSpace;
     t.needsUpdate = true;

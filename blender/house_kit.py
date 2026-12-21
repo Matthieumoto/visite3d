@@ -123,6 +123,15 @@ def transform_bm(bm, matrix):
     return bm
 
 
+def slope_axes(face):
+    """Pan de toit : (horizontale, montée de la pente), pour que les tuiles suivent la pente. None pour une face droite."""
+    n = face.normal
+    if not 0.15 < abs(n.z) < 0.985 or face.calc_area() < 0.05:
+        return None
+    up = (Vector((0, 0, 1)) - n * n.z).normalized()
+    return up.cross(n), up
+
+
 def box_uv_meters(obj, smooth=False):
     """Projection UV « boîte » en mètres (coordonnées locales), calculée après les modifiers."""
     bm = bmesh.new()
@@ -132,9 +141,13 @@ def box_uv_meters(obj, smooth=False):
     for f in bm.faces:
         n = f.normal
         ax = max(range(3), key=lambda i: abs(n[i]))
+        slope = slope_axes(f)
         for lp in f.loops:
             p = lp.vert.co
-            lp[uv].uv = (p.y, p.z) if ax == 0 else (p.x, p.z) if ax == 1 else (p.x, p.y)
+            if slope:
+                lp[uv].uv = (p.dot(slope[0]), p.dot(slope[1]))
+            else:
+                lp[uv].uv = (p.y, p.z) if ax == 0 else (p.x, p.z) if ax == 1 else (p.x, p.y)
         f.smooth = smooth
     bm.to_mesh(obj.data)
     bm.free()

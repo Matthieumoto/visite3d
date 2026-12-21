@@ -502,7 +502,7 @@ export class HouseViewer {
     const def = this.data?.materials.materials.find((m) => m.id === materialId);
     if (!def) return;
     const m = this.mats[target];
-    const tile = def.tileSizeM ?? 1;
+    const tile = Array.isArray(def.tileSizeM) ? def.tileSizeM[0] : def.tileSizeM ?? 1;
     const prep = (t: Texture | null, srgb: boolean) => {
       if (!t) return null;
       t.wrapS = t.wrapT = RepeatWrapping;

@@ -9,7 +9,7 @@ const def = (id: string, target: MaterialDef['target'], extra: Partial<MaterialD
 const BANK = [
   def('wall-plain-white', 'wall'),
   def('wall-plaster', 'wall', { maps: { normalMap: 'w/n.ktx2' } }),
-  def('floor-oak', 'floor', { maps: { map: 'f/c.ktx2' }, tileSizeM: 2 }),
+  def('floor-oak', 'floor', { color: '#cfae82', maps: { map: 'f/c.webp', normalMap: 'f/n.webp' }, tileSizeM: [2, 4] }),
   def('floor-tiles', 'floor'),
   def('facade-beige', 'facade'),
 ];
@@ -62,7 +62,8 @@ describe('Surfaces', () => {
     surfaces.setLevelFloor(1, 'floor-oak');
     expect(of('0:floor_default@r0').name).toBe('floor');
     expect(of('1:floor_default@r1').name).toBe('floor#1');
-    surfaces.setRooms({ r1: { floor: { materialId: 'floor-tiles' } } });
+    surfaces.setRooms({ r1: { floor: { materialId: 'floor-tiles', color: '#abcdef' } } });
+    expect(of('1:floor_default@r1').color.getHexString()).toBe('abcdef');
     expect(of('1:floor_default@r1').name).toBe('floor@r1');
     surfaces.setRooms({});
     expect(of('1:floor_default@r1').name).toBe('floor#1');
@@ -79,13 +80,42 @@ describe('Surfaces', () => {
     expect(surfaces.choiceFor('wall', 'r0', 0)).toEqual({ materialId: 'wall-plain-white', color: '#00ff00' });
   });
 
-  it('règle la répétition de la texture et garde le blanc quand la photo porte la couleur', async () => {
+  it('pose la texture à l’échelle réelle, un carreau entier au ras du sol', async () => {
     const { surfaces, of, flush } = setup();
     surfaces.set('floor', { materialId: 'floor-oak' });
     await flush();
-    const m = of('0:floor_default@r0');
-    expect(m.map!.repeat.x).toBe(0.5);
-    expect(m.color.getHexString()).toBe('ffffff');
+    const { map } = of('0:floor_default@r0');
+    expect(map!.repeat.toArray()).toEqual([0.5, 0.25]);
+    // glTF compte v vers le bas : v = 1 - z. Au ras du sol (z = 0) on lit le bas de l'image.
+    const v = (z: number) => (((1 - z) * map!.repeat.y + map!.offset.y) % 1 + 1) % 1;
+    expect(v(0.0001)).toBeCloseTo(1, 3);
+    expect(v(1)).toBeCloseTo(0.75);
+    expect(map!.flipY).toBe(false);
+  });
+
+  it('teinte une texture : même parquet, autre couleur, sans rien recharger', async () => {
+    const { surfaces, of, flush, loadTexture } = setup();
+    surfaces.set('floor', { materialId: 'floor-oak' });
+    await flush();
+    expect(of('0:floor_default@r0').color.getHexString()).toBe('cfae82');
+    const loaded = loadTexture.mock.calls.length;
+    surfaces.set('floor', { materialId: 'floor-oak', color: '#6b4a30' });
+    expect(of('0:floor_default@r0').color.getHexString()).toBe('6b4a30');
+    surfaces.set('floor', { materialId: 'floor-oak' });
+    expect(of('0:floor_default@r0').color.getHexString()).toBe('cfae82');
+    expect(loadTexture.mock.calls.length).toBe(loaded);
+  });
+
+  it('garde sa couleur à une matière dont les fichiers manquent', async () => {
+    const { surfaces, of, flush, loadTexture } = setup();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    loadTexture.mockRejectedValue(new Error('404'));
+    surfaces.set('floor', { materialId: 'floor-oak' });
+    await flush();
+    expect(of('0:floor_default@r0').map).toBeNull();
+    expect(of('0:floor_default@r0').color.getHexString()).toBe('cfae82');
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
   });
 
   it('ignore une texture arrivée après un autre choix', async () => {

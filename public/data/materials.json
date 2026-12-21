@@ -1,409 +1,118 @@
 {
-  "version": 1,
+  "version": 3,
   "wallPalettes": [
-    {
-      "id": "neutres",
-      "name": "Neutres",
-      "colors": [
-        {
-          "name": "Blanc cassé",
-          "hex": "#f2efe9"
-        },
-        {
-          "name": "Lin",
-          "hex": "#e4dccd"
-        },
-        {
-          "name": "Gris perle",
-          "hex": "#d5d7d9"
-        },
-        {
-          "name": "Greige",
-          "hex": "#c4bcb0"
-        },
-        {
-          "name": "Anthracite",
-          "hex": "#4a4d52"
-        }
-      ]
-    },
-    {
-      "id": "tendance",
-      "name": "Tendances",
-      "colors": [
-        {
-          "name": "Vert sauge",
-          "hex": "#b7c2ad"
-        },
-        {
-          "name": "Terracotta",
-          "hex": "#c98a6b"
-        },
-        {
-          "name": "Bleu brume",
-          "hex": "#a9bccb"
-        },
-        {
-          "name": "Sable chaud",
-          "hex": "#d9c3a0"
-        },
-        {
-          "name": "Bleu nuit",
-          "hex": "#2f3e56"
-        }
-      ]
-    }
+    { "id": "blancs", "name": "Blancs et lins", "colors": [
+      { "name": "Blanc pur", "hex": "#f7f6f2" },
+      { "name": "Blanc cassé", "hex": "#f2efe9" },
+      { "name": "Lin", "hex": "#e6ddcd" },
+      { "name": "Craie", "hex": "#ddd7cb" },
+      { "name": "Greige", "hex": "#c8bfb2" },
+      { "name": "Gris perle", "hex": "#d5d7d9" }
+    ] },
+    { "id": "terres", "name": "Terres", "colors": [
+      { "name": "Sable chaud", "hex": "#dcc7a4" },
+      { "name": "Ocre", "hex": "#cf9f5b" },
+      { "name": "Argile", "hex": "#c9a58c" },
+      { "name": "Terracotta", "hex": "#c4805f" },
+      { "name": "Brique", "hex": "#a4553c" },
+      { "name": "Tabac", "hex": "#7d5a41" }
+    ] },
+    { "id": "verts", "name": "Verts", "colors": [
+      { "name": "Tilleul", "hex": "#cfd3b2" },
+      { "name": "Vert sauge", "hex": "#b1bda5" },
+      { "name": "Olive", "hex": "#8a8c62" },
+      { "name": "Eucalyptus", "hex": "#7f9a8a" },
+      { "name": "Vert forêt", "hex": "#47604e" },
+      { "name": "Vert sapin", "hex": "#2f4439" }
+    ] },
+    { "id": "bleus", "name": "Bleus", "colors": [
+      { "name": "Bleu givre", "hex": "#d3dfe4" },
+      { "name": "Bleu brume", "hex": "#a9bccb" },
+      { "name": "Bleu ardoise", "hex": "#7489a0" },
+      { "name": "Bleu canard", "hex": "#2f6170" },
+      { "name": "Bleu nuit", "hex": "#2f3e56" }
+    ] },
+    { "id": "roses", "name": "Roses et prunes", "colors": [
+      { "name": "Rose poudré", "hex": "#e6cdc3" },
+      { "name": "Bois de rose", "hex": "#c99c93" },
+      { "name": "Corail", "hex": "#d98871" },
+      { "name": "Aubergine", "hex": "#5b3f4d" }
+    ] },
+    { "id": "profonds", "name": "Profonds", "colors": [
+      { "name": "Moutarde", "hex": "#c79a35" },
+      { "name": "Taupe", "hex": "#8a7d70" },
+      { "name": "Anthracite", "hex": "#4a4d52" },
+      { "name": "Noir fumé", "hex": "#2a2b2d" }
+    ] }
   ],
   "materials": [
-    {
-      "id": "wall-plain-white",
-      "name": "Peinture blanche",
-      "target": "wall",
-      "family": "Peintures",
-      "color": "#f2efe9",
-      "roughness": 0.9,
-      "metalness": 0,
-      "procedural": "plain"
-    },
-    {
-      "id": "wall-roughcast-white",
-      "name": "Crépi blanc",
-      "target": "wall",
-      "family": "Crépis",
-      "color": "#ece6da",
-      "roughness": 0.95,
-      "metalness": 0,
-      "procedural": "roughcast",
-      "tileSizeM": 2
-    },
-    {
-      "id": "wall-roughcast-sand",
-      "name": "Crépi sable",
-      "target": "wall",
-      "family": "Crépis",
-      "color": "#d8c4a0",
-      "roughness": 0.95,
-      "metalness": 0,
-      "procedural": "roughcast",
-      "tileSizeM": 2
-    },
-    {
-      "id": "wall-roughcast-grey",
-      "name": "Crépi gris",
-      "target": "wall",
-      "family": "Crépis",
-      "color": "#b3b5b6",
-      "roughness": 0.95,
-      "metalness": 0,
-      "procedural": "roughcast",
-      "tileSizeM": 2
-    },
-    {
-      "id": "wall-concrete",
-      "name": "Béton ciré",
-      "target": "wall",
-      "family": "Béton",
-      "color": "#a9aaa8",
-      "roughness": 0.6,
-      "metalness": 0,
-      "procedural": "concrete",
-      "tileSizeM": 3
-    },
-    {
-      "id": "wall-granite",
-      "name": "Granit",
-      "target": "wall",
-      "family": "Pierre",
-      "color": "#6d6f73",
-      "roughness": 0.45,
-      "metalness": 0.05,
-      "procedural": "granite",
-      "tileSizeM": 1.5
-    },
-    {
-      "id": "wall-paint-plaster",
-      "name": "Peinture blanche sur enduit (photo)",
-      "target": "wall",
-      "family": "Enduits",
-      "color": "#f3f1ec",
-      "roughness": 0.92,
-      "metalness": 0,
-      "tileSizeM": 2,
-      "maps": {
-        "normalMap": "walls/wall-paint-plaster/normal.ktx2",
-        "roughnessMap": "walls/wall-paint-plaster/roughness.ktx2"
-      },
-      "source": {
-        "provider": "Poly Haven",
-        "id": "painted_plaster_wall",
-        "license": "CC0-1.0",
-        "author": "Amal Kumar",
-        "url": "https://polyhaven.com/a/painted_plaster_wall"
-      }
-    },
-    {
-      "id": "facade-roughcast-beige",
-      "name": "Crépi beige",
-      "target": "facade",
-      "family": "Crépis",
-      "color": "#dccbb0",
-      "roughness": 0.95,
-      "metalness": 0,
-      "procedural": "roughcast",
-      "tileSizeM": 2
-    },
-    {
-      "id": "facade-roughcast-white",
-      "name": "Crépi blanc cassé",
-      "target": "facade",
-      "family": "Crépis",
-      "color": "#ece6da",
-      "roughness": 0.95,
-      "metalness": 0,
-      "procedural": "roughcast",
-      "tileSizeM": 2
-    },
-    {
-      "id": "facade-roughcast-sand",
-      "name": "Crépi sable",
-      "target": "facade",
-      "family": "Crépis",
-      "color": "#d8c4a0",
-      "roughness": 0.95,
-      "metalness": 0,
-      "procedural": "roughcast",
-      "tileSizeM": 2
-    },
-    {
-      "id": "facade-roughcast-grey",
-      "name": "Crépi gris",
-      "target": "facade",
-      "family": "Crépis",
-      "color": "#b9babb",
-      "roughness": 0.95,
-      "metalness": 0,
-      "procedural": "roughcast",
-      "tileSizeM": 2
-    },
-    {
-      "id": "facade-stone",
-      "name": "Pierre de taille",
-      "target": "facade",
-      "family": "Pierre",
-      "color": "#cdbf9f",
-      "roughness": 0.9,
-      "metalness": 0,
-      "procedural": "stone",
-      "tileSizeM": 2.4
-    },
-    {
-      "id": "facade-brick",
-      "name": "Brique rouge",
-      "target": "facade",
-      "family": "Brique",
-      "color": "#a5553a",
-      "roughness": 0.85,
-      "metalness": 0,
-      "procedural": "brick",
-      "tileSizeM": 1
-    },
-    {
-      "id": "facade-cladding-wood",
-      "name": "Bardage bois",
-      "target": "facade",
-      "family": "Bardage",
-      "color": "#a37b55",
-      "roughness": 0.7,
-      "metalness": 0,
-      "procedural": "cladding",
-      "tileSizeM": 1.6
-    },
-    {
-      "id": "facade-cladding-grey",
-      "name": "Bardage gris anthracite",
-      "target": "facade",
-      "family": "Bardage",
-      "color": "#4c5056",
-      "roughness": 0.6,
-      "metalness": 0,
-      "procedural": "cladding",
-      "tileSizeM": 1.6
-    },
-    {
-      "id": "floor-oak-light",
-      "name": "Parquet chêne clair",
-      "target": "floor",
-      "family": "Parquets",
-      "color": "#cfae82",
-      "roughness": 0.55,
-      "metalness": 0,
-      "procedural": "parquet",
-      "tileSizeM": 1.2
-    },
-    {
-      "id": "floor-oak-dark",
-      "name": "Parquet chêne fumé",
-      "target": "floor",
-      "family": "Parquets",
-      "color": "#6b4a30",
-      "roughness": 0.5,
-      "metalness": 0,
-      "procedural": "parquet",
-      "tileSizeM": 1.2
-    },
-    {
-      "id": "floor-tiles-grey",
-      "name": "Carrelage gris",
-      "target": "floor",
-      "family": "Carrelages",
-      "color": "#b8b9bb",
-      "roughness": 0.35,
-      "metalness": 0,
-      "procedural": "tiles",
-      "tileSizeM": 1.2
-    },
-    {
-      "id": "floor-tiles-beige",
-      "name": "Carrelage beige",
-      "target": "floor",
-      "family": "Carrelages",
-      "color": "#d9ccb4",
-      "roughness": 0.35,
-      "metalness": 0,
-      "procedural": "tiles",
-      "tileSizeM": 1.2
-    },
-    {
-      "id": "floor-tiles-beige-old",
-      "name": "Carrelage beige 30×30 (années 80)",
-      "target": "floor",
-      "family": "Carrelages",
-      "color": "#cdb38d",
-      "roughness": 0.4,
-      "metalness": 0,
-      "procedural": "tiles",
-      "tileSizeM": 0.6
-    },
-    {
-      "id": "floor-granite",
-      "name": "Granit poli",
-      "target": "floor",
-      "family": "Pierre",
-      "color": "#585a5e",
-      "roughness": 0.25,
-      "metalness": 0.05,
-      "procedural": "granite",
-      "tileSizeM": 1.5
-    },
-    {
-      "id": "floor-concrete",
-      "name": "Béton ciré",
-      "target": "floor",
-      "family": "Béton",
-      "color": "#9c9d9b",
-      "roughness": 0.5,
-      "metalness": 0,
-      "procedural": "concrete",
-      "tileSizeM": 3
-    },
-    {
-      "id": "floor-tiles-vm3562",
-      "name": "Carrelage beige pose décalée (photo)",
-      "target": "floor",
-      "family": "Carrelages",
-      "color": "#ffffff",
-      "roughness": 0.45,
-      "metalness": 0,
-      "tileSizeM": 2.15,
-      "maps": {
-        "map": "floors/floor-tiles-vm3562/color.ktx2",
-        "normalMap": "floors/floor-tiles-vm3562/normal.ktx2",
-        "roughnessMap": "floors/floor-tiles-vm3562/roughness.ktx2"
-      },
-      "source": {
-        "provider": "Poly Haven",
-        "id": "patio_tiles",
-        "license": "CC0-1.0",
-        "author": "Dario Barresi",
-        "url": "https://polyhaven.com/a/patio_tiles"
-      }
-    },
-    {
-      "id": "floor-laminate-light",
-      "name": "Stratifié chêne clair (photo)",
-      "target": "floor",
-      "family": "Parquets",
-      "color": "#ffffff",
-      "roughness": 0.5,
-      "metalness": 0,
-      "tileSizeM": 1.7,
-      "maps": {
-        "map": "floors/floor-laminate-light/color.ktx2",
-        "normalMap": "floors/floor-laminate-light/normal.ktx2",
-        "roughnessMap": "floors/floor-laminate-light/roughness.ktx2"
-      },
-      "source": {
-        "provider": "Poly Haven",
-        "id": "laminate_floor_02",
-        "license": "CC0-1.0",
-        "author": "Dario Barresi, Charlotte Baglioni",
-        "url": "https://polyhaven.com/a/laminate_floor_02"
-      }
-    },
-    {
-      "id": "roof-tiles-terracotta",
-      "name": "Tuiles terre cuite",
-      "target": "roof",
-      "family": "Tuiles",
-      "color": "#b5593a",
-      "roughness": 0.8,
-      "metalness": 0,
-      "procedural": "roof-tiles",
-      "tileSizeM": 1.5
-    },
-    {
-      "id": "roof-tiles-brown",
-      "name": "Tuiles brun vieilli",
-      "target": "roof",
-      "family": "Tuiles",
-      "color": "#5c4134",
-      "roughness": 0.8,
-      "metalness": 0,
-      "procedural": "roof-tiles",
-      "tileSizeM": 1.5
-    },
-    {
-      "id": "roof-tiles-slate",
-      "name": "Tuiles ardoise",
-      "target": "roof",
-      "family": "Tuiles",
-      "color": "#3b4047",
-      "roughness": 0.7,
-      "metalness": 0.05,
-      "procedural": "roof-tiles",
-      "tileSizeM": 1.5
-    },
-    {
-      "id": "roof-zinc",
-      "name": "Zinc joint debout",
-      "target": "roof",
-      "family": "Métal",
-      "color": "#8e969c",
-      "roughness": 0.4,
-      "metalness": 0.7,
-      "procedural": "metal",
-      "tileSizeM": 2
-    },
-    {
-      "id": "roof-bac-anthracite",
-      "name": "Bac acier anthracite",
-      "target": "roof",
-      "family": "Métal",
-      "color": "#33363a",
-      "roughness": 0.45,
-      "metalness": 0.6,
-      "procedural": "metal",
-      "tileSizeM": 2
-    }
+    { "id": "wall-plain-white", "name": "Peinture mate", "target": "wall", "family": "Peintures", "color": "#f2efe9", "roughness": 0.92, "metalness": 0, "tileSizeM": 0.7, "maps": { "normalMap": "walls/paint/normal.webp" }},
+    { "id": "wall-panelling", "name": "Lambris peint", "target": "wall", "family": "Peintures", "color": "#efebe2", "roughness": 0.6, "metalness": 0, "tileSizeM": 0.9, "maps": { "map": "walls/panelling/color.webp", "normalMap": "walls/panelling/normal.webp" }},
+    { "id": "wall-stripes", "name": "Rayures", "target": "wall", "family": "Papiers peints", "color": "#c9d2d3", "roughness": 0.9, "metalness": 0, "tileSizeM": 0.53, "maps": { "map": "walls/papier-rayures/color.webp", "normalMap": "walls/papier-rayures/normal.webp" }},
+    { "id": "wall-foliage", "name": "Grand feuillage", "target": "wall", "family": "Papiers peints", "color": "#a9b89e", "roughness": 0.9, "metalness": 0, "tileSizeM": 1.06, "maps": { "map": "walls/papier-feuillage/color.webp", "normalMap": "walls/papier-feuillage/normal.webp" }},
+    { "id": "wall-fans", "name": "Éventails Art déco", "target": "wall", "family": "Papiers peints", "color": "#e6d3ab", "roughness": 0.75, "metalness": 0, "tileSizeM": 0.5304, "maps": { "map": "walls/papier-eventails/color.webp", "normalMap": "walls/papier-eventails/normal.webp" }},
+    { "id": "wall-lattice", "name": "Losanges", "target": "wall", "family": "Papiers peints", "color": "#e9e1d3", "roughness": 0.9, "metalness": 0, "tileSizeM": [0.48, 0.64], "maps": { "map": "walls/papier-losanges/color.webp", "normalMap": "walls/papier-losanges/normal.webp" }},
+    { "id": "wall-suns", "name": "Soleils et arcs", "target": "wall", "family": "Papiers peints", "color": "#f3dcc2", "roughness": 0.92, "metalness": 0, "tileSizeM": 0.6, "maps": { "map": "walls/papier-soleils/color.webp", "normalMap": "walls/papier-soleils/normal.webp" }},
+    { "id": "wall-mountains", "name": "Fresque montagnes", "target": "wall", "family": "Papiers peints", "color": "#bccbd2", "roughness": 0.92, "metalness": 0, "tileSizeM": [3.6, 2.7], "maps": { "map": "walls/fresque-montagnes/color.webp", "normalMap": "walls/fresque-montagnes/normal.webp" }},
+    { "id": "wall-slats-oak", "name": "Tasseaux de chêne", "target": "wall", "family": "Bois", "color": "#c79d6c", "roughness": 0.55, "metalness": 0, "tileSizeM": [0.92, 2.4], "maps": { "map": "walls/slats/color.webp", "normalMap": "walls/slats/normal.webp" }},
+    { "id": "wall-cladding-oak", "name": "Planches verticales", "target": "wall", "family": "Bois", "color": "#c6a273", "roughness": 0.62, "metalness": 0, "tileSizeM": [1.2, 2.4], "maps": { "map": "walls/cladding/color.webp", "normalMap": "walls/cladding/normal.webp" }},
+    { "id": "wall-zellige-white", "name": "Zellige blanc", "target": "wall", "family": "Carreaux", "color": "#f0ece2", "roughness": 0.9, "metalness": 0, "tileSizeM": 0.8, "maps": { "map": "walls/zellige/color.webp", "normalMap": "walls/zellige/normal.webp", "roughnessMap": "walls/zellige/rough.webp" }},
+    { "id": "wall-zellige-green", "name": "Zellige vert", "target": "wall", "family": "Carreaux", "color": "#7fa08b", "roughness": 0.9, "metalness": 0, "tileSizeM": 0.8, "maps": { "map": "walls/zellige/color.webp", "normalMap": "walls/zellige/normal.webp", "roughnessMap": "walls/zellige/rough.webp" }},
+    { "id": "wall-zellige-blue", "name": "Zellige bleu", "target": "wall", "family": "Carreaux", "color": "#6f94a8", "roughness": 0.9, "metalness": 0, "tileSizeM": 0.8, "maps": { "map": "walls/zellige/color.webp", "normalMap": "walls/zellige/normal.webp", "roughnessMap": "walls/zellige/rough.webp" }},
+    { "id": "wall-metro-white", "name": "Carreaux métro", "target": "wall", "family": "Carreaux", "color": "#f4f3ef", "roughness": 0.9, "metalness": 0, "tileSizeM": 0.9, "maps": { "map": "walls/metro/color.webp", "normalMap": "walls/metro/normal.webp", "roughnessMap": "walls/metro/rough.webp" }},
+    { "id": "wall-brick-red", "name": "Brique rouge", "target": "wall", "family": "Pierre et brique", "color": "#ffffff", "roughness": 0.92, "metalness": 0, "fixedColor": true, "tileSizeM": [0.92, 0.9], "maps": { "map": "walls/brick-red/color.webp", "normalMap": "walls/brick-red/normal.webp" }},
+    { "id": "wall-brick-white", "name": "Brique peinte", "target": "wall", "family": "Pierre et brique", "color": "#efece5", "roughness": 0.85, "metalness": 0, "tileSizeM": [0.92, 0.9], "maps": { "map": "walls/brick-painted/color.webp", "normalMap": "walls/brick-painted/normal.webp" }},
+    { "id": "wall-rubble", "name": "Pierres apparentes", "target": "wall", "family": "Pierre et brique", "color": "#f1e8d6", "roughness": 0.95, "metalness": 0, "tileSizeM": 1.6, "maps": { "map": "walls/rubble/color.webp", "normalMap": "walls/rubble/normal.webp" }},
+    { "id": "wall-ashlar", "name": "Pierre de taille", "target": "wall", "family": "Pierre et brique", "color": "#e2d6bb", "roughness": 0.95, "metalness": 0, "tileSizeM": 1.8, "maps": { "map": "walls/ashlar/color.webp", "normalMap": "walls/ashlar/normal.webp" }},
+    { "id": "wall-concrete", "name": "Béton ciré", "target": "wall", "family": "Enduits et béton", "color": "#a9aaa8", "roughness": 0.8, "metalness": 0, "tileSizeM": 2.4, "maps": { "map": "stone/concrete/color.webp", "normalMap": "stone/concrete/normal.webp", "roughnessMap": "stone/concrete/rough.webp" }},
+    { "id": "wall-roughcast-white", "name": "Crépi blanc", "target": "wall", "family": "Enduits et béton", "color": "#ece6da", "roughness": 0.96, "metalness": 0, "tileSizeM": 1.5, "maps": { "map": "walls/roughcast/color.webp", "normalMap": "walls/roughcast/normal.webp" }},
+    { "id": "wall-roughcast-sand", "name": "Crépi sable", "target": "wall", "family": "Enduits et béton", "color": "#d8c4a0", "roughness": 0.96, "metalness": 0, "tileSizeM": 1.5, "maps": { "map": "walls/roughcast/color.webp", "normalMap": "walls/roughcast/normal.webp" }},
+    { "id": "wall-roughcast-grey", "name": "Crépi gris", "target": "wall", "family": "Enduits et béton", "color": "#b3b5b6", "roughness": 0.96, "metalness": 0, "tileSizeM": 1.5, "maps": { "map": "walls/roughcast/color.webp", "normalMap": "walls/roughcast/normal.webp" }},
+    { "id": "wall-granite", "name": "Granit", "target": "wall", "family": "Enduits et béton", "color": "#7f8186", "roughness": 0.4, "metalness": 0.02, "tileSizeM": 0.8, "maps": { "map": "stone/granite/color.webp" }},
+    { "id": "wall-paint-plaster", "name": "Enduit lissé peint", "target": "wall", "family": "Enduits et béton", "color": "#f3f1ec", "roughness": 0.92, "metalness": 0, "tileSizeM": 2, "maps": { "normalMap": "walls/wall-paint-plaster/normal.ktx2", "roughnessMap": "walls/wall-paint-plaster/roughness.ktx2" }, "source": { "provider": "Poly Haven", "id": "painted_plaster_wall", "license": "CC0-1.0", "author": "Amal Kumar", "url": "https://polyhaven.com/a/painted_plaster_wall" }},
+    { "id": "floor-oak-light", "name": "Chêne clair", "target": "floor", "family": "Parquets", "color": "#d9ba8d", "roughness": 0.72, "metalness": 0, "tileSizeM": [1.62, 2.4], "maps": { "map": "floors/parquet/color.webp", "normalMap": "floors/parquet/normal.webp", "roughnessMap": "floors/parquet/rough.webp" }},
+    { "id": "floor-oak-white", "name": "Chêne blanchi", "target": "floor", "family": "Parquets", "color": "#e6dccb", "roughness": 0.75, "metalness": 0, "tileSizeM": [1.62, 2.4], "maps": { "map": "floors/parquet/color.webp", "normalMap": "floors/parquet/normal.webp", "roughnessMap": "floors/parquet/rough.webp" }},
+    { "id": "floor-oak-honey", "name": "Chêne miel", "target": "floor", "family": "Parquets", "color": "#c4925a", "roughness": 0.68, "metalness": 0, "tileSizeM": [1.62, 2.4], "maps": { "map": "floors/parquet/color.webp", "normalMap": "floors/parquet/normal.webp", "roughnessMap": "floors/parquet/rough.webp" }},
+    { "id": "floor-oak-grey", "name": "Chêne grisé", "target": "floor", "family": "Parquets", "color": "#b3a897", "roughness": 0.76, "metalness": 0, "tileSizeM": [1.62, 2.4], "maps": { "map": "floors/parquet/color.webp", "normalMap": "floors/parquet/normal.webp", "roughnessMap": "floors/parquet/rough.webp" }},
+    { "id": "floor-oak-dark", "name": "Chêne fumé", "target": "floor", "family": "Parquets", "color": "#7a583c", "roughness": 0.65, "metalness": 0, "tileSizeM": [1.62, 2.4], "maps": { "map": "floors/parquet/color.webp", "normalMap": "floors/parquet/normal.webp", "roughnessMap": "floors/parquet/rough.webp" }},
+    { "id": "floor-herringbone-oak", "name": "Bâtons rompus, chêne", "target": "floor", "family": "Parquets", "color": "#cfa674", "roughness": 0.68, "metalness": 0, "tileSizeM": 1.2728, "maps": { "map": "floors/herringbone/color.webp", "normalMap": "floors/herringbone/normal.webp", "roughnessMap": "floors/herringbone/rough.webp" }},
+    { "id": "floor-herringbone-dark", "name": "Bâtons rompus, noyer", "target": "floor", "family": "Parquets", "color": "#8d6040", "roughness": 0.62, "metalness": 0, "tileSizeM": 1.2728, "maps": { "map": "floors/herringbone/color.webp", "normalMap": "floors/herringbone/normal.webp", "roughnessMap": "floors/herringbone/rough.webp" }},
+    { "id": "floor-chevron-oak", "name": "Point de Hongrie, chêne", "target": "floor", "family": "Parquets", "color": "#d3b183", "roughness": 0.68, "metalness": 0, "tileSizeM": [1, 1.6971], "maps": { "map": "floors/chevron/color.webp", "normalMap": "floors/chevron/normal.webp", "roughnessMap": "floors/chevron/rough.webp" }},
+    { "id": "floor-chevron-walnut", "name": "Point de Hongrie, noyer", "target": "floor", "family": "Parquets", "color": "#835839", "roughness": 0.62, "metalness": 0, "tileSizeM": [1, 1.6971], "maps": { "map": "floors/chevron/color.webp", "normalMap": "floors/chevron/normal.webp", "roughnessMap": "floors/chevron/rough.webp" }},
+    { "id": "floor-laminate-light", "name": "Stratifié chêne clair", "target": "floor", "family": "Parquets", "color": "#ffffff", "roughness": 0.5, "metalness": 0, "tileSizeM": 1.7, "maps": { "map": "floors/floor-laminate-light/color.ktx2", "normalMap": "floors/floor-laminate-light/normal.ktx2", "roughnessMap": "floors/floor-laminate-light/roughness.ktx2" }, "source": { "provider": "Poly Haven", "id": "laminate_floor_02", "license": "CC0-1.0", "author": "Dario Barresi, Charlotte Baglioni", "url": "https://polyhaven.com/a/laminate_floor_02" }, "fixedColor": true},
+    { "id": "floor-tiles-beige", "name": "Grès beige 60 × 60", "target": "floor", "family": "Carrelages", "color": "#dccfb8", "roughness": 0.6, "metalness": 0, "tileSizeM": 1.8, "maps": { "map": "floors/tiles-60/color.webp", "normalMap": "floors/tiles-60/normal.webp", "roughnessMap": "floors/tiles-60/rough.webp" }},
+    { "id": "floor-tiles-grey", "name": "Grès gris 60 × 60", "target": "floor", "family": "Carrelages", "color": "#b9babb", "roughness": 0.6, "metalness": 0, "tileSizeM": 1.8, "maps": { "map": "floors/tiles-60/color.webp", "normalMap": "floors/tiles-60/normal.webp", "roughnessMap": "floors/tiles-60/rough.webp" }},
+    { "id": "floor-tiles-dark", "name": "Grès anthracite 60 × 60", "target": "floor", "family": "Carrelages", "color": "#55585c", "roughness": 0.6, "metalness": 0, "tileSizeM": 1.8, "maps": { "map": "floors/tiles-60/color.webp", "normalMap": "floors/tiles-60/normal.webp", "roughnessMap": "floors/tiles-60/rough.webp" }},
+    { "id": "floor-tiles-beige-old", "name": "Beige 30 × 30, années 80", "target": "floor", "family": "Carrelages", "color": "#d6bd97", "roughness": 0.6, "metalness": 0, "tileSizeM": 1.5, "maps": { "map": "floors/tiles-30/color.webp", "normalMap": "floors/tiles-30/normal.webp", "roughnessMap": "floors/tiles-30/rough.webp" }},
+    { "id": "floor-tiles-vm3562", "name": "Carrelage beige, pose décalée", "target": "floor", "family": "Carrelages", "color": "#ffffff", "roughness": 0.45, "metalness": 0, "tileSizeM": 2.15, "maps": { "map": "floors/floor-tiles-vm3562/color.ktx2", "normalMap": "floors/floor-tiles-vm3562/normal.ktx2", "roughnessMap": "floors/floor-tiles-vm3562/roughness.ktx2" }, "source": { "provider": "Poly Haven", "id": "patio_tiles", "license": "CC0-1.0", "author": "Dario Barresi", "url": "https://polyhaven.com/a/patio_tiles" }, "fixedColor": true},
+    { "id": "floor-tomettes", "name": "Tomettes", "target": "floor", "family": "Carrelages", "color": "#bf6f4a", "roughness": 0.75, "metalness": 0, "tileSizeM": [1.28, 1.3856], "maps": { "map": "floors/tomettes/color.webp", "normalMap": "floors/tomettes/normal.webp", "roughnessMap": "floors/tomettes/rough.webp" }},
+    { "id": "floor-checker", "name": "Damier noir et blanc", "target": "floor", "family": "Carrelages", "color": "#ffffff", "roughness": 0.85, "metalness": 0, "fixedColor": true, "tileSizeM": 1.2, "maps": { "map": "floors/damier/color.webp", "normalMap": "floors/damier/normal.webp", "roughnessMap": "floors/damier/rough.webp" }},
+    { "id": "floor-cabochon", "name": "Cabochons", "target": "floor", "family": "Carrelages", "color": "#ffffff", "roughness": 0.8, "metalness": 0, "fixedColor": true, "tileSizeM": 1.2, "maps": { "map": "floors/cabochon/color.webp", "normalMap": "floors/cabochon/normal.webp", "roughnessMap": "floors/cabochon/rough.webp" }},
+    { "id": "floor-cement-blue", "name": "Carreaux de ciment bleus", "target": "floor", "family": "Carreaux de ciment", "color": "#ffffff", "roughness": 0.85, "metalness": 0, "fixedColor": true, "tileSizeM": 0.8, "maps": { "map": "floors/ciment-bleu/color.webp", "normalMap": "floors/ciment-bleu/normal.webp", "roughnessMap": "floors/ciment-bleu/rough.webp" }},
+    { "id": "floor-cement-black", "name": "Carreaux de ciment noirs", "target": "floor", "family": "Carreaux de ciment", "color": "#ffffff", "roughness": 0.85, "metalness": 0, "fixedColor": true, "tileSizeM": 0.8, "maps": { "map": "floors/ciment-noir/color.webp", "normalMap": "floors/ciment-noir/normal.webp", "roughnessMap": "floors/ciment-noir/rough.webp" }},
+    { "id": "floor-cement-ochre", "name": "Carreaux de ciment ocre", "target": "floor", "family": "Carreaux de ciment", "color": "#ffffff", "roughness": 0.85, "metalness": 0, "fixedColor": true, "tileSizeM": 0.8, "maps": { "map": "floors/ciment-ocre/color.webp", "normalMap": "floors/ciment-ocre/normal.webp", "roughnessMap": "floors/ciment-ocre/rough.webp" }},
+    { "id": "floor-cement-sage", "name": "Carreaux de ciment sauge", "target": "floor", "family": "Carreaux de ciment", "color": "#ffffff", "roughness": 0.85, "metalness": 0, "fixedColor": true, "tileSizeM": 0.8, "maps": { "map": "floors/ciment-sauge/color.webp", "normalMap": "floors/ciment-sauge/normal.webp", "roughnessMap": "floors/ciment-sauge/rough.webp" }},
+    { "id": "floor-limestone", "name": "Pierre de Bourgogne", "target": "floor", "family": "Pierre et béton", "color": "#e6dac2", "roughness": 0.8, "metalness": 0, "tileSizeM": [1.8, 1.6], "maps": { "map": "floors/limestone/color.webp", "normalMap": "floors/limestone/normal.webp", "roughnessMap": "floors/limestone/rough.webp" }},
+    { "id": "floor-terrazzo", "name": "Granito", "target": "floor", "family": "Pierre et béton", "color": "#ffffff", "roughness": 0.35, "metalness": 0, "fixedColor": true, "tileSizeM": 1, "maps": { "map": "floors/terrazzo/color.webp" }},
+    { "id": "floor-concrete", "name": "Béton ciré", "target": "floor", "family": "Pierre et béton", "color": "#a8a59f", "roughness": 0.7, "metalness": 0, "tileSizeM": 2.4, "maps": { "map": "stone/concrete/color.webp", "normalMap": "stone/concrete/normal.webp", "roughnessMap": "stone/concrete/rough.webp" }},
+    { "id": "floor-granite", "name": "Granit poli", "target": "floor", "family": "Pierre et béton", "color": "#77797e", "roughness": 0.25, "metalness": 0.02, "tileSizeM": 0.8, "maps": { "map": "stone/granite/color.webp" }},
+    { "id": "floor-carpet", "name": "Moquette bouclée", "target": "floor", "family": "Moquettes", "color": "#cbc2b2", "roughness": 1.0, "metalness": 0, "tileSizeM": 0.8, "maps": { "map": "floors/carpet/color.webp", "normalMap": "floors/carpet/normal.webp" }},
+    { "id": "floor-carpet-blue", "name": "Moquette bleu gris", "target": "floor", "family": "Moquettes", "color": "#7d8f9c", "roughness": 1.0, "metalness": 0, "tileSizeM": 0.8, "maps": { "map": "floors/carpet/color.webp", "normalMap": "floors/carpet/normal.webp" }},
+    { "id": "facade-roughcast-beige", "name": "Crépi beige", "target": "facade", "family": "Enduits", "color": "#dccbb0", "roughness": 0.97, "metalness": 0, "tileSizeM": 1.5, "maps": { "map": "walls/roughcast/color.webp", "normalMap": "walls/roughcast/normal.webp" }},
+    { "id": "facade-roughcast-white", "name": "Crépi blanc cassé", "target": "facade", "family": "Enduits", "color": "#ece6da", "roughness": 0.97, "metalness": 0, "tileSizeM": 1.5, "maps": { "map": "walls/roughcast/color.webp", "normalMap": "walls/roughcast/normal.webp" }},
+    { "id": "facade-roughcast-sand", "name": "Crépi sable", "target": "facade", "family": "Enduits", "color": "#d8c4a0", "roughness": 0.97, "metalness": 0, "tileSizeM": 1.5, "maps": { "map": "walls/roughcast/color.webp", "normalMap": "walls/roughcast/normal.webp" }},
+    { "id": "facade-roughcast-grey", "name": "Crépi gris", "target": "facade", "family": "Enduits", "color": "#b9babb", "roughness": 0.97, "metalness": 0, "tileSizeM": 1.5, "maps": { "map": "walls/roughcast/color.webp", "normalMap": "walls/roughcast/normal.webp" }},
+    { "id": "facade-stone", "name": "Pierre de taille", "target": "facade", "family": "Pierre et brique", "color": "#dccfb0", "roughness": 0.95, "metalness": 0, "tileSizeM": 1.8, "maps": { "map": "walls/ashlar/color.webp", "normalMap": "walls/ashlar/normal.webp" }},
+    { "id": "facade-rubble", "name": "Pierres apparentes", "target": "facade", "family": "Pierre et brique", "color": "#eadfc9", "roughness": 0.96, "metalness": 0, "tileSizeM": 1.6, "maps": { "map": "walls/rubble/color.webp", "normalMap": "walls/rubble/normal.webp" }},
+    { "id": "facade-brick", "name": "Brique rouge", "target": "facade", "family": "Pierre et brique", "color": "#ffffff", "roughness": 0.93, "metalness": 0, "fixedColor": true, "tileSizeM": [0.92, 0.9], "maps": { "map": "walls/brick-red/color.webp", "normalMap": "walls/brick-red/normal.webp" }},
+    { "id": "facade-brick-white", "name": "Brique peinte", "target": "facade", "family": "Pierre et brique", "color": "#efece5", "roughness": 0.9, "metalness": 0, "tileSizeM": [0.92, 0.9], "maps": { "map": "walls/brick-painted/color.webp", "normalMap": "walls/brick-painted/normal.webp" }},
+    { "id": "facade-cladding-wood", "name": "Bardage bois", "target": "facade", "family": "Bardage", "color": "#a9825b", "roughness": 0.78, "metalness": 0, "tileSizeM": [1.2, 2.4], "maps": { "map": "walls/cladding/color.webp", "normalMap": "walls/cladding/normal.webp" }},
+    { "id": "facade-cladding-grey", "name": "Bardage anthracite", "target": "facade", "family": "Bardage", "color": "#565a60", "roughness": 0.7, "metalness": 0, "tileSizeM": [1.2, 2.4], "maps": { "map": "walls/cladding/color.webp", "normalMap": "walls/cladding/normal.webp" }},
+    { "id": "roof-tiles-terracotta", "name": "Tuiles terre cuite", "target": "roof", "family": "Tuiles", "color": "#c06a48", "roughness": 0.88, "metalness": 0, "tileSizeM": [1.35, 1.98], "maps": { "map": "roofs/mechanical/color.webp", "normalMap": "roofs/mechanical/normal.webp" }},
+    { "id": "roof-tiles-brown", "name": "Tuiles brun vieilli", "target": "roof", "family": "Tuiles", "color": "#7d5a48", "roughness": 0.88, "metalness": 0, "tileSizeM": [1.35, 1.98], "maps": { "map": "roofs/mechanical/color.webp", "normalMap": "roofs/mechanical/normal.webp" }},
+    { "id": "roof-tiles-flat", "name": "Petites tuiles plates", "target": "roof", "family": "Tuiles", "color": "#a9654a", "roughness": 0.9, "metalness": 0, "tileSizeM": [1.36, 1.32], "maps": { "map": "roofs/flat/color.webp", "normalMap": "roofs/flat/normal.webp" }},
+    { "id": "roof-tiles-slate", "name": "Ardoises", "target": "roof", "family": "Tuiles", "color": "#596069", "roughness": 0.62, "metalness": 0, "tileSizeM": [1.32, 1.2], "maps": { "map": "roofs/slate/color.webp", "normalMap": "roofs/slate/normal.webp" }},
+    { "id": "roof-zinc", "name": "Zinc à joint debout", "target": "roof", "family": "Métal", "color": "#9aa2a7", "roughness": 0.45, "metalness": 0.55, "tileSizeM": 1, "maps": { "map": "roofs/zinc/color.webp", "normalMap": "roofs/zinc/normal.webp" }},
+    { "id": "roof-bac-anthracite", "name": "Bac acier anthracite", "target": "roof", "family": "Métal", "color": "#3d4146", "roughness": 0.5, "metalness": 0.4, "tileSizeM": 1, "maps": { "map": "roofs/ribbed/color.webp", "normalMap": "roofs/ribbed/normal.webp" }}
   ]
 }
