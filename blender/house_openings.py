@@ -179,8 +179,8 @@ def build_door(name, path, o, t, z0, wall_h, ctx, M, exterior):
 
     p0, a0 = hinge(o["at"] - o["width"] / 2 + 0.02)
     if o.get("leaves", 1) == 2:
-        # Deux vantaux de demi-largeur, charnières aux deux tableaux, ouverts du même côté.
-        half = dict(o, width=o["width"] / 2 - 0.02 + 0.018)
+        # Deux vantaux de demi-largeur, charnières aux deux tableaux, ouverts du même côté. Fermés, 4 mm les séparent.
+        half = dict(o, width=o["width"] / 2 + 0.018)
         p1, a1 = hinge(o["at"] + o["width"] / 2 - 0.02)
         door_leaf(name, p0, a0, half, z0, wall_h, ctx, M)
         door_leaf(f"{name}_2", p1, a1 + math.pi, dict(half, open=-o.get("open", 75)), z0, wall_h, ctx, M)
