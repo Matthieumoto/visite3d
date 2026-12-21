@@ -3,10 +3,13 @@
  * Rien n'est modifié sur place : chaque opération rend un nouvel état (ou le même objet si rien ne change).
  */
 import type {
-  AddedItem, FurnitureCatalog, FurnitureDef, FurnitureSlot, FurnitureStyle, FurnitureVariant, ItemOverride, Layout, LayoutItem,
-  LayoutStateV2, Point2, RoomFinish,
+  AddedItem, Ambiance, FurnitureCatalog, FurnitureDef, FurnitureSlot, FurnitureStyle, FurnitureVariant, HouseFinishes, HouseTarget,
+  ItemOverride, Layout, LayoutItem, LayoutStateV2, PlanData, Point2, RoomDecor, RoomFinish, SurfaceFinish,
 } from '../types';
+import { ambianceColor, decorOf } from './ambiance';
 import { normalizeDeg } from './geometry';
+import { nearestRoom, roomKindOf } from './rooms';
+import { firstVariant, variantFor } from './variants';
 
 /** Ce qu'il faut savoir du bien et du catalogue pour lire un état. À construire une fois. */
 export interface LayoutContext {
@@ -16,6 +19,28 @@ export interface LayoutContext {
   readonly styles: ReadonlyMap<string, FurnitureStyle>;
   /** Meuble par défaut de chaque emplacement, quand le style n'en propose pas. */
   readonly fallback: ReadonlyMap<FurnitureSlot, FurnitureDef>;
+  readonly plan: PlanData | null;
+  readonly ambiances: ReadonlyMap<string, AmbianceDecor>;
+  /** Pièce de chaque meuble d'origine, là où le fichier le place : le déplacer ne le repeint pas. */
+  readonly homes: ReadonlyMap<string, Home>;
+}
+
+/** Une ambiance, et ce qu'elle donne à chaque pièce du bien. */
+export interface AmbianceDecor {
+  readonly ambiance: Ambiance;
+  readonly rooms: Readonly<Record<string, RoomDecor>>;
+}
+
+/** Pièce d'un meuble, et son rang parmi ceux de sa sorte dans cette pièce. */
+interface Home {
+  readonly room: string | undefined;
+  readonly rank: number;
+}
+
+/** De quoi colorer les pièces ; sans plan, une ambiance ne donne que ses couleurs générales. */
+export interface Decoration {
+  ambiances?: readonly Ambiance[];
+  plan?: PlanData | null;
 }
 
 /** Objet à afficher : l'emplacement d'origine et les choix de l'utilisateur, fusionnés. */
@@ -57,11 +82,30 @@ const point = ([x, y]: Point2): Point2 => [millimetres(x), millimetres(y)];
 /** Un meuble s'affiche s'il a un modèle : fichier ou construction dans le code. */
 export const isUsable = (def: FurnitureDef | undefined): def is FurnitureDef => !!def && (!!def.file || !!def.procedural);
 
-export function layoutContext(layout: Layout, catalog: FurnitureCatalog, styles: readonly FurnitureStyle[]): LayoutContext {
+/** Un meuble accroché ou poussé contre un mur tombe parfois juste hors de sa pièce (m). */
+const WALL_REACH = 0.6;
+const roomNear = (plan: PlanData | null, level: number, at: Point2) => nearestRoom(plan, level, at, WALL_REACH)?.id;
+
+function homesOf(items: readonly LayoutItem[], plan: PlanData | null): Map<string, Home> {
+  const seen = new Map<string, number>();
+  return new Map(items.map(({ uid, slot, level, at }) => {
+    const room = roomNear(plan, level, at), key = `${room}/${slot}`;
+    const rank = seen.get(key) ?? 0;
+    seen.set(key, rank + 1);
+    return [uid, { room, rank }];
+  }));
+}
+
+export function layoutContext(
+  layout: Layout, catalog: FurnitureCatalog, styles: readonly FurnitureStyle[], { ambiances = [], plan = null }: Decoration = {},
+): LayoutContext {
   const fallback = new Map<FurnitureSlot, FurnitureDef>();
   for (const def of catalog.items) if (def.slot && isUsable(def) && !def.hidden && !fallback.has(def.slot)) fallback.set(def.slot, def);
+  const rooms = (plan?.levels ?? []).flatMap((l) => l.rooms.map((r) => ({ id: r.id, kind: roomKindOf(r) })));
   return {
-    layout, fallback,
+    layout, fallback, plan,
+    ambiances: new Map(ambiances.map((a) => [a.id, { ambiance: a, rooms: decorOf(a, rooms) }])),
+    homes: homesOf(layout.items, plan),
     origin: new Map(layout.items.map((i) => [i.uid, i])),
     defs: new Map(catalog.items.map((d) => [d.id, d])),
     styles: new Map(styles.map((s) => [s.id, s])),
@@ -88,13 +132,15 @@ function originModel(ctx: LayoutContext, state: LayoutStateV2, item: LayoutItem)
   return usable(ctx, ctx.styles.get(state.style)?.slots[item.slot]) ?? ctx.fallback.get(item.slot) ?? null;
 }
 
-const variantOf = (def: FurnitureDef, ...ids: (string | undefined)[]): FurnitureVariant | null => {
-  for (const id of [...ids, def.defaultVariant]) {
-    const found = id && def.variants.find((v) => v.id === id);
-    if (found) return found;
-  }
-  return def.variants[0] ?? null;
-};
+const decorIn = (ctx: LayoutContext, state: LayoutStateV2): AmbianceDecor | undefined =>
+  state.ambiance === undefined ? undefined : ctx.ambiances.get(state.ambiance);
+
+/** Couleur que l'ambiance en cours donne à un meuble. */
+function shadeOf(ctx: LayoutContext, state: LayoutStateV2, def: FurnitureDef, home: Home | undefined): string | undefined {
+  const decor = decorIn(ctx, state);
+  if (!decor) return undefined;
+  return ambianceColor(decor.ambiance, home?.room === undefined ? undefined : decor.rooms[home.room], def, home?.rank ?? 0) ?? undefined;
+}
 
 function resolveOrigin(ctx: LayoutContext, state: LayoutStateV2, item: LayoutItem): ResolvedItem | null {
   const def = originModel(ctx, state, item);
@@ -103,7 +149,7 @@ function resolveOrigin(ctx: LayoutContext, state: LayoutStateV2, item: LayoutIte
   return {
     uid: item.uid, origin: 'layout', item, def, level: item.level,
     at: o.at ?? item.at, rot: o.rot ?? item.rot, z: o.z ?? item.z,
-    variant: variantOf(def, o.variant, o.model ? undefined : item.variant),
+    variant: firstVariant(def, o.variant, shadeOf(ctx, state, def, ctx.homes.get(item.uid)), o.model ? undefined : item.variant),
     hidden: !!o.removed || (state.emptied && !item.fixed),
   };
 }
@@ -113,7 +159,7 @@ function resolveAdded(ctx: LayoutContext, a: AddedItem): ResolvedItem | null {
   if (!def) return null;
   const { uid, level, at, rot, z } = a;
   const item: LayoutItem = { uid, slot: def.slot ?? 'decor', model: def.id, label: def.name, level, at, rot };
-  return { uid, origin: 'added', item, def, level, at, rot, z, variant: variantOf(def, a.variant), hidden: false };
+  return { uid, origin: 'added', item, def, level, at, rot, z, variant: firstVariant(def, a.variant), hidden: false };
 }
 
 /** Tous les objets de l'aménagement, masqués compris : l'origine d'abord, puis les ajouts. */
@@ -130,11 +176,17 @@ export function missingItems(ctx: LayoutContext, state: LayoutStateV2): { uid: s
   ];
 }
 
-/** Peinture et sol de chaque pièce : l'origine, complétée par les choix de l'utilisateur. */
+/** Peinture et sol de chaque pièce : l'origine, puis l'ambiance, puis les choix de l'utilisateur. */
 export function finishesOf(ctx: LayoutContext, state: LayoutStateV2): Record<string, RoomFinish> {
   const merged: Record<string, RoomFinish> = { ...ctx.layout.finishes };
-  for (const [room, finish] of Object.entries(state.finishes)) merged[room] = { ...merged[room], ...finish };
+  for (const layer of [decorIn(ctx, state)?.rooms ?? {}, state.finishes])
+    for (const [room, finish] of Object.entries(layer)) merged[room] = { ...merged[room], ...tidyFinish(finish) };
   return merged;
+}
+
+/** Portes, escalier, façade… : l'ambiance, puis les choix de l'utilisateur. Le reste garde l'aspect du bien. */
+export function houseFinishesOf(ctx: LayoutContext, state: LayoutStateV2): HouseFinishes {
+  return { ...decorIn(ctx, state)?.ambiance.woodwork, ...state.house };
 }
 
 // ------------------------------------------------------------------ écriture
@@ -149,6 +201,8 @@ export const tidyOverride = ({ removed, model, variant, at, rot, z }: Edit) => c
 export const tidyAdded = ({ uid, model, level, at, rot, z, variant }: AddedItem & { z?: number | undefined; variant?: string | undefined }) =>
   compact({ uid, model, level, at, rot, z, variant }) as AddedItem;
 export const tidyFinish = ({ wall, floor }: RoomFinish) => compact({ wall, floor }) as RoomFinish;
+export const tidyState = ({ style, ambiance, emptied, overrides, added, finishes, house }: { [K in keyof LayoutStateV2]: LayoutStateV2[K] | undefined }) =>
+  compact({ version: 2, style, ambiance, emptied, overrides, added, finishes, house: house && Object.keys(house).length ? house : undefined }) as LayoutStateV2;
 
 function editOverride(state: LayoutStateV2, uid: string, edit: Edit): LayoutStateV2 {
   const next = tidyOverride({ ...state.overrides[uid], ...edit });
@@ -168,9 +222,19 @@ function freeUid(ctx: LayoutContext, state: LayoutStateV2): string {
   return `a${n}`;
 }
 
+/** Couleur que prend un meuble posé à cet endroit : celle de l'ambiance dans cette pièce. Elle est gardée avec lui. */
+function shadeAt(ctx: LayoutContext, state: LayoutStateV2, model: string, level: number, at: Point2): string | undefined {
+  const def = ctx.defs.get(model);
+  if (!def || !decorIn(ctx, state)) return undefined;
+  const room = roomNear(ctx.plan, level, at);
+  const alike = resolveItems(ctx, state).filter((r) => !r.hidden && r.def.slot === def.slot && r.level === level && roomNear(ctx.plan, level, r.at) === room);
+  return shadeOf(ctx, state, def, { room, rank: alike.length });
+}
+
+/** Ajoute un meuble. Sans coloris demandé, il prend la couleur de l'ambiance. */
 export function addItem(ctx: LayoutContext, state: LayoutStateV2, spec: NewItem): { state: LayoutStateV2; uid: string } {
   const uid = freeUid(ctx, state);
-  const { model, level, at, rot, z, variant } = spec;
+  const { model, level, at, rot, z, variant = shadeAt(ctx, state, model, level, at) } = spec;
   const item = tidyAdded({ uid, model, level, at: point(at), rot: normalizeDeg(rot), z: z === undefined ? undefined : millimetres(z), variant });
   return { state: { ...state, added: [...state.added, item] }, uid };
 }
@@ -196,11 +260,14 @@ export function restoreItem(ctx: LayoutContext, state: LayoutStateV2, uid: strin
   return ctx.origin.has(uid) && state.overrides[uid]?.removed ? editOverride(state, uid, { removed: undefined }) : state;
 }
 
-/** Donne un autre modèle à un meuble, dans son coloris par défaut, et le remet s'il était retiré. Sans effet s'il l'a déjà. */
+/** Donne un autre modèle à un meuble, dans la couleur de l'ambiance ou son coloris par défaut, et le remet s'il était retiré. */
 export function replaceItem(ctx: LayoutContext, state: LayoutStateV2, uid: string, model: string): LayoutStateV2 {
   const shown = resolveItems(ctx, state).find((r) => r.uid === uid);
   if (!usable(ctx, model) || (shown?.def.id === model && !state.overrides[uid]?.removed)) return state;
-  if (isAdded(state, uid)) return editAdded(state, uid, { model, variant: undefined });
+  if (shown?.origin === 'added') {
+    const others = { ...state, added: state.added.filter((a) => a.uid !== uid) };
+    return editAdded(state, uid, { model, variant: shadeAt(ctx, others, model, shown.level, shown.at) });
+  }
   return ctx.origin.has(uid) ? editOverride(state, uid, { model, variant: undefined, removed: undefined }) : state;
 }
 
@@ -213,9 +280,11 @@ export function moveItems(ctx: LayoutContext, state: LayoutStateV2, moves: Reado
   }, state);
 }
 
-export function recolorItem(ctx: LayoutContext, state: LayoutStateV2, uid: string, variant: string): LayoutStateV2 {
+/** Coloris du catalogue, ou couleur libre (#rrggbb) si le meuble a une partie recolorable. Sans effet sinon. */
+export function recolorItem(ctx: LayoutContext, state: LayoutStateV2, uid: string, color: string): LayoutStateV2 {
   const target = resolveItems(ctx, state).find((r) => r.uid === uid);
-  if (!target?.def.variants.some((v) => v.id === variant)) return state;
+  const variant = target && variantFor(target.def, color)?.id;
+  if (!variant) return state;
   return target.origin === 'added' ? editAdded(state, uid, { variant }) : editOverride(state, uid, { variant });
 }
 
@@ -229,6 +298,17 @@ export function setRoomFinish(state: LayoutStateV2, room: string, finish: RoomFi
   const next = finish ? tidyFinish({ ...state.finishes[room], ...finish }) : {};
   if (Object.keys(next).length) return { ...state, finishes: { ...state.finishes, [room]: next } };
   return state.finishes[room] ? { ...state, finishes: without(state.finishes, room) } : state;
+}
+
+/** La même peinture ou le même sol dans plusieurs pièces. */
+export function setRoomFinishes(state: LayoutStateV2, rooms: readonly string[], finish: RoomFinish | null): LayoutStateV2 {
+  return rooms.reduce((s, room) => setRoomFinish(s, room, finish), state);
+}
+
+/** Façade, toit, portes, volets… null rend l'aspect d'origine. */
+export function setHouseFinish(state: LayoutStateV2, target: HouseTarget, finish: SurfaceFinish | null): LayoutStateV2 {
+  if (finish) return tidyState({ ...state, ambiance: state.ambiance, house: { ...state.house, [target]: finish } });
+  return state.house?.[target] ? tidyState({ ...state, ambiance: state.ambiance, house: without(state.house, target) }) : state;
 }
 
 /** Vide le logement (les équipements fixes et les ajouts restent), ou remontre ce qui était là. */
@@ -251,8 +331,28 @@ export function withStyle(ctx: LayoutContext, state: LayoutStateV2, styleId: str
   }, next);
 }
 
-/** « Remeubler » : l'aménagement d'origine dans un style donné. Peinture et sols choisis sont gardés. */
+/** « Remeubler » : l'aménagement d'origine dans un style donné. Ambiance, peintures, sols et façade choisis sont gardés. */
 export function refurnished(ctx: LayoutContext, state: LayoutStateV2, styleId: string): LayoutStateV2 {
   const start = initialState(ctx);
-  return { ...start, style: ctx.styles.has(styleId) ? styleId : start.style, finishes: state.finishes };
+  return tidyState({ ...start, style: ctx.styles.has(styleId) ? styleId : start.style, ambiance: state.ambiance, finishes: state.finishes, house: state.house });
+}
+
+/** Ce qu'une ambiance décore dans la maison. La façade, le toit et les volets restent au choix du visiteur. */
+const INDOOR: readonly HouseTarget[] = ['door', 'stairs'];
+
+/**
+ * Applique une ambiance d'un coup : style de mobilier, peintures, sols, portes et couleurs. Les couleurs choisies avant
+ * s'effacent ; places, retraits, ajouts et façade restent. null : la maison telle qu'elle est.
+ */
+export function withAmbiance(ctx: LayoutContext, state: LayoutStateV2, id: string | null): LayoutStateV2 {
+  const decor = id === null ? null : ctx.ambiances.get(id);
+  if (decor === undefined) return state;
+  const styled = withStyle(ctx, state, decor?.ambiance.style ?? initialState(ctx).style);
+  const overrides = Object.entries(styled.overrides).map(([uid, o]) => [uid, tidyOverride({ ...o, variant: undefined })] as const);
+  const bare = tidyState({
+    ...styled, ambiance: id ?? undefined, finishes: {}, added: [],
+    overrides: Object.fromEntries(overrides.filter(([, o]) => Object.keys(o).length)),
+    house: INDOOR.reduce<HouseFinishes>((house, target) => without(house, target), state.house ?? {}),
+  });
+  return state.added.reduce((s, a) => ({ ...s, added: [...s.added, tidyAdded({ ...a, variant: shadeAt(ctx, s, a.model, a.level, a.at) })] }), bare);
 }

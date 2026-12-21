@@ -1,9 +1,11 @@
 /** Recherche dans le catalogue de meubles : texte sans accents, famille, pièce conseillée. */
 import type { FurnitureCategory, FurnitureDef, FurnitureSlot, PlanRoom, RoomKind } from '../types';
 import { signedArea } from './geometry';
+import { kindIn, normalizeText, roomKindOf } from './rooms';
 import { isUsable } from './state';
 
 export type { RoomKind } from '../types';
+export { normalizeText, roomKindOf } from './rooms';
 
 export interface CatalogFilter {
   query?: string;
@@ -43,31 +45,6 @@ const ROOM_SLOTS: Record<RoomKind, readonly FurnitureSlot[]> = {
   rangement: ['utility', 'shelf', 'wardrobe'],
   exterieur: ['outdoor_table', 'outdoor_seat', 'outdoor_decor', 'tree', 'hedge', 'plant'],
 };
-
-/** Mots qui désignent une pièce, dans un nom de pièce ou un mot-clé de meuble (sans accents). */
-const ROOM_WORDS: readonly [RoomKind, RegExp][] = [
-  ['salle-de-bains', /\b(salle de bains?|salle d eau|sdb\d*|douche)\b/],
-  ['wc', /\b(wc|toilettes?)\b/],
-  ['cuisine', /\b(cuisine|kitchenette)\b/],
-  ['sejour', /\b(sejour|salon|salle a manger|piece a vivre)\b/],
-  ['chambre', /\b(chambre|ch\d+|dortoir)\b/],
-  ['bureau', /\b(bureau|atelier)\b/],
-  ['entree', /\b(entree|vestibule|palier|couloir|hall|degagement)\b/],
-  ['garage', /\bgarage\b/],
-  ['rangement', /\b(rangement|cellier|buanderie|placard|dressing|cave)\b/],
-  ['exterieur', /\b(jardin|terrasse|balcon|exterieur)\b/],
-];
-
-/** Texte ramené à des mots simples : minuscules, sans accents ni ponctuation. */
-export function normalizeText(text: string): string {
-  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll('œ', 'oe').replaceAll('æ', 'ae')
-    .replace(/[^a-z0-9]+/g, ' ').trim();
-}
-
-const kindIn = (text: string): RoomKind | null => ROOM_WORDS.find(([, words]) => words.test(normalizeText(text)))?.[0] ?? null;
-
-/** Genre d'une pièce du plan, d'après son nom puis son identifiant. */
-export const roomKindOf = (room: Pick<PlanRoom, 'id' | 'name'>): RoomKind | null => kindIn(room.name) ?? kindIn(room.id);
 
 /** Pièces où ce meuble a sa place : selon son emplacement et ses mots-clés. */
 export function recommendedRooms(def: FurnitureDef): RoomKind[] {

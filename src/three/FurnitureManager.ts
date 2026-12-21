@@ -18,14 +18,18 @@ import { MAX_ITEMS } from '../layout/sanitize';
 import { LayoutSession } from '../layout/session';
 import { spotFor } from '../layout/spot';
 import {
-  addItem, duplicateItem, finishesOf, initialState, isUsable, layoutContext, moveItems, recolorItem, refurnished, removeItems,
-  replaceItem, resetItem, resolveItems, restoreItem, setRoomFinish, withEmptied, withStyle,
+  addItem, duplicateItem, finishesOf, houseFinishesOf, initialState, isUsable, layoutContext, moveItems, recolorItem, refurnished, removeItems,
+  replaceItem, resetItem, resolveItems, restoreItem, setHouseFinish, setRoomFinishes, withAmbiance, withEmptied, withStyle,
   type LayoutContext,
 } from '../layout/state';
 import { browserStorage } from '../layout/storage';
 import { duplicatePose } from '../layout/suggest';
 import { carried } from '../layout/support';
-import type { AppData, FurnitureDef, FurnitureStyle, ItemOverride, Layout, LayoutStateV2, PlanData, Point2, RoomFinish } from '../types';
+import { variantFor } from '../layout/variants';
+import type {
+  Ambiance, AppData, FurnitureDef, FurnitureStyle, HouseFinishes, HouseTarget, ItemOverride, Layout, LayoutStateV2, PlanData, Point2,
+  RoomFinish, SurfaceFinish,
+} from '../types';
 import { FurnitureDisplay } from './furniture/display';
 import { FurnitureHandling } from './furniture/handling';
 import { furnitureLoader } from './furniture/loaders';
@@ -66,7 +70,7 @@ export class FurnitureManager {
     private readonly plan: PlanData | null = null,
     { loadModel = furnitureLoader(renderer), storage = browserStorage() }: FurnitureOptions = {},
   ) {
-    this.ctx = layoutContext(layout, data.furniture, this.styles());
+    this.ctx = layoutContext(layout, data.furniture, this.styles(), { ambiances: this.ambiances(), plan });
     this.session = new LayoutSession({ ctx: this.ctx, plan, materials: data.materials.materials }, storage);
     this.models = new FurnitureModels(loadModel, {
       library: host.libMaterial && ((name, color) => host.libMaterial?.(name, color) ?? null),
@@ -122,6 +126,15 @@ export class FurnitureManager {
 
   get style(): string {
     return this.session.state.style;
+  }
+
+  ambiances(): Ambiance[] {
+    return this.data.presets.ambiances ?? [];
+  }
+
+  /** Ambiance choisie, même retouchée depuis. null : la maison telle qu'elle est. */
+  get ambiance(): string | null {
+    return this.session.state.ambiance ?? null;
   }
 
   get emptied(): boolean {
@@ -186,7 +199,7 @@ export class FurnitureManager {
     if (this.session.state.added.length >= MAX_ITEMS) return this.refuse(TOO_MANY);
     const spot = this.suggest(modelId, wish);
     if (!spot) return this.refuse(NO_ROOM);
-    const variant = def.variants.find((v) => v.id === wish.variant)?.id;
+    const variant = wish.variant === undefined ? undefined : variantFor(def, wish.variant)?.id;
     return this.insert(addItem(this.ctx, this.session.state, { ...spot, model: def.id, variant }));
   }
 
@@ -238,8 +251,9 @@ export class FurnitureManager {
     return true;
   }
 
-  setVariant(uid: string, variantId: string): void {
-    void this.change(recolorItem(this.ctx, this.session.state, uid, variantId));
+  /** Change la couleur : un coloris du catalogue, ou une couleur libre (#rrggbb) si le meuble a une partie recolorable. */
+  setVariant(uid: string, variant: string): void {
+    void this.change(recolorItem(this.ctx, this.session.state, uid, variant));
   }
 
   /** Change de style : chaque emplacement prend le meuble du style ; places, retraits et ajouts sont conservés. */
@@ -247,6 +261,15 @@ export class FurnitureManager {
     this.startOver();
     const { state } = this.session;
     await this.change(adaptModels(this.ctx, state, withStyle(this.ctx, state, styleId), this.display.spaces.of));
+  }
+
+  /** Applique une ambiance, en une étape : mobilier, peintures, sols, portes, couleurs. null : la maison telle qu'elle est. */
+  async setAmbiance(id: string | null): Promise<void> {
+    const { state } = this.session;
+    const next = withAmbiance(this.ctx, state, id);
+    if (next === state) return;
+    this.startOver();
+    await this.change(adaptModels(this.ctx, state, next, this.display.spaces.of));
   }
 
   /** Vide le logement (équipements fixes et ajouts restent), ou remontre ce qui y était. */
@@ -268,13 +291,29 @@ export class FurnitureManager {
 
   /** Peinture et sol d'une pièce, réglables séparément. null rend la finition d'origine. */
   setFinish(roomId: string, finish: RoomFinish | null): void {
-    if (this.plan && !this.plan.levels.some((l) => l.rooms.some((r) => r.id === roomId))) return;
-    void this.change(setRoomFinish(this.session.state, roomId, finish));
+    this.setFinishes([roomId], finish);
   }
 
-  /** Finition de chaque pièce : l'origine, complétée par les choix du visiteur. */
+  /** La même finition dans plusieurs pièces, en une étape. */
+  setFinishes(roomIds: readonly string[], finish: RoomFinish | null): void {
+    const { plan } = this;
+    const known = plan ? roomIds.filter((id) => plan.levels.some((l) => l.rooms.some((r) => r.id === id))) : roomIds;
+    void this.change(setRoomFinishes(this.session.state, known, finish));
+  }
+
+  /** Finition de chaque pièce : l'origine, puis l'ambiance, puis les choix du visiteur. */
   finishes(): Record<string, RoomFinish> {
     return finishesOf(this.ctx, this.session.state);
+  }
+
+  /** Façade, toit, portes, volets… null rend l'aspect d'origine. */
+  setHouseFinish(target: HouseTarget, finish: SurfaceFinish | null): void {
+    void this.change(setHouseFinish(this.session.state, target, finish));
+  }
+
+  /** Ce que l'ambiance et le visiteur ont changé sur la maison ; le reste garde l'aspect du bien. */
+  houseFinishes(): HouseFinishes {
+    return houseFinishesOf(this.ctx, this.session.state);
   }
 
   // ---------------------------------------------------------------- déplacer

@@ -1,15 +1,15 @@
 /**
  * Lien partageable : « 1.<base64url(deflate-raw(JSON compact))> ».
  *
- * JSON compact = [style, vidé 0|1, modifications, ajouts, finitions], sans aucun objet (donc aucune clé à piéger) :
+ * JSON compact = [style, vidé 0|1, modifications, ajouts, finitions, ambiance, maison], sans aucun objet (donc aucune clé à piéger) :
  *   modification [uid, retiré 0|1, modèle, coloris, x, y, rotation, z]    ajout [n°, modèle, niveau, x, y, rotation, z, coloris]
- *   finition [pièce, matériau du mur, couleur du mur, matériau du sol]
+ *   finition [pièce, matériau du mur, couleur du mur, matériau du sol, couleur du sol]    maison [partie, matériau, couleur]
  * Longueurs en millimètres, angles en dixièmes de degré, null = absent, nulls de fin supprimés.
  *
  * Un lien vient de n'importe qui : taille bornée avant ET pendant la décompression, puis contrôle strict (sanitize.ts).
  * `decodeShare` ne lève jamais d'exception et ses messages ne reprennent jamais le contenu du lien.
  */
-import type { FurnitureCatalog, FurnitureStyle, Layout, LayoutStateV2, MaterialDef, PlanData } from '../types';
+import type { Ambiance, FurnitureCatalog, FurnitureStyle, Layout, LayoutStateV2, MaterialDef, PlanData } from '../types';
 import { FORBIDDEN_KEYS, InvalidState, MAX_ITEMS, readState, type Reason } from './sanitize';
 import { layoutContext } from './state';
 
@@ -22,8 +22,9 @@ export interface ShareContext {
   catalog: FurnitureCatalog;
   plan: PlanData | null;
   layout: Layout;
-  /** Styles et matériaux du site : donnés, leurs ids sont vérifiés aussi. */
+  /** Styles et matériaux du site : donnés, leurs ids sont vérifiés aussi. Une ambiance n'est lue que si elle est donnée ici. */
   styles?: readonly FurnitureStyle[];
+  ambiances?: readonly Ambiance[];
   materials?: readonly MaterialDef[];
 }
 
@@ -35,6 +36,7 @@ const OLD_BROWSER = 'Ce navigateur est trop ancien pour les liens de partage.';
 const MESSAGES: Record<Reason, string> = {
   format: UNREADABLE,
   style: 'Ce lien demande un style de mobilier inconnu.',
+  ambiance: 'Ce lien demande une ambiance qui n’existe pas.',
   emplacement: 'Ce lien ne correspond pas à l’aménagement de cette maison.',
   meuble: 'Ce lien contient un meuble qui n’existe pas dans le catalogue.',
   coloris: 'Ce lien contient un coloris inconnu.',
@@ -97,14 +99,17 @@ function trimmed(row: unknown[]): unknown[] {
 }
 
 function pack(state: LayoutStateV2): unknown[] {
-  return [
+  const house = Object.entries(state.house ?? {}).map(([target, f]) => trimmed([target, f.materialId, f.color]));
+  return trimmed([
     state.style,
     state.emptied ? 1 : 0,
     Object.entries(state.overrides).map(([uid, o]) =>
       trimmed([uid, o.removed ? 1 : 0, o.model, o.variant, milli(o.at?.[0]), milli(o.at?.[1]), tenth(o.rot), milli(o.z)])),
     state.added.map((a) => trimmed([Number(a.uid.slice(1)), a.model, a.level, milli(a.at[0]), milli(a.at[1]), tenth(a.rot), milli(a.z), a.variant])),
-    Object.entries(state.finishes).map(([room, f]) => trimmed([room, f.wall?.materialId, f.wall?.color, f.floor?.materialId])),
-  ];
+    Object.entries(state.finishes).map(([room, f]) => trimmed([room, f.wall?.materialId, f.wall?.color, f.floor?.materialId, f.floor?.color])),
+    state.ambiance,
+    house.length ? house : null,
+  ]);
 }
 
 /** Code à mettre dans un lien. Rejette avec un message lisible si l'aménagement ne tient pas dedans. */
@@ -146,13 +151,18 @@ function keyed(rows: [unknown, unknown][]): Record<string, unknown> {
 
 const spot = (x: unknown, y: unknown) => (x === null || x === undefined ? undefined : [scaled(x, 1000), scaled(y, 1000)]);
 
+/** Matière et teinte. Absente si rien n'est écrit ; une teinte sans matière est refusée plus loin. */
+const finishOf = (materialId: unknown, color: unknown) =>
+  (given(materialId) === undefined && given(color) === undefined ? undefined : { materialId: given(materialId), color: given(color) });
+
 /** Remet le JSON compact sous la forme d'un état, sans rien valider du contenu : `readState` s'en charge. */
 function unpack(data: unknown): unknown {
-  const [style, emptied, overrides, added, finishes] = row(data, 5, 5);
+  const [style, emptied, overrides, added, finishes, ambiance, house] = row(data, 5, 7);
   if (Array.isArray(added) && added.length > MAX_ITEMS) return fail('nombre');
   return {
     version: 2,
     style,
+    ambiance: given(ambiance),
     emptied: flag(emptied),
     overrides: keyed(row(overrides, 0, Infinity).map((entry) => {
       const [uid, removed, model, variant, x, y, rot, z] = row(entry, 2, 8);
@@ -165,13 +175,13 @@ function unpack(data: unknown): unknown {
       return { uid: `a${n as number}`, model, level, at: spot(x, y), rot: scaled(rot, 10), z: scaled(z, 1000), variant: given(variant) };
     }),
     finishes: keyed(row(finishes, 0, Infinity).map((entry) => {
-      const [room, material, color, floor] = row(entry, 2, 4);
-      const wall = { materialId: given(material), color: given(color) };
-      const finish = {
-        ...(wall.materialId === undefined && wall.color === undefined ? {} : { wall }),
-        ...(given(floor) === undefined ? {} : { floor: { materialId: floor } }),
-      };
-      return Object.keys(finish).length ? [room, finish] : fail('format');
+      const [room, material, color, floorMaterial, floorColor] = row(entry, 2, 5);
+      const wall = finishOf(material, color), floor = finishOf(floorMaterial, floorColor);
+      return wall || floor ? [room, { wall, floor }] : fail('format');
+    })),
+    house: given(house) === undefined ? undefined : keyed(row(house, 1, Infinity).map((entry) => {
+      const [target, material, color] = row(entry, 2, 3);
+      return [target, finishOf(material, color)];
     })),
   };
 }
@@ -185,8 +195,8 @@ export async function decodeShare(code: string, context: ShareContext): Promise<
     if (typeof DecompressionStream === 'undefined') throw new ShareError(OLD_BROWSER);
     const bytes = await readAll(through(fromBase64Url(code.slice(PREFIX.length)), new DecompressionStream('deflate-raw')), MAX_DECODED);
     const data: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-    const { plan, materials } = context;
-    const rules = { ctx: layoutContext(context.layout, context.catalog, context.styles ?? []), plan, ...(materials ? { materials } : {}) };
+    const { plan, materials, ambiances } = context;
+    const rules = { ctx: layoutContext(context.layout, context.catalog, context.styles ?? [], { ambiances, plan }), plan, ...(materials ? { materials } : {}) };
     return { ok: true, state: readState(unpack(data), rules, 'strict').state };
   } catch (error) {
     if (error instanceof ShareError) return { ok: false, error: error.message };

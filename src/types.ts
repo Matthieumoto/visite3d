@@ -272,7 +272,7 @@ export interface Layout {
 /** Finitions d'une pièce : ids de materials.json, couleur libre pour les murs peints. */
 export interface RoomFinish {
   wall?: { materialId?: string; color?: string };
-  floor?: { materialId: string; color?: string };
+  floor?: SurfaceFinish;
 }
 
 /** Matière et teinte d'une partie de la maison. */
@@ -282,12 +282,14 @@ export interface SurfaceFinish {
 }
 
 /** Façade, toit, volets, portes… : tout ce qui ne dépend pas d'une pièce. */
-export type HouseFinishes = Partial<Record<Exclude<MaterialTarget, 'wall' | 'floor'>, SurfaceFinish>>;
+export type HouseTarget = Exclude<MaterialTarget, 'wall' | 'floor'>;
+export type HouseFinishes = Partial<Record<HouseTarget, SurfaceFinish>>;
 
 /** Modification d'un meuble d'origine (clé = uid de l'emplacement). */
 export interface ItemOverride {
   removed?: true;
   model?: string;
+  /** Coloris du catalogue (son id) ou couleur libre (#rrggbb). */
   variant?: string;
   at?: [number, number];
   rot?: number;
@@ -309,11 +311,15 @@ export interface AddedItem {
 export interface LayoutStateV2 {
   version: 2;
   style: string;
+  /** Ambiance choisie. Absente : la maison telle qu'elle est. */
+  ambiance?: string;
   /** Logement vidé : les meubles d'origine sont masqués (les ajouts restent). */
   emptied: boolean;
   overrides: Record<string, ItemOverride>;
   added: AddedItem[];
   finishes: Record<string, RoomFinish>;
+  /** Façade, toit, portes, volets… choisis par le visiteur. */
+  house?: HouseFinishes;
 }
 
 /* ---------------------------------------------------------------- plan du bien (public/data/plans/<id>.json) */

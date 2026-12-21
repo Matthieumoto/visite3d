@@ -1,5 +1,5 @@
 /** Lecture d'une ambiance : ce qu'elle donne à chaque pièce et à chaque meuble. */
-import type { Ambiance, Cycle, FurnitureDef, RoomDecor, RoomKind } from '../types';
+import type { Ambiance, Cycle, FurnitureDef, FurnitureSlot, RoomDecor, RoomKind } from '../types';
 
 export interface DecorRoom {
   readonly id: string;
@@ -8,6 +8,8 @@ export interface DecorRoom {
 
 /** Matières qui prennent la teinte de bois de l'ambiance. */
 const WOODS: ReadonlySet<string> = new Set(['oak', 'walnut', 'pine']);
+/** Dehors et au garage, le bois garde sa teinte : une ambiance ne décore que l'intérieur. */
+const RAW_WOOD: ReadonlySet<FurnitureSlot> = new Set<FurnitureSlot>(['outdoor_table', 'outdoor_seat', 'outdoor_decor', 'tree', 'hedge', 'utility']);
 
 const pick = <T>(value: Cycle<T>, rank: number): T | undefined => (Array.isArray(value) ? value[rank % value.length] : value);
 
@@ -34,7 +36,7 @@ export function decorOf(ambiance: Ambiance, rooms: readonly DecorRoom[]): Record
 export function ambianceColor(ambiance: Ambiance, room: RoomDecor | undefined, def: Pick<FurnitureDef, 'slot' | 'tint'>, rank: number): string | null {
   const { slot, tint } = def;
   if (!tint) return null;
-  if (WOODS.has(tint)) return ambiance.wood;
+  if (WOODS.has(tint)) return slot && RAW_WOOD.has(slot) ? null : ambiance.wood;
   const colors = slot && (room?.colors?.[slot] ?? ambiance.colors[slot]);
   return (colors && pick(colors, rank)) || null;
 }

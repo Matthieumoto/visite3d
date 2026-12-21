@@ -395,6 +395,60 @@ describe('peinture et sols', () => {
   });
 });
 
+describe('ambiance et boiseries', () => {
+  const colored = { ...catalog, items: catalog.items.map((d) => (d.id === 'canape_angle' ? { ...d, tint: 'linen' } : d)) };
+  const withAmbiances = {
+    ...structuredClone(presets),
+    ambiances: [{
+      id: 'claire', name: 'Claire', tagline: '', swatch: [], style: 'large', wood: '#aa8855', light: { sun: 1, sunColor: '#ffffff', ambient: 1 },
+      rooms: { autre: { wall: { materialId: 'uni', color: '#c5d0bb' } } }, woodwork: { door: { materialId: 'bois', color: '#f4f1ea' } }, colors: { sofa: '#445566' },
+    }],
+  } as unknown as SetupOptions['presets'];
+
+  test('une ambiance change tout en une seule étape et une seule notification', async () => {
+    const { manager, onChange } = await ready({ catalog: colored, presets: withAmbiances });
+    expect([manager.ambiance, manager.ambiances().map((a) => a.id)]).toEqual([null, ['claire']]);
+    await manager.setAmbiance('claire');
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(manager.ambiance).toBe('claire');
+    expect(manager.get('canape')).toMatchObject({ def: { id: 'canape_angle' }, variant: { color: '#445566' } });
+    expect(manager.finishes().a).toEqual({ wall: { materialId: 'uni', color: '#c5d0bb' }, floor: { materialId: 'parquet' } });
+    expect(manager.houseFinishes()).toEqual({ door: { materialId: 'bois', color: '#f4f1ea' } });
+    manager.undo();
+    await vi.waitFor(() => expect(manager.get('canape')?.def.id).toBe('canape'));
+    expect([manager.ambiance, manager.houseFinishes()]).toEqual([null, {}]);
+  });
+
+  test('après une ambiance, chaque couleur se change encore', async () => {
+    const { manager } = await ready({ catalog: colored, presets: withAmbiances });
+    await manager.setAmbiance('claire');
+    manager.setVariant('canape', '#C0FFEE');
+    manager.setHouseFinish('door', { materialId: 'bois', color: '#101010' });
+    manager.setFinishes(['a', 'b', 'grenier'], { wall: { materialId: 'uni', color: '#222222' } });
+    expect(manager.get('canape')!.variant).toEqual({ id: '#c0ffee', name: 'Couleur libre', color: '#c0ffee' });
+    expect(manager.houseFinishes().door!.color).toBe('#101010');
+    expect(Object.entries(manager.finishes()).map(([room, f]) => [room, f.wall!.color])).toEqual([['a', '#222222'], ['b', '#222222']]);
+    manager.undo();
+    expect(manager.finishes().b.wall!.color).toBe('#c5d0bb');
+    manager.setHouseFinish('door', null);
+    expect(manager.houseFinishes().door!.color).toBe('#f4f1ea');
+  });
+
+  test('un meuble ajouté prend une couleur libre, ou celle de l’ambiance', async () => {
+    const { manager } = await ready({ catalog: colored, presets: withAmbiances });
+    const free = await manager.add('canape_angle', { level: 0, at: [2, 1], variant: '#123456' });
+    expect(manager.get(free!)!.variant!.color).toBe('#123456');
+    await manager.setAmbiance('claire');
+    expect(manager.get(free!)!.variant!.color).toBe('#445566');
+  });
+
+  test('une ambiance inconnue ne change rien', async () => {
+    const { manager, onChange } = await ready({ presets: withAmbiances });
+    await manager.setAmbiance('baroque');
+    expect([onChange.mock.calls.length, manager.ambiance, manager.canUndo]).toEqual([0, null, false]);
+  });
+});
+
 describe('enregistrer et relire', () => {
   test('tout revient au rechargement, avec un état identique', async () => {
     const { manager, reopen } = await ready();

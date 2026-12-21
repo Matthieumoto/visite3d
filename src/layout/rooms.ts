@@ -1,9 +1,35 @@
-/** Pièces du plan : dans laquelle tombe un point, laquelle est la plus proche, où est son milieu. */
-import type { PlanData, PlanLevel, PlanRoom, Point2 } from '../types';
+/** Pièces du plan : leur genre, dans laquelle tombe un point, laquelle est la plus proche, où est son milieu. */
+import type { PlanData, PlanLevel, PlanRoom, Point2, RoomKind } from '../types';
 import { boundsOf, closestOnSegment, pointInPolygon } from './geometry';
 
 /** Pas de la grille qui cherche le milieu d'une pièce (m). */
 const CENTER_STEP = 0.1;
+
+/** Mots qui désignent une pièce, dans un nom de pièce ou un mot-clé de meuble (sans accents). */
+const ROOM_WORDS: readonly [RoomKind, RegExp][] = [
+  ['salle-de-bains', /\b(salle de bains?|salle d eau|sdb\d*|douche)\b/],
+  ['wc', /\b(wc|toilettes?)\b/],
+  ['cuisine', /\b(cuisine|kitchenette)\b/],
+  ['sejour', /\b(sejour|salon|salle a manger|piece a vivre)\b/],
+  ['chambre', /\b(chambre|ch\d+|dortoir)\b/],
+  ['bureau', /\b(bureau|atelier)\b/],
+  ['entree', /\b(entree|vestibule|palier|couloir|hall|degagement)\b/],
+  ['garage', /\bgarage\b/],
+  ['rangement', /\b(rangement|cellier|buanderie|placard|dressing|cave)\b/],
+  ['exterieur', /\b(jardin|terrasse|balcon|exterieur)\b/],
+];
+
+/** Texte ramené à des mots simples : minuscules, sans accents ni ponctuation. */
+export function normalizeText(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll('œ', 'oe').replaceAll('æ', 'ae')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/** Genre de pièce nommé dans un texte. */
+export const kindIn = (text: string): RoomKind | null => ROOM_WORDS.find(([, words]) => words.test(normalizeText(text)))?.[0] ?? null;
+
+/** Genre d'une pièce du plan, d'après son nom puis son identifiant. */
+export const roomKindOf = (room: Pick<PlanRoom, 'id' | 'name'>): RoomKind | null => kindIn(room.name) ?? kindIn(room.id);
 
 export function planLevel(plan: PlanData | null | undefined, index: number): PlanLevel | null {
   return plan?.levels.find((l) => l.index === index) ?? null;

@@ -2,10 +2,14 @@
  * Contrôle d'un aménagement venu d'ailleurs : navigateur (`lenient` : on écarte ce qui est faux, on garde le reste)
  * ou lien partagé (`strict` : la moindre erreur fait tout refuser). Rien n'est repris sans avoir été vérifié.
  */
-import type { AddedItem, FurnitureDef, ItemOverride, LayoutItem, LayoutStateV2, MaterialDef, PlanData, Point2, RoomFinish } from '../types';
+import type {
+  AddedItem, FurnitureDef, HouseFinishes, HouseTarget, ItemOverride, LayoutItem, LayoutStateV2, MaterialDef, PlanData, Point2, RoomFinish,
+  SurfaceFinish,
+} from '../types';
 import { boundsOf, normalizeDeg, type Bounds } from './geometry';
 import { GARDEN_REACH } from './placement';
-import { initialState, isUsable, tidyAdded, tidyFinish, tidyOverride, type LayoutContext } from './state';
+import { initialState, isUsable, tidyAdded, tidyFinish, tidyOverride, tidyState, type LayoutContext } from './state';
+import { variantFor } from './variants';
 
 /** Objets ajoutés acceptés dans un lien partagé. */
 export const MAX_ITEMS = 150;
@@ -15,7 +19,7 @@ const MAX_STORED = 500;
 const FAR = 1000;
 const TALL_ROOM = 10;
 
-export type Reason = 'format' | 'style' | 'emplacement' | 'meuble' | 'coloris' | 'position' | 'finition' | 'nombre';
+export type Reason = 'format' | 'style' | 'ambiance' | 'emplacement' | 'meuble' | 'coloris' | 'position' | 'finition' | 'nombre';
 
 /** Donnée refusée. Le message ne contient jamais ce qui a été lu. */
 export class InvalidState extends Error {
@@ -39,6 +43,10 @@ export const FORBIDDEN_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constr
 const ADDED_UID = /^a[1-9]\d{0,5}$/;
 const SAFE_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
 const COLOR = /^#[0-9a-f]{6}$/i;
+/** Parties de la maison qui se peignent, et la famille de matières où elles se servent. */
+const HOUSE: Readonly<Record<HouseTarget, MaterialDef['target']>> = {
+  facade: 'facade', roof: 'roof', door: 'woodwork', front_door: 'woodwork', garage_door: 'woodwork', shutter: 'woodwork', frame: 'woodwork', stairs: 'woodwork',
+};
 
 // ------------------------------------------------------------------ contrôles élémentaires
 
@@ -79,8 +87,13 @@ function model(value: unknown, ctx: LayoutContext): FurnitureDef {
   return isUsable(def) ? def : fail('meuble');
 }
 
+/** Coloris du catalogue, ou couleur libre pour un meuble qui se teinte. */
 function variant(value: unknown, defs: Iterable<FurnitureDef>): string {
-  for (const def of defs) for (const v of def.variants) if (v.id === value) return v.id;
+  if (typeof value !== 'string') return fail('coloris');
+  for (const def of defs) {
+    const found = variantFor(def, value);
+    if (found) return found.id;
+  }
   return fail('coloris');
 }
 
@@ -98,6 +111,11 @@ const roomHeight = (plan: PlanData | null, index: number) => plan?.levels.find((
 function material(value: unknown, target: MaterialDef['target'], { materials }: StateRules): string {
   const id = matching(value, SAFE_ID, 'finition');
   return !materials || materials.some((m) => m.id === id && m.target === target) ? id : fail('finition');
+}
+
+function surface(value: unknown, target: MaterialDef['target'], rules: StateRules): SurfaceFinish {
+  const { materialId, color } = record(value, 'finition');
+  return { materialId: material(materialId, target, rules), ...(color === undefined ? {} : { color: matching(color, COLOR, 'finition') }) };
 }
 
 /** `attempt` applique le mode : en strict l'erreur remonte, en souple la valeur est écartée et comptée. */
@@ -140,8 +158,17 @@ function readFinish(value: unknown, rules: StateRules, attempt: Attempt): RoomFi
     };
     return Object.keys(read).length ? read : fail('finition');
   });
-  const floor = f.floor === undefined ? undefined : attempt(() => ({ materialId: material(record(f.floor).materialId, 'floor', rules) }));
+  const floor = f.floor === undefined ? undefined : attempt(() => surface(f.floor, 'floor', rules));
   return tidyFinish({ wall, floor });
+}
+
+function readHouse(value: unknown, rules: StateRules, attempt: Attempt): HouseFinishes {
+  const read: HouseFinishes = {};
+  for (const [target, finish] of Object.entries(record(value, 'finition'))) {
+    const found = attempt(() => (Object.hasOwn(HOUSE, target) ? surface(finish, HOUSE[target as HouseTarget], rules) : fail('finition')));
+    if (found) read[target as HouseTarget] = found;
+  }
+  return read;
 }
 
 /**
@@ -166,6 +193,9 @@ export function readState(raw: unknown, rules: StateRules, mode: 'strict' | 'len
   const known = (id: unknown) => (ctx.styles.size ? ctx.styles.has(id as string) : id === '' || (typeof id === 'string' && SAFE_ID.test(id)));
   const style = attempt(() => (known(source.style) ? (source.style as string) : fail('style'))) ?? initialState(ctx).style;
 
+  const ambiance = source.ambiance === undefined ? undefined
+    : attempt(() => (typeof source.ambiance === 'string' && ctx.ambiances.has(source.ambiance) ? source.ambiance : fail('ambiance')));
+
   const overrides: Record<string, ItemOverride> = {};
   for (const [uid, value] of Object.entries(record(source.overrides))) {
     const item = ctx.origin.get(uid);
@@ -188,5 +218,6 @@ export function readState(raw: unknown, rules: StateRules, mode: 'strict' | 'len
     const read = attempt(() => (isRoom(room) ? readFinish(value, rules, attempt) : fail('finition')));
     if (read && Object.keys(read).length) finishes[room] = read;
   }
-  return { state: { version: 2, style, emptied: source.emptied, overrides, added, finishes }, dropped };
+  const house = source.house === undefined ? undefined : attempt(() => readHouse(source.house, rules, attempt));
+  return { state: tidyState({ version: 2, style, ambiance, emptied: source.emptied, overrides, added, finishes, house }), dropped };
 }
