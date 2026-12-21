@@ -1,6 +1,9 @@
 # Projet : visite 3D de maisons (Vite + React + TS + Three.js, pipeline Blender)
 
-Lire d'abord : `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/NOUVELLE_MAISON.md`, `docs/ROADMAP.md`. Langue du projet : français.
+**Avant toute question ou tout code : lire `docs/TRAME.md`** (décisions prises, corrections faites, erreurs retenues,
+questions déjà tranchées). Ne pas reposer une question qui y a sa réponse. Après chaque correction ou décision, y ajouter une ligne.
+
+Lire ensuite : `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/NOUVELLE_MAISON.md`, `docs/ROADMAP.md`. Langue du projet : français.
 
 ## Commandes
 - `npm run dev` / `npm run build` (tsc + vite) / `npm run typecheck`
