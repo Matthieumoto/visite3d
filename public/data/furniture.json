@@ -1143,6 +1143,3095 @@
         "lit double",
         "couette"
       ]
+    },
+    {
+      "id": "evier_140",
+      "name": "Meuble évier 2 bacs 140",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "evier_140.glb",
+      "thumb": "evier_140.webp",
+      "dimensions": [
+        1.4,
+        1.252,
+        0.6
+      ],
+      "triangles": 4500,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8ccb8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "évier",
+        "inox",
+        "meuble bas",
+        "robinet",
+        "plan de travail"
+      ],
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "bas_60_tiroirs",
+      "name": "Meuble bas 3 tiroirs 60",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "bas_60_tiroirs.glb",
+      "thumb": "bas_60_tiroirs.webp",
+      "dimensions": [
+        0.6,
+        0.91,
+        0.6
+      ],
+      "triangles": 544,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8ccb8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "meuble bas",
+        "tiroirs",
+        "casserolier",
+        "plan de travail"
+      ],
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "bas_80_portes",
+      "name": "Meuble bas 2 portes 80",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "bas_80_portes.glb",
+      "thumb": "bas_80_portes.webp",
+      "dimensions": [
+        0.8,
+        0.91,
+        0.6
+      ],
+      "triangles": 408,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8ccb8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "meuble bas",
+        "portes",
+        "plan de travail"
+      ],
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "bas_40",
+      "name": "Meuble bas tiroir et porte 40",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "bas_40.glb",
+      "thumb": "bas_40.webp",
+      "dimensions": [
+        0.4,
+        0.91,
+        0.6
+      ],
+      "triangles": 392,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8ccb8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "meuble bas",
+        "tiroir",
+        "plan de travail"
+      ],
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "bas_angle_90",
+      "name": "Meuble bas d'angle 90 x 90",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "bas_angle_90.glb",
+      "thumb": "bas_angle_90.webp",
+      "dimensions": [
+        0.9,
+        0.91,
+        0.9
+      ],
+      "triangles": 332,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8ccb8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "meuble bas",
+        "angle",
+        "coin",
+        "plan de travail"
+      ],
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "four_plaque_60",
+      "name": "Four encastré et plaque induction 60",
+      "category": "kitchen",
+      "slot": "appliance",
+      "mount": "floor",
+      "file": "four_plaque_60.glb",
+      "thumb": "four_plaque_60.webp",
+      "dimensions": [
+        0.6,
+        0.916,
+        0.6
+      ],
+      "triangles": 3706,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8ccb8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "four",
+        "plaque",
+        "induction",
+        "cuisson",
+        "électroménager"
+      ]
+    },
+    {
+      "id": "lave_vaisselle_60",
+      "name": "Lave-vaisselle intégrable 60",
+      "category": "kitchen",
+      "slot": "appliance",
+      "mount": "floor",
+      "file": "lave_vaisselle_60.glb",
+      "thumb": "lave_vaisselle_60.webp",
+      "dimensions": [
+        0.6,
+        0.91,
+        0.6
+      ],
+      "triangles": 1044,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8ccb8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "lave-vaisselle",
+        "électroménager",
+        "vaisselle"
+      ],
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "haut_60",
+      "name": "Meuble haut 1 porte 60",
+      "category": "kitchen",
+      "slot": "kitchen_wall",
+      "mount": "wall",
+      "file": "haut_60.glb",
+      "thumb": "haut_60.webp",
+      "dimensions": [
+        0.6,
+        0.708,
+        0.348
+      ],
+      "triangles": 264,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8ccb8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "meuble haut",
+        "placard",
+        "porte"
+      ],
+      "mountHeight": 1.45
+    },
+    {
+      "id": "haut_80",
+      "name": "Meuble haut 2 portes 80",
+      "category": "kitchen",
+      "slot": "kitchen_wall",
+      "mount": "wall",
+      "file": "haut_80.glb",
+      "thumb": "haut_80.webp",
+      "dimensions": [
+        0.8,
+        0.708,
+        0.348
+      ],
+      "triangles": 416,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8ccb8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "meuble haut",
+        "placard",
+        "portes"
+      ],
+      "mountHeight": 1.45
+    },
+    {
+      "id": "etagere_cuisine",
+      "name": "Étagère de cuisine garnie 90",
+      "category": "kitchen",
+      "slot": "kitchen_wall",
+      "mount": "wall",
+      "file": "etagere_cuisine.glb",
+      "thumb": "etagere_cuisine.webp",
+      "dimensions": [
+        0.9,
+        0.439,
+        0.222
+      ],
+      "triangles": 6114,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel"
+      ],
+      "tags": [
+        "cuisine",
+        "étagère",
+        "bols",
+        "verres",
+        "bocaux",
+        "vaisselle"
+      ],
+      "mountHeight": 1.35
+    },
+    {
+      "id": "hotte_60",
+      "name": "Hotte inox cheminée 60",
+      "category": "kitchen",
+      "slot": "kitchen_wall",
+      "mount": "wall",
+      "file": "hotte_60.glb",
+      "thumb": "hotte_60.webp",
+      "dimensions": [
+        0.598,
+        0.894,
+        0.484
+      ],
+      "triangles": 1496,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "hotte",
+        "inox",
+        "aspiration",
+        "électroménager"
+      ],
+      "mountHeight": 1.56
+    },
+    {
+      "id": "credence_120",
+      "name": "Crédence faïence beige 120",
+      "category": "kitchen",
+      "slot": "kitchen_wall",
+      "mount": "wall",
+      "file": "credence_120.glb",
+      "thumb": "credence_120.webp",
+      "dimensions": [
+        1.2,
+        0.555,
+        0.018
+      ],
+      "triangles": 1244,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "crédence",
+        "faïence",
+        "carrelage",
+        "mur"
+      ],
+      "mountHeight": 0.915
+    },
+    {
+      "id": "credence_60",
+      "name": "Crédence faïence beige 60",
+      "category": "kitchen",
+      "slot": "kitchen_wall",
+      "mount": "wall",
+      "file": "credence_60.glb",
+      "thumb": "credence_60.webp",
+      "dimensions": [
+        0.6,
+        0.555,
+        0.01
+      ],
+      "triangles": 88,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "crédence",
+        "faïence",
+        "carrelage",
+        "mur"
+      ],
+      "mountHeight": 0.915
+    },
+    {
+      "id": "frigo_60",
+      "name": "Réfrigérateur combiné 60",
+      "category": "kitchen",
+      "slot": "appliance",
+      "mount": "floor",
+      "file": "frigo_60.glb",
+      "thumb": "frigo_60.webp",
+      "dimensions": [
+        0.595,
+        1.85,
+        0.599
+      ],
+      "triangles": 2300,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f4f5f4"
+        },
+        {
+          "id": "inox",
+          "name": "Gris inox",
+          "color": "#b4b8ba"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2b2d30"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "frigo",
+        "réfrigérateur",
+        "congélateur",
+        "électroménager"
+      ]
+    },
+    {
+      "id": "colonne_60",
+      "name": "Colonne de rangement 60",
+      "category": "kitchen",
+      "slot": "kitchen_tall",
+      "mount": "floor",
+      "file": "colonne_60.glb",
+      "thumb": "colonne_60.webp",
+      "dimensions": [
+        0.6,
+        2.15,
+        0.598
+      ],
+      "triangles": 372,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8ccb8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "colonne",
+        "placard",
+        "garde-manger",
+        "rangement"
+      ]
+    },
+    {
+      "id": "ilot_120",
+      "name": "Îlot de cuisine 120 x 90",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "ilot_120.glb",
+      "thumb": "ilot_120.webp",
+      "dimensions": [
+        1.2,
+        0.91,
+        0.9
+      ],
+      "triangles": 5608,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8ccb8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "îlot",
+        "plan de travail",
+        "tiroirs",
+        "snack"
+      ],
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "tabouret_haut",
+      "name": "Tabouret haut bois et métal",
+      "category": "seating",
+      "slot": "stool",
+      "mount": "floor",
+      "file": "tabouret_haut.glb",
+      "thumb": "tabouret_haut.webp",
+      "dimensions": [
+        0.369,
+        0.658,
+        0.368
+      ],
+      "triangles": 1660,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#26272a"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#eeece6"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#98a48a"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel"
+      ],
+      "tags": [
+        "cuisine",
+        "tabouret",
+        "bar",
+        "îlot",
+        "assise"
+      ]
+    },
+    {
+      "id": "bouilloire",
+      "name": "Bouilloire à bec fin",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "bouilloire.glb",
+      "thumb": "bouilloire.webp",
+      "dimensions": [
+        0.308,
+        0.209,
+        0.166
+      ],
+      "triangles": 2040,
+      "variants": [
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#ece4d2"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2b2c2e"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#9dab92"
+        }
+      ],
+      "defaultVariant": "creme",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "bouilloire",
+        "thé",
+        "électroménager"
+      ]
+    },
+    {
+      "id": "cafetiere",
+      "name": "Cafetière filtre",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "cafetiere.glb",
+      "thumb": "cafetiere.webp",
+      "dimensions": [
+        0.191,
+        0.333,
+        0.254
+      ],
+      "triangles": 3796,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2b2c2e"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#ece4d2"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#9dab92"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "café",
+        "cafetière",
+        "machine à café",
+        "électroménager"
+      ]
+    },
+    {
+      "id": "grille_pain",
+      "name": "Grille-pain 2 fentes",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "grille_pain.glb",
+      "thumb": "grille_pain.webp",
+      "dimensions": [
+        0.303,
+        0.225,
+        0.166
+      ],
+      "triangles": 2956,
+      "variants": [
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#ece4d2"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2b2c2e"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#9dab92"
+        }
+      ],
+      "defaultVariant": "creme",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "grille-pain",
+        "toasts",
+        "petit déjeuner",
+        "électroménager"
+      ]
+    },
+    {
+      "id": "planche_pain",
+      "name": "Planche à pain et miche",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "planche_pain.glb",
+      "thumb": "planche_pain.webp",
+      "dimensions": [
+        0.43,
+        0.112,
+        0.26
+      ],
+      "triangles": 4684,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "pain",
+        "planche",
+        "couteau",
+        "petit déjeuner"
+      ]
+    },
+    {
+      "id": "corbeille_fruits",
+      "name": "Coupe de fruits",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "corbeille_fruits.glb",
+      "thumb": "corbeille_fruits.webp",
+      "dimensions": [
+        0.302,
+        0.153,
+        0.302
+      ],
+      "triangles": 3524,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "fruits",
+        "pommes",
+        "oranges",
+        "bananes",
+        "coupe"
+      ]
+    },
+    {
+      "id": "pot_ustensiles",
+      "name": "Pot à ustensiles",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "pot_ustensiles.glb",
+      "thumb": "pot_ustensiles.webp",
+      "dimensions": [
+        0.208,
+        0.319,
+        0.174
+      ],
+      "triangles": 2516,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f3f1ea"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a5b09a"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#bd7b5c"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#8496a6"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "ustensiles",
+        "cuillère",
+        "fouet",
+        "spatule",
+        "pot"
+      ]
+    },
+    {
+      "id": "egouttoir_vaisselle",
+      "name": "Égouttoir à vaisselle garni",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "egouttoir_vaisselle.glb",
+      "thumb": "egouttoir_vaisselle.webp",
+      "dimensions": [
+        0.438,
+        0.276,
+        0.318
+      ],
+      "triangles": 5304,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "égouttoir",
+        "vaisselle",
+        "assiettes",
+        "tasses",
+        "évier"
+      ]
+    },
+    {
+      "id": "pile_assiettes",
+      "name": "Pile d'assiettes et bols",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "pile_assiettes.glb",
+      "thumb": "pile_assiettes.webp",
+      "dimensions": [
+        0.273,
+        0.155,
+        0.273
+      ],
+      "triangles": 5664,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f3f1ea"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a5b09a"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#bd7b5c"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#8496a6"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "vaisselle",
+        "assiettes",
+        "bols"
+      ]
+    },
+    {
+      "id": "micro_ondes",
+      "name": "Micro-ondes",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "micro_ondes.glb",
+      "thumb": "micro_ondes.webp",
+      "dimensions": [
+        0.461,
+        0.274,
+        0.388
+      ],
+      "triangles": 1820,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2c2e31"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f1f2f0"
+        },
+        {
+          "id": "inox",
+          "name": "Gris inox",
+          "color": "#b4b8ba"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "micro-ondes",
+        "électroménager",
+        "four"
+      ],
+      "surfaces": [
+        0.274
+      ]
+    },
+    {
+      "id": "plante_aromatique",
+      "name": "Basilic en pot",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "plante_aromatique.glb",
+      "thumb": "plante_aromatique.webp",
+      "dimensions": [
+        0.211,
+        0.272,
+        0.211
+      ],
+      "triangles": 4080,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "basilic",
+        "aromates",
+        "plante",
+        "pot"
+      ]
+    },
+    {
+      "id": "wc_sol",
+      "name": "WC à poser avec réservoir",
+      "category": "bathroom",
+      "slot": "toilet",
+      "mount": "floor",
+      "file": "wc_sol.glb",
+      "thumb": "wc_sol.webp",
+      "dimensions": [
+        0.377,
+        0.781,
+        0.683
+      ],
+      "triangles": 3880,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f4f3ef"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2c2e"
+        },
+        {
+          "id": "taupe",
+          "name": "Taupe",
+          "color": "#a2968a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "wc",
+        "toilettes",
+        "cuvette",
+        "sanitaire",
+        "réservoir"
+      ]
+    },
+    {
+      "id": "wc_suspendu",
+      "name": "WC suspendu sur bâti",
+      "category": "bathroom",
+      "slot": "toilet",
+      "mount": "floor",
+      "file": "wc_suspendu.glb",
+      "thumb": "wc_suspendu.webp",
+      "dimensions": [
+        0.624,
+        1.154,
+        0.689
+      ],
+      "triangles": 3812,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2e3032"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "wc",
+        "toilettes",
+        "suspendu",
+        "bâti",
+        "sanitaire"
+      ],
+      "surfaces": [
+        1.154
+      ]
+    },
+    {
+      "id": "lavabo_colonne",
+      "name": "Lavabo sur colonne 60",
+      "category": "bathroom",
+      "slot": "washbasin",
+      "mount": "floor",
+      "file": "lavabo_colonne.glb",
+      "thumb": "lavabo_colonne.webp",
+      "dimensions": [
+        0.598,
+        0.967,
+        0.48
+      ],
+      "triangles": 3970,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "lavabo",
+        "colonne",
+        "vasque",
+        "mitigeur",
+        "sanitaire"
+      ]
+    },
+    {
+      "id": "vasque_80",
+      "name": "Meuble vasque 2 tiroirs 80",
+      "category": "bathroom",
+      "slot": "washbasin",
+      "mount": "floor",
+      "file": "vasque_80.glb",
+      "thumb": "vasque_80.webp",
+      "dimensions": [
+        0.8,
+        1.006,
+        0.475
+      ],
+      "triangles": 5472,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2e3032"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "vasque",
+        "meuble",
+        "tiroirs",
+        "mitigeur",
+        "lavabo"
+      ],
+      "surfaces": [
+        0.782
+      ]
+    },
+    {
+      "id": "douche_80",
+      "name": "Cabine de douche porte dépolie 80",
+      "category": "bathroom",
+      "slot": "shower",
+      "mount": "floor",
+      "file": "douche_80.glb",
+      "thumb": "douche_80.webp",
+      "dimensions": [
+        0.8,
+        1.96,
+        0.825
+      ],
+      "triangles": 5424,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "douche",
+        "cabine",
+        "porte dépolie",
+        "receveur"
+      ]
+    },
+    {
+      "id": "douche_italienne_90",
+      "name": "Douche à l'italienne 90",
+      "category": "bathroom",
+      "slot": "shower",
+      "mount": "floor",
+      "file": "douche_italienne_90.glb",
+      "thumb": "douche_italienne_90.webp",
+      "dimensions": [
+        0.905,
+        2.147,
+        0.9
+      ],
+      "triangles": 5988,
+      "variants": [
+        {
+          "id": "gris",
+          "name": "Gris béton",
+          "color": "#a7a59f"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#cfc2ac"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#4d4f51"
+        }
+      ],
+      "defaultVariant": "gris",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "douche",
+        "italienne",
+        "paroi fixe",
+        "béton ciré"
+      ]
+    },
+    {
+      "id": "baignoire_170",
+      "name": "Baignoire arrondie 170",
+      "category": "bathroom",
+      "slot": "bathtub",
+      "mount": "floor",
+      "file": "baignoire_170.glb",
+      "thumb": "baignoire_170.webp",
+      "dimensions": [
+        1.7,
+        0.794,
+        0.762
+      ],
+      "triangles": 7502,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "baignoire",
+        "bain",
+        "mitigeur",
+        "douchette"
+      ]
+    },
+    {
+      "id": "miroir_rond_60",
+      "name": "Miroir rond 60",
+      "category": "bathroom",
+      "slot": "mirror",
+      "mount": "wall",
+      "file": "miroir_rond_60.glb",
+      "thumb": "miroir_rond_60.webp",
+      "dimensions": [
+        0.6,
+        0.6,
+        0.028
+      ],
+      "triangles": 1296,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#26272a"
+        },
+        {
+          "id": "laiton",
+          "name": "Laiton",
+          "color": "#b99555"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f0eee8"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "miroir",
+        "rond",
+        "mur"
+      ],
+      "mountHeight": 1.2
+    },
+    {
+      "id": "miroir_led_80",
+      "name": "Miroir lumineux 80 x 60",
+      "category": "bathroom",
+      "slot": "mirror",
+      "mount": "wall",
+      "file": "miroir_led_80.glb",
+      "thumb": "miroir_led_80.webp",
+      "dimensions": [
+        0.8,
+        0.6,
+        0.036
+      ],
+      "triangles": 552,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "miroir",
+        "led",
+        "lumineux",
+        "mur"
+      ],
+      "mountHeight": 1.18,
+      "light": {
+        "at": [
+          0,
+          0.3,
+          0.134
+        ],
+        "color": "#ffe6c8",
+        "intensity": 5,
+        "distance": 3.2
+      }
+    },
+    {
+      "id": "armoire_toilette",
+      "name": "Armoire de toilette 2 portes",
+      "category": "bathroom",
+      "slot": "mirror",
+      "mount": "wall",
+      "file": "armoire_toilette.glb",
+      "thumb": "armoire_toilette.webp",
+      "dimensions": [
+        0.6,
+        0.72,
+        0.182
+      ],
+      "triangles": 3340,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2e3032"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "armoire",
+        "miroir",
+        "rangement",
+        "pharmacie",
+        "mur"
+      ],
+      "mountHeight": 1.2
+    },
+    {
+      "id": "seche_serviettes",
+      "name": "Sèche-serviettes 50 x 130",
+      "category": "bathroom",
+      "slot": "radiator",
+      "mount": "wall",
+      "file": "seche_serviettes.glb",
+      "thumb": "seche_serviettes.webp",
+      "dimensions": [
+        0.513,
+        1.3,
+        0.104
+      ],
+      "triangles": 4796,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f2ef"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#43474b"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#242527"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "radiateur",
+        "sèche-serviettes",
+        "chauffage",
+        "mur"
+      ],
+      "mountHeight": 0.45
+    },
+    {
+      "id": "porte_serviettes",
+      "name": "Porte-serviettes mural garni",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "wall",
+      "file": "porte_serviettes.glb",
+      "thumb": "porte_serviettes.webp",
+      "dimensions": [
+        0.63,
+        0.577,
+        0.107
+      ],
+      "triangles": 2456,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f4f1ea"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d5c4aa"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a4af97"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#bf8568"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "serviette",
+        "porte-serviettes",
+        "mur",
+        "linge"
+      ],
+      "mountHeight": 0.72
+    },
+    {
+      "id": "pile_serviettes",
+      "name": "Pile de serviettes",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "surface",
+      "file": "pile_serviettes.glb",
+      "thumb": "pile_serviettes.webp",
+      "dimensions": [
+        0.353,
+        0.234,
+        0.258
+      ],
+      "triangles": 3362,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f4f1ea"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d5c4aa"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a4af97"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#bf8568"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "serviettes",
+        "linge",
+        "pile"
+      ]
+    },
+    {
+      "id": "panier_linge",
+      "name": "Panier à linge en rotin",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "floor",
+      "file": "panier_linge.glb",
+      "thumb": "panier_linge.webp",
+      "dimensions": [
+        0.487,
+        0.584,
+        0.457
+      ],
+      "triangles": 3954,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "panier",
+        "linge",
+        "rotin",
+        "chambre",
+        "buanderie"
+      ]
+    },
+    {
+      "id": "tapis_bain",
+      "name": "Tapis de bain 80 x 50",
+      "category": "bathroom",
+      "slot": "rug",
+      "mount": "rug",
+      "file": "tapis_bain.glb",
+      "thumb": "tapis_bain.webp",
+      "dimensions": [
+        0.806,
+        0.016,
+        0.506
+      ],
+      "triangles": 3500,
+      "variants": [
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a4af97"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f4f1ea"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d5c4aa"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#bf8568"
+        }
+      ],
+      "defaultVariant": "sauge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "tapis",
+        "bain",
+        "éponge"
+      ]
+    },
+    {
+      "id": "lave_linge",
+      "name": "Lave-linge hublot 60",
+      "category": "bathroom",
+      "slot": "appliance",
+      "mount": "floor",
+      "file": "lave_linge.glb",
+      "thumb": "lave_linge.webp",
+      "dimensions": [
+        0.598,
+        0.85,
+        0.614
+      ],
+      "triangles": 5964,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f4f5f4"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#4a4d51"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2d30"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "lave-linge",
+        "machine à laver",
+        "électroménager",
+        "buanderie",
+        "salle de bain"
+      ],
+      "surfaces": [
+        0.85
+      ]
+    },
+    {
+      "id": "derouleur_papier",
+      "name": "Dérouleur de papier WC",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "wall",
+      "file": "derouleur_papier.glb",
+      "thumb": "derouleur_papier.webp",
+      "dimensions": [
+        0.178,
+        0.155,
+        0.125
+      ],
+      "triangles": 1416,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "wc",
+        "toilettes",
+        "papier",
+        "dérouleur",
+        "mur"
+      ],
+      "mountHeight": 0.62
+    },
+    {
+      "id": "accessoires_lavabo",
+      "name": "Set de lavabo",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "surface",
+      "file": "accessoires_lavabo.glb",
+      "thumb": "accessoires_lavabo.webp",
+      "dimensions": [
+        0.27,
+        0.208,
+        0.12
+      ],
+      "triangles": 2496,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f3f1ea"
+        },
+        {
+          "id": "gres",
+          "name": "Grès beige",
+          "color": "#cdbfa9"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a5b09a"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#303234"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "savon",
+        "gobelet",
+        "brosse à dents",
+        "flacon",
+        "lavabo"
+      ]
+    },
+    {
+      "id": "balai_wc",
+      "name": "Brosse WC sur socle",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "floor",
+      "file": "balai_wc.glb",
+      "thumb": "balai_wc.webp",
+      "dimensions": [
+        0.103,
+        0.419,
+        0.103
+      ],
+      "triangles": 1036,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f3f1ea"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#303234"
+        },
+        {
+          "id": "gres",
+          "name": "Grès beige",
+          "color": "#cdbfa9"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "wc",
+        "toilettes",
+        "brosse",
+        "balai"
+      ]
+    },
+    {
+      "id": "petit_meuble_wc",
+      "name": "Petit meuble WC à rouleaux",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "floor",
+      "file": "petit_meuble_wc.glb",
+      "thumb": "petit_meuble_wc.webp",
+      "dimensions": [
+        0.236,
+        0.82,
+        0.254
+      ],
+      "triangles": 1820,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2e3032"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "wc",
+        "toilettes",
+        "rangement",
+        "papier",
+        "meuble étroit"
+      ],
+      "surfaces": [
+        0.82
+      ]
+    },
+    {
+      "id": "porte_manteau",
+      "name": "Porte-manteau mural garni",
+      "category": "storage",
+      "slot": "shelf",
+      "mount": "wall",
+      "file": "porte_manteau.glb",
+      "thumb": "porte_manteau.webp",
+      "dimensions": [
+        1.221,
+        1.22,
+        0.327
+      ],
+      "triangles": 8802,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "entrée",
+        "porte-manteau",
+        "patères",
+        "manteaux",
+        "écharpe",
+        "chapeau",
+        "mur"
+      ],
+      "mountHeight": 0.71
+    },
+    {
+      "id": "porte_manteau_pied",
+      "name": "Porte-manteau sur pied garni",
+      "category": "storage",
+      "slot": "shelf",
+      "mount": "floor",
+      "file": "porte_manteau_pied.glb",
+      "thumb": "porte_manteau_pied.webp",
+      "dimensions": [
+        0.482,
+        1.842,
+        0.404
+      ],
+      "triangles": 5568,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "entrée",
+        "porte-manteau",
+        "perroquet",
+        "manteau",
+        "chapeau"
+      ]
+    },
+    {
+      "id": "chaussures",
+      "name": "Deux paires de chaussures",
+      "category": "decor",
+      "slot": "decor",
+      "mount": "rug",
+      "file": "chaussures.glb",
+      "thumb": "chaussures.webp",
+      "dimensions": [
+        0.562,
+        0.185,
+        0.327
+      ],
+      "triangles": 5860,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "entrée",
+        "chaussures",
+        "baskets",
+        "bottines",
+        "palier"
+      ]
+    },
+    {
+      "id": "console_entree",
+      "name": "Console d'entrée 2 tiroirs 100",
+      "category": "table",
+      "slot": "console",
+      "mount": "floor",
+      "file": "console_entree.glb",
+      "thumb": "console_entree.webp",
+      "dimensions": [
+        1,
+        0.801,
+        0.347
+      ],
+      "triangles": 1060,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8ccb8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "entrée",
+        "console",
+        "tiroirs",
+        "palier",
+        "couloir"
+      ],
+      "surfaces": [
+        0.801
+      ]
+    },
+    {
+      "id": "meuble_chaussures",
+      "name": "Meuble à chaussures 3 abattants",
+      "category": "storage",
+      "slot": "dresser",
+      "mount": "floor",
+      "file": "meuble_chaussures.glb",
+      "thumb": "meuble_chaussures.webp",
+      "dimensions": [
+        0.772,
+        1.03,
+        0.22
+      ],
+      "triangles": 1100,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8ccb8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "entrée",
+        "chaussures",
+        "rangement",
+        "abattants",
+        "palier"
+      ],
+      "surfaces": [
+        1.03
+      ]
+    },
+    {
+      "id": "banc_entree",
+      "name": "Banc d'entrée à coussin 100",
+      "category": "seating",
+      "slot": "bench",
+      "mount": "floor",
+      "file": "banc_entree.glb",
+      "thumb": "banc_entree.webp",
+      "dimensions": [
+        1,
+        0.483,
+        0.36
+      ],
+      "triangles": 5724,
+      "variants": [
+        {
+          "id": "lin",
+          "name": "Lin naturel",
+          "color": "#d9ccb6"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#9aa78d"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#7f92a3"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b87d60"
+        }
+      ],
+      "defaultVariant": "lin",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "entrée",
+        "banc",
+        "coussin",
+        "chaussures",
+        "palier"
+      ],
+      "surfaces": [
+        0.48
+      ]
+    },
+    {
+      "id": "paillasson",
+      "name": "Paillasson coco 70 x 45",
+      "category": "textile",
+      "slot": "rug",
+      "mount": "rug",
+      "file": "paillasson.glb",
+      "thumb": "paillasson.webp",
+      "dimensions": [
+        0.7,
+        0.017,
+        0.45
+      ],
+      "triangles": 1232,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "entrée",
+        "paillasson",
+        "coco",
+        "tapis",
+        "porte"
+      ]
+    },
+    {
+      "id": "parapluies",
+      "name": "Porte-parapluies garni",
+      "category": "decor",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "parapluies.glb",
+      "thumb": "parapluies.webp",
+      "dimensions": [
+        0.39,
+        0.86,
+        0.242
+      ],
+      "triangles": 5128,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#26272a"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#eceae4"
+        },
+        {
+          "id": "laiton",
+          "name": "Laiton",
+          "color": "#b99555"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "entrée",
+        "parapluie",
+        "porte-parapluies",
+        "pluie"
+      ]
+    },
+    {
+      "id": "vide_poche",
+      "name": "Vide-poche et clés",
+      "category": "decor",
+      "slot": "decor",
+      "mount": "surface",
+      "file": "vide_poche.glb",
+      "thumb": "vide_poche.webp",
+      "dimensions": [
+        0.168,
+        0.029,
+        0.168
+      ],
+      "triangles": 2572,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f3f1ea"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a5b09a"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#bd7b5c"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#8496a6"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "entrée",
+        "vide-poche",
+        "clés",
+        "coupelle",
+        "console"
+      ]
+    },
+    {
+      "id": "convecteur_100",
+      "name": "Convecteur électrique 100",
+      "category": "utility",
+      "slot": "radiator",
+      "mount": "wall",
+      "file": "convecteur_100.glb",
+      "thumb": "convecteur_100.webp",
+      "dimensions": [
+        1,
+        0.427,
+        0.105
+      ],
+      "triangles": 1068,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f1f1ee"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d9cfbf"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#44474b"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "chauffage",
+        "convecteur",
+        "radiateur",
+        "électrique",
+        "mur"
+      ],
+      "mountHeight": 0.12
+    },
+    {
+      "id": "ballon_eau_chaude",
+      "name": "Ballon d'eau chaude 150 L",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "wall",
+      "file": "ballon_eau_chaude.glb",
+      "thumb": "ballon_eau_chaude.webp",
+      "dimensions": [
+        0.54,
+        1.432,
+        0.582
+      ],
+      "triangles": 4544,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "chauffe-eau",
+        "cumulus",
+        "ballon",
+        "plomberie",
+        "garage",
+        "buanderie",
+        "salle de bain"
+      ],
+      "mountHeight": 0.88
+    },
+    {
+      "id": "panneau_outils",
+      "name": "Panneau d'outils 120 x 60",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "wall",
+      "file": "panneau_outils.glb",
+      "thumb": "panneau_outils.webp",
+      "dimensions": [
+        1.199,
+        0.6,
+        0.106
+      ],
+      "triangles": 6992,
+      "variants": [
+        {
+          "id": "gris",
+          "name": "Gris",
+          "color": "#666a6e"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#43607a"
+        },
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#52705a"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#e9e8e3"
+        }
+      ],
+      "defaultVariant": "gris",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "garage",
+        "atelier",
+        "outils",
+        "panneau",
+        "bricolage",
+        "mur"
+      ],
+      "mountHeight": 1.15
+    },
+    {
+      "id": "etabli",
+      "name": "Établi avec étau 140",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "etabli.glb",
+      "thumb": "etabli.webp",
+      "dimensions": [
+        1.4,
+        1.007,
+        0.766
+      ],
+      "triangles": 4628,
+      "variants": [
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#43607a"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge brique",
+          "color": "#94463a"
+        },
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#52705a"
+        },
+        {
+          "id": "gris",
+          "name": "Gris",
+          "color": "#666a6e"
+        }
+      ],
+      "defaultVariant": "bleu",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "garage",
+        "atelier",
+        "établi",
+        "étau",
+        "bricolage",
+        "bois"
+      ],
+      "surfaces": [
+        0.88
+      ]
+    },
+    {
+      "id": "etagere_metal",
+      "name": "Étagère métallique garnie 90",
+      "category": "utility",
+      "slot": "shelf",
+      "mount": "floor",
+      "file": "etagere_metal.glb",
+      "thumb": "etagere_metal.webp",
+      "dimensions": [
+        0.904,
+        1.8,
+        0.404
+      ],
+      "triangles": 7976,
+      "variants": [
+        {
+          "id": "galva",
+          "name": "Galvanisé",
+          "color": "#8f979b"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2d2f"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#43607a"
+        }
+      ],
+      "defaultVariant": "galva",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "garage",
+        "atelier",
+        "étagère",
+        "rangement",
+        "cave",
+        "cartons",
+        "peinture"
+      ]
+    },
+    {
+      "id": "cartons",
+      "name": "Pile de 3 cartons",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "cartons.glb",
+      "thumb": "cartons.webp",
+      "dimensions": [
+        0.623,
+        1.088,
+        0.46
+      ],
+      "triangles": 2604,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "cartons",
+        "déménagement",
+        "garage",
+        "cave",
+        "rangement"
+      ]
+    },
+    {
+      "id": "caisse_outils",
+      "name": "Caisse à outils métal",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "caisse_outils.glb",
+      "thumb": "caisse_outils.webp",
+      "dimensions": [
+        0.473,
+        0.272,
+        0.22
+      ],
+      "triangles": 1520,
+      "variants": [
+        {
+          "id": "rouge",
+          "name": "Rouge brique",
+          "color": "#94463a"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#43607a"
+        },
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#52705a"
+        },
+        {
+          "id": "gris",
+          "name": "Gris",
+          "color": "#666a6e"
+        }
+      ],
+      "defaultVariant": "rouge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "garage",
+        "atelier",
+        "outils",
+        "caisse",
+        "bricolage"
+      ]
+    },
+    {
+      "id": "escabeau",
+      "name": "Escabeau 4 marches",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "escabeau.glb",
+      "thumb": "escabeau.webp",
+      "dimensions": [
+        0.511,
+        1.425,
+        0.827
+      ],
+      "triangles": 2984,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#ecebe6"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2d2f"
+        },
+        {
+          "id": "vert",
+          "name": "Vert sauge",
+          "color": "#93a08a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "garage",
+        "escabeau",
+        "échelle",
+        "bricolage",
+        "buanderie"
+      ]
+    },
+    {
+      "id": "poubelles",
+      "name": "Deux conteneurs à roulettes",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "poubelles.glb",
+      "thumb": "poubelles.webp",
+      "dimensions": [
+        1.027,
+        0.905,
+        0.609
+      ],
+      "triangles": 3568,
+      "variants": [],
+      "defaultVariant": "",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "poubelle",
+        "conteneur",
+        "tri",
+        "garage",
+        "extérieur"
+      ]
+    },
+    {
+      "id": "velo",
+      "name": "Vélo de ville",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "velo.glb",
+      "thumb": "velo.webp",
+      "dimensions": [
+        1.766,
+        0.992,
+        0.663
+      ],
+      "triangles": 8958,
+      "variants": [
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8fa08a"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#34475a"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#e8dfca"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#26272a"
+        }
+      ],
+      "defaultVariant": "sauge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "vélo",
+        "bicyclette",
+        "garage",
+        "entrée",
+        "sport",
+        "extérieur"
+      ]
+    },
+    {
+      "id": "tondeuse",
+      "name": "Tondeuse thermique",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "tondeuse.glb",
+      "thumb": "tondeuse.webp",
+      "dimensions": [
+        0.576,
+        1.014,
+        1.272
+      ],
+      "triangles": 6366,
+      "variants": [
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#4f6b4a"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge brique",
+          "color": "#94463a"
+        },
+        {
+          "id": "gris",
+          "name": "Gris",
+          "color": "#666a6e"
+        }
+      ],
+      "defaultVariant": "vert",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "tondeuse",
+        "jardin",
+        "garage",
+        "pelouse",
+        "extérieur"
+      ]
     }
   ]
 }

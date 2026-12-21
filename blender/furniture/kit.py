@@ -21,7 +21,7 @@ import random
 
 import bmesh
 import bpy
-from mathutils import Euler, Matrix, Vector
+from mathutils import Euler, Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -287,12 +287,13 @@ def bm_cushion(w, d, h, r=0.05, crown=0.03, res=0.09):
     return bm
 
 
-def uv_box(bm, offset=(0.0, 0.0)):
-    """UV en mètres, projetées par face ; le fil (U) suit la plus grande dimension de la pièce."""
+def uv_box(bm, offset=(0.0, 0.0), grain=None):
+    """UV en mètres, projetées par face ; le fil (U) suit la plus grande dimension de la pièce, ou l'axe `grain` (0, 1, 2)."""
     uv = bm.loops.layers.uv.verify()
-    co = [v.co for v in bm.verts]
-    ext = [max(c[k] for c in co) - min(c[k] for c in co) for k in range(3)]
-    grain = ext.index(max(ext))
+    if grain is None:
+        co = [v.co for v in bm.verts]
+        ext = [max(c[k] for c in co) - min(c[k] for c in co) for k in range(3)]
+        grain = ext.index(max(ext))
     for f in bm.faces:
         n = [abs(c) for c in f.normal]
         axis = n.index(max(n))
@@ -301,6 +302,137 @@ def uv_box(bm, offset=(0.0, 0.0)):
             a, b = b, a
         for loop in f.loops:
             loop[uv].uv = (loop.vert.co[a] + offset[0], loop.vert.co[b] + offset[1])
+
+
+# --------------------------------------------------------------------------- formes libres : sanitaires, objets, façades, linge posé
+
+def oval(w, d, n=40, p=2.0, front=None, pf=None):
+    """Contour arrondi centré : p = 2 ellipse, 4 et plus presque rectangle. front = demi-longueur vers -Y, pf = son exposant."""
+    out = []
+    for i in range(n):
+        c, s = math.cos(math.tau * i / n), math.sin(math.tau * i / n)
+        q, b = (pf or p, front or d / 2) if s < 0 else (p, d / 2)
+        out.append((w / 2 * math.copysign(abs(c) ** (2 / q), c), b * math.copysign(abs(s) ** (2 / q), s)))
+    return out
+
+
+def at_z(outline, z, dx=0.0, dy=0.0, k=1.0):
+    """Contour (x, y) posé à la hauteur z, décalé et mis à l'échelle : une tranche de `Kit.loft`."""
+    return [(x * k + dx, y * k + dy, z) for x, y in outline]
+
+
+def bm_loft(rings, caps=(True, True), closed=True, flip=False):
+    """Peau tendue entre des contours de même nombre de points (un contour d'un seul point = pôle). UV en mètres.
+    Volume fermé : sens corrigé tout seul. Peau ouverte : contours trigo vus de +Z montés de bas en haut = visible de dehors."""
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    n = max(len(r) for r in rings)
+    R = [[Vector(p) for p in (r if len(r) == n else [r[0]] * n)] for r in rings]
+    lap = []
+    for ring in R:
+        acc = [0.0]
+        for i in range(n):
+            acc.append(acc[-1] + (ring[(i + 1) % n] - ring[i]).length)
+        lap.append(acc)
+    around = max(lap, key=lambda a: a[-1])
+    along = [0.0]
+    for a, b in zip(R, R[1:]):
+        along.append(along[-1] + sum((p - q).length for p, q in zip(a, b)) / n)
+    V = [[bm.verts.new(p) for p in ring] for ring in R]
+    for j in range(len(R) - 1):
+        for i in range(n if closed else n - 1):
+            k = (i + 1) % n
+            f = bm.faces.new((V[j][i], V[j][k], V[j + 1][k], V[j + 1][i]))
+            for loop, (u, v) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
+                loop[uv].uv = (around[u], along[v])
+    ends = [(on and len(rings[e]) > 1, e, order) for on, e, order in ((caps[0], 0, -1), (caps[1], -1, 1))]
+    for on, e, order in ends:
+        if on:
+            f = bm.faces.new(V[e][::order])
+            f.normal_update()
+            axis = max(range(3), key=lambda c: abs(f.normal[c]))
+            a, b = [c for c in range(3) if c != axis]
+            for loop in f.loops:
+                loop[uv].uv = (loop.vert.co[a], loop.vert.co[b])
+    if closed and all(on or len(rings[e]) == 1 for on, e, _ in ends) and bm.calc_volume(signed=True) < 0:
+        flip = not flip
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    if flip:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    return bm
+
+
+def bm_sheet(points, thick=0.0, flip=False):
+    """Nappe souple : points[rangée][colonne], face visible du côté (colonne × rangée), épaissie de `thick` vers l'arrière."""
+    P = [[Vector(p) for p in row] for row in points]
+    nj, ni = len(P), len(P[0])
+    if flip:
+        P = [row[::-1] for row in P]
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    U, W = [[0.0] * ni for _ in P], [[0.0] * ni for _ in P]
+    for j in range(nj):
+        for i in range(ni):
+            if i:
+                U[j][i] = U[j][i - 1] + (P[j][i] - P[j][i - 1]).length
+            if j:
+                W[j][i] = W[j - 1][i] + (P[j][i] - P[j - 1][i]).length
+
+    def normal(j, i):
+        a = P[j][min(i + 1, ni - 1)] - P[j][max(i - 1, 0)]
+        return a.cross(P[min(j + 1, nj - 1)][i] - P[max(j - 1, 0)][i]).normalized()
+
+    F = [[bm.verts.new(p) for p in row] for row in P]
+    B = [[bm.verts.new(P[j][i] - normal(j, i) * thick) for i in range(ni)] for j in range(nj)] if thick else None
+
+    def quad(vs, keys, du=(0, 0, 0, 0), dv=(0, 0, 0, 0)):
+        f = bm.faces.new(vs)
+        for loop, (j, i), a, b in zip(f.loops, keys, du, dv):
+            loop[uv].uv = (U[j][i] - U[j][-1] / 2 + a, W[j][i] + b)
+
+    for j in range(nj - 1):
+        for i in range(ni - 1):
+            keys = ((j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i))
+            quad([F[a][b] for a, b in keys], keys)
+            if B:
+                quad([B[a][b] for a, b in keys[::-1]], keys[::-1])
+    if B:
+        for i in range(ni - 1):
+            quad((B[0][i], B[0][i + 1], F[0][i + 1], F[0][i]), ((0, i), (0, i + 1), (0, i + 1), (0, i)), dv=(-thick, -thick, 0, 0))
+            quad((F[-1][i], F[-1][i + 1], B[-1][i + 1], B[-1][i]), ((nj - 1, i), (nj - 1, i + 1), (nj - 1, i + 1), (nj - 1, i)), dv=(0, 0, thick, thick))
+        for j in range(nj - 1):
+            quad((F[j][0], F[j + 1][0], B[j + 1][0], B[j][0]), ((j, 0), (j + 1, 0), (j + 1, 0), (j, 0)), du=(0, 0, -thick, -thick))
+            quad((B[j][-1], B[j + 1][-1], F[j + 1][-1], F[j][-1]), ((j, ni - 1), (j + 1, ni - 1), (j + 1, ni - 1), (j, ni - 1)), du=(thick, thick, 0, 0))
+    return bm
+
+
+def bm_holes(outer, holes, h, r=0.002, seg=1):
+    """Plaque percée : contour et trous (x, y) extrudés vers le haut, arêtes adoucies."""
+    bm = bmesh.new()
+    edges = []
+    for loop in (outer, *holes):
+        vs = [bm.verts.new((x, y, 0)) for x, y in loop]
+        edges += [bm.edges.new((a, b)) for a, b in zip(vs, vs[1:] + vs[:1])]
+    bmesh.ops.triangle_fill(bm, use_beauty=True, edges=edges, normal=(0, 0, 1))
+    ext = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:])
+    bmesh.ops.translate(bm, vec=(0, 0, h), verts=[e for e in ext["geom"] if isinstance(e, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    r = min(r, h / 2 - 1e-4)
+    if r > 2e-4:
+        rims = [e for e in bm.edges if abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-6 and e.calc_face_angle(0) > 1]
+        bmesh.ops.bevel(bm, geom=rims, offset=r, offset_type="OFFSET", segments=seg, profile=0.5, affect="EDGES", clamp_overlap=True)
+    return bm
+
+
+def bm_front(w, h, t=0.019, frame=0.0, depth=0.006, r=0.002, seg=1):
+    """Façade de porte ou de tiroir face à -Y : base centrée à l'origine, face avant à y = 0. frame > 0 = cadre, panneau en retrait."""
+    bm = bm_box(w, t, h, r, seg)
+    bmesh.ops.translate(bm, vec=(0, t / 2, 0), verts=bm.verts)
+    if frame:
+        face = min(bm.faces, key=lambda f: f.calc_center_median().y)
+        bmesh.ops.inset_region(bm, faces=[face], thickness=frame - r, use_even_offset=True)
+        bmesh.ops.inset_region(bm, faces=[face], thickness=depth * 0.7, depth=-depth, use_even_offset=True)
+    return bm
 
 
 # --------------------------------------------------------------------------- atelier
@@ -317,10 +449,10 @@ class Kit:
         self.sheer: set[str] = {n for n, d in LIB["materials"].items() if d.get("opacity", 1) < 1}
 
     # ---- pose
-    def add(self, bm, mat, at=(0, 0, 0), rot=(0, 0, 0), color=None, keep_uv=False, name="part", soft=False):
-        """Transforme un bmesh en pièce du meuble. rot = degrés (x, y, z) autour du centre de la base."""
+    def add(self, bm, mat, at=(0, 0, 0), rot=(0, 0, 0), color=None, keep_uv=False, name="part", soft=False, grain=None):
+        """Transforme un bmesh en pièce du meuble. rot = degrés (x, y, z) autour du centre de la base. grain = axe du fil du bois."""
         if not keep_uv:
-            uv_box(bm, (self.rng.random() * 3, self.rng.random() * 3))
+            uv_box(bm, (self.rng.random() * 3, self.rng.random() * 3), grain)
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me)
         bm.free()
@@ -355,9 +487,118 @@ class Kit:
         self.parts.append(o)
         return o
 
+    def mirror(self, obj, axis=0):
+        """Copie symétrique par rapport au plan x = 0 (axis = 1 : y = 0)."""
+        o = self.copy(obj)
+        o.data.transform(o.matrix_world)
+        o.matrix_world = Matrix.Identity(4)
+        o.data.transform(Matrix.Diagonal([-1 if a == axis else 1 for a in range(3)] + [1]))
+        o.data.flip_normals()
+        return o
+
+    def group(self, start, at=(0, 0, 0), rot=(0, 0, 0), scale=1.0):
+        """Déplace d'un bloc les pièces créées depuis `start` (= len(k.parts) noté avant) : objet composé construit à l'origine."""
+        m = Matrix.Translation(at) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4() @ Matrix.Scale(scale, 4)
+        for o in self.parts[start:]:
+            o.matrix_world = m @ o.matrix_world
+
+    def paint(self, obj, fn):
+        """Couleur point par point : fn(x, y, z) -> "#rrggbb" ou (r, v, b) linéaire, repère de la pièce. Multiplie celle du matériau."""
+        me = obj.data
+        for loop, d in zip(me.loops, me.attributes["tone"].data):
+            c = fn(*me.vertices[loop.vertex_index].co)
+            d.color = (*(linear(c) if isinstance(c, str) else c), 1)
+        return obj
+
+    def rumple(self, obj, amp, size=0.1):
+        """Bosses douces le long des normales (pain, fruits, linge plié) : amp = hauteur, size = taille d'une bosse."""
+        me = obj.data
+        off = Vector([self.rng.uniform(-50, 50) for _ in range(3)])
+        for v, n in [(v, v.normal.copy()) for v in me.vertices]:
+            v.co += n * noise.noise(v.co / size + off) * amp
+        me.update()
+        return obj
+
+    # ---- formes libres
+    def loft(self, rings, mat, at=(0, 0, 0), caps=(True, True), closed=True, flip=False, rot=(0, 0, 0), color=None, soft=False, grain=None):
+        """Peau tendue entre des contours (voir bm_loft). grain = axe du fil : bois sculpté, texture projetée au lieu d'enroulée."""
+        return self.add(bm_loft(rings, caps, closed, flip), mat, at, rot, color, keep_uv=grain is None, soft=soft, grain=grain)
+
+    def taper(self, points, r0, r1, mat, step=0.012, seg=10, color=None, power=1.0):
+        """Tube courbe dont le rayon passe de r0 à r1 (bec, tige, queue de fruit)."""
+        path = smooth_path(points, step)
+        n = max(1, len(path) - 1)
+        return self.add(bm_tube(path, [r0 + (r1 - r0) * (i / n) ** power for i in range(n + 1)], seg), mat, color=color, keep_uv=True)
+
+    def sheet(self, points, mat, at=(0, 0, 0), thick=0.0, flip=False, rot=(0, 0, 0), color=None, soft=False):
+        return self.add(bm_sheet(points, thick, flip), mat, at, rot, color, keep_uv=True, soft=soft)
+
+    def holes(self, outer, holes, h, at, mat, r=0.002, seg=1, rot=(0, 0, 0), color=None):
+        """Plaque percée (contour et trous en x, y)."""
+        return self.add(bm_holes(outer, holes, h, r, seg), mat, at, rot, color)
+
+    def front(self, w, h, at, mat, t=0.019, frame=0.0, depth=0.006, r=0.002, rot=(0, 0, 0), color=None):
+        """Façade de porte ou de tiroir : at = milieu du bas de la face avant."""
+        return self.add(bm_front(w, h, t, frame, depth, r), mat, at, rot, color)
+
+    def extrude(self, profile, length, at, mat, rot=(0, 0, 0), color=None):
+        """Profil (y, z) étiré le long de X, centré sur `at`, bouts nets (pièces alignables). Fil du bois et UV le long de X."""
+        bm = bm_prism(profile, length, 0)
+        bmesh.ops.transform(bm, matrix=Matrix(((0, 0, 1, -length / 2), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))), verts=bm.verts)
+        uv_box(bm, (at[0], at[1]), 0)
+        return self.add(bm, mat, at, rot, color, keep_uv=True)
+
+    def ring(self, r0, r1, at, mat, n=48, color=None, rot=(0, 0, 0)):
+        """Anneau plat tourné vers le haut (marquage, joint) : à poser 1 mm au-dessus de la surface."""
+        circle = [[(r * math.cos(math.tau * i / n), r * math.sin(math.tau * i / n), 0) for i in range(n)] for r in (r1, r0)]
+        return self.add(bm_loft(circle, (False, False)), mat, at, rot, color, keep_uv=True)
+
+    def digits(self, text, at, h, mat, color=None, rot=(0, 0, 0)):
+        """Chiffres d'afficheur (7 segments) face à -Y, centrés sur `at` (bas des chiffres)."""
+        seg = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg"}
+        t, w = h * 0.13, h * 0.5
+        bars = dict(a=(0, h - t / 2, 1), g=(0, h / 2, 1), d=(0, t / 2, 1), f=(-1, h * 0.74, 0), b=(1, h * 0.74, 0), e=(-1, h * 0.26, 0), c=(1, h * 0.26, 0))
+        step = w + h * 0.24
+        x = -step * (len(text) - 1) / 2
+        turn = Euler([math.radians(a) for a in rot]).to_matrix()
+        for ch in text:
+            marks = [bars[s] for s in seg[ch]] if ch in seg else [(0, h * 0.3, 2), (0, h * 0.7, 2)] if ch == ":" else []
+            for sx, z, flat in marks:
+                size = {1: (w - t * 1.2, 0.0006, t), 0: (t, 0.0006, h / 2 - t * 1.2), 2: (t, 0.0006, t)}[flat]
+                p = Vector(at) + turn @ Vector((x + sx * (w - t) / 2, 0, z - size[2] / 2))
+                self.box(size, p, mat, r=0, rot=rot, color=color)
+            x += step
+
+    def hung(self, w, front, back, at, mat, bar=0.01, thick=0.006, wave=0.006, color=None, nx=14, rot=(0, 0, 0), bands=()):
+        """Linge plié à cheval sur une barre le long de X : at = centre de la barre, front / back = retombées devant et derrière.
+        bands = rayures tissées sur l'avant : (hauteur basse, hauteur haute, couleur), hauteurs comptées depuis le bord du bas."""
+        R, phase, freq = bar + thick, self.rng.uniform(0, 6), self.rng.uniform(1.6, 2.4) * math.pi / w
+        edges = [b for z0, z1, _ in bands for b in (z0, z1)]
+        drops = sorted([front * i / 9 for i in range(9) if all(abs(front * i / 9 - e) > 0.012 for e in edges)] + edges)
+        path = [(-R, z - front, 1) for z in drops]
+        path += [(-R * math.cos(math.pi * i / 6), R * math.sin(math.pi * i / 6), 0) for i in range(7)]
+        path += [(R, -back * i / 6, -0.7) for i in range(1, 7)]
+        rows = []
+        for y, z, side in path:
+            fall = min(1, max(0, -z) / 0.22)
+            row = []
+            for i in range(nx + 1):
+                x = w * (i / nx - 0.5)
+                bump = math.sin(x * freq * 2 + phase) + 0.5 * math.sin(x * freq * 5.1 + 2 * phase)
+                row.append((x * (1 - 0.03 * fall), y - side * wave * fall * (0.8 + bump), z + 0.004 * fall * math.sin(x * freq + phase)))
+            rows.append(row)
+        o = self.sheet(rows, mat, at, thick, rot=rot, color=color)
+        tone = o.data.attributes["tone"].data
+        for j in range(len(drops) - 1 if bands else 0):       # bm_sheet range ses faces rangée par rangée, dessus puis dessous
+            c = next((c for z0, z1, c in bands if z0 < (drops[j] + drops[j + 1]) / 2 < z1), None)
+            for p in o.data.polygons[2 * nx * j:2 * nx * (j + 1)] if c else ():
+                for li in p.loop_indices:
+                    tone[li].color = (*linear(c), 1)
+        return o
+
     # ---- formes dures
-    def box(self, size, at, mat, r=0.004, seg=2, rot=(0, 0, 0), color=None):
-        return self.add(bm_box(*size, r=r, seg=seg), mat, at, rot, color)
+    def box(self, size, at, mat, r=0.004, seg=2, rot=(0, 0, 0), color=None, grain=None):
+        return self.add(bm_box(*size, r=r, seg=seg), mat, at, rot, color, grain=grain)
 
     def prism(self, poly, h, at, mat, r=0.003, rot=(0, 0, 0), color=None):
         return self.add(bm_prism(poly, h, r), mat, at, rot, color)
@@ -722,6 +963,7 @@ def thumbnail(obj, pid, mount, size=240, samples=40, path=None):
         lo = bpy.data.objects.new("a", li)
         lo.location = center + Vector(loc) * radius
         lo.rotation_euler = (center - lo.location).to_track_quat("-Z", "Y").to_euler()
+        lo.visible_glossy = not obj.get("sans_reflet")     # miroir : pas de lampe blanche dans la vignette (k.parts[0]["sans_reflet"] = True)
         sc.collection.objects.link(lo)
     view = {"rug": Vector((-0.45, -0.9, 1.25)), "wall": Vector((-0.42, -1, 0.12)), "ceiling": Vector((-0.5, -1, -0.12))}.get(mount, Vector((-0.62, -1, 0.42)))
     cam = bpy.data.cameras.new("c")
@@ -766,6 +1008,8 @@ def build_piece(pid: str, thumb=True, size=240, samples=40, thumb_path=None):
         "triangles": tris, "variants": variants, "defaultVariant": variants[0]["id"] if variants else "",
         "brand": "Modèle maison", "price": None, "currency": "EUR", "styles": spec["styles"], "tags": spec["tags"],
     }
+    if tinted:                                             # matière de la partie recolorable : bois, laque, tissu…
+        entry["tint"] = next(m.name[5:] for m in obj.data.materials if m.name.startswith("tint_"))
     if len(spec["styles"]) == 1:
         entry["style"] = spec["styles"][0]
     if spec["mount_height"] is not None:
