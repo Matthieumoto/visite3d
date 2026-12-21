@@ -13,6 +13,8 @@ export interface Framing {
   plan: boolean;
   /** Hauteur ajoutée par la vue éclatée (0 si assemblée). */
   extra: number;
+  /** Part de l'écran que les panneaux laissent libre, en hauteurs d'écran : [largeur, hauteur]. */
+  free: [number, number];
 }
 
 interface Tween {
@@ -29,6 +31,8 @@ export class OrbitView {
   readonly controls: OrbitControls;
   private tween: Tween | null = null;
   private saved: { position: Vector3; target: Vector3 } | null = null;
+  /** La maison est cadrée en entier, et personne n'a encore bougé la vue : on peut la recadrer sans gêner. */
+  framed = false;
 
   constructor(private readonly camera: PerspectiveCamera, element: HTMLElement, private readonly calm: () => boolean) {
     const c = new OrbitControls(camera, element);
@@ -40,7 +44,10 @@ export class OrbitView {
     c.screenSpacePanning = false;
     c.mouseButtons = { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.PAN };
     c.touches = { ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN };
-    c.addEventListener('start', () => { this.tween = null; });
+    c.addEventListener('start', () => {
+      this.tween = null;
+      this.framed = false;
+    });
     this.controls = c;
   }
 
@@ -58,21 +65,23 @@ export class OrbitView {
   }
 
   /** Cadre la maison, d'un coup ou en douceur. */
-  frame({ bounds, plan, extra }: Framing, animate: boolean): void {
+  frame({ bounds, plan, extra, free: [width, height] }: Framing, animate: boolean): void {
     if (bounds.isEmpty()) return;
     const target = bounds.getCenter(new Vector3());
     const size = bounds.getSize(new Vector3());
     const radius = Math.max(size.x, size.z, size.y + extra) / 2;
-    const fit = radius / Math.tan(MathUtils.degToRad(FOV / 2)) / Math.min(1, this.camera.aspect * 0.9);
+    const fit = radius / Math.tan(MathUtils.degToRad(FOV / 2)) / Math.max(0.2, Math.min(height, width * 0.9));
     target.y = plan ? bounds.min.y : target.y + extra / 2;
     const position = plan
       ? target.clone().add(new Vector3(0, fit * DISTANCE.plan, 0.01))
       : target.clone().addScaledVector(VIEWPOINT, fit * DISTANCE.model);
     this.go(position, target, animate);
+    this.framed = true;
   }
 
   /** Va regarder un point précis (une pièce, un meuble). */
   go(position: Vector3, target: Vector3, animate: boolean): void {
+    this.framed = false;
     if (animate && !this.calm()) {
       this.tween = { fromPos: this.camera.position.clone(), toPos: position, fromTarget: this.controls.target.clone(), toTarget: target, t: 0 };
       return;

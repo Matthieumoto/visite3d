@@ -1,12 +1,13 @@
 /** Ambiances : toute la maison change d'un coup, puis chaque couleur reste modifiable. */
-import type { FurnitureStyle, Preset } from '../../types';
-import { Icon } from '../icons';
+import type { Ambiance, FurnitureStyle } from '../../types';
 
 const IMAGES = `${import.meta.env.BASE_URL}ambiances/`;
+/** Image de la maison telle qu'elle est. */
+const ORIGINAL = 'origine';
 
 interface Props {
-  presets: readonly Preset[];
-  /** Ambiance posée ; null = couleurs actuelles de la maison. */
+  ambiances: readonly Ambiance[];
+  /** Ambiance posée ; null = la maison telle qu'elle est. */
   current: string | null;
   onPick: (id: string | null) => void;
   styles: readonly FurnitureStyle[];
@@ -14,23 +15,33 @@ interface Props {
   onStyle: (id: string) => void;
 }
 
-export function AmbianceTab({ presets, current, onPick, styles, style, onStyle }: Props) {
+interface TileProps {
+  image: string;
+  name: string;
+  tagline: string;
+  swatch?: readonly string[];
+  chosen: boolean;
+  onPick: () => void;
+}
+
+function Tile({ image, name, tagline, swatch = [], chosen, onPick }: TileProps) {
+  return (
+    <button className="ambiance" aria-pressed={chosen} onClick={onPick}>
+      <img src={`${IMAGES}${image}.webp`} alt="" loading="lazy" width="640" height="400" />
+      {swatch.length > 0 && <span className="teintes">{swatch.map((c) => <i key={c} style={{ background: c }} />)}</span>}
+      <span><b>{name}</b><small>{tagline}</small></span>
+    </button>
+  );
+}
+
+export function AmbianceTab({ ambiances, current, onPick, styles, style, onStyle }: Props) {
   return (
     <div className="ambiances">
-      <p className="discret">Une ambiance change les murs, les sols, les meubles et les tissus. Ensuite, touchez un mur ou un meuble pour changer sa couleur.</p>
-      <button className="ambiance origine" aria-pressed={current === null} onClick={() => onPick(null)}>
-        <Icon name="home" />
-        <span><b>Comme aujourd’hui</b><small>Les murs et les sols de l’annonce</small></span>
-      </button>
-      {presets.map((p) => (
-        <button key={p.id} className="ambiance" aria-pressed={p.id === current} onClick={() => onPick(p.id)}>
-          <img src={`${IMAGES}${p.id}.webp`} alt="" loading="lazy" width="640" height="400" />
-          <span className="teintes">{p.swatch.map((c) => <i key={c} style={{ background: c }} />)}</span>
-          <span><b>{p.name}</b><small>{p.tagline}</small></span>
-        </button>
-      ))}
+      <p className="discret">Murs, sols, meubles et tissus changent ensemble. Ensuite, touchez un mur ou un meuble : chaque couleur se règle encore.</p>
+      <Tile image={ORIGINAL} name="La maison telle qu’elle est" tagline="Les murs et les sols de l’annonce" chosen={current === null} onPick={() => onPick(null)} />
+      {ambiances.map((a) => <Tile key={a.id} image={a.id} name={a.name} tagline={a.tagline} swatch={a.swatch} chosen={a.id === current} onPick={() => onPick(a.id)} />)}
 
-      <h3>Style des meubles seulement</h3>
+      <h3>Changer seulement les meubles</h3>
       <div className="styles">
         {styles.map((s) => (
           <button key={s.id} aria-pressed={s.id === style} onClick={() => onStyle(s.id)}>

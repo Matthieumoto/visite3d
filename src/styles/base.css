@@ -33,7 +33,7 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--myosotis) transparent; }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--myosotis) transparent; scroll-behavior: smooth; }
 html, body, #root { margin: 0; min-height: 100%; }
 body { background: var(--craie); line-height: 1.5; }
 h1, h2, h3, h4 { margin: 0; line-height: 1.05; letter-spacing: -0.015em; text-wrap: balance; }
@@ -51,6 +51,14 @@ img { display: block; max-width: 100%; }
 /* Plaque de nom : la marque du site et le nom des maisons, vissés comme sur un portail. */
 .plaque { display: inline-flex; align-items: center; gap: 0.55em; padding: 0.42em 0.62em 0.4em; border-radius: 0.5em; background: var(--encre); color: var(--craie); font-weight: 700; line-height: 1; letter-spacing: 0.01em; text-decoration: none; }
 .plaque::before, .plaque::after { content: ''; width: 0.28em; height: 0.28em; border-radius: 50%; background: var(--myosotis); }
+
+/* En-tête de l'accueil et de la page des maisons */
+.entete-site { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: clamp(14px, 2vw, 26px) var(--marge, clamp(20px, 4.4vw, 72px)); }
+.entete-site .plaque { font-size: 1.25rem; }
+.entete-site nav { display: flex; gap: clamp(14px, 2.4vw, 34px); }
+.entete-site nav :is(a, button) { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; text-decoration: none; }
+.entete-site nav :is(a, button):hover { text-decoration: underline; }
+.entete-site nav [aria-current] { text-decoration: underline; text-decoration-thickness: 0.14em; }
 
 /* Boutons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 48px; padding: 0.55em 1.25em; border-radius: var(--rayon); font-weight: 700; text-decoration: none; background: var(--craie); color: var(--encre); transition: background-color 0.18s, transform 0.18s var(--sortie); }

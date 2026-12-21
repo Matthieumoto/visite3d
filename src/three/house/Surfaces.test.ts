@@ -13,6 +13,7 @@ const BANK = [
   def('floor-tiles', 'floor'),
   def('facade-beige', 'facade'),
   def('wood-painted', 'woodwork'),
+  def('wood-oak-honey', 'woodwork'),
 ];
 
 function setup() {
@@ -66,6 +67,15 @@ describe('Surfaces', () => {
     expect(surfaces.at(mesh('1:plinth_wood'))).toEqual({ target: 'door', room: null, level: 1 });
     expect(surfaces.at(mesh('0:wall_default@r0'))).toEqual({ target: 'wall', room: 'r0', level: 0 });
     expect(surfaces.at(mesh('0:lib_steel'))).toBeNull();
+  });
+
+  it('habille toute la maison, et rend son aspect de départ à ce qui n’est plus choisi', () => {
+    const { surfaces, of } = setup();
+    const before = of('0:plinth_wood').color.getHexString();
+    surfaces.setHouse({ door: { materialId: 'wood-painted', color: '#123456' }, facade: { materialId: 'facade-beige', color: '#654321' } });
+    expect([of('0:plinth_wood').color.getHexString(), of('0:facade_default').color.getHexString()]).toEqual(['123456', '654321']);
+    surfaces.setHouse({ facade: { materialId: 'facade-beige', color: '#654321' } });
+    expect([of('0:plinth_wood').color.getHexString(), of('0:facade_default').color.getHexString()]).toEqual([before, '654321']);
   });
 
   it('donne la priorité à la pièce, puis à l’étage, puis au choix général', () => {

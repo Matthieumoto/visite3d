@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
-import { decodeLightFile, interleave, sampleFaces, type LightFile } from './lightVolume';
+import { decodeLightFile, interleave, sampleFaces, zoneTable, type LightFile } from './lightVolume';
 
 type Value = (set: number, channel: number, x: number, y: number, z: number) => number;
 
@@ -67,5 +67,30 @@ describe('sampleFaces', () => {
 
   it('choisit la face selon la direction', () => {
     expect(sampleFaces(file, 0, new Vector3(0, 0, 0), new Vector3(1, 0, 0))).toBeCloseTo(128 / 255, 2);
+  });
+});
+
+describe('zoneTable', () => {
+  // Sondes tous les 50 cm à partir de 0, sur 10 cases : centre de la case k en (k + 0,5) / 10.
+  const grid = { size: [10, 10, 10] as [number, number, number], step: [0.5, 0.5, 0.5] as [number, number, number], origin: [0, 0, -4.5] as [number, number, number] };
+  const room = { x0: 0.6, y0: 0.2, x1: 2.4, y1: 1.4, bottom: 0.4, top: 2.6, floor: 0.4, ceiling: 2.6 };
+
+  it('borne la lecture aux sondes qui sont dans la pièce (z = -y du plan)', () => {
+    const t = zoneTable([room], grid);
+    // x : sondes 1,0 à 2,0 ; z de -1,4 à -0,2 : sondes -1,0 et -0,5 (cases 7 et 8) ; hauteur : 0,5 à 2,5.
+    expect([...t.slice(0, 4)].map((v) => +v.toFixed(2))).toEqual([0.25, 0.75, 0.45, 0.85]);
+    expect([...t.slice(4, 8)].map((v) => +v.toFixed(2))).toEqual([0.4, 2.6, 0.15, 0.55]);
+  });
+
+  it('laisse la hauteur libre dans une cage d’escalier', () => {
+    const t = zoneTable([{ ...room, ceiling: null }], grid);
+    expect(t[7]).toBe(1);
+    expect(t[9]).toBeGreaterThan(100);
+  });
+
+  it('une pièce plus étroite que le pas lit en son milieu', () => {
+    const t = zoneTable([{ ...room, x0: 0.6, x1: 0.9 }], grid);
+    expect(t[0]).toBeCloseTo(t[2], 6);
+    expect(t[0]).toBeCloseTo((0.75 / 0.5 + 0.5) / 10, 6);
   });
 });

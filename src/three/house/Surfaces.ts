@@ -113,6 +113,11 @@ export class Surfaces {
     this.paint(target, choice);
   }
 
+  /** Réglage général de toute la maison ; ce qui n'est pas dit reprend son aspect de départ. */
+  setHouse(finishes: Partial<Record<MaterialTarget, SurfaceFinish>>): void {
+    for (const target of Object.keys(DEFAULT) as MaterialTarget[]) this.paint(target, finishes[target] ?? DEFAULT[target]);
+  }
+
   /** Sol propre à un étage (carrelage en bas, stratifié en haut). null : l'étage suit le réglage général. */
   setLevelFloor(level: number, materialId: string | null): void {
     this.paint(`floor#${level}`, materialId ? { materialId } : null);

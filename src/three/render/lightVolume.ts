@@ -3,12 +3,16 @@
  * la clarté venant de chaque côté. Elle remplace l'éclairage uniforme de Three.js : clair près des fenêtres, doux au
  * fond des pièces, sombre dans les couloirs. Meubles compris, même déplacés, puisque c'est le point qui est éclairé.
  *
- * Deux jeux : « jour » (ciel) et « soir » (plafonniers). `setLight` les dose selon l'heure.
+ * Deux jeux : « jour » (ciel) et « soir » (plafonniers). `setLight` les dose selon l'heure. Le plan de la maison dit
+ * dans quelle pièce lire la lumière, et assombrit un peu les coins (roomMap.ts).
  */
 import {
-  ClampToEdgeWrapping, Color, Data3DTexture, LinearFilter, MeshStandardMaterial, RGBAFormat, UnsignedByteType, Vector3,
-  type IUniform, type WebGLProgramParametersWithUniforms,
+  ClampToEdgeWrapping, Color, Data3DTexture, DataTexture, FloatType, LinearFilter, MeshStandardMaterial, NearestFilter, RedFormat,
+  RGBAFormat, UnsignedByteType, Vector2, Vector3, Vector4, type IUniform, type MagnificationTextureFilter, type Texture,
+  type WebGLProgramParametersWithUniforms,
 } from 'three';
+import type { PlanData } from '../../types';
+import { REACH, roomMap, type RoomMap, type Zone } from './roomMap';
 
 export interface LightFile {
   /** Nombre de sondes [x, y, z] (Three.js, Y vers le haut). */
@@ -27,6 +31,16 @@ export interface LightFile {
 const NEWLINE = 10;
 /** Le point éclairé est lu un peu en avant de la surface, sinon un mur mince laisserait passer la lumière d'à côté. */
 const SURFACE_OFFSET = 0.12;
+/** Part de lumière perdue tout au fond d'un coin. */
+const CORNER = 0.28;
+/** Bords de la grille où la lumière du volume laisse place au plein air (m). En hauteur, sous la marge de 5 cm du calcul. */
+const FADE = new Vector3(0.35, 0.04, 0.35);
+/** L'œil corrige en partie la couleur de la lumière : part de la teinte calculée que l'on garde, le jour et le soir. */
+const TINT = { day: 0.5, night: 0.7 };
+/** Hauteur hors d'atteinte : la cage d'escalier n'a pas de plafond, ou pas de sol. */
+const FAR = 1e3;
+/** Séparations d'étages que lit le nuanceur : quatre étages au plus. */
+const MAX_SPLITS = 3;
 
 // ------------------------------------------------------------------ fichier
 
@@ -105,6 +119,40 @@ function stack(parts: Uint8Array[], [nx, ny, nz]: [number, number, number]) {
   return t;
 }
 
+/** Par zone, trois lignes : boîte de lecture (x, z), hauteurs et boîte de lecture (y), sol et plafond. */
+export function zoneTable(zones: readonly Zone[], { size, step, origin }: Pick<LightFile, 'size' | 'step' | 'origin'>): Float32Array<ArrayBuffer> {
+  /** Première et dernière sondes prises entre deux murs, en coordonnées de texture. */
+  const probes = (axis: 0 | 1 | 2, from: number, to: number): [number, number] => {
+    const toTexture = (k: number) => (Math.max(0, Math.min(size[axis] - 1, k)) + 0.5) / size[axis];
+    const at = (v: number) => (v - origin[axis]) / step[axis];
+    const first = Math.ceil(at(from) + 1e-3), last = Math.floor(at(to) - 1e-3);
+    const middle = (at(from) + at(to)) / 2;
+    return first > last ? [toTexture(middle), toTexture(middle)] : [toTexture(first), toTexture(last)];
+  };
+  const table = new Float32Array(zones.length * 12);
+  zones.forEach(({ x0, y0, x1, y1, bottom, top, floor, ceiling }, i) => {
+    const x = probes(0, x0, x1), z = probes(2, -y1, -y0), y = probes(1, bottom, top);
+    table.set([x[0], z[0], x[1], z[1]], i * 4);
+    table.set([bottom, top, floor === null ? 0 : y[0], ceiling === null ? 1 : y[1]], (zones.length + i) * 4);
+    table.set([floor ?? -FAR, ceiling ?? FAR, 0, 0], (zones.length * 2 + i) * 4);
+  });
+  return table;
+}
+
+function flat(data: Uint8Array<ArrayBuffer>, width: number, height: number, filter: MagnificationTextureFilter): DataTexture {
+  const t = new DataTexture(data, width, height, RedFormat, UnsignedByteType);
+  t.minFilter = t.magFilter = filter;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return t;
+}
+
+/** Sans plan : lecture libre partout, aucun coin assombri. */
+const NO_ROOMS: RoomMap = {
+  width: 1, height: 1, levels: 1, min: [0, 0], size: [1, 1], splits: [], zone: new Uint8Array([0]), wall: new Uint8Array([255]),
+  zones: [{ x0: 0, y0: 0, x1: 0, y1: 0, bottom: 1, top: 0, floor: null, ceiling: null }],
+};
+
 const PARS = /* glsl */ `
 #include <common>
 uniform mediump sampler3D lvFaces;
@@ -112,17 +160,36 @@ uniform mediump sampler3D lvSides;
 uniform vec3 lvMin;
 uniform vec3 lvSize;
 uniform vec3 lvCells;
+uniform vec3 lvFade;
+uniform sampler2D lvRooms;
+uniform sampler2D lvWalls;
+uniform highp sampler2D lvZones;
+uniform vec4 lvPlan;
+uniform vec3 lvSplit;
+uniform vec2 lvStack;
 uniform vec3 lvDay;
 uniform vec3 lvNight;
 uniform float lvOpen;
 
-vec3 lvRead( vec3 uvw, vec3 n, float set ) {
+// Case du plan sous un point : les étages sont empilés dans l'image.
+vec2 lvCell( vec3 p ) {
+  float level = dot( step( lvSplit, vec3( p.y ) ), vec3( 1.0 ) );
+  vec2 uv = ( vec2( p.x, - p.z ) - lvPlan.xy ) / lvPlan.zw;
+  return vec2( uv.x, ( level + clamp( uv.y, lvStack.y, 1.0 - lvStack.y ) ) / lvStack.x );
+}
+
+float lvCorner( float away ) {
+  float near = 1.0 - clamp( away, 0.0, 1.0 );
+  return 1.0 - ${CORNER} * near * near;
+}
+
+vec3 lvRead( vec3 uvw, vec3 n, float set, float tint ) {
   uvw.z = ( clamp( uvw.z, 0.5 / lvCells.z, 1.0 - 0.5 / lvCells.z ) + set ) * 0.5;
   vec4 a = texture( lvFaces, uvw );
   vec4 b = texture( lvSides, uvw );
   vec3 w = n * n;
   float e = w.x * ( n.x > 0.0 ? a.x : a.y ) + w.y * ( n.y > 0.0 ? a.z : a.w ) + w.z * ( n.z > 0.0 ? b.x : b.y );
-  vec2 t = b.zw * 2.0;
+  vec2 t = mix( vec2( 1.0 ), b.zw * 2.0, tint );
   return e * vec3( t.x, ( 1.0 - 0.2126 * t.x - 0.0722 * t.y ) / 0.7152, t.y );
 }
 `;
@@ -133,21 +200,39 @@ const APPLY = /* glsl */ `
 {
   vec3 lvN = transformNormalByInverseViewMatrix( geometryNormal, viewMatrix );
   vec3 lvG = transformNormalByInverseViewMatrix( nonPerturbedNormal, viewMatrix );
-  vec3 lvP = ( ( vec4( geometryPosition, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).xyz + lvG * ${SURFACE_OFFSET};
+  vec3 lvAt = ( ( vec4( geometryPosition, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).xyz;
+  vec3 lvP = lvAt + lvG * ${SURFACE_OFFSET};
   vec3 lvUvw = ( lvP - lvMin ) / lvSize;
-  vec3 lvEdge = smoothstep( vec3( 0.0 ), vec3( 0.03 ), lvUvw ) * smoothstep( vec3( 0.0 ), vec3( 0.03 ), 1.0 - lvUvw );
+  vec3 lvBorder = smoothstep( vec3( 0.0 ), lvFade, lvUvw ) * smoothstep( vec3( 0.0 ), lvFade, 1.0 - lvUvw );
+  float lvIn = lvBorder.x * lvBorder.y * lvBorder.z;
+  // Dans une pièce, on ne lit que les sondes de cette pièce, et les coins s'assombrissent.
+  float lvAo = 1.0;
+  int lvZone = int( texture( lvRooms, lvCell( lvP ) ).r * 255.0 + 0.5 );
+  vec4 lvRise = texelFetch( lvZones, ivec2( lvZone, 1 ), 0 );
+  if ( lvP.y > lvRise.x && lvP.y < lvRise.y ) {
+    vec4 lvBox = texelFetch( lvZones, ivec2( lvZone, 0 ), 0 );
+    vec4 lvEnds = texelFetch( lvZones, ivec2( lvZone, 2 ), 0 );
+    lvUvw = clamp( lvUvw, vec3( lvBox.x, lvRise.z, lvBox.y ), vec3( lvBox.z, lvRise.w, lvBox.w ) );
+    lvIn = 1.0;
+    float lvAside = texture( lvWalls, lvCell( vec3( lvAt.x + lvG.x * ${REACH}, lvP.y, lvAt.z + lvG.z * ${REACH} ) ) ).r;
+    float lvAbove = min( lvAt.y - lvEnds.x, lvEnds.y - lvAt.y ) / ${REACH} + lvG.y * lvG.y;
+    lvAo = lvCorner( lvAside ) * lvCorner( lvAbove );
+  }
   // En plein air : ciel au-dessus, sol clair en dessous. Sert dehors, et adoucit l'intérieur vu d'en haut (maquette).
   float lvSky = mix( 0.5, 0.9, lvN.y * 0.5 + 0.5 );
-  vec3 lvDayE = lvRead( lvUvw, lvN, 0.0 );
-  lvDayE = mix( vec3( lvSky ), mix( lvDayE, max( lvDayE, vec3( lvSky * 0.9 ) ), lvOpen ), lvEdge.x * lvEdge.y * lvEdge.z );
+  vec3 lvDayE = lvRead( lvUvw, lvN, 0.0, ${TINT.day.toFixed(2)} );
+  lvDayE = mix( vec3( lvSky ), mix( lvDayE, max( lvDayE, vec3( lvSky * 0.9 ) ), lvOpen ), lvIn );
   vec3 lvE = lvDayE * lvDay;
-  if ( lvNight.r > 0.0 ) lvE += lvRead( lvUvw, lvN, 1.0 ) * lvNight * ( lvEdge.x * lvEdge.y * lvEdge.z );
+  if ( lvNight.r > 0.0 ) lvE += lvRead( lvUvw, lvN, 1.0, ${TINT.night.toFixed(2)} ) * lvNight * lvIn;
+  lvE *= lvAo;
   #if defined( RE_IndirectDiffuse )
     irradiance = PI * lvE;
     iblIrradiance = vec3( 0.0 );
   #endif
   #if defined( RE_IndirectSpecular )
-    radiance *= clamp( 1.6 * dot( lvE, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.03, 1.0 );
+    // Un reflet n'est jamais plus clair que la pièce qu'il reflète : sinon le sol brille au pied d'un mur sans fenêtre.
+    float lvLight = dot( lvE, vec3( 0.2126, 0.7152, 0.0722 ) );
+    radiance = min( radiance * clamp( 1.6 * lvLight, 0.03, 1.0 ), vec3( max( 1.1 * lvLight, 0.02 ) ) );
   #endif
 }
 `;
@@ -156,18 +241,29 @@ export class LightVolume {
   private readonly uniforms: Record<string, IUniform>;
   private readonly patched = new WeakSet<MeshStandardMaterial>();
 
-  constructor(readonly file: LightFile) {
+  constructor(readonly file: LightFile, plan: PlanData | null = null) {
     const { size, step, origin } = file;
     const min = new Vector3(...origin).sub(new Vector3(...step).multiplyScalar(0.5));
     const extent = new Vector3(size[0] * step[0], size[1] * step[1], size[2] * step[2]);
     // Un fichier sans jeu « soir » : on répète le jour, jamais lu tant que `lvNight` est nul.
     const two = (parts: Uint8Array[]) => (parts.length > 1 ? parts.slice(0, 2) : [parts[0], parts[0]]);
+    const rooms = plan ? roomMap(plan) : NO_ROOMS;
+    const zones = new DataTexture(zoneTable(rooms.zones, file), rooms.zones.length, 3, RGBAFormat, FloatType);
+    zones.needsUpdate = true;
+    const splits = Array.from({ length: MAX_SPLITS }, (_, i) => rooms.splits[i] ?? FAR);
     this.uniforms = {
       lvFaces: { value: stack(two(file.faces), size) },
       lvSides: { value: stack(two(file.sides), size) },
       lvMin: { value: min },
       lvSize: { value: extent },
       lvCells: { value: new Vector3(...size) },
+      lvFade: { value: FADE.clone().divide(extent) },
+      lvRooms: { value: flat(rooms.zone, rooms.width, rooms.height * rooms.levels, NearestFilter) },
+      lvWalls: { value: flat(rooms.wall, rooms.width, rooms.height * rooms.levels, LinearFilter) },
+      lvZones: { value: zones },
+      lvPlan: { value: new Vector4(...rooms.min, ...rooms.size) },
+      lvSplit: { value: new Vector3(...splits) },
+      lvStack: { value: new Vector2(rooms.levels, 0.5 / rooms.height) },
       lvDay: { value: new Color(1, 1, 1) },
       lvNight: { value: new Color(0, 0, 0) },
       lvOpen: { value: 0 },
@@ -175,12 +271,12 @@ export class LightVolume {
   }
 
   /** Charge le volume d'une maison ; null s'il n'existe pas ou si le navigateur ne sait pas le lire (éclairage simple). */
-  static async load(url: string): Promise<LightVolume | null> {
+  static async load(url: string, plan: PlanData | null): Promise<LightVolume | null> {
     if (typeof DecompressionStream === 'undefined') return null;
     try {
       const res = await fetch(url);
       if (!res.ok || /text\/html/.test(res.headers.get('content-type') ?? '')) return null;
-      return new LightVolume(decodeLightFile(await gunzip(await res.arrayBuffer())));
+      return new LightVolume(decodeLightFile(await gunzip(await res.arrayBuffer())), plan);
     } catch (e) {
       console.warn('Volume de lumière illisible : éclairage simplifié.', e);
       return null;
@@ -217,8 +313,7 @@ export class LightVolume {
   }
 
   dispose() {
-    (this.uniforms.lvFaces.value as Data3DTexture).dispose();
-    (this.uniforms.lvSides.value as Data3DTexture).dispose();
+    for (const name of ['lvFaces', 'lvSides', 'lvRooms', 'lvWalls', 'lvZones']) (this.uniforms[name].value as Texture).dispose();
   }
 }
 

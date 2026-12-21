@@ -434,6 +434,24 @@ describe('ambiance et boiseries', () => {
     expect(manager.houseFinishes().door!.color).toBe('#f4f1ea');
   });
 
+  test('un curseur de couleur qu’on fait glisser : l’affichage suit, une seule étape à annuler', async () => {
+    const { manager, onChange } = await ready({ catalog: colored });
+    await manager.replace('canape', 'canape_angle');
+    onChange.mockClear();
+    for (const hex of ['#111111', '#222222', '#333333']) manager.setVariant('canape', hex, { live: true });
+    for (const hex of ['#444444', '#555555']) manager.setFinishes(['a', 'b'], { wall: { materialId: 'uni', color: hex } }, { live: true });
+    for (const hex of ['#666666', '#777777']) manager.setHouseFinish('door', { materialId: 'bois', color: hex }, { live: true });
+    expect(onChange).toHaveBeenCalledTimes(7);
+    expect([manager.get('canape')!.variant!.color, manager.finishes().b.wall!.color, manager.houseFinishes().door!.color]).toEqual(['#333333', '#555555', '#777777']);
+    manager.undo();
+    expect(manager.houseFinishes()).toEqual({});
+    manager.undo();
+    expect(manager.finishes().b).toBeUndefined();
+    manager.undo();
+    expect(manager.get('canape')).toMatchObject({ def: { id: 'canape_angle' } });
+    expect(manager.get('canape')!.variant?.color).not.toBe('#111111');
+  });
+
   test('un meuble ajouté prend une couleur libre, ou celle de l’ambiance', async () => {
     const { manager } = await ready({ catalog: colored, presets: withAmbiances });
     const free = await manager.add('canape_angle', { level: 0, at: [2, 1], variant: '#123456' });
@@ -461,13 +479,13 @@ describe('enregistrer et relire', () => {
     expect([at(again, 'table'), at(again, added), again.get('canape')!.variant?.id]).toEqual([at(manager, 'table'), at(manager, added), 'fonce']);
   });
 
-  test('getter provisoire : retraits et coloris lus par l’ancienne interface', async () => {
+  test('l’état dit ce que le visiteur a changé : retraits, coloris, ajouts', async () => {
     const { manager } = await ready();
     manager.remove('table');
     manager.setVariant('canape', 'fonce');
     const added = (await manager.add('chaise', { level: 0, at: [1.5, 1.4], variant: 'fonce' }))!;
-    expect([manager.state.items.table.removed, manager.state.items.canape.variant, manager.state.items[added].variant]).toEqual([true, 'fonce', 'fonce']);
-    expect(manager.state).toBe(manager.state);
+    const { overrides, added: [chair] } = manager.state;
+    expect([overrides.table.removed, overrides.canape.variant, chair.uid, chair.variant]).toEqual([true, 'fonce', added, 'fonce']);
   });
 
   test('stockage plein : on prévient, et le message part quand la place revient', async () => {

@@ -1,6 +1,6 @@
 /* La visite : la maison occupe tout l'écran, les outils tiennent dans une colonne à droite (en bas sur téléphone). */
 
-.visite { --rail: 88px; --volet: 348px; --bord: 16px; --droite: var(--rail); position: fixed; inset: 0; overflow: hidden; background: var(--myosotis-pale); }
+.visite { --rail: 92px; --volet: 348px; --bord: 16px; --droite: var(--rail); position: fixed; inset: 0; overflow: hidden; background: var(--myosotis-pale); }
 .visite.ouvert { --droite: calc(var(--rail) + var(--volet)); }
 .scene { position: absolute; inset: 0; touch-action: none; }
 .scene canvas { outline: none; }
@@ -21,8 +21,8 @@
 /* --------------------------------------------------------------- outils */
 
 .outils { position: absolute; z-index: 5; inset: 0 0 0 auto; display: flex; }
-.rail { width: var(--rail); padding: 12px 8px; display: flex; flex-direction: column; gap: 6px; background: var(--encre); color: var(--craie); }
-.rail button { display: grid; justify-items: center; gap: 5px; padding: 11px 2px 9px; border-radius: var(--rayon); font-size: 14px; line-height: 1.1; transition: background-color 0.16s, color 0.16s; }
+.rail { width: var(--rail); padding: 12px 6px; display: flex; flex-direction: column; gap: 6px; background: var(--encre); color: var(--craie); }
+.rail button { display: grid; justify-items: center; gap: 5px; padding: 11px 2px 9px; border-radius: var(--rayon); font-size: 13.5px; line-height: 1.1; transition: background-color 0.16s, color 0.16s; }
 .rail button:hover { background: rgba(255, 255, 255, 0.12); }
 .rail button[aria-expanded='true'] { background: var(--coeur); color: var(--encre); font-weight: 700; }
 .rail :focus-visible { outline-color: var(--coeur); }
@@ -55,6 +55,8 @@
 .tuile small { color: var(--encre-douce); font-size: 13px; margin-top: 2px; }
 .fantome { position: fixed; z-index: 50; width: 132px; height: 132px; margin: -84px 0 0 -66px; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(22, 32, 58, 0.3)); }
 .nom { font-size: 21px !important; margin: 8px 0 4px !important; }
+.remarques { display: grid; gap: 6px; margin: 14px 0 0; padding: 10px 12px; list-style: none; border-radius: var(--rayon); background: #fff3cc; font-size: 15px; line-height: 1.35; }
+.remarques li { display: flex; gap: 8px; }
 .retires { display: grid; gap: 4px; padding: 0; margin: 0; list-style: none; }
 .retires button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 40px; padding: 0 4px 0 0; font-size: 15px; text-align: left; }
 .retires button:hover { color: var(--myosotis-fonce); }
@@ -90,7 +92,7 @@
 /* --------------------------------------------------------------- ambiances */
 
 .ambiances { display: flex; flex-direction: column; gap: 10px; }
-.ambiance { display: grid; border-radius: var(--rayon-grand); overflow: hidden; text-align: left; background: var(--brume); transition: background-color 0.16s; }
+.ambiance { flex: none; display: grid; border-radius: var(--rayon-grand); overflow: hidden; text-align: left; background: var(--brume); transition: background-color 0.16s; }
 .ambiance:hover { background: var(--myosotis-pale); }
 .ambiance[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--myosotis-fonce); }
 .ambiance img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
@@ -146,6 +148,7 @@
 .quai .choix button { min-height: 46px; padding: 0 16px; border-radius: 11px; }
 .quai .choix button[aria-checked='true'] { background: var(--encre); color: var(--craie); box-shadow: none; }
 .quai .vues button { padding: 0 12px; }
+.vues-telephone { display: none; margin-bottom: 14px; }
 
 .miniature { position: absolute; z-index: 3; left: var(--bord); bottom: var(--bord); width: 136px; display: grid; filter: drop-shadow(0 6px 14px rgba(22, 32, 58, 0.2)); }
 .miniature button { height: 40px; margin: 0 9px 2px; background: var(--craie); font-size: 14.5px; transition: background-color 0.16s, opacity 0.2s; }
@@ -165,6 +168,7 @@
 .mini-plan svg { display: block; width: 100%; height: auto; }
 .mini-plan .murs { fill: var(--encre); }
 .mini-plan .piece { transition: fill 0.25s; }
+.mini-plan [aria-current] .piece { stroke: var(--coeur); stroke-width: 0.16; }
 .mini-plan a:hover .piece, .mini-plan a:focus-visible .piece { stroke: var(--coeur); stroke-width: 0.22; }
 .mini-plan a:focus-visible { outline: none; }
 .mini-plan text { font-size: 0.62px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
@@ -182,6 +186,7 @@
 .manette { position: absolute; z-index: 4; left: 20px; bottom: 100px; width: 116px; height: 116px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); border: 3px solid var(--craie); touch-action: none; }
 .manette i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: var(--encre); border: 5px solid var(--coeur); }
 .ouvrir-porte { position: absolute; z-index: 4; right: 20px; bottom: 116px; width: 64px; height: 64px; border-radius: 50%; display: none; place-items: center; background: var(--coeur); box-shadow: var(--ombre); }
+.mesure { position: absolute; z-index: 9; top: 70px; left: var(--bord); padding: 3px 9px; border-radius: 7px; background: var(--encre); color: var(--craie); font-size: 14px; font-variant-numeric: tabular-nums; }
 .chargement { position: absolute; inset: 0; z-index: 9; min-height: 0; transition: opacity 0.5s, visibility 0.5s; }
 .chargement.fini { opacity: 0; visibility: hidden; }
 
@@ -213,6 +218,7 @@
   .quai { bottom: calc(var(--barre) + 10px); left: 50%; }
   .quai .choix button { min-height: 42px; padding: 0 12px; }
   .quai .vues { display: none; }
+  .vues-telephone { display: block; }
   .miniature { width: 96px; bottom: calc(var(--barre) + 68px); }
   .miniature button { height: 36px; margin-inline: 6px; font-size: 13px; }
   .miniature .toit { height: 28px; margin: 0 0 2px; }

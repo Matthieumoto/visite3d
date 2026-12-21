@@ -2,22 +2,24 @@
 import type { FurnitureDef } from '../../types';
 import { Icon } from '../icons';
 import { FurnitureTile, sizeOf } from './Catalogue';
-import { ColorPicker, type Tint } from './ColorPicker';
+import { ColorPicker, type PickColor, type Strip } from './ColorPicker';
 
 interface Props {
   def: FurnitureDef;
   /** Teinte affichée ; null si le modèle ne se teinte pas. */
   color: string | null;
-  strips: readonly { id: string; name: string; colors: readonly Tint[] }[];
+  strips: readonly Strip[];
   alternatives: readonly FurnitureDef[];
-  onColor: (hex: string) => void;
+  /** Ce qui gêne à cet endroit : passage étroit, porte bloquée… */
+  notes: readonly string[];
+  onColor: PickColor;
   onReplace: (def: FurnitureDef) => void;
   /** Absent si le meuble est comme au départ, ou ajouté par le visiteur. */
   onReset?: () => void;
   onBack: () => void;
 }
 
-export function Inspector({ def, color, strips, alternatives, onColor, onReplace, onReset, onBack }: Props) {
+export function Inspector({ def, color, strips, alternatives, notes, onColor, onReplace, onReset, onBack }: Props) {
   const own = def.variants.length > 1 ? [{ id: 'modele', name: 'Coloris du modèle', colors: def.variants.map((v) => ({ name: v.name, hex: v.color })) }] : [];
   return (
     <div className="fiche">
@@ -27,6 +29,7 @@ export function Inspector({ def, color, strips, alternatives, onColor, onReplace
         {sizeOf(def)} au sol, {Math.round(def.dimensions[1] * 100)} cm de haut
         {def.refUrl && <> · cotes d’après <a href={def.refUrl} target="_blank" rel="noopener noreferrer">{def.refName}</a></>}
       </p>
+      {notes.length > 0 && <ul className="remarques">{notes.map((n) => <li key={n}><Icon name="info" size={20} />{n}</li>)}</ul>}
       {def.affiliateUrl && (
         <p><a className="btn encre" href={def.affiliateUrl} target="_blank" rel="sponsored noopener noreferrer">Voir le produit</a> <small className="discret">Lien partenaire</small></p>
       )}
@@ -34,7 +37,7 @@ export function Inspector({ def, color, strips, alternatives, onColor, onReplace
       {color && (
         <section>
           <h3>Couleur</h3>
-          <ColorPicker strips={[...own, ...strips]} value={color} onPick={onColor} />
+          <ColorPicker strips={def.tint ? [...own, ...strips] : own} free={!!def.tint} value={color} onPick={onColor} />
         </section>
       )}
       {alternatives.length > 1 && (

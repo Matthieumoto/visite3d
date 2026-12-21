@@ -3,7 +3,7 @@
  * Ouvert depuis un lien, il reste « à l'essai » : rien n'est enregistré tant que le visiteur ne le garde pas.
  */
 import type { LayoutStateV2 } from '../types';
-import { begin, cancel, canRedo, canUndo, createHistory, end, record, redo, undo, type History } from './history';
+import { amend, begin, cancel, canRedo, canUndo, createHistory, end, record, redo, undo, type History } from './history';
 import { readState, type StateRules } from './sanitize';
 import { initialState } from './state';
 import { loadState, saveState, type StorageLike } from './storage';
@@ -15,6 +15,9 @@ interface Snapshot {
   readonly draft: boolean;
 }
 
+/** Deux valeurs d'un même réglage plus proches que ça (ms) ne font qu'une étape : c'est le même geste sur le curseur. */
+const TUNING_PAUSE = 900;
+
 const sameState = (a: LayoutStateV2, b: LayoutStateV2) => a === b || JSON.stringify(a) === JSON.stringify(b);
 const sameSnapshot = (a: Snapshot, b: Snapshot) => a.draft === b.draft && sameState(a.state, b.state);
 
@@ -22,6 +25,8 @@ export class LayoutSession {
   private history: History<Snapshot>;
   private loadNotice: string | null;
   private saveNotice: string | null = null;
+  /** Réglage continu en cours : ce qu'on règle, et quand il a bougé pour la dernière fois. */
+  private tuning: { readonly key: string; readonly at: number } | null = null;
 
   constructor(private readonly rules: StateRules, private readonly storage: StorageLike | null) {
     const { state, warning } = loadState(storage, rules);
@@ -56,11 +61,19 @@ export class LayoutSession {
     return [this.loadNotice, this.saveNotice].filter((m): m is string => m !== null);
   }
 
-  /** Enregistre un changement. Rend false s'il n'y en a pas. */
-  update(state: LayoutStateV2): boolean {
+  /**
+   * Enregistre un changement. Rend false s'il n'y en a pas. `tuning` nomme un réglage continu (curseur de couleur) : ses valeurs
+   * successives ne font qu'une étape à annuler.
+   */
+  update(state: LayoutStateV2, tuning?: string): boolean {
     // Pendant un geste on ne compare que les références : la vraie comparaison se fait à la fin.
     if (this.busy ? state === this.state : sameState(state, this.state)) return false;
-    return this.become(record(this.history, { ...this.history.present, state }));
+    const now = Date.now();
+    const goesOn = tuning !== undefined && !this.busy && this.tuning?.key === tuning && now - this.tuning.at < TUNING_PAUSE;
+    const next = { ...this.history.present, state };
+    this.become(goesOn ? amend(this.history, next) : record(this.history, next));
+    this.tuning = tuning === undefined ? null : { key: tuning, at: now };
+    return true;
   }
 
   /**
@@ -80,6 +93,7 @@ export class LayoutSession {
   }
 
   begin(): void {
+    this.tuning = null;
     this.history = begin(this.history);
   }
 
@@ -108,6 +122,7 @@ export class LayoutSession {
   }
 
   private become(next: History<Snapshot>): boolean {
+    this.tuning = null;
     const changed = next.present !== this.history.present;
     const abandoned = this.busy && next.present === this.history.gesture?.start;
     this.history = next;

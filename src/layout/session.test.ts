@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { FurnitureStyle, Layout, LayoutStateV2 } from '../types';
 import { boxPlan } from './__fixtures__/boxPlan';
 import { fakeDef } from './__fixtures__/realData';
@@ -133,6 +133,46 @@ describe('gestes', () => {
     session.update(moved(session.state, 3));
     expect(session.cancel()).toBe(true);
     expect([placeOf(session), store.writes, session.canUndo, session.cancel()]).toEqual([2, 0, false, false]);
+  });
+});
+
+describe('réglage continu (curseur de couleur)', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  test('tout ce qu’on parcourt en glissant ne fait qu’une étape', () => {
+    const session = new LayoutSession(rules, null);
+    for (let i = 1; i <= 30; i++) {
+      session.update(moved(session.state, 2 + i / 10), 'mur:sejour');
+      vi.advanceTimersByTime(40);
+    }
+    expect(placeOf(session)).toBe(5);
+    session.undo();
+    expect([placeOf(session), session.canUndo]).toEqual([2, false]);
+    session.redo();
+    expect(placeOf(session)).toBe(5);
+  });
+
+  test('une pause, un autre réglage ou une autre action ouvrent une nouvelle étape', () => {
+    const session = new LayoutSession(rules, null);
+    session.update(moved(session.state, 3), 'mur:sejour');
+    vi.advanceTimersByTime(5000);
+    session.update(moved(session.state, 3.1), 'mur:sejour');   // reprise après une pause
+    session.update(moved(session.state, 3.2), 'mur:cuisine');  // autre chose
+    session.update(moved(session.state, 3.3));                 // action simple
+    session.update(moved(session.state, 3.4), 'mur:cuisine');
+    const seen = [];
+    while (session.undo()) seen.push(placeOf(session));
+    expect(seen).toEqual([3.3, 3.2, 3.1, 3, 2]);
+  });
+
+  test('annuler coupe le réglage : la suite est une nouvelle étape', () => {
+    const session = new LayoutSession(rules, null);
+    session.update(moved(session.state, 3), 'mur:sejour');
+    session.undo();
+    session.update(moved(session.state, 4), 'mur:sejour');
+    session.undo();
+    expect([placeOf(session), session.canUndo]).toEqual([2, false]);
   });
 });
 

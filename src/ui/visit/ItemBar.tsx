@@ -3,6 +3,8 @@ import { Icon, type IconName } from '../icons';
 
 interface Props {
   name: string;
+  /** Faux pour ce qui s'accroche au mur ou au plafond : son orientation est celle du mur. */
+  canRotate: boolean;
   onRotate: (degrees: number) => void;
   onDuplicate: () => void;
   onRemove: () => void;
@@ -10,10 +12,20 @@ interface Props {
   onClose: () => void;
 }
 
-export function ItemBar({ name, onRotate, onDuplicate, onRemove, onEdit, onClose }: Props) {
-  const actions: { icon: IconName; label: string; run: () => void; danger?: boolean }[] = [
+interface Action {
+  icon: IconName;
+  label: string;
+  run: () => void;
+  danger?: boolean;
+}
+
+export function ItemBar({ name, canRotate, onRotate, onDuplicate, onRemove, onEdit, onClose }: Props) {
+  const turns: Action[] = [
     { icon: 'rotateLeft', label: 'Tourner à gauche', run: () => onRotate(45) },
     { icon: 'rotateRight', label: 'Tourner à droite', run: () => onRotate(-45) },
+  ];
+  const actions: Action[] = [
+    ...(canRotate ? turns : []),
     { icon: 'copy', label: 'Dupliquer', run: onDuplicate },
     { icon: 'roller', label: 'Couleur et modèle', run: onEdit },
     { icon: 'trash', label: 'Retirer', run: onRemove, danger: true },

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { begin, cancel, canRedo, canUndo, createHistory, end, HISTORY_LIMIT, record, redo, undo } from './history';
+import { amend, begin, cancel, canRedo, canUndo, createHistory, end, HISTORY_LIMIT, record, redo, undo } from './history';
 
 describe('annuler et rétablir', () => {
   test('chaque changement est une étape, dans les deux sens', () => {
@@ -31,6 +31,16 @@ describe('annuler et rétablir', () => {
     expect(HISTORY_LIMIT).toBe(50);
     expect(steps).toBe(50);
     expect(h.present).toBe(20);
+  });
+});
+
+describe('corriger la dernière étape', () => {
+  test('la valeur change sans étape de plus, et rien ne reste à rétablir', () => {
+    const h = amend(record(createHistory('a'), 'b'), 'c');
+    expect(h.present).toBe('c');
+    expect(undo(h).present).toBe('a');
+    expect(canRedo(amend(undo(record(record(createHistory('a'), 'b'), 'c')), 'd'))).toBe(false);
+    expect(amend(h, 'c')).toBe(h);
   });
 });
 

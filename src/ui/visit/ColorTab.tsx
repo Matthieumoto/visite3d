@@ -2,17 +2,13 @@
 import type { MaterialDef } from '../../types';
 import { Choice } from '../controls';
 import { Icon } from '../icons';
-import { ColorPicker, type Tint } from './ColorPicker';
+import { ColorPicker, type Strip } from './ColorPicker';
 import { MaterialGrid, swatchStyle } from './MaterialGrid';
+import type { PlaceGroup, Side } from './places';
 
 export interface SurfaceValue {
   materialId: string | null;
   color: string;
-}
-
-export interface PlaceGroup {
-  name: string;
-  places: readonly { id: string; name: string }[];
 }
 
 interface Props {
@@ -20,13 +16,13 @@ interface Props {
   place: string;
   onPlace: (id: string) => void;
   /** Murs ou sol d'une pièce ; null pour une partie extérieure, qui n'a qu'une surface. */
-  side: 'wall' | 'floor' | null;
-  onSide: (side: 'wall' | 'floor') => void;
-  /** Vide quand on ne choisit qu'une couleur (volets, porte d'entrée). */
+  side: Side | null;
+  onSide: (side: Side) => void;
   materials: readonly MaterialDef[];
   value: SurfaceValue;
-  strips: readonly { id: string; name: string; colors: readonly Tint[] }[];
-  onChange: (value: SurfaceValue) => void;
+  strips: readonly Strip[];
+  /** `live` : couleur de passage, le curseur glisse encore. */
+  onChange: (value: SurfaceValue, live: boolean) => void;
   /** Applique le choix à toutes les pièces ; absent quand cela n'a pas de sens. */
   onEverywhere?: () => void;
   /** Rend l'aspect de départ ; absent si rien n'a changé. */
@@ -56,14 +52,14 @@ export function ColorTab({ groups, place, onPlace, side, onSide, materials, valu
       {tintable && (
         <section>
           <h3>Teinte</h3>
-          <ColorPicker strips={strips} value={value.color} onPick={(color) => onChange({ ...value, color })} />
+          <ColorPicker strips={strips} value={value.color} onPick={(color, live) => onChange({ ...value, color }, live)} />
         </section>
       )}
       {materials.length > 0 && (
         <section>
           <h3>Matière</h3>
           {!tintable && <p className="discret">« {material?.name} » a ses propres couleurs. Choisissez une autre matière pour la teinter.</p>}
-          <MaterialGrid materials={materials} value={value.materialId} color={value.color} onPick={(m) => onChange({ materialId: m.id, color: m.color })} />
+          <MaterialGrid materials={materials} value={value.materialId} color={value.color} onPick={(m) => onChange({ materialId: m.id, color: m.color }, false)} />
         </section>
       )}
       <div className="pied-volet">

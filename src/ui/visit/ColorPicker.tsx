@@ -1,5 +1,5 @@
 /** Choix d'une teinte : le nuancier d'abord, puis n'importe quelle couleur. */
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { inkOn, nearestName, parseHex } from '../color';
 import { Icon } from '../icons';
 
@@ -8,15 +8,25 @@ export interface Tint {
   hex: string;
 }
 
-interface Props {
-  /** Bandes du nuancier, une par famille de teintes. */
-  strips: readonly { id: string; name: string; colors: readonly Tint[] }[];
-  value: string;
-  /** Appelé à chaque changement, y compris pendant que l'on fait glisser le curseur du sélecteur. */
-  onPick: (hex: string) => void;
+/** `live` : valeur de passage, pendant que l'on fait glisser le curseur du sélecteur ou que l'on tape un code. */
+export type PickColor = (hex: string, live: boolean) => void;
+
+export interface Strip {
+  id: string;
+  name: string;
+  colors: readonly Tint[];
 }
 
-export function ColorPicker({ strips, value, onPick }: Props) {
+interface Props {
+  /** Bandes du nuancier, une par famille de teintes. */
+  strips: readonly Strip[];
+  value: string;
+  onPick: PickColor;
+  /** Faux : seulement les teintes des bandes. */
+  free?: boolean;
+}
+
+export function ColorPicker({ strips, value, onPick, free = true }: Props) {
   const all = strips.flatMap((s) => s.colors);
   const current = value.toLowerCase();
   return (
@@ -26,19 +36,40 @@ export function ColorPicker({ strips, value, onPick }: Props) {
           {strip.colors.map((c) => {
             const on = c.hex.toLowerCase() === current;
             return (
-              <button key={c.hex} style={{ background: c.hex, color: inkOn(c.hex) }} aria-pressed={on} title={c.name} aria-label={c.name} onClick={() => onPick(c.hex)}>
+              <button key={c.hex} style={{ background: c.hex, color: inkOn(c.hex) }} aria-pressed={on} title={c.name} aria-label={c.name} onClick={() => onPick(c.hex, false)}>
                 {on && <Icon name="check" size={18} />}
               </button>
             );
           })}
         </div>
       ))}
-      <FreeColor value={current} name={nearestName(current, all)} onPick={onPick} />
+      {free && <FreeColor value={current} name={nearestName(current, all)} onPick={onPick} />}
     </div>
   );
 }
 
-function FreeColor({ value, name, onPick }: { value: string; name: string | null; onPick: (hex: string) => void }) {
+/** Le curseur du sélecteur envoie des dizaines de valeurs par seconde : une seule par image suffit. */
+function useOncePerFrame(onPick: PickColor): (hex: string) => void {
+  const latest = useRef(onPick);
+  const waiting = useRef<{ frame: number; hex: string } | null>(null);
+  useEffect(() => { latest.current = onPick; });
+  useEffect(() => () => { if (waiting.current) cancelAnimationFrame(waiting.current.frame); }, []);
+  return useCallback((hex: string) => {
+    if (waiting.current) {
+      waiting.current.hex = hex;
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      const last = waiting.current?.hex ?? hex;
+      waiting.current = null;
+      latest.current(last, true);
+    });
+    waiting.current = { frame, hex };
+  }, []);
+}
+
+function FreeColor({ value, name, onPick }: { value: string; name: string | null; onPick: PickColor }) {
+  const slide = useOncePerFrame(onPick);
   const [text, setText] = useState(value);
   const typing = useRef(false);
   useEffect(() => { if (!typing.current) setText(value); }, [value]);
@@ -46,14 +77,14 @@ function FreeColor({ value, name, onPick }: { value: string; name: string | null
   const read = (raw: string) => {
     setText(raw);
     const hex = parseHex(raw);
-    if (hex) onPick(hex);
+    if (hex) onPick(hex, true);
   };
   const wrong = text !== '' && !parseHex(text);
   return (
     <div className="couleur-libre">
       <label className="pastille" style={{ background: value }}>
         <span className="sr-only">Choisir une autre couleur</span>
-        <input type="color" value={value} onChange={(e) => onPick(e.target.value)} />
+        <input type="color" value={value} onChange={(e) => slide(e.target.value)} />
       </label>
       <label className="champ">
         <span className="sr-only">Code de la couleur</span>

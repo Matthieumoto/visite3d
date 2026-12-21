@@ -25,6 +25,11 @@ export function record<T>(h: History<T>, next: T): History<T> {
   return { past: push(h.past, h.present), present: next, future: [], gesture: null };
 }
 
+/** Corrige la dernière étape au lieu d'en ajouter une : un curseur qu'on fait glisser. */
+export function amend<T>(h: History<T>, next: T): History<T> {
+  return Object.is(next, h.present) ? h : { ...h, present: next, future: [] };
+}
+
 export function begin<T>(h: History<T>): History<T> {
   return h.gesture ? h : { ...h, gesture: { start: h.present } };
 }

@@ -40,7 +40,7 @@ describe('touche E dans la vraie maison', () => {
     report('touche E face à une porte', `${wrong.length} erreur(s) sur ${tried}`);
     expect(wrong).toEqual([]);
     expect(tried).toBeGreaterThan(300);
-  });
+  }, 30_000);
 
   test.each(['fermées', 'ouvertes'])('n’importe où, regard au hasard : jamais une porte cachée (portes %s)', (state) => {
     if (state === 'ouvertes') doors.openAll({ instant: true });

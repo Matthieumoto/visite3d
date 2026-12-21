@@ -27,7 +27,7 @@ import { duplicatePose } from '../layout/suggest';
 import { carried } from '../layout/support';
 import { variantFor } from '../layout/variants';
 import type {
-  Ambiance, AppData, FurnitureDef, FurnitureStyle, HouseFinishes, HouseTarget, ItemOverride, Layout, LayoutStateV2, PlanData, Point2,
+  Ambiance, AppData, FurnitureDef, FurnitureStyle, HouseFinishes, HouseTarget, Layout, LayoutStateV2, PlanData, Point2,
   RoomFinish, SurfaceFinish,
 } from '../types';
 import { FurnitureDisplay } from './furniture/display';
@@ -45,8 +45,18 @@ const UNKNOWN = 'Ce meuble n’est pas au catalogue.';
 const GONE = 'Ce meuble n’est plus là.';
 const TOO_MANY = `Pas plus de ${MAX_ITEMS} meubles ajoutés.`;
 
-/** État v2, avec `items` comme dans la v1 : provisoire, le temps que l'interface soit refaite. */
-export type LegacyState = LayoutStateV2 & { readonly items: Readonly<Record<string, ItemOverride>> };
+/** `live` : valeur de passage d'un curseur. L'affichage suit, mais tout le glissement ne fait qu'une étape à annuler. */
+export interface Adjust {
+  live?: boolean;
+}
+
+interface ChangeOptions {
+  /** Objet tenu : ce qui est posé dessus le suit, pas lui. */
+  held?: string;
+  carry?: boolean;
+  /** Réglage continu en cours (voir LayoutSession.update). */
+  tuning?: string | false;
+}
 
 export class FurnitureManager {
   private readonly ctx: LayoutContext;
@@ -56,7 +66,6 @@ export class FurnitureManager {
   private readonly handling: FurnitureHandling;
   /** Dernier remplacement demandé pour chaque meuble. */
   private readonly requests = new Map<string, symbol>();
-  private legacy: { readonly source: LayoutStateV2; readonly state: LegacyState } | null = null;
   private lastRefusal: string | null = null;
   /** Valeurs écartées du dernier aménagement ouvert. */
   private dropped = 0;
@@ -171,14 +180,9 @@ export class FurnitureManager {
     return this.display.stage.obstacles(this.display.view.bodies);
   }
 
-  /** @deprecated Provisoire, pour l'ancienne interface (`state.items[uid]`). Préférer `style`, `emptied`, `isHidden`, `get`, `exportState`. */
-  get state(): LegacyState {
-    const { state: source } = this.session;
-    if (this.legacy?.source !== source) {
-      const added = Object.fromEntries(source.added.map(({ uid, level: _, ...choices }) => [uid, choices]));
-      this.legacy = { source, state: { ...source, items: { ...source.overrides, ...added } } };
-    }
-    return this.legacy.state;
+  /** Tout ce que le visiteur a changé. À lire seulement ; `exportState` en donne une copie. */
+  get state(): Readonly<LayoutStateV2> {
+    return this.session.state;
   }
 
   // ---------------------------------------------------------------- composer
@@ -252,8 +256,8 @@ export class FurnitureManager {
   }
 
   /** Change la couleur : un coloris du catalogue, ou une couleur libre (#rrggbb) si le meuble a une partie recolorable. */
-  setVariant(uid: string, variant: string): void {
-    void this.change(recolorItem(this.ctx, this.session.state, uid, variant));
+  setVariant(uid: string, variant: string, { live }: Adjust = {}): void {
+    void this.change(recolorItem(this.ctx, this.session.state, uid, variant), { tuning: live && `couleur:${uid}` });
   }
 
   /** Change de style : chaque emplacement prend le meuble du style ; places, retraits et ajouts sont conservés. */
@@ -295,10 +299,10 @@ export class FurnitureManager {
   }
 
   /** La même finition dans plusieurs pièces, en une étape. */
-  setFinishes(roomIds: readonly string[], finish: RoomFinish | null): void {
+  setFinishes(roomIds: readonly string[], finish: RoomFinish | null, { live }: Adjust = {}): void {
     const { plan } = this;
     const known = plan ? roomIds.filter((id) => plan.levels.some((l) => l.rooms.some((r) => r.id === id))) : roomIds;
-    void this.change(setRoomFinishes(this.session.state, known, finish));
+    void this.change(setRoomFinishes(this.session.state, known, finish), { tuning: live && `pieces:${Object.keys(finish ?? {}).join()}:${known.join()}` });
   }
 
   /** Finition de chaque pièce : l'origine, puis l'ambiance, puis les choix du visiteur. */
@@ -307,8 +311,8 @@ export class FurnitureManager {
   }
 
   /** Façade, toit, portes, volets… null rend l'aspect d'origine. */
-  setHouseFinish(target: HouseTarget, finish: SurfaceFinish | null): void {
-    void this.change(setHouseFinish(this.session.state, target, finish));
+  setHouseFinish(target: HouseTarget, finish: SurfaceFinish | null, { live }: Adjust = {}): void {
+    void this.change(setHouseFinish(this.session.state, target, finish), { tuning: live && `maison:${target}` });
   }
 
   /** Ce que l'ambiance et le visiteur ont changé sur la maison ; le reste garde l'aspect du bien. */
@@ -450,7 +454,7 @@ export class FurnitureManager {
   }
 
   /** Enregistre un nouvel état et l'affiche. Ce qui est posé sur un meuble le suit, sauf `held`, l'objet qu'on tient. */
-  private change(next: LayoutStateV2, { held, carry = true }: { held?: string; carry?: boolean } = {}): Promise<void> {
+  private change(next: LayoutStateV2, { held, carry = true, tuning }: ChangeOptions = {}): Promise<void> {
     if (next === this.session.state) return Promise.resolve();
     const viewOf = (state: LayoutStateV2) => this.display.viewOf(resolveItems(this.ctx, state));
     let state = next, view = viewOf(state);
@@ -459,7 +463,7 @@ export class FurnitureManager {
       state = moveItems(this.ctx, state, moves);
       view = viewOf(state);
     }
-    if (!this.session.update(state)) return Promise.resolve();
+    if (!this.session.update(state, tuning || undefined)) return Promise.resolve();
     this.lastRefusal = null;
     this.display.touch();
     return this.display.show(view);

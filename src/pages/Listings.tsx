@@ -1,50 +1,50 @@
+/** Toutes les maisons, rangées par agent immobilier. */
+import { SITE } from '../config';
 import { formatPrice } from '../data';
 import { href } from '../router';
 import type { AppData, Property } from '../types';
 import { Nav } from '../ui/Nav';
+import { Icon } from '../ui/icons';
+import '../styles/listings.css';
 
-function Card({ p }: { p: Property }) {
-  const ready = p.status !== 'soon';
+function House({ property: p }: { property: Property }) {
+  const open = p.status !== 'soon' && !!p.model;
   return (
-    <a className="card glass" href={href.visit(p.id)}>
-      <div
-        className={`thumb ${ready ? 'ready' : 'soon'}`}
-        style={p.thumbnail ? { backgroundImage: `url(${import.meta.env.BASE_URL}${p.thumbnail})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
-      >
-        <span className="chip">{ready ? 'Visite 3D' : 'Bientôt'}</span>
-      </div>
-      <div className="card-body">
+    <article className="annonce">
+      {p.thumbnail && <img src={`${import.meta.env.BASE_URL}${p.thumbnail}`} alt="" width="960" height="640" loading="lazy" decoding="async" />}
+      <div>
         <h3>{p.title}</h3>
-        <p className="muted">{p.city} · {p.livingArea} m² · {p.rooms} pièces</p>
-        <p className="price">{formatPrice(p.price)}</p>
+        <p>{p.city}, {p.livingArea} m², {p.bedrooms} chambres{p.landArea ? `, terrain de ${p.landArea} m²` : ''}</p>
+        <strong>{formatPrice(p.price)}</strong>
+        {open ? <a className="btn fort" href={href.visit(p.id)}>Visiter en 3D<Icon name="arrow" /></a> : <span className="bientot">Bientôt en 3D</span>}
       </div>
-    </a>
+    </article>
   );
 }
 
 export function Listings({ data, notice }: { data: AppData; notice?: string }) {
   const { agents, properties } = data.properties;
   return (
-    <>
+    <div className="annonces">
+      <title>{`Les maisons à visiter | ${SITE.brand}`}</title>
       <Nav active="listings" />
-      <main className="page">
-        <h1 className="h1">Les biens</h1>
-        <p className="lead">Classés par agent immobilier : après une visite, retrouvez les autres biens du même agent et du même secteur.</p>
-        {notice && <div className="notice glass" role="status">{notice}</div>}
-        {agents.map((a) => {
-          const list = properties.filter((p) => p.agentId === a.id);
-          if (!list.length) return null;
+      <main>
+        <h1>Les maisons à visiter</h1>
+        {notice && <p className="avis" role="status">{notice}</p>}
+        {agents.map((agent) => {
+          const houses = properties.filter((p) => p.agentId === agent.id);
+          if (!houses.length) return null;
           return (
-            <section key={a.id} className="agent-block">
+            <section key={agent.id} aria-labelledby={agent.id}>
               <header>
-                <h2>{a.name}</h2>
-                <span className="muted">{a.agency} · {a.sector}</span>
+                <h2 id={agent.id}>{agent.name}</h2>
+                <p>{agent.agency}</p>
               </header>
-              <div className="grid">{list.map((p) => <Card key={p.id} p={p} />)}</div>
+              {houses.map((p) => <House key={p.id} property={p} />)}
             </section>
           );
         })}
       </main>
-    </>
+    </div>
   );
 }

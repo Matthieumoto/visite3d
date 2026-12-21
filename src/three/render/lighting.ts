@@ -5,7 +5,7 @@
  * autre heure. Le reste du temps elles ne coûtent rien.
  */
 import {
-  Box3, Color, DirectionalLight, HemisphereLight, MathUtils, NeutralToneMapping, PCFShadowMap, PMREMGenerator, Vector3,
+  Box3, Color, CustomToneMapping, DirectionalLight, HemisphereLight, MathUtils, PCFShadowMap, PMREMGenerator, ShaderChunk, Vector3,
   type MeshStandardMaterial, type Object3D, type Scene, type WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -18,12 +18,42 @@ import { Sky } from './sky';
 const SUN_DISTANCE = 30;
 /** Soleil par défaut, si le bien n'a pas de lieu : mi-hauteur, de trois quarts. */
 const DEFAULT_SUN = { altitude: 38, direction: new Vector3(9, 14, 8).normalize() };
-/** Lumière des plafonniers (blanc chaud, 2700 K) au plus fort. */
-const CEILING_LIGHT = new Color(1, 0.8, 0.58);
+/** Lumière des plafonniers au plus fort. Leur ton chaud est déjà dans le calcul (blender/bake_light.py). */
+const CEILING_LIGHT = new Color(1, 0.94, 0.86);
 /** Part de la clarté du plein air rendue à l'intérieur vu d'en haut, toit et plafonds ôtés. */
 const OPEN = { walk: 0, orbit: 0.6 };
 const ENVIRONMENT = { withVolume: 0.75, orbit: 0.35, walk: 0.9 };
 const SHADOW = { bias: -0.0003, normalBias: 0.025, margin: 1.5 };
+
+/** Lumière d'une ambiance, par rapport à l'ordinaire : `sun` et `ambient` à 1, soleil blanc. */
+export interface Mood {
+  sun: number;
+  sunColor: string;
+  ambient: number;
+}
+
+const ORDINARY: Mood = { sun: 1, sunColor: '#ffffff', ambient: 1 };
+/** Force du soleil, et de la lumière du ciel quand la maison n'a pas de volume de lumière. */
+const SUNLIGHT = 2.6;
+const SKYLIGHT = 0.55;
+
+/**
+ * Courbe de tons : la « neutral » de Khronos, dont on ne garde qu'une part du retrait dans les tons sombres. Entier, il
+ * suppose un reflet blanc partout ; ici les reflets sont limités à la clarté de la pièce, et le bois virait à l'orange.
+ */
+const TONE_CURVE = /* glsl */ `vec3 CustomToneMapping( vec3 color ) {
+  color *= toneMappingExposure;
+  float low = min( color.r, min( color.g, color.b ) );
+  color -= 0.3 * ( low < 0.08 ? low - 6.25 * low * low : 0.04 );
+  float peak = max( color.r, max( color.g, color.b ) );
+  const float start = 0.76;
+  if ( peak < start ) return color;
+  float d = 1.0 - start;
+  float newPeak = 1.0 - d * d / ( peak + d - start );
+  color *= newPeak / peak;
+  return mix( color, vec3( newPeak ), 1.0 - 1.0 / ( 0.15 * ( peak - newPeak ) + 1.0 ) );
+}`;
+ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\([^}]*\}/, TONE_CURVE);
 
 /** auto : les lampes s'allument quand le jour baisse. */
 export type LampMode = 'auto' | 'on' | 'off';
@@ -34,8 +64,8 @@ export interface LightingOptions {
 }
 
 export class Lighting {
-  readonly sun = new DirectionalLight('#ffffff', 2.6);
-  private readonly hemi = new HemisphereLight('#ffffff', '#c9ccd2', 0.55);
+  readonly sun = new DirectionalLight('#ffffff', SUNLIGHT);
+  private readonly hemi = new HemisphereLight('#ffffff', '#c9ccd2', SKYLIGHT);
   private readonly sky = new Sky();
   private readonly lamps: LampPool;
   private volume: LightVolume | null = null;
@@ -43,13 +73,13 @@ export class Lighting {
   private readonly center = new Vector3();
   private day: Daylight = daylightAt(DEFAULT_SUN.altitude);
   private readonly sunDirection = DEFAULT_SUN.direction.clone();
-  private mood = { sun: 2.6, sunColor: new Color('#ffffff'), ambient: 0.55 };
+  private mood = ORDINARY;
   private walking = false;
   private lampMode: LampMode = 'auto';
   private readonly viewer = new Vector3();
 
   constructor(private readonly renderer: WebGLRenderer, private readonly scene: Scene, { light }: LightingOptions) {
-    renderer.toneMapping = NeutralToneMapping;
+    renderer.toneMapping = CustomToneMapping;
     renderer.toneMappingExposure = EXPOSURE.orbit;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
@@ -114,9 +144,10 @@ export class Lighting {
     return { altitude, azimuth: MathUtils.radToDeg(position.az) };
   }
 
-  /** Réglages de l'ambiance choisie. */
-  setMood({ sun, sunColor, ambient }: { sun: number; sunColor: string; ambient: number }): void {
-    this.mood = { sun, sunColor: new Color(sunColor), ambient };
+  /** Lumière de l'ambiance choisie ; null : l'ordinaire. */
+  setMood(mood: Mood | null): void {
+    if ((mood ?? ORDINARY) === this.mood) return;
+    this.mood = mood ?? ORDINARY;
     this.apply();
   }
 
@@ -171,21 +202,20 @@ export class Lighting {
 
   private apply(): void {
     const { day, mood, walking, lampLevel } = this;
-    this.sun.color.copy(day.sunColor).multiply(mood.sunColor);
-    this.sun.intensity = mood.sun * day.sunPower;
+    this.sun.color.copy(day.sunColor).multiply(new Color(mood.sunColor));
+    this.sun.intensity = SUNLIGHT * mood.sun * day.sunPower;
     this.sun.castShadow = day.sunPower > 0;
     this.sky.set(day, this.sunDirection);
     this.lamps.setLevel(lampLevel);
 
-    const ambient = mood.ambient / 0.55;
     if (this.volume) {
       this.hemi.intensity = 0;
       this.scene.environmentIntensity = ENVIRONMENT.withVolume;
       const night = CEILING_LIGHT.clone().multiplyScalar(lampLevel);
-      this.volume.setLight(day.sky.clone().multiplyScalar(MathUtils.lerp(1, ambient, 0.5)), night, walking ? OPEN.walk : OPEN.orbit);
+      this.volume.setLight(day.sky.clone().multiplyScalar(mood.ambient), night, walking ? OPEN.walk : OPEN.orbit);
     } else {
       const level = Math.max(day.sky.g, lampLevel * 0.5);
-      this.hemi.intensity = mood.ambient * level * (walking ? 1.5 : 1);
+      this.hemi.intensity = SKYLIGHT * mood.ambient * level * (walking ? 1.5 : 1);
       this.scene.environmentIntensity = (walking ? ENVIRONMENT.walk : ENVIRONMENT.orbit) * level;
     }
     this.requestShadows();

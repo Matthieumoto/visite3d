@@ -1,16 +1,14 @@
 import { SITE } from '../config';
 import { href } from '../router';
 
-export function Nav({ active, overlay }: { active?: 'home' | 'listings'; overlay?: boolean }) {
+export function Nav({ active }: { active: 'home' | 'listings' }) {
   return (
-    <header className={`nav glass${overlay ? ' nav-overlay' : ''}`}>
-      <a className="brand" href={href.home}>
-        <span className="logo" aria-hidden />
-        {SITE.brand}
-      </a>
-      <nav>
-        <a className={active === 'home' ? 'on' : ''} href={href.home}>Accueil</a>
-        <a className={active === 'listings' ? 'on' : ''} href={href.listings}>Biens</a>
+    <header className="entete-site">
+      <a className="plaque" href={href.home} aria-label={`${SITE.brand}, accueil`} aria-current={active === 'home' ? 'page' : undefined}>{SITE.brand}</a>
+      <nav aria-label="Site">
+        <a href={href.listings} aria-current={active === 'listings' ? 'page' : undefined}>Les maisons</a>
+        {/* L'adresse sert déjà à la navigation (#/…) : on descend dans la page sans y toucher. */}
+        {active === 'home' && <button onClick={() => document.getElementById('nous')?.scrollIntoView()}>Qui on est</button>}
       </nav>
     </header>
   );

@@ -1,5 +1,5 @@
 /** Outils de la visite : colonne à droite sur ordinateur, barre et volet en bas sur téléphone. */
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { Icon, type IconName } from '../icons';
 
 export type Tab = 'meubles' | 'couleurs' | 'ambiances' | 'lumiere' | 'bien';
@@ -16,12 +16,14 @@ interface Props {
   tab: Tab | null;
   onTab: (tab: Tab | null) => void;
   children: ReactNode;
+  /** Mesuré par la page, pour centrer la maison dans la place qui reste. */
+  ref?: Ref<HTMLElement>;
 }
 
-export function Rail({ tab, onTab, children }: Props) {
+export function Rail({ tab, onTab, children, ref }: Props) {
   const title = TABS.find((t) => t.id === tab)?.label;
   return (
-    <aside className="outils" aria-label="Aménager la maison">
+    <aside className="outils" aria-label="Aménager la maison" ref={ref}>
       {tab && (
         <section className="volet" aria-label={title}>
           <header>

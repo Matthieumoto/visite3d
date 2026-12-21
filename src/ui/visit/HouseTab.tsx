@@ -1,5 +1,5 @@
 /** Le bien : ce que dit l'annonce, les pièces (on peut y aller), les crédits. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { formatPrice } from '../../data';
 import { href } from '../../router';
 import type { AppData, AssetSource, Property } from '../../types';
@@ -9,11 +9,13 @@ interface Props {
   data: AppData;
   property: Property;
   onRoom: (room: string) => void;
+  /** Placé en tête : les vues de la maison, sur téléphone. */
+  children?: ReactNode;
 }
 
 const number = (v: number) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 
-export function HouseTab({ data, property, onRoom }: Props) {
+export function HouseTab({ data, property, onRoom, children }: Props) {
   const [credits, setCredits] = useState(false);
   const agent = data.properties.agents.find((a) => a.id === property.agentId);
   const others = data.properties.properties.filter((p) => p.id !== property.id && (p.agentId === property.agentId || p.sector === property.sector));
@@ -27,6 +29,7 @@ export function HouseTab({ data, property, onRoom }: Props) {
   ];
   return (
     <div className="bien">
+      {children}
       <p>{property.summary}</p>
       <dl className="faits">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       {agent && <p className="discret">{agent.name}, {agent.agency}</p>}

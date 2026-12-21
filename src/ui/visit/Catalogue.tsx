@@ -71,10 +71,12 @@ interface Props {
   /** Pièce que l'on regarde : ses meubles sont proposés d'abord. */
   room: { name: string; kind: RoomKind } | null;
   onAdd: CardProps['onPick'];
+  /** Caché derrière la fiche d'un meuble : la recherche en cours est gardée. */
+  hidden?: boolean;
   children?: ReactNode;
 }
 
-export function Catalogue({ items, room, onAdd, children }: Props) {
+export function Catalogue({ items, room, onAdd, hidden, children }: Props) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<FurnitureCategory | null>(null);
   const families = useMemo(() => categoriesOf(items).map((c) => ({ ...c, count: items.filter((d) => isOffered(d) && d.category === c.id).length })), [items]);
@@ -84,7 +86,7 @@ export function Catalogue({ items, room, onAdd, children }: Props) {
   const grid = (defs: readonly FurnitureDef[]) => <div className="tuiles">{defs.map((d) => <FurnitureTile key={d.id} def={d} onPick={onAdd} />)}</div>;
 
   return (
-    <div className="catalogue">
+    <div className="catalogue" hidden={hidden}>
       <label className="champ">
         <Icon name="search" size={20} />
         <span className="sr-only">Chercher un meuble</span>
