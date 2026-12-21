@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+/**
+ * Fiche plan (blender/plans/<id>.json) -> plan léger pour le site (public/data/plans/<id>.json).
+ *   npm run plan:export -- blender/plans/vm3562.json
+ *
+ * Le site s'en sert pour savoir dans quelle pièce on est (peinture et sols par pièce, étiquettes),
+ * coller les meubles aux murs, et tester les portes. Repère du plan : X droite, Y vers le fond, mètres.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
+const round = (v) => Math.round(v * 1000) / 1000;
+const pt = (p) => [round(p[0]), round(p[1])];
+
+function signedArea(poly) {
+  return poly.reduce((s, [x, y], i) => {
+    const [nx, ny] = poly[(i + 1) % poly.length];
+    return s + (x * ny - nx * y) / 2;
+  }, 0);
+}
+
+function openingsOf(origin, dir, thickness, openings = []) {
+  return openings
+    .filter((o) => ['door', 'window', 'garage', 'arch', 'opening'].includes(o.type))
+    .map((o) => {
+      const isDoor = o.type === 'door';
+      return {
+        name: o.name ?? `${o.type}_${round(o.at)}`,
+        type: o.type === 'opening' || (isDoor && o.leaf === false) ? 'arch' : o.type,
+        at: pt([origin[0] + dir[0] * o.at, origin[1] + dir[1] * o.at]),
+        dir: pt(dir),
+        width: o.width,
+        sill: o.sill ?? (o.type === 'window' ? 0.9 : 0),
+        height: o.height ?? (o.type === 'window' ? 1.25 : o.type === 'garage' ? 2 : 2.1),
+        thickness,
+        ...(isDoor ? { open: o.open ?? 75, leaves: o.leaves ?? 1 } : {}),
+        ...(o.glazed ? { glazed: true } : {}),
+      };
+    });
+}
+
+function wallOf(name, from, to, thickness, exterior, openings) {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const dir = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+  return { name, from: pt(from), to: pt(to), thickness, ...(exterior ? { exterior: true } : {}), openings: openingsOf(from, dir, thickness, openings) };
+}
+
+/** Murs extérieurs : la fiche donne le contour EXTÉRIEUR, on renvoie l'axe du mur. */
+function exteriorWalls(footprint, thickness, edges = {}) {
+  const poly = signedArea(footprint) < 0 ? [...footprint].reverse() : footprint;
+  return poly.map((p, i) => {
+    const q = poly[(i + 1) % poly.length];
+    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const d = [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
+    const off = [-d[1] * (thickness / 2), d[0] * (thickness / 2)];
+    return wallOf(`ext_${i}`, [p[0] + off[0], p[1] + off[1]], [q[0] + off[0], q[1] + off[1]], thickness, true, edges[String(i)]);
+  });
+}
+
+export function exportPlan(plan) {
+  const slab = plan.slab ?? 0.2;
+  const height = plan.wallHeight ?? 2.5;
+  const inner = plan.innerWall ?? 0.1;
+  let z = 0;
+  const levels = plan.levels.map((lv, index) => {
+    const h = lv.height ?? height;
+    const outer = lv.outerWall ?? plan.outerWall ?? 0.25;
+    const footprint = lv.footprint ?? plan.footprint;
+    const level = {
+      index,
+      name: lv.name ?? `Niveau ${index}`,
+      z: round(z),
+      height: h,
+      footprint: footprint.map(pt),
+      walls: [
+        ...exteriorWalls(footprint, outer, lv.edges),
+        ...(lv.walls ?? []).map((w) => wallOf(w.name, w.from, w.to, w.thickness ?? inner, false, w.openings)),
+      ],
+      rooms: (lv.rooms ?? []).map((r) => ({
+        id: r.id, name: r.name, ...(r.habitable === false ? { habitable: false } : {}), polygon: r.polygon.map(pt),
+      })),
+      railings: (lv.railings ?? []).filter((r) => r.from).map((r) => ({ name: r.name, from: pt(r.from), to: pt(r.to) })),
+      stairs: (lv.stairs ?? []).filter((s) => s.outer).map((s) => ({ name: s.name, outer: s.outer.map(pt), walkline: s.walkline.map(pt) })),
+      stairwells: (lv.stairwell ?? []).map((hole) => hole.map(pt)),
+    };
+    z += h + slab;
+    return level;
+  });
+  return { version: 1, id: plan.id, spawn: plan.spawn ?? { at: [0, 0], yaw: 0 }, levels };
+}
+
+if (import.meta.main) {
+  const planPath = process.argv[2];
+  if (!planPath) {
+    console.error('Usage : npm run plan:export -- blender/plans/<maison>.json');
+    process.exit(2);
+  }
+  const plan = JSON.parse(readFileSync(planPath, 'utf8'));
+  const out = resolve(root, `public/data/plans/${plan.id}.json`);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, JSON.stringify(exportPlan(plan), null, 1) + '\n');
+  console.log(`Plan du site : public/data/plans/${plan.id}.json`);
+}

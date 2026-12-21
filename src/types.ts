@@ -62,8 +62,39 @@ export interface FurnitureVariant {
   color: string;
 }
 
-/** Emplacement fonctionnel : deux meubles du même emplacement sont interchangeables (« Remplacer »). */
-export type FurnitureSlot = 'sofa' | 'armchair' | 'coffee_table' | 'media' | 'dining_table' | 'chair' | 'plant' | 'bed';
+/**
+ * Emplacement fonctionnel : deux meubles du même emplacement sont interchangeables (« Remplacer »).
+ * Les styles de mobilier (presets.json → furnitureStyles) n'en couvrent qu'une partie.
+ */
+export type FurnitureSlot =
+  | 'sofa' | 'armchair' | 'coffee_table' | 'side_table' | 'media' | 'dining_table' | 'chair' | 'stool' | 'plant'
+  | 'bed' | 'nightstand' | 'wardrobe' | 'dresser' | 'desk' | 'desk_chair' | 'shelf' | 'sideboard' | 'console' | 'bench'
+  | 'kitchen_base' | 'kitchen_wall' | 'kitchen_tall' | 'appliance' | 'worktop_decor'
+  | 'toilet' | 'washbasin' | 'shower' | 'bathtub' | 'bath_accessory'
+  | 'rug' | 'curtain' | 'cushion' | 'throw'
+  | 'lamp_floor' | 'lamp_table' | 'lamp_ceiling' | 'lamp_wall'
+  | 'wall_art' | 'mirror' | 'decor' | 'toy' | 'utility' | 'radiator'
+  | 'outdoor_table' | 'outdoor_seat' | 'tree' | 'hedge' | 'outdoor_decor';
+
+/**
+ * Comment un objet tient : posé au sol, à plat (tapis), au mur, au plafond, ou posé sur un autre meuble.
+ * Seuls les objets `floor` gênent le passage et ne peuvent pas se chevaucher.
+ */
+export type Mount = 'floor' | 'rug' | 'wall' | 'ceiling' | 'surface';
+
+/** Familles du catalogue (onglets du panneau « Meubles »). */
+export type FurnitureCategory =
+  | 'seating' | 'table' | 'bed' | 'storage' | 'kitchen' | 'bathroom' | 'textile' | 'lighting' | 'plant' | 'decor' | 'utility' | 'outdoor';
+
+/** Lumière portée par un luminaire, dans le repère du meuble (mètres, Y vers le haut, avant = +Z). */
+export interface FurnitureLight {
+  at: [number, number, number];
+  color: string;
+  /** Intensité (candela) d'une PointLight Three.js. */
+  intensity: number;
+  /** Portée en mètres. */
+  distance: number;
+}
 
 /** Meuble généré dans le code (src/three/proceduralFurniture.ts), sans fichier ni licence tierce. */
 export interface ProceduralFurniture {
@@ -77,8 +108,20 @@ export interface ProceduralFurniture {
 export interface FurnitureDef {
   id: string;
   name: string;
-  category: 'seating' | 'table' | 'bed' | 'storage' | 'lighting' | 'plant' | 'decor';
+  category: FurnitureCategory;
   slot?: FurnitureSlot;
+  /** Comment l'objet se pose (défaut : `floor`). */
+  mount?: Mount;
+  /** Hauteur du bas de l'objet au-dessus du sol, en mètres (`wall`, `surface` sans support). `ceiling` se cale au plafond. */
+  mountHeight?: number;
+  /** Hauteurs (m) des plateaux où l'on peut poser un objet `surface`. */
+  surfaces?: number[];
+  /** Luminaire : lumière allumée le soir. */
+  light?: FurnitureLight;
+  /** Mots-clés de recherche en plus du nom (français, minuscules). */
+  tags?: string[];
+  /** Caché du catalogue (ancien meuble gardé pour compatibilité). */
+  hidden?: boolean;
   /** Style principal (id d'un style de presets.json → furnitureStyles). */
   style?: string;
   procedural?: ProceduralFurniture;
@@ -150,6 +193,10 @@ export interface LayoutItem {
   /** Identifiant stable de l'emplacement (sauvegarde des modifications). */
   uid: string;
   slot: FurnitureSlot;
+  /** Modèle imposé (id du catalogue). Absent = choisi par le style de mobilier selon `slot`. */
+  model?: string;
+  /** Coloris de départ (id de variante). Absent = coloris par défaut du modèle. */
+  variant?: string;
   /** Libellé affiché (« Chaise 2 »). */
   label: string;
   level: number;
@@ -157,6 +204,8 @@ export interface LayoutItem {
   at: [number, number];
   /** Rotation en degrés autour de Z (sens trigonométrique, comme dans Blender). 0 = face avant vers -Y. */
   rot: number;
+  /** Hauteur du bas de l'objet au-dessus du sol du niveau (m). Absent = 0, `mountHeight` ou plafond selon la pose. */
+  z?: number;
   /** Pourquoi ce meuble est là (une ligne, pour la relecture humaine). */
   why?: string;
 }
@@ -167,6 +216,112 @@ export interface Layout {
   zone: string;
   defaultStyle: string;
   items: LayoutItem[];
+  /** Peinture et sol d'origine par pièce (clé = id de pièce du plan). */
+  finishes?: Record<string, RoomFinish>;
+}
+
+/** Finitions d'une pièce : ids de materials.json, couleur libre pour les murs peints. */
+export interface RoomFinish {
+  wall?: { materialId?: string; color?: string };
+  floor?: { materialId: string };
+}
+
+/** Modification d'un meuble d'origine (clé = uid de l'emplacement). */
+export interface ItemOverride {
+  removed?: true;
+  model?: string;
+  variant?: string;
+  at?: [number, number];
+  rot?: number;
+  z?: number;
+}
+
+/** Meuble ajouté par l'utilisateur depuis le catalogue. */
+export interface AddedItem {
+  uid: string;
+  model: string;
+  level: number;
+  at: [number, number];
+  rot: number;
+  z?: number;
+  variant?: string;
+}
+
+/** Aménagement de l'utilisateur : ce qui change par rapport au fichier d'origine. Sauvegardé, partagé, annulable. */
+export interface LayoutStateV2 {
+  version: 2;
+  style: string;
+  /** Logement vidé : les meubles d'origine sont masqués (les ajouts restent). */
+  emptied: boolean;
+  overrides: Record<string, ItemOverride>;
+  added: AddedItem[];
+  finishes: Record<string, RoomFinish>;
+}
+
+/* ---------------------------------------------------------------- plan du bien (public/data/plans/<id>.json) */
+
+/** Point du plan [x, y] : X droite, Y vers le fond, mètres. Three.js : x = x, z = -y. */
+export type Point2 = [number, number];
+
+/** Ouverture dans un mur. `at` = milieu sur l'axe du mur, `dir` = direction unitaire du mur. */
+export interface PlanOpening {
+  name: string;
+  type: 'door' | 'window' | 'garage' | 'arch';
+  at: Point2;
+  dir: Point2;
+  width: number;
+  /** Bas de l'ouverture au-dessus du sol (m). */
+  sill: number;
+  height: number;
+  /** Épaisseur du mur traversé (m). */
+  thickness: number;
+  /** Angle d'ouverture du battant (degrés, sens trigo, signe = côté). Portes seulement. */
+  open?: number;
+  /** 2 = porte double. */
+  leaves?: number;
+  glazed?: boolean;
+}
+
+/** Mur droit, donné par son axe. */
+export interface PlanWall {
+  name: string;
+  from: Point2;
+  to: Point2;
+  thickness: number;
+  exterior?: boolean;
+  openings: PlanOpening[];
+}
+
+export interface PlanRoom {
+  id: string;
+  name: string;
+  habitable?: boolean;
+  /** Contour intérieur (nu des murs). */
+  polygon: Point2[];
+}
+
+export interface PlanLevel {
+  index: number;
+  name: string;
+  /** Altitude du sol fini (m). */
+  z: number;
+  /** Hauteur sous plafond (m). */
+  height: number;
+  footprint: Point2[];
+  walls: PlanWall[];
+  rooms: PlanRoom[];
+  railings: { name: string; from: Point2; to: Point2 }[];
+  stairs: { name: string; outer: Point2[]; walkline: Point2[] }[];
+  /** Trémies : trous dans le plancher de ce niveau. */
+  stairwells: Point2[][];
+}
+
+export interface PlanData {
+  version: number;
+  id: string;
+  /** Point de départ de la visite ; yaw 0 = regard vers le fond (+Y). */
+  spawn: { at: Point2; yaw: number };
+  levels: PlanLevel[];
 }
 
 export interface RoomInfo {

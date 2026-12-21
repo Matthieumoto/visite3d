@@ -68,7 +68,10 @@ if (preview && existsSync(png)) {
   console.log(`Vignette : public/models/thumbs/${id}.jpg`);
 }
 
-// 5. Surfaces / volumes -> properties.json
+// 5. Plan léger pour le site (pièces, murs, portes) -> public/data/plans/<id>.json
+if (run('node', [resolve(root, 'scripts/export-plan.mjs'), planPath]).status !== 0) process.exit(1);
+
+// 6. Surfaces / volumes -> properties.json
 const levelsFile = resolve(root, `blender/exports/${id}.levels.json`);
 const propsFile = resolve(root, 'public/data/properties.json');
 if (existsSync(levelsFile)) {
