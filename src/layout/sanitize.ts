@@ -1,0 +1,192 @@
+/**
+ * Contrôle d'un aménagement venu d'ailleurs : navigateur (`lenient` : on écarte ce qui est faux, on garde le reste)
+ * ou lien partagé (`strict` : la moindre erreur fait tout refuser). Rien n'est repris sans avoir été vérifié.
+ */
+import type { AddedItem, FurnitureDef, ItemOverride, LayoutItem, LayoutStateV2, MaterialDef, PlanData, Point2, RoomFinish } from '../types';
+import { boundsOf, normalizeDeg, type Bounds } from './geometry';
+import { GARDEN_REACH } from './placement';
+import { initialState, isUsable, tidyAdded, tidyFinish, tidyOverride, type LayoutContext } from './state';
+
+/** Objets ajoutés acceptés dans un lien partagé. */
+export const MAX_ITEMS = 150;
+/** Objets ajoutés relus dans le navigateur. */
+const MAX_STORED = 500;
+/** Bornes quand le bien n'a pas de plan (m). */
+const FAR = 1000;
+const TALL_ROOM = 10;
+
+export type Reason = 'format' | 'style' | 'emplacement' | 'meuble' | 'coloris' | 'position' | 'finition' | 'nombre';
+
+/** Donnée refusée. Le message ne contient jamais ce qui a été lu. */
+export class InvalidState extends Error {
+  constructor(readonly reason: Reason) {
+    super(`Aménagement non valide (${reason})`);
+    this.name = 'InvalidState';
+  }
+}
+
+export interface StateRules {
+  readonly ctx: LayoutContext;
+  readonly plan: PlanData | null;
+  /** Banque de matériaux : si elle est donnée, les finitions doivent en venir. */
+  readonly materials?: readonly MaterialDef[];
+}
+
+const fail = (reason: Reason): never => { throw new InvalidState(reason); };
+
+/** Clés qui touchent au fonctionnement des objets JavaScript : jamais acceptées. */
+export const FORBIDDEN_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
+const ADDED_UID = /^a[1-9]\d{0,5}$/;
+const SAFE_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
+const COLOR = /^#[0-9a-f]{6}$/i;
+
+// ------------------------------------------------------------------ contrôles élémentaires
+
+function record(value: unknown, reason: Reason = 'format'): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return fail(reason);
+  return value as Record<string, unknown>;
+}
+
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : fail('format'));
+
+function number(value: unknown, min: number, max: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) return fail('position');
+  return Math.round(value * 1000) / 1000 || 0;
+}
+
+const matching = (value: unknown, pattern: RegExp, reason: Reason): string =>
+  typeof value === 'string' && pattern.test(value) ? value : fail(reason);
+
+const angle = (value: unknown): number => normalizeDeg(number(value, -360, 360));
+
+function position(value: unknown, box: Bounds): Point2 {
+  const [x, y, ...rest] = Array.isArray(value) ? (value as unknown[]) : [];
+  if (rest.length) return fail('position');
+  return [number(x, box.minX, box.maxX), number(y, box.minY, box.maxY)];
+}
+
+/** Emprise du bien, élargie au jardin. */
+function reachOf(plan: PlanData | null): Bounds {
+  if (!plan?.levels.length) return { minX: -FAR, minY: -FAR, maxX: FAR, maxY: FAR };
+  const b = boundsOf(plan.levels.map((l) => l.footprint));
+  return { minX: b.minX - GARDEN_REACH, minY: b.minY - GARDEN_REACH, maxX: b.maxX + GARDEN_REACH, maxY: b.maxY + GARDEN_REACH };
+}
+
+// ------------------------------------------------------------------ contrôles liés au bien
+
+function model(value: unknown, ctx: LayoutContext): FurnitureDef {
+  const def = typeof value === 'string' ? ctx.defs.get(value) : undefined;
+  return isUsable(def) ? def : fail('meuble');
+}
+
+function variant(value: unknown, defs: Iterable<FurnitureDef>): string {
+  for (const def of defs) for (const v of def.variants) if (v.id === value) return v.id;
+  return fail('coloris');
+}
+
+/** Modèles possibles d'un emplacement : celui qui est imposé, sinon tous ceux du même genre. */
+const possibleDefs = (ctx: LayoutContext, item: LayoutItem) =>
+  [...ctx.defs.values()].filter((d) => (item.model ? d.id === item.model : d.slot === item.slot));
+
+function level(value: unknown, { plan, ctx }: StateRules): number {
+  const known = plan ? plan.levels.some((l) => l.index === value) : ctx.layout.items.some((i) => i.level === value);
+  return known ? (value as number) : fail('position');
+}
+
+const roomHeight = (plan: PlanData | null, index: number) => plan?.levels.find((l) => l.index === index)?.height ?? TALL_ROOM;
+
+function material(value: unknown, target: MaterialDef['target'], { materials }: StateRules): string {
+  const id = matching(value, SAFE_ID, 'finition');
+  return !materials || materials.some((m) => m.id === id && m.target === target) ? id : fail('finition');
+}
+
+/** `attempt` applique le mode : en strict l'erreur remonte, en souple la valeur est écartée et comptée. */
+type Attempt = <T>(check: () => T) => T | undefined;
+
+function readOverride(value: unknown, item: LayoutItem, rules: StateRules, box: Bounds, attempt: Attempt): ItemOverride {
+  const o = record(value);
+  const read = <T>(key: string, check: (v: unknown) => T) => (o[key] === undefined ? undefined : attempt(() => check(o[key])));
+  const def = read('model', (v) => model(v, rules.ctx));
+  return tidyOverride({
+    removed: read('removed', (v) => (v === true || v === false ? v : fail('format'))) || undefined,
+    model: def?.id,
+    variant: read('variant', (v) => variant(v, def ? [def] : possibleDefs(rules.ctx, item))),
+    at: read('at', (v) => position(v, box)),
+    rot: read('rot', angle),
+    z: read('z', (v) => number(v, 0, roomHeight(rules.plan, item.level))),
+  });
+}
+
+function readAdded(value: unknown, taken: ReadonlySet<string>, rules: StateRules, box: Bounds, attempt: Attempt): AddedItem {
+  const a = record(value);
+  const uid = matching(a.uid, ADDED_UID, 'emplacement');
+  if (taken.has(uid) || rules.ctx.origin.has(uid)) return fail('emplacement');
+  const def = model(a.model, rules.ctx);
+  const index = level(a.level, rules);
+  return tidyAdded({
+    uid, model: def.id, level: index, at: position(a.at, box), rot: angle(a.rot),
+    z: a.z === undefined ? undefined : attempt(() => number(a.z, 0, roomHeight(rules.plan, index))),
+    variant: a.variant === undefined ? undefined : attempt(() => variant(a.variant, [def])),
+  });
+}
+
+function readFinish(value: unknown, rules: StateRules, attempt: Attempt): RoomFinish {
+  const f = record(value);
+  const wall = f.wall === undefined ? undefined : attempt(() => {
+    const w = record(f.wall);
+    const read = {
+      ...(w.materialId === undefined ? {} : { materialId: material(w.materialId, 'wall', rules) }),
+      ...(w.color === undefined ? {} : { color: matching(w.color, COLOR, 'finition') }),
+    };
+    return Object.keys(read).length ? read : fail('finition');
+  });
+  const floor = f.floor === undefined ? undefined : attempt(() => ({ materialId: material(record(f.floor).materialId, 'floor', rules) }));
+  return tidyFinish({ wall, floor });
+}
+
+/**
+ * Relit un aménagement. Lève `InvalidState` si la structure est fausse, ou à la première erreur en mode strict.
+ * `dropped` = nombre de valeurs écartées en mode souple.
+ */
+export function readState(raw: unknown, rules: StateRules, mode: 'strict' | 'lenient'): { state: LayoutStateV2; dropped: number } {
+  const { ctx, plan } = rules;
+  const source = record(raw);
+  if (source.version !== 2 || typeof source.emptied !== 'boolean') return fail('format');
+  let dropped = 0;
+  const attempt: Attempt = (check) => {
+    try {
+      return check();
+    } catch (error) {
+      if (mode === 'strict' || !(error instanceof InvalidState)) throw error;
+      dropped += 1;
+      return undefined;
+    }
+  };
+  const box = reachOf(plan);
+  const known = (id: unknown) => (ctx.styles.size ? ctx.styles.has(id as string) : id === '' || (typeof id === 'string' && SAFE_ID.test(id)));
+  const style = attempt(() => (known(source.style) ? (source.style as string) : fail('style'))) ?? initialState(ctx).style;
+
+  const overrides: Record<string, ItemOverride> = {};
+  for (const [uid, value] of Object.entries(record(source.overrides))) {
+    const item = ctx.origin.get(uid);
+    const read = attempt(() => (item ? readOverride(value, item, rules, box, attempt) : fail('emplacement')));
+    if (read && Object.keys(read).length) overrides[uid] = read;
+  }
+
+  const listed = list(source.added);
+  if (listed.length > (mode === 'strict' ? MAX_ITEMS : MAX_STORED)) return fail('nombre');
+  const added: AddedItem[] = [], taken = new Set<string>();
+  for (const value of listed) {
+    const read = attempt(() => readAdded(value, taken, rules, box, attempt));
+    if (read) { added.push(read); taken.add(read.uid); }
+  }
+
+  const finishes: Record<string, RoomFinish> = {};
+  const rooms = plan && new Set(plan.levels.flatMap((l) => l.rooms.map((r) => r.id)));
+  const isRoom = (id: string) => (rooms ? rooms.has(id) : SAFE_ID.test(id) && !FORBIDDEN_KEYS.has(id));
+  for (const [room, value] of Object.entries(record(source.finishes))) {
+    const read = attempt(() => (isRoom(room) ? readFinish(value, rules, attempt) : fail('finition')));
+    if (read && Object.keys(read).length) finishes[room] = read;
+  }
+  return { state: { version: 2, style, emptied: source.emptied, overrides, added, finishes }, dropped };
+}

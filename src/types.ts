@@ -146,6 +146,8 @@ export interface FurnitureDef {
   dimensions: [number, number, number];
   variants: FurnitureVariant[];
   defaultVariant: string;
+  /** Matière de la partie recolorable (clé de lib-materials.json). Absente = une seule couleur. */
+  tint?: string;
   brand: string;
   price: number | null;
   currency: 'EUR';
@@ -184,6 +186,14 @@ export type RoomKind =
 /** Une valeur pour tous, ou une liste : chaque pièce ou meuble de la même sorte prend la suivante, en boucle. */
 export type Cycle<T> = T | T[];
 
+/** Teinte (#rrggbb) des meubles et des tissus, par sorte. */
+export type SlotColors = Partial<Record<FurnitureSlot, Cycle<string>>>;
+
+/** Décor d'une pièce : murs, sol, et couleurs de ce qu'on y pose. */
+export interface RoomDecor extends RoomFinish {
+  colors?: SlotColors;
+}
+
 /**
  * Ambiance : une décoration complète, décrite par genre de pièce et par sorte de meuble. Elle vaut donc pour n'importe
  * quelle maison. La façade, le toit et les volets ne changent jamais : ce sont ceux du bien.
@@ -196,12 +206,14 @@ export interface Ambiance {
   swatch: string[];
   /** Style de mobilier (id de furnitureStyles). */
   style: string;
-  /** Murs et sols. `autre` : toutes les pièces sans réglage propre. */
-  rooms: Partial<Record<RoomKind | 'autre', Cycle<RoomFinish>>>;
+  /** Teinte des bois (meubles). */
+  wood: string;
+  /** Décor de chaque genre de pièce. `autre` : le fond commun, sauf pour le garage. */
+  rooms: Partial<Record<RoomKind | 'autre', Cycle<RoomDecor>>>;
   /** Portes intérieures et escalier. */
   woodwork?: Partial<Record<'door' | 'stairs', SurfaceFinish>>;
-  /** Teinte des meubles et des tissus (#rrggbb). */
-  colors: Partial<Record<FurnitureSlot, Cycle<string>>>;
+  /** Couleurs quand la pièce n'en dit rien. */
+  colors: SlotColors;
   light: { sun: number; sunColor: string; ambient: number };
 }
 
@@ -218,6 +230,7 @@ export interface PresetFile {
   version: number;
   defaultPresetId: string;
   presets: Preset[];
+  ambiances: Ambiance[];
   defaultFurnitureStyle?: string;
   furnitureStyles?: FurnitureStyle[];
 }

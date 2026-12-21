@@ -1,0 +1,123 @@
+/**
+ * L'aménagement en cours : son histoire (annuler, rétablir, gestes) et sa sauvegarde automatique.
+ * Ouvert depuis un lien, il reste « à l'essai » : rien n'est enregistré tant que le visiteur ne le garde pas.
+ */
+import type { LayoutStateV2 } from '../types';
+import { begin, cancel, canRedo, canUndo, createHistory, end, record, redo, undo, type History } from './history';
+import { readState, type StateRules } from './sanitize';
+import { initialState } from './state';
+import { loadState, saveState, type StorageLike } from './storage';
+
+/** Une étape de l'histoire. */
+interface Snapshot {
+  readonly state: LayoutStateV2;
+  /** Vient d'un lien partagé et n'est pas encore gardé. */
+  readonly draft: boolean;
+}
+
+const sameState = (a: LayoutStateV2, b: LayoutStateV2) => a === b || JSON.stringify(a) === JSON.stringify(b);
+const sameSnapshot = (a: Snapshot, b: Snapshot) => a.draft === b.draft && sameState(a.state, b.state);
+
+export class LayoutSession {
+  private history: History<Snapshot>;
+  private loadNotice: string | null;
+  private saveNotice: string | null = null;
+
+  constructor(private readonly rules: StateRules, private readonly storage: StorageLike | null) {
+    const { state, warning } = loadState(storage, rules);
+    this.history = createHistory({ state: state ?? initialState(rules.ctx), draft: false });
+    this.loadNotice = warning ?? null;
+  }
+
+  get state(): LayoutStateV2 {
+    return this.history.present.state;
+  }
+
+  /** Aménagement partagé, pas encore gardé : la sauvegarde automatique est en pause. */
+  get draft(): boolean {
+    return this.history.present.draft;
+  }
+
+  /** Un geste est en cours. */
+  get busy(): boolean {
+    return this.history.gesture !== null;
+  }
+
+  get canUndo(): boolean {
+    return canUndo(this.history);
+  }
+
+  get canRedo(): boolean {
+    return canRedo(this.history);
+  }
+
+  /** Messages à montrer : sauvegarde illisible, impossible… Vide si tout va bien. */
+  get notices(): string[] {
+    return [this.loadNotice, this.saveNotice].filter((m): m is string => m !== null);
+  }
+
+  /** Enregistre un changement. Rend false s'il n'y en a pas. */
+  update(state: LayoutStateV2): boolean {
+    // Pendant un geste on ne compare que les références : la vraie comparaison se fait à la fin.
+    if (this.busy ? state === this.state : sameState(state, this.state)) return false;
+    return this.become(record(this.history, { ...this.history.present, state }));
+  }
+
+  /**
+   * Ouvre un autre aménagement (lien partagé, fichier), relu et contrôlé. Rend le nombre de valeurs écartées.
+   * Lève `InvalidState` si ce n'est pas un aménagement.
+   */
+  open(raw: LayoutStateV2, persist: boolean): number {
+    const { state, dropped } = readState(raw, this.rules, 'lenient');
+    this.become(record(this.history, { state, draft: !persist }));
+    return dropped;
+  }
+
+  /** Garde l'aménagement affiché et l'enregistre. Ce n'est pas une étape à annuler. */
+  keep(): void {
+    this.history = { ...this.history, present: { state: this.state, draft: false } };
+    this.save();
+  }
+
+  begin(): void {
+    this.history = begin(this.history);
+  }
+
+  /** Termine le geste. Rend false s'il n'a rien changé. */
+  end(): boolean {
+    const start = this.history.gesture?.start;
+    if (!start) return false;
+    const closed = end(this.history, sameSnapshot);
+    const changed = closed.present !== start;
+    this.history = closed;
+    if (changed) this.save();
+    return changed;
+  }
+
+  /** Abandonne le geste : tout redevient comme à son début. Rend false s'il n'y avait rien à défaire. */
+  cancel(): boolean {
+    return this.become(cancel(this.history));
+  }
+
+  undo(): boolean {
+    return this.become(undo(this.history));
+  }
+
+  redo(): boolean {
+    return this.become(redo(this.history));
+  }
+
+  private become(next: History<Snapshot>): boolean {
+    const changed = next.present !== this.history.present;
+    const abandoned = this.busy && next.present === this.history.gesture?.start;
+    this.history = next;
+    if (changed && !this.busy && !abandoned) this.save();
+    return changed;
+  }
+
+  private save(): void {
+    if (this.draft) return;
+    this.saveNotice = saveState(this.storage, this.rules.ctx.layout.property, this.state);
+    if (!this.saveNotice) this.loadNotice = null;
+  }
+}

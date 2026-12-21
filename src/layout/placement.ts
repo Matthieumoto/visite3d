@@ -1,0 +1,165 @@
+/**
+ * Règles de pose : ce qui bloque un meuble, ce qui mérite un avertissement, et comment l'amener au plus près
+ * de l'endroit voulu. Seuls les objets `floor` se gênent entre eux ; tapis et meubles sont arrêtés par les murs.
+ */
+import type { Point2 } from '../types';
+import { bodyAt, SEATS, shifted, TABLES, type Body, type Shape } from './bodies';
+import { containsPoint, penetration, segmentHitsObb, type Obb, type Push } from './geometry';
+import { onFloor, type LevelSpace } from './level';
+
+/** Recouvrement toléré entre deux objets, ou avec un mur (m). */
+export const TOLERANCE = 0.02;
+/** Une chaise peut entrer sous une table jusqu'à cette profondeur (m). */
+export const SEAT_DEPTH = 0.35;
+/** À partir de cette hauteur, un meuble bouche vraiment une porte (m). */
+export const TALL = 1.2;
+/** Un meuble de jardin peut s'éloigner de la maison jusque-là (m). */
+export const GARDEN_REACH = 5;
+/** Décalage accepté pour qu'un meuble puisse pivoter (m). */
+const TURN_SHIFT = 0.35;
+/** Un élément mural plus épais que ça gêne un meuble haut placé dessous (m). */
+const BULKY_WALL_UNIT = 0.15;
+const MAX_PUSHES = 12;
+/** Un déplacement plus petit que ça ne compte pas (m). */
+const STILL = 0.002;
+
+export interface Scene {
+  /** null : bien sans plan, seuls les meubles se gênent. */
+  readonly space: LevelSpace | null;
+  /** Autres objets visibles du même niveau. */
+  readonly others: readonly Body[];
+}
+
+export interface Blocker {
+  readonly kind: 'wall' | 'furniture' | 'passage' | 'outside';
+  /** Mur, porte ou uid du meuble. */
+  readonly name: string;
+  /** Poussée qui dégage l'objet ; absente quand il est dehors. */
+  readonly push?: Push;
+}
+
+export interface PlacementWarning {
+  /** `passage` : gêne une porte. `overlap` : touche un élément accroché au mur. */
+  readonly kind: 'passage' | 'overlap';
+  readonly name: string;
+  /** De combien l'objet empiète (m). */
+  readonly depth: number;
+}
+
+// ------------------------------------------------------------------ règles
+
+/** Recouvrement permis entre deux meubles au sol. */
+function allowance(a: Body, b: Body): number {
+  return (SEATS.has(a.slot) && TABLES.has(b.slot)) || (SEATS.has(b.slot) && TABLES.has(a.slot)) ? SEAT_DEPTH : TOLERANCE;
+}
+
+/** Les deux objets occupent-ils les mêmes hauteurs ? */
+export const sameHeights = (a: Body, b: Body): boolean => Math.min(a.z1, b.z1) - Math.max(a.z0, b.z0) > TOLERANCE + 1e-6;
+
+/** Objet qui a sa place dans le jardin. */
+export const isOutdoor = (shape: Shape): boolean => shape.category === 'outdoor' || shape.category === 'plant';
+
+/** L'objet repose-t-il sur un sol permis ? */
+function grounded(space: LevelSpace, body: Body): boolean {
+  if (onFloor(space, body.box.x, body.box.y)) return true;
+  if (!space.ground || !isOutdoor(body)) return false;
+  const { minX, minY, maxX, maxY } = space.bounds;
+  return body.box.x > minX - GARDEN_REACH && body.box.x < maxX + GARDEN_REACH && body.box.y > minY - GARDEN_REACH && body.box.y < maxY + GARDEN_REACH;
+}
+
+type Visit = (kind: Blocker['kind'], name: string, box: Obb, allowed: number) => void;
+
+/** Passe en revue tout ce que cet objet n'a pas le droit de traverser. */
+function eachObstacle({ space, others }: Scene, body: Body, visit: Visit) {
+  const onGround = body.mount === 'floor' || body.mount === 'rug';
+  if (space && (onGround || body.mount === 'ceiling'))
+    for (const s of space.solids) if (onGround || s.kind === 'wall') visit('wall', s.name, s.box, TOLERANCE);
+  if (body.mount !== 'floor') return;
+  if (space && body.z1 >= TALL) for (const p of space.passages) visit('passage', p.name, p.box, TOLERANCE);
+  for (const o of others)
+    if (o.mount === 'floor' && o.uid !== body.uid && sameHeights(body, o)) visit('furniture', o.uid, o.box, allowance(body, o));
+}
+
+/**
+ * Tout ce qui empêche de poser l'objet là. `from` = sa place actuelle : s'il est déjà en collision avec un obstacle,
+ * on accepte tout ce qui n'aggrave pas (il faut pouvoir l'en sortir).
+ */
+export function blockersOf(scene: Scene, body: Body, from?: Body): Blocker[] {
+  const found: Blocker[] = [];
+  eachObstacle(scene, body, (kind, name, box, allowed) => {
+    const push = penetration(body.box, box);
+    if (!push || push.depth <= allowed + 1e-6) return;
+    const before = from && penetration(from.box, box);
+    if (before && before.depth > push.depth - 1e-3) return;
+    // Sous une table on garde la partie permise ; ailleurs on dégage complètement.
+    found.push({ kind, name, push: { ...push, depth: push.depth - (allowed > TOLERANCE ? allowed : 0) } });
+  });
+  const { space } = scene;
+  if (space && (body.mount === 'floor' || body.mount === 'rug') && !grounded(space, body) && !(from && !grounded(space, from)))
+    found.push({ kind: 'outside', name: '' });
+  return found;
+}
+
+export const isFree = (scene: Scene, body: Body, from?: Body): boolean => blockersOf(scene, body, from).length === 0;
+
+/** Ce qui est permis mais gênant : meuble bas devant une porte, meuble haut dans un élément mural. */
+export function warningsOf({ space, others }: Scene, body: Body): PlacementWarning[] {
+  if (body.mount !== 'floor') return [];
+  const touched = (kind: PlacementWarning['kind'], name: string, box: Obb): PlacementWarning[] => {
+    const depth = penetration(body.box, box)?.depth ?? 0;
+    return depth > TOLERANCE ? [{ kind, name, depth }] : [];
+  };
+  const bulky = others.filter((o) => o.mount === 'wall' && o.size[2] > BULKY_WALL_UNIT && sameHeights(body, o));
+  return [...(space?.passages ?? []).flatMap((p) => touched('passage', p.name, p.box)), ...bulky.flatMap((o) => touched('overlap', o.uid, o.box))];
+}
+
+// ------------------------------------------------------------------ trajets
+
+/** Le trajet droit entre deux points évite-t-il les murs ? Les portes laissent passer. */
+export function pathClear(space: LevelSpace | null, from: Point2, to: Point2): boolean {
+  return !space?.pierced.some((box) => segmentHitsObb(from, to, box));
+}
+
+/** Les deux points sont-ils du même côté de tous les murs, portes fermées ? */
+function sameSide(space: LevelSpace | null, from: Point2, to: Point2): boolean {
+  return !space?.solids.some((s) => s.kind === 'wall' && !containsPoint(s.box, from[0], from[1]) && segmentHitsObb(from, to, s.box));
+}
+
+/** Repousse l'objet hors des obstacles, de `maxShift` au plus et sans changer de pièce. null si rien ne convient. */
+export function settle(scene: Scene, wanted: Body, maxShift: number, from?: Body): Body | null {
+  let body = wanted;
+  for (let i = 0; i < MAX_PUSHES; i++) {
+    const blockers = blockersOf(scene, body, from);
+    if (!blockers.length)
+      return body === wanted || sameSide(scene.space, [wanted.box.x, wanted.box.y], [body.box.x, body.box.y]) ? body : null;
+    let worst: Push | undefined;
+    for (const { push } of blockers) if (push && (!worst || push.depth > worst.depth)) worst = push;
+    if (!worst) return null;
+    const length = worst.depth + 5e-4;
+    body = shifted(body, worst.nx * length, worst.ny * length);
+    if (Math.hypot(body.box.x - wanted.box.x, body.box.y - wanted.box.y) > maxShift) return null;
+  }
+  return null;
+}
+
+/** Avance vers (x, y) sans jamais traverser d'obstacle, en glissant le long de ceux qu'on touche. */
+export function march(scene: Scene, start: Body, x: number, y: number): Body {
+  let body = start;
+  const step = Math.min(0.2, Math.max(0.04, Math.min(start.box.hw, start.box.hd) * 0.6));
+  const budget = Math.ceil(Math.hypot(x - start.box.x, y - start.box.y) / step) + 40;
+  for (let i = 0; i < budget; i++) {
+    const dx = x - body.box.x, dy = y - body.box.y;
+    const left = Math.hypot(dx, dy);
+    if (left < 1e-4) break;
+    const t = Math.min(1, step / left);
+    const next = settle(scene, shifted(body, dx * t, dy * t), step * 1.5, body);
+    if (!next || Math.hypot(next.box.x - body.box.x, next.box.y - body.box.y) < Math.min(STILL, left / 2)) break;
+    body = next;
+  }
+  return body;
+}
+
+/** Pivote sur place vers `rot` (degrés), en se décalant un peu si un obstacle gêne. null s'il n'y a pas la place. */
+export function turned(scene: Scene, body: Body, rot: number, maxShift = TURN_SHIFT): Body | null {
+  return settle(scene, bodyAt(body, { ...body.pose, rot }), maxShift, body);
+}

@@ -1,475 +1,464 @@
 /**
- * Meubles posés à l'exécution, hors du .glb de la maison : aménagement d'origine d'un bien
- * (public/data/layouts/<id>.json), styles de mobilier, et modifications de l'acheteur
- * (retirer, remplacer, déplacer, pivoter), sauvegardées dans le navigateur (localStorage).
+ * Les meubles d'un bien : l'aménagement d'origine (public/data/layouts/<bien>.json) et tout ce que le visiteur en fait.
+ * Ajouter, déplacer, tourner, remplacer, recolorer, retirer, annuler, enregistrer, ouvrir un lien partagé.
  *
- * Repère : le layout est en coordonnées du plan (Blender, X droite, Y vers le fond, rot autour de Z).
- * Three.js : x = x, z = -y, rotation.y = rot. Face avant d'un meuble : -Y Blender = +Z Three.js.
+ * Les règles sont dans src/layout/ (sans three.js), l'affichage dans furniture/display.ts, les gestes dans furniture/handling.ts.
+ * Ici on les relie : une action change l'état, l'état est affiché, puis l'interface est prévenue, une seule fois par action.
+ *
+ * Repère : l'aménagement est en coordonnées du plan (X droite, Y vers le fond, degrés). Three.js : x = x, z = -y.
  */
-import { Box3, BoxGeometry, Group, MathUtils, Mesh, MeshStandardMaterial, Object3D, Raycaster, Vector3, type WebGLRenderer } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
-import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
-import type { AppData, FurnitureDef, FurnitureStyle, Layout, LayoutItem } from '../types';
-import { resolveKind } from './conventions';
-import { buildProceduralFurniture } from './proceduralFurniture';
+import { MathUtils, type Raycaster, type WebGLRenderer } from 'three';
+import { follow } from '../layout/arrangement';
+import { bodyAt, shapeOf, type Body } from '../layout/bodies';
+import { normalizeDeg } from '../layout/geometry';
+import { issuesOf, type PlacementIssue } from '../layout/messages';
+import { blockersOf } from '../layout/placement';
+import { adaptModels, refit } from '../layout/refit';
+import { MAX_ITEMS } from '../layout/sanitize';
+import { LayoutSession } from '../layout/session';
+import { spotFor } from '../layout/spot';
+import {
+  addItem, duplicateItem, finishesOf, initialState, isUsable, layoutContext, moveItems, recolorItem, refurnished, removeItems,
+  replaceItem, resetItem, resolveItems, restoreItem, setRoomFinish, withEmptied, withStyle,
+  type LayoutContext,
+} from '../layout/state';
+import { browserStorage } from '../layout/storage';
+import { duplicatePose } from '../layout/suggest';
+import { carried } from '../layout/support';
+import type { AppData, FurnitureDef, FurnitureStyle, ItemOverride, Layout, LayoutStateV2, PlanData, Point2, RoomFinish } from '../types';
+import { FurnitureDisplay } from './furniture/display';
+import { FurnitureHandling } from './furniture/handling';
+import { furnitureLoader } from './furniture/loaders';
+import { FurnitureModels } from './furniture/models';
+import type { FurnitureHost, FurnitureObstacle, FurnitureOptions, FurnitureWarning, PlacedItem, Spot, Wish } from './furniture/types';
+import { collectWarnings } from './furniture/warnings';
 
-const BASE = import.meta.env.BASE_URL;
-/** Jeu laissé entre l'emprise d'un meuble et les murs (m). */
-const MARGIN = 0.02;
-/** Hauteurs (au-dessus du sol) auxquelles on teste les collisions. */
-const PROBE_HEIGHTS = [0.12, 0.7];
+export { disposeSharedLoaders, sharedLoaders } from './furniture/loaders';
+export type { FurnitureHost, FurnitureObstacle, FurnitureOptions, FurnitureWarning, PlacedItem, Spot, Wish } from './furniture/types';
 
-// ------------------------------------------------------------------ chargeurs partagés
+const NO_ROOM = 'Pas assez de place ici pour ce meuble.';
+const UNKNOWN = 'Ce meuble n’est pas au catalogue.';
+const GONE = 'Ce meuble n’est plus là.';
+const TOO_MANY = `Pas plus de ${MAX_ITEMS} meubles ajoutés.`;
 
-let shared: { gltf: GLTFLoader; ktx2: KTX2Loader; draco: DRACOLoader } | null = null;
-
-/** GLTFLoader + Draco + KTX2 (Basis), un seul jeu de workers pour tout le viewer. */
-export function sharedLoaders(renderer: WebGLRenderer) {
-  if (!shared) {
-    const draco = new DRACOLoader();
-    const ktx2 = new KTX2Loader().detectSupport(renderer);
-    const gltf = new GLTFLoader().setDRACOLoader(draco).setKTX2Loader(ktx2);
-    shared = { gltf, ktx2, draco };
-  }
-  return shared;
-}
-
-export function disposeSharedLoaders() {
-  shared?.draco.dispose();
-  shared?.ktx2.dispose();
-  shared = null;
-}
-
-// ------------------------------------------------------------------ état sauvegardé
-
-export interface ItemState {
-  removed?: boolean;
-  /** Id catalogue choisi à la place du meuble du style. */
-  model?: string;
-  /** Position modifiée, coordonnées du plan. */
-  at?: [number, number];
-  /** Rotation modifiée, degrés (plan). */
-  rot?: number;
-  variant?: string;
-}
-
-export interface LayoutState {
-  version: 1;
-  style: string;
-  emptied: boolean;
-  items: Record<string, ItemState>;
-}
-
-const storageKey = (property: string) => `visite3d:layout:${property}`;
-
-function readState(property: string): LayoutState | null {
-  try {
-    const raw = localStorage.getItem(storageKey(property));
-    const s = raw ? (JSON.parse(raw) as LayoutState) : null;
-    return s && s.version === 1 && s.items ? s : null;
-  } catch {
-    return null;
-  }
-}
-
-// ------------------------------------------------------------------ instances
-
-export interface PlacedItem {
-  uid: string;
-  item: LayoutItem;
-  def: FurnitureDef;
-  /** Pivot au sol, au centre de l'emprise ; nommé `furniture_<id>` (convention). */
-  node: Group;
-  /** Demi-emprise locale [x, z] (m), avant rotation. */
-  half: [number, number];
-  materials: MeshStandardMaterial[];
-  tintMaterials: MeshStandardMaterial[];
-}
-
-export interface FurnitureHost {
-  /** Groupe `level_N` de la maison. */
-  levelGroup(index: number): Object3D | null;
-  /** Hauteur du dessus du sol du niveau, dans le repère du groupe `level_N`. */
-  floorLocalY(index: number): number;
-  onChange(): void;
-}
+/** État v2, avec `items` comme dans la v1 : provisoire, le temps que l'interface soit refaite. */
+export type LegacyState = LayoutStateV2 & { readonly items: Readonly<Record<string, ItemOverride>> };
 
 export class FurnitureManager {
-  private placed = new Map<string, PlacedItem>();
-  private pending = new Map<string, number>();
-  private templates = new Map<string, Promise<Object3D>>();
-  private ray = new Raycaster();
-  private obstacles = new Map<number, Object3D[]>();
-  private floors = new Map<number, Object3D[]>();
-  state: LayoutState;
+  private readonly ctx: LayoutContext;
+  private readonly session: LayoutSession;
+  private readonly models: FurnitureModels;
+  private readonly display: FurnitureDisplay;
+  private readonly handling: FurnitureHandling;
+  /** Dernier remplacement demandé pour chaque meuble. */
+  private readonly requests = new Map<string, symbol>();
+  private legacy: { readonly source: LayoutStateV2; readonly state: LegacyState } | null = null;
+  private lastRefusal: string | null = null;
+  /** Valeurs écartées du dernier aménagement ouvert. */
+  private dropped = 0;
+  private closed = false;
 
   constructor(
-    private renderer: WebGLRenderer,
-    private data: AppData,
+    renderer: WebGLRenderer,
+    private readonly data: AppData,
     readonly layout: Layout,
-    private host: FurnitureHost,
+    private readonly host: FurnitureHost,
+    private readonly plan: PlanData | null = null,
+    { loadModel = furnitureLoader(renderer), storage = browserStorage() }: FurnitureOptions = {},
   ) {
-    const styles = this.styles();
-    const saved = readState(layout.property);
-    const validStyle = (id?: string) => (id && styles.some((s) => s.id === id) ? id : null);
-    this.state = saved
-      ? { ...saved, style: validStyle(saved.style) ?? layout.defaultStyle }
-      : { version: 1, style: validStyle(layout.defaultStyle) ?? styles[0]?.id ?? '', emptied: false, items: {} };
+    this.ctx = layoutContext(layout, data.furniture, this.styles());
+    this.session = new LayoutSession({ ctx: this.ctx, plan, materials: data.materials.materials }, storage);
+    this.models = new FurnitureModels(loadModel, {
+      library: host.libMaterial && ((name, color) => host.libMaterial?.(name, color) ?? null),
+      onError: (def, error) => console.warn(`Meuble ${def.id} : chargement impossible`, error),
+    });
+    this.display = new FurnitureDisplay(host, this.models, plan, () => resolveItems(this.ctx, this.session.state));
+    this.handling = new FurnitureHandling(this.display, this.session, {
+      move: (uid, move) => void this.change(moveItems(this.ctx, this.session.state, { [uid]: move }), { held: uid }),
+      refuse: (reason) => this.refuse(reason),
+    });
+  }
+
+  /** Pose tout l'aménagement. À appeler une fois la maison chargée (et de nouveau si elle change). */
+  async init(): Promise<void> {
+    this.display.spaces.clear();
+    this.models.retry();
+    this.display.touch();
+    await this.display.show();
+  }
+
+  dispose(): void {
+    this.closed = true;
+    this.display.dispose();
+    this.handling.dispose();
+    this.models.dispose();
+  }
+
+  // ---------------------------------------------------------------- lecture
+
+  /** Meubles chargés, masqués compris : l'origine d'abord, puis les ajouts. */
+  items(): PlacedItem[] {
+    return this.display.stage.items;
+  }
+
+  get(uid: string): PlacedItem | null {
+    return this.display.stage.get(uid);
+  }
+
+  /** Retiré, ou masqué parce que le logement est vidé. */
+  isHidden(uid: string): boolean {
+    return !this.display.view.bodies.has(uid);
+  }
+
+  /** Meubles d'origine retirés par le visiteur, à proposer dans « Remettre ». */
+  removedItems(): { uid: string; label: string; def: FurnitureDef }[] {
+    const { overrides } = this.session.state;
+    return this.display.view.items.filter((r) => overrides[r.uid]?.removed).map(({ uid, item, def }) => ({ uid, label: item.label, def }));
   }
 
   styles(): FurnitureStyle[] {
     return this.data.presets.furnitureStyles ?? [];
   }
 
-  /** Pose tout l'aménagement (à appeler une fois la maison chargée). */
-  async init() {
-    this.indexLevels();
-    await Promise.all(this.layout.items.map((it) => this.spawn(it)));
+  get style(): string {
+    return this.session.state.style;
   }
 
-  items(): PlacedItem[] {
-    return this.layout.items.map((it) => this.placed.get(it.uid)).filter((p): p is PlacedItem => !!p);
+  get emptied(): boolean {
+    return this.session.state.emptied;
   }
 
-  get(uid: string) {
-    return this.placed.get(uid) ?? null;
-  }
-
-  isHidden(uid: string) {
-    return this.state.emptied || !!this.state.items[uid]?.removed;
-  }
-
-  /** Meubles interchangeables pour cet emplacement, tous styles confondus. */
+  /** Meubles interchangeables avec celui-ci, tous styles confondus. */
   alternatives(uid: string): FurnitureDef[] {
-    const slot = this.placed.get(uid)?.item.slot;
-    return this.data.furniture.items.filter((f) => f.slot === slot && (f.file || f.procedural));
+    const current = this.display.view.items.find((r) => r.uid === uid);
+    if (!current) return [];
+    return this.data.furniture.items.filter((d) => d.slot === current.item.slot && isUsable(d) && (!d.hidden || d === current.def));
   }
 
-  // ---------------------------------------------------------------- actions
-
-  remove(uid: string) {
-    this.patch(uid, { removed: true });
+  /** Ce qui ne va pas à la place actuelle d'un meuble : `blocking` = interdit, sinon simple gêne. */
+  issues(uid: string): PlacementIssue[] {
+    const body = this.bodyOf(uid);
+    return body ? issuesOf(this.display.sceneAt(body.level), body, this.display.labelOf) : [];
   }
 
-  restore(uid: string) {
-    this.patch(uid, { removed: false });
+  /** Raison du dernier refus, à montrer telle quelle ; null si la dernière action a réussi. */
+  get refusal(): string | null {
+    return this.lastRefusal;
   }
 
-  async replace(uid: string, furnitureId: string) {
-    const it = this.layout.items.find((i) => i.uid === uid);
-    if (!it) return;
-    this.patch(uid, { model: furnitureId, variant: undefined, removed: false }, false);
-    await this.spawn(it);
-    this.commit();
+  /** Ce que le visiteur doit savoir : modèles illisibles, objets ignorés, sauvegarde impossible. À relire à chaque onChange. */
+  warnings(): FurnitureWarning[] {
+    const { state, notices } = this.session;
+    const { failures } = this.models;
+    return collectWarnings(this.ctx, state, { failures, notices, dropped: this.dropped, hasLevel: (i) => !!this.host.levelGroup(i) });
   }
 
-  /** Pivote de `deg` (sens trigonométrique vu de dessus). Refusé (false) si le meuble heurte un mur. */
-  rotate(uid: string, deg: number): boolean {
-    const p = this.placed.get(uid);
-    if (!p) return false;
-    const rot = p.node.rotation.y + MathUtils.degToRad(deg);
-    if (this.collides(p, p.node.position.x, p.node.position.z, rot)) return false;
-    p.node.rotation.y = rot;
-    this.patch(uid, { rot: Math.round(MathUtils.radToDeg(rot) * 10) / 10 });
-    return true;
+  /** Meubles au sol à contourner pendant la marche, dans le monde. Même tableau tant que rien ne bouge : ne pas le modifier. */
+  obstacles(): FurnitureObstacle[] {
+    return this.display.stage.obstacles(this.display.view.bodies);
+  }
+
+  /** @deprecated Provisoire, pour l'ancienne interface (`state.items[uid]`). Préférer `style`, `emptied`, `isHidden`, `get`, `exportState`. */
+  get state(): LegacyState {
+    const { state: source } = this.session;
+    if (this.legacy?.source !== source) {
+      const added = Object.fromEntries(source.added.map(({ uid, level: _, ...choices }) => [uid, choices]));
+      this.legacy = { source, state: { ...source, items: { ...source.overrides, ...added } } };
+    }
+    return this.legacy.state;
+  }
+
+  // ---------------------------------------------------------------- composer
+
+  /** Où ce meuble irait, sans rien poser. null s'il n'y a pas la place. `yaw` : direction du regard, en degrés. */
+  suggest(modelId: string, wish: Wish): Spot | null {
+    const def = this.ctx.defs.get(modelId);
+    return isUsable(def) && this.host.levelGroup(wish.level) ? spotFor(this.display.sceneAt(wish.level), def, wish) : null;
   }
 
   /**
-   * Déplace vers (x, z) en coordonnées locales du niveau, en glissant le long des murs.
-   * Retourne false si aucun déplacement n'a été possible.
+   * Ajoute un meuble et rend son uid, ou null (voir `refusal`). Avec `at` et `rot`, il se pose là si c'est libre, sinon au plus
+   * près ; sans `rot`, à la meilleure place près de `at` ; sans `at`, dans la pièce la plus adaptée.
+   */
+  async add(modelId: string, wish: Wish & { variant?: string }): Promise<string | null> {
+    const def = await this.loaded(modelId);
+    if (!def) return null;
+    if (this.session.state.added.length >= MAX_ITEMS) return this.refuse(TOO_MANY);
+    const spot = this.suggest(modelId, wish);
+    if (!spot) return this.refuse(NO_ROOM);
+    const variant = def.variants.find((v) => v.id === wish.variant)?.id;
+    return this.insert(addItem(this.ctx, this.session.state, { ...spot, model: def.id, variant }));
+  }
+
+  /** Copie un meuble juste à côté : même modèle, même coloris. Rend l'uid de la copie, ou null (voir `refusal`). */
+  async duplicate(uid: string): Promise<string | null> {
+    await this.handling.idle();
+    const body = this.bodyOf(uid);
+    if (!body) return this.refuse(GONE);
+    if (this.session.state.added.length >= MAX_ITEMS) return this.refuse(TOO_MANY);
+    const pose = duplicatePose(this.display.sceneAt(body.level), body);
+    if (!pose) return this.refuse(NO_ROOM);
+    const height = body.mount === 'wall' || body.mount === 'surface' ? { z: pose.z } : {};
+    const copy = duplicateItem(this.ctx, this.session.state, uid, { at: [pose.x, pose.y], rot: pose.rot, ...height });
+    return copy && this.insert(copy);
+  }
+
+  /** Retire un meuble et ce qui est posé dessus. Un meuble d'origine peut être remis ; un ajout disparaît. */
+  remove(uid: string): void {
+    const body = this.bodyOf(uid);
+    const riders = body ? carried(this.display.sceneAt(body.level).others, body).map((b) => b.uid) : [];
+    this.requests.delete(uid);
+    void this.change(removeItems(this.ctx, this.session.state, [uid, ...riders]));
+  }
+
+  /** Remet un meuble d'origine retiré. Si sa place est prise, il se met à côté. */
+  restore(uid: string): Promise<void> {
+    return this.bringBack(uid, restoreItem(this.ctx, this.session.state, uid));
+  }
+
+  /** Remet un meuble comme dans l'aménagement d'origine : modèle, coloris et place. */
+  reset(uid: string): Promise<void> {
+    return this.bringBack(uid, resetItem(this.ctx, this.session.state, uid));
+  }
+
+  /** Remplace un meuble par un autre. L'ancien reste affiché pendant le chargement. Rend false si ça n'a pas pu se faire. */
+  async replace(uid: string, modelId: string): Promise<boolean> {
+    const request = Symbol(uid);
+    this.requests.set(uid, request);
+    const def = await this.loaded(modelId);
+    if (this.requests.get(uid) !== request) return false;   // demande plus récente, ou meuble retiré entre-temps
+    this.requests.delete(uid);
+    if (!def) return false;
+    const { state } = this.session;
+    if (!this.display.view.items.some((r) => r.uid === uid)) {
+      this.refuse(GONE);
+      return false;
+    }
+    await this.change(adaptModels(this.ctx, state, replaceItem(this.ctx, state, uid, def.id), this.display.spaces.of));
+    return true;
+  }
+
+  setVariant(uid: string, variantId: string): void {
+    void this.change(recolorItem(this.ctx, this.session.state, uid, variantId));
+  }
+
+  /** Change de style : chaque emplacement prend le meuble du style ; places, retraits et ajouts sont conservés. */
+  async setStyle(styleId: string): Promise<void> {
+    this.startOver();
+    const { state } = this.session;
+    await this.change(adaptModels(this.ctx, state, withStyle(this.ctx, state, styleId), this.display.spaces.of));
+  }
+
+  /** Vide le logement (équipements fixes et ajouts restent), ou remontre ce qui y était. */
+  setEmptied(on: boolean): Promise<void> {
+    return this.change(withEmptied(this.session.state, on), { carry: false });
+  }
+
+  /** « Remeubler » : l'aménagement d'origine dans un style. Peinture et sols choisis sont gardés. */
+  refurnish(styleId = this.style): Promise<void> {
+    this.startOver();
+    return this.change(refurnished(this.ctx, this.session.state, styleId), { carry: false });
+  }
+
+  /** Tout remettre comme au premier jour, peinture et sols compris. */
+  resetAll(): Promise<void> {
+    this.startOver();
+    return this.change(initialState(this.ctx), { carry: false });
+  }
+
+  /** Peinture et sol d'une pièce, réglables séparément. null rend la finition d'origine. */
+  setFinish(roomId: string, finish: RoomFinish | null): void {
+    if (this.plan && !this.plan.levels.some((l) => l.rooms.some((r) => r.id === roomId))) return;
+    void this.change(setRoomFinish(this.session.state, roomId, finish));
+  }
+
+  /** Finition de chaque pièce : l'origine, complétée par les choix du visiteur. */
+  finishes(): Record<string, RoomFinish> {
+    return finishesOf(this.ctx, this.session.state);
+  }
+
+  // ---------------------------------------------------------------- déplacer
+
+  /**
+   * Amène l'objet là où vise le pointeur : au sol, sur un mur, au plafond ou sur un meuble selon sa pose, sans rien traverser.
+   * Rend false s'il n'a pas pu y aller. À appeler entre `beginGesture` et `endGesture`, dès l'appui, pour garder le point saisi.
+   */
+  dragTo(uid: string, raycaster: Raycaster): boolean {
+    return this.handling.dragTo(uid, raycaster);
+  }
+
+  /**
+   * Déplace vers (x, z), dans le repère du niveau, en longeant les obstacles. Rend false s'il n'a pas bougé.
+   * `save` faux : le déplacement continue, `saveMove` le terminera.
    */
   moveTo(uid: string, x: number, z: number, save = true): boolean {
-    const p = this.placed.get(uid);
-    if (!p) return false;
-    const { x: x0, z: z0 } = p.node.position;
-    const r = p.node.rotation.y;
-    let nx = x0, nz = z0;
-    if (!this.collides(p, x, z, r, x0, z0)) { nx = x; nz = z; }
-    else {
-      // Bloqué : on avance jusqu'au contact (dichotomie sur le trajet), puis on glisse le long du mur.
-      let lo = 0, hi = 1;
-      for (let i = 0; i < 8; i++) {
-        const t = (lo + hi) / 2;
-        if (this.collides(p, x0 + (x - x0) * t, z0 + (z - z0) * t, r, x0, z0)) hi = t;
-        else lo = t;
-      }
-      nx = x0 + (x - x0) * lo;
-      nz = z0 + (z - z0) * lo;
-      if (!this.collides(p, x, nz, r, nx, nz)) nx = x;
-      else if (!this.collides(p, nx, z, r, nx, nz)) nz = z;
-    }
-    if (Math.abs(nx - x0) < 1e-4 && Math.abs(nz - z0) < 1e-4) return false;
-    p.node.position.x = nx;
-    p.node.position.z = nz;
-    if (save) this.saveMove(uid);
-    return true;
+    return this.handling.moveTo(uid, x, z, save);
   }
 
-  saveMove(uid: string) {
-    const p = this.placed.get(uid);
-    if (!p) return;
-    const w = this.toPlan(p.item.level, p.node.position.x, p.node.position.z);
-    this.patch(uid, { at: [round(w[0]), round(w[1])] });
+  /** Termine un déplacement fait avec `moveTo(…, false)`. */
+  saveMove(_uid: string): void {
+    this.handling.saveMove();
   }
 
-  setVariant(uid: string, variantId: string) {
-    const p = this.placed.get(uid);
-    const v = p?.def.variants.find((x) => x.id === variantId);
-    if (!p || !v) return;
-    for (const m of p.tintMaterials) m.color.set(v.color);
-    this.patch(uid, { variant: variantId });
+  /** Tourne de `deg` degrés (sens trigonométrique vu de dessus) : quart de tour exact, sinon par crans de 15°. Faux si refusé. */
+  rotate(uid: string, deg: number): boolean {
+    const rot = this.bodyOf(uid)?.pose.rot ?? 0;
+    return this.turnTo(uid, rot + deg, deg % 90 !== 0);
   }
 
-  /** Remet ce meuble comme dans l'aménagement d'origine (modèle du style, place, rotation). */
-  async reset(uid: string) {
-    const it = this.layout.items.find((i) => i.uid === uid);
-    if (!it) return;
-    delete this.state.items[uid];
-    await this.spawn(it);
-    this.commit();
-  }
-
-  setEmptied(on: boolean) {
-    this.state.emptied = on;
-    this.commit();
-  }
-
-  /** « Remeubler » : aménagement d'origine dans le style courant. */
-  async refurnish(styleId = this.state.style) {
-    this.state = { version: 1, style: styleId, emptied: false, items: {} };
-    await Promise.all(this.layout.items.map((it) => this.spawn(it)));
-    this.commit();
-  }
-
-  /** Change de style : chaque emplacement prend le meuble du style ; places et retraits sont conservés. */
-  async setStyle(styleId: string) {
-    this.state.style = styleId;
-    for (const s of Object.values(this.state.items)) {
-      delete s.model;
-      delete s.variant;
-    }
-    await Promise.all(this.layout.items.map((it) => this.spawn(it)));
-    this.commit();
-  }
-
-  dispose() {
-    for (const p of this.placed.values()) p.node.removeFromParent();
-    this.placed.clear();
-  }
-
-  // ---------------------------------------------------------------- interne
-
-  private patch(uid: string, change: Partial<ItemState>, commit = true) {
-    const s = { ...(this.state.items[uid] ?? {}), ...change };
-    for (const k of Object.keys(s) as (keyof ItemState)[]) if (s[k] === undefined || s[k] === false) delete s[k];
-    if (Object.keys(s).length) this.state.items[uid] = s;
-    else delete this.state.items[uid];
-    if (commit) this.commit();
-  }
-
-  private commit() {
-    try {
-      localStorage.setItem(storageKey(this.layout.property), JSON.stringify(this.state));
-    } catch {
-      /* stockage indisponible (navigation privée) : les changements restent en mémoire */
-    }
-    this.host.onChange();
-  }
-
-  private defFor(it: LayoutItem): FurnitureDef | null {
-    const items = this.data.furniture.items;
-    const usable = (id?: string) => {
-      const d = id ? items.find((f) => f.id === id) : undefined;
-      return d && (d.file || d.procedural) ? d : null;
-    };
-    const style = this.styles().find((s) => s.id === this.state.style);
-    return (
-      usable(this.state.items[it.uid]?.model) ??
-      usable(style?.slots[it.slot]) ??
-      items.find((f) => f.slot === it.slot && (f.file || f.procedural)) ??
-      null
-    );
-  }
-
-  /** (Re)crée l'instance d'un emplacement selon l'état courant. */
-  private async spawn(it: LayoutItem) {
-    const def = this.defFor(it);
-    const token = (this.pending.get(it.uid) ?? 0) + 1;
-    this.pending.set(it.uid, token);
-    if (!def) return;
-    let built: Omit<PlacedItem, 'uid' | 'item' | 'def'>;
-    try {
-      built = await this.instantiate(def);
-    } catch (e) {
-      console.warn(`Meuble ${def.id} : chargement impossible`, e);
-      return;
-    }
-    if (this.pending.get(it.uid) !== token) return; // une demande plus récente a pris le relais
-    const group = this.host.levelGroup(it.level);
-    if (!group) return;
-    const s = this.state.items[it.uid] ?? {};
-    const [px, py] = s.at ?? it.at;
-    const [lx, lz] = this.toLocal(it.level, px, py);
-    built.node.position.set(lx, this.host.floorLocalY(it.level), lz);
-    built.node.rotation.y = MathUtils.degToRad(s.rot ?? it.rot);
-    built.node.name = `furniture_${def.id}`;
-    built.node.userData = { furnitureId: def.id, uid: it.uid, dynamic: true };
-    const variant = def.variants.find((v) => v.id === s.variant);
-    if (variant) for (const m of built.tintMaterials) m.color.set(variant.color);
-    this.placed.get(it.uid)?.node.removeFromParent();
-    group.add(built.node);
-    this.placed.set(it.uid, { uid: it.uid, item: it, def, ...built });
-    this.host.onChange();
-  }
-
-  private template(def: FurnitureDef): Promise<Object3D> {
-    const key = def.file!;
-    let t = this.templates.get(key);
-    if (!t) {
-      t = sharedLoaders(this.renderer).gltf.loadAsync(`${BASE}models/furniture/${def.file}`).then((g) => g.scene);
-      this.templates.set(key, t);
-      t.catch(() => this.templates.delete(key));
-    }
-    return t;
-  }
-
-  private async instantiate(def: FurnitureDef) {
-    const model = def.procedural
-      ? buildProceduralFurniture(def.procedural, def.variants[0]?.color ?? '#c9c7c2')
-      : (await this.template(def)).clone(true);
-    const materials: MeshStandardMaterial[] = [];
-    const copies = new Map<MeshStandardMaterial, MeshStandardMaterial>();
-    model.traverse((o) => {
-      if (o !== model) o.name = ''; // les noms internes (« door », « drawer »…) ne doivent pas imiter la convention
-      const mesh = o as Mesh;
-      if (!mesh.isMesh) return;
-      mesh.castShadow = mesh.receiveShadow = true;
-      const src = mesh.material as MeshStandardMaterial;
-      if (!copies.has(src)) {
-        const c = def.procedural ? src : src.clone();
-        copies.set(src, c);
-        materials.push(c);
-      }
-      mesh.material = copies.get(src)!;
-    });
-    model.name = '';
-    if (def.fileRotation) model.rotation.y = MathUtils.degToRad(def.fileRotation);
-    // Normalisation : centre de l'emprise à l'origine, base au sol.
-    const node = new Group();
-    node.add(model);
-    node.updateMatrixWorld(true);
-    const box = new Box3().setFromObject(model, true);
-    const c = box.getCenter(new Vector3());
-    model.position.x -= c.x;
-    model.position.z -= c.z;
-    model.position.y -= box.min.y;
-    const size = box.getSize(new Vector3());
-    // Meuble TV bas : on pose un téléviseur 55" dessus (aucun modèle CC0 de TV crédible), face avant vers +Z.
-    if (def.slot === 'media' && size.x >= 1.3 && size.y <= 1.0) node.add(buildTv(size.y));
-    return {
-      node,
-      half: [size.x / 2, size.z / 2] as [number, number],
-      materials,
-      tintMaterials: materials.filter((m) => /^tint/i.test(m.name)),
-    };
-  }
-
-  private toLocal(level: number, x: number, y: number): [number, number] {
-    const g = this.host.levelGroup(level);
-    return [x - (g?.position.x ?? 0), -y - (g?.position.z ?? 0)];
-  }
-
-  private toPlan(level: number, lx: number, lz: number): [number, number] {
-    const g = this.host.levelGroup(level);
-    return [lx + (g?.position.x ?? 0), -(lz + (g?.position.z ?? 0))];
-  }
-
-  /** Murs, fenêtres, garde-corps, escaliers et portes de chaque niveau (obstacles), et sols. */
-  private indexLevels() {
-    this.obstacles.clear();
-    this.floors.clear();
-    for (const it of this.layout.items) {
-      if (this.obstacles.has(it.level)) continue;
-      const group = this.host.levelGroup(it.level);
-      const obs: Object3D[] = [];
-      const floors: Object3D[] = [];
-      group?.traverse((o) => {
-        if (!(o as Mesh).isMesh || o.userData?.dynamic) return;
-        const k = resolveKind(o);
-        if (k === 'wall' || k === 'window' || k === 'railing' || k === 'stairs' || k === 'door') obs.push(o);
-        else if (k === 'floor') floors.push(o);
-      });
-      this.obstacles.set(it.level, obs);
-      this.floors.set(it.level, floors);
-    }
+  /** Oriente un meuble vers `rot` degrés, au cran de 15° le plus proche (`snap` faux : angle libre). Faux si refusé. */
+  turnTo(uid: string, rot: number, snap = true): boolean {
+    return this.handling.turnTo(uid, rot, snap);
   }
 
   /**
-   * L'emprise (rectangle tourné) en (x, z, rot) coupe-t-elle un mur, ou sort-elle du plancher ?
-   * Si (fromX, fromZ) est donné, le trajet du centre est aussi testé (pas de saut à travers un mur).
+   * L'emprise au sol coupe-t-elle un mur, ou sort-elle de la maison ? (x, z) dans le repère du niveau, `rot` en radians.
+   * Les autres meubles ne comptent pas : voir `issues`.
    */
-  private collides(p: PlacedItem, x: number, z: number, rot: number, fromX?: number, fromZ?: number): boolean {
-    const group = p.node.parent;
-    if (!group) return true;
-    group.updateWorldMatrix(true, false);
-    const obstacles = this.obstacles.get(p.item.level) ?? [];
-    const floors = this.floors.get(p.item.level) ?? [];
-    const y = p.node.position.y;
-    const hx = Math.max(0.05, p.half[0] - MARGIN), hz = Math.max(0.05, p.half[1] - MARGIN);
-    const cos = Math.cos(rot), sin = Math.sin(rot);
-    const corner = (sx: number, sz: number, h: number) =>
-      group.localToWorld(new Vector3(x + sx * hx * cos + sz * hz * sin, y + h, z - sx * hx * sin + sz * hz * cos));
+  collides({ uid, item, def }: PlacedItem, x: number, z: number, rot: number): boolean {
+    const [px, py] = this.toPlan(item.level, x, z);
+    const body = bodyAt(shapeOf(uid, item.level, def), { x: px, y: py, rot: normalizeDeg(MathUtils.radToDeg(rot)), z: 0 });
+    return blockersOf({ space: this.display.spaces.of(item.level), others: [] }, body).some((b) => b.kind !== 'passage');
+  }
 
-    // Doit rester au-dessus du plancher du niveau.
-    const center = group.localToWorld(new Vector3(x, y + 0.5, z));
-    this.ray.set(center, new Vector3(0, -1, 0));
-    this.ray.near = 0;
-    this.ray.far = 0.8;
-    if (!this.ray.intersectObjects(floors, false).length) return true;
+  /** Plan -> repère du groupe d'étage [x, z]. */
+  toLocal(level: number, x: number, y: number): [number, number] {
+    return this.display.stage.toLocal(level, x, y);
+  }
 
-    const segs: [Vector3, Vector3][] = [];
-    for (const h of PROBE_HEIGHTS) {
-      const c = [corner(-1, -1, h), corner(1, -1, h), corner(1, 1, h), corner(-1, 1, h)];
-      for (let i = 0; i < 4; i++) segs.push([c[i], c[(i + 1) % 4]]);
-      segs.push([c[0], c[2]], [c[1], c[3]]);
+  toPlan(level: number, x: number, z: number): Point2 {
+    return this.display.stage.toPlan(level, x, z);
+  }
+
+  // ---------------------------------------------------------------- gestes, annuler, rétablir
+
+  /** Tout ce qui suit, jusqu'à `endGesture`, ne fera qu'une étape à annuler et une notification. */
+  beginGesture(): void {
+    this.handling.begin();
+  }
+
+  endGesture(): void {
+    this.handling.end();
+  }
+
+  /** Abandonne le geste : tout revient comme à son début. */
+  cancelGesture(): void {
+    this.handling.cancel();
+  }
+
+  get canUndo(): boolean {
+    return this.session.canUndo;
+  }
+
+  get canRedo(): boolean {
+    return this.session.canRedo;
+  }
+
+  undo(): boolean {
+    return this.travel(() => this.session.undo());
+  }
+
+  redo(): boolean {
+    return this.travel(() => this.session.redo());
+  }
+
+  // ---------------------------------------------------------------- partager
+
+  /** Copie de l'aménagement, à passer à `encodeShare` (src/layout/share.ts). */
+  exportState(): LayoutStateV2 {
+    return structuredClone(this.session.state);
+  }
+
+  /** L'aménagement affiché vient d'un lien et n'est pas encore gardé : rien n'est enregistré jusqu'à `persist()`. */
+  get isDraft(): boolean {
+    return this.session.draft;
+  }
+
+  /** Ouvre un aménagement (lien décodé par `decodeShare`). Lève `InvalidState` si ce n'en est pas un. Peut s'annuler. */
+  async importState(state: LayoutStateV2, { persist }: { persist: boolean }): Promise<void> {
+    this.endGesture();
+    const dropped = this.session.open(state, persist);
+    this.startOver();
+    this.dropped = dropped;
+    this.display.touch();
+    await this.display.show();
+  }
+
+  /** Garde l'aménagement affiché : il est enregistré maintenant, puis à chaque changement. */
+  persist(): void {
+    this.endGesture();
+    this.session.keep();
+    this.display.touch();
+    this.display.flush();
+  }
+
+  // ---------------------------------------------------------------- interne : état
+
+  private bodyOf(uid: string): Body | undefined {
+    return this.display.view.bodies.get(uid);
+  }
+
+  private refuse(reason: string): null {
+    this.lastRefusal = reason;
+    return null;
+  }
+
+  /** Oublie ce qui dépendait de l'aménagement précédent, et redonne leur chance aux modèles introuvables. */
+  private startOver(): void {
+    this.requests.clear();
+    this.dropped = 0;
+    this.models.retry();
+  }
+
+  /** Enregistre un nouvel état et l'affiche. Ce qui est posé sur un meuble le suit, sauf `held`, l'objet qu'on tient. */
+  private change(next: LayoutStateV2, { held, carry = true }: { held?: string; carry?: boolean } = {}): Promise<void> {
+    if (next === this.session.state) return Promise.resolve();
+    const viewOf = (state: LayoutStateV2) => this.display.viewOf(resolveItems(this.ctx, state));
+    let state = next, view = viewOf(state);
+    const moves = carry ? follow(this.handling.start ?? this.display.view.bodies, view.bodies, held) : {};
+    if (Object.keys(moves).length) {
+      state = moveItems(this.ctx, state, moves);
+      view = viewOf(state);
     }
-    if (fromX !== undefined && fromZ !== undefined && (fromX !== x || fromZ !== z))
-      segs.push([group.localToWorld(new Vector3(fromX, y + 0.3, fromZ)), group.localToWorld(new Vector3(x, y + 0.3, z))]);
+    if (!this.session.update(state)) return Promise.resolve();
+    this.lastRefusal = null;
+    this.display.touch();
+    return this.display.show(view);
+  }
 
-    const dir = new Vector3();
-    for (const [a, b] of segs) {
-      dir.subVectors(b, a);
-      const len = dir.length();
-      if (len < 1e-4) continue;
-      // Dans les deux sens : un rayon ne voit que les faces tournées vers lui.
-      for (const [o, d] of [[a, dir.clone().divideScalar(len)], [b, dir.clone().divideScalar(-len)]] as const) {
-        this.ray.set(o, d);
-        this.ray.far = len;
-        if (this.ray.intersectObjects(obstacles, false).length) return true;
-      }
+  private insert({ state, uid }: { state: LayoutStateV2; uid: string }): string {
+    void this.change(state);
+    return uid;
+  }
+
+  private async bringBack(uid: string, next: LayoutStateV2): Promise<void> {
+    this.requests.delete(uid);
+    if (next !== this.session.state) await this.change(refit(this.ctx, next, [uid], this.display.spaces.of));
+  }
+
+  private travel(step: () => boolean): boolean {
+    this.requests.clear();
+    this.dropped = 0;
+    const changed = step();
+    if (changed) {
+      this.lastRefusal = null;
+      this.display.touch();
+      void this.display.show();
     }
-    return false;
+    this.handling.settle();
+    return changed;
+  }
+
+  /** Charge un modèle du catalogue, puis attend qu'on puisse s'en servir. null (voir `refusal`) s'il est introuvable. */
+  private async loaded(modelId: string): Promise<FurnitureDef | null> {
+    const def = this.ctx.defs.get(modelId);
+    if (!isUsable(def)) return this.refuse(UNKNOWN);
+    const found = await this.models.prepare(def, true);
+    await this.handling.idle();
+    if (this.closed) return null;
+    if (found) return def;
+    this.display.touch();   // un avertissement de plus à montrer
+    this.display.flush();
+    return this.refuse(`« ${def.name} » n’a pas pu être chargé.`);
   }
 }
-
-/** Téléviseur 55" (1,23 × 0,71 m) sur pied central, posé à la hauteur `top`. */
-function buildTv(top: number): Group {
-  const g = new Group();
-  const black = new MeshStandardMaterial({ name: 'tv_frame', color: '#141416', roughness: 0.35, metalness: 0.3 });
-  const glass = new MeshStandardMaterial({ name: 'tv_screen', color: '#0b0d12', roughness: 0.12, metalness: 0.1 });
-  const W = 1.23, H = 0.71, T = 0.03, lift = 0.07;
-  const part = (geo: BoxGeometry, m: MeshStandardMaterial, y: number, z: number) => {
-    const mesh = new Mesh(geo, m);
-    mesh.position.set(0, top + y, z);
-    mesh.castShadow = mesh.receiveShadow = true;
-    g.add(mesh);
-  };
-  part(new BoxGeometry(0.32, 0.012, 0.2), black, 0.006, 0);
-  part(new BoxGeometry(0.06, lift, 0.025), black, lift / 2, -0.02);
-  part(new BoxGeometry(W, H, T), black, lift + H / 2, 0);
-  part(new BoxGeometry(W - 0.02, H - 0.02, 0.002), glass, lift + H / 2, T / 2 + 0.001);
-  return g;
-}
-
-const round = (v: number) => Math.round(v * 1000) / 1000;

@@ -235,5 +235,295 @@
         "nightstand": "nightstand_classique"
       }
     }
+  ],
+  "ambiances": [
+    {
+      "id": "scandinave",
+      "name": "Scandinave clair",
+      "tagline": "Murs blancs, chêne clair, sauge et bleu brume.",
+      "swatch": ["#c5d0bb", "#f4f1ea", "#d9ba8d", "#8fa08a"],
+      "style": "scandinave",
+      "wood": "#cba676",
+      "rooms": {
+        "autre": {"wall": {"materialId": "wall-plain-white", "color": "#f4f1ea"}, "floor": {"materialId": "floor-oak-light"}},
+        "sejour": {"wall": {"materialId": "wall-plain-white", "color": "#f4f1ea"}, "colors": {"sofa": "#d9d0c0", "armchair": "#9aa78d", "cushion": ["#8fa08a", "#d8a48a", "#f0ebe0"], "throw": "#b9c4ab", "rug": "#e6dccb", "curtain": "#efe8da"}},
+        "cuisine": {"wall": {"materialId": "wall-plain-white", "color": "#eef0ea"}, "floor": {"materialId": "floor-terrazzo"}, "colors": {"kitchen_base": "#a2ad94", "kitchen_tall": "#a2ad94", "kitchen_wall": "#f2f1ec"}},
+        "chambre": [
+          {"wall": {"materialId": "wall-plain-white", "color": "#c5d0bb"}, "colors": {"bed": "#f0ebe0", "cushion": ["#8fa08a", "#d8a48a"], "throw": "#8fa08a", "curtain": "#efe8da", "rug": "#e6dccb"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#cbd8df"}, "colors": {"bed": "#8c9bab", "cushion": ["#e3c9a4", "#5f7c92"], "throw": "#e8e2d4", "curtain": "#f2efe8", "rug": "#dfe3e2"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#f0dfcf"}, "colors": {"bed": "#c98f77", "cushion": ["#f0ebe0", "#a5674f"], "throw": "#f0ebe0", "curtain": "#f5ebdf", "rug": "#eadccb"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#e9e2d4"}, "colors": {"bed": "#a3ad93", "cushion": ["#e3c9a4", "#7c8a70"], "throw": "#e3c9a4", "curtain": "#efe8da", "rug": "#d9d0bd"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#dcd8e2"}, "colors": {"bed": "#f1eef2", "cushion": ["#8d86a3", "#d8b9b0"], "throw": "#8d86a3", "curtain": "#f1eef2", "rug": "#e2dde4"}}
+        ],
+        "salle-de-bains": [
+          {"wall": {"materialId": "wall-zellige-white", "color": "#f0ece2"}, "floor": {"materialId": "floor-tiles-grey"}, "colors": {"washbasin": "#a2ad94", "bath_accessory": "#a4af97", "rug": "#a4af97"}},
+          {"wall": {"materialId": "wall-zellige-green", "color": "#a9c0ac"}, "floor": {"materialId": "floor-terrazzo"}, "colors": {"washbasin": "#f2f1ec", "bath_accessory": "#f4f1ea", "rug": "#f4f1ea"}}
+        ],
+        "wc": {"wall": {"materialId": "wall-foliage", "color": "#b7c4ab"}, "floor": {"materialId": "floor-oak-light"}},
+        "entree": [
+          {"wall": {"materialId": "wall-plain-white", "color": "#f4f1ea"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#dfe5dc"}}
+        ]
+      },
+      "woodwork": {"door": {"materialId": "wood-painted", "color": "#f4f1ea"}, "stairs": {"materialId": "wood-oak-light", "color": "#d9b98a"}},
+      "colors": {"rug": "#e6dccb", "curtain": "#efe8da", "chair": "#e8e0d0", "bench": "#9aa78d", "console": "#f2f1ec"},
+      "light": {"sun": 1, "sunColor": "#fff6e8", "ambient": 1.05}
+    },
+    {
+      "id": "japandi",
+      "name": "Japandi",
+      "tagline": "Argile, lin brut et chêne fumé.",
+      "swatch": ["#d3c3ab", "#b9b39f", "#8a6545", "#5b5a4e"],
+      "style": "scandinave",
+      "wood": "#8a6545",
+      "rooms": {
+        "autre": {"wall": {"materialId": "wall-paint-plaster", "color": "#e2d8c8"}, "floor": {"materialId": "floor-oak-honey"}},
+        "sejour": {"wall": {"materialId": "wall-paint-plaster", "color": "#ddd2c0"}, "colors": {"sofa": "#b9ab97", "armchair": "#5b5a4e", "cushion": ["#6f6a5c", "#a58a6b", "#ece4d6"], "throw": "#ece4d6", "rug": "#cfc3ae", "curtain": "#e5dac7"}},
+        "cuisine": {"wall": {"materialId": "wall-paint-plaster", "color": "#e7dfd0"}, "floor": {"materialId": "floor-tiles-dark"}, "colors": {"kitchen_base": "#5b5a4e", "kitchen_tall": "#5b5a4e", "kitchen_wall": "#d8ccb8"}},
+        "chambre": [
+          {"wall": {"materialId": "wall-paint-plaster", "color": "#d3c3ab"}, "colors": {"bed": "#ece4d6", "cushion": ["#8a6545", "#6f6a5c"], "throw": "#6f6a5c", "curtain": "#e9dfcd", "rug": "#e0d5c1"}},
+          {"wall": {"materialId": "wall-paint-plaster", "color": "#b9b39f"}, "colors": {"bed": "#e6ddcc", "cushion": ["#5b5a4e", "#c2a883"], "throw": "#5b5a4e", "curtain": "#e6ddcc", "rug": "#d5cbb6"}},
+          {"wall": {"materialId": "wall-paint-plaster", "color": "#cbb8a7"}, "colors": {"bed": "#8f7261", "cushion": ["#ece4d6", "#5e4a3f"], "throw": "#ece4d6", "curtain": "#eadfce", "rug": "#ddcfbd"}},
+          {"wall": {"materialId": "wall-paint-plaster", "color": "#dfd6c6"}, "colors": {"bed": "#7b7a69", "cushion": ["#ece4d6", "#a58a6b"], "throw": "#a58a6b", "curtain": "#ece4d6", "rug": "#cfc3ae"}},
+          {"wall": {"materialId": "wall-paint-plaster", "color": "#8c8a78"}, "colors": {"bed": "#ece4d6", "cushion": ["#4d4c42", "#b59a76"], "throw": "#4d4c42", "curtain": "#d9cfbc", "rug": "#cfc3ae"}}
+        ],
+        "salle-de-bains": [
+          {"wall": {"materialId": "wall-concrete", "color": "#c3b9aa"}, "floor": {"materialId": "floor-tiles-dark"}, "colors": {"washbasin": "#8a6545", "bath_accessory": "#ece4d6", "rug": "#ece4d6"}},
+          {"wall": {"materialId": "wall-zellige-white", "color": "#ddd3c0"}, "floor": {"materialId": "floor-limestone"}, "colors": {"washbasin": "#5b5a4e", "bath_accessory": "#8f8a78", "rug": "#8f8a78"}}
+        ],
+        "wc": {"wall": {"materialId": "wall-slats-oak", "color": "#b98f5f"}, "floor": {"materialId": "floor-tiles-dark"}},
+        "entree": [
+          {"wall": {"materialId": "wall-paint-plaster", "color": "#d3c3ab"}},
+          {"wall": {"materialId": "wall-paint-plaster", "color": "#e2d8c8"}}
+        ]
+      },
+      "woodwork": {"door": {"materialId": "wood-oak-light", "color": "#c9a678"}, "stairs": {"materialId": "wood-walnut", "color": "#7d5a3c"}},
+      "colors": {"rug": "#cfc3ae", "curtain": "#e5dac7", "chair": "#b9ab97", "bench": "#a58a6b", "console": "#5b5a4e"},
+      "light": {"sun": 0.95, "sunColor": "#ffeed6", "ambient": 0.95}
+    },
+    {
+      "id": "loft",
+      "name": "Loft",
+      "tagline": "Brique, béton ciré et acier noir.",
+      "swatch": ["#4c5359", "#a35a42", "#a9aaa8", "#b98a4a"],
+      "style": "industriel",
+      "wood": "#6b4a33",
+      "rooms": {
+        "autre": {"wall": {"materialId": "wall-plain-white", "color": "#dcdad5"}, "floor": {"materialId": "floor-concrete"}},
+        "sejour": {"wall": {"materialId": "wall-brick-red"}, "floor": {"materialId": "floor-oak-dark"}, "colors": {"sofa": "#7d4a2e", "armchair": "#3a3c3f", "cushion": ["#2f3133", "#b98a4a", "#d8d3c8"], "throw": "#d8d3c8", "rug": "#8a8680", "curtain": "#5a5d60"}},
+        "cuisine": {"wall": {"materialId": "wall-metro-white", "color": "#f4f3ef"}, "floor": {"materialId": "floor-tiles-dark"}, "colors": {"kitchen_base": "#2f3235", "kitchen_tall": "#2f3235", "kitchen_wall": "#2f3235", "stool": "#26272a"}},
+        "chambre": [
+          {"wall": {"materialId": "wall-plain-white", "color": "#4c5359"}, "floor": {"materialId": "floor-oak-dark"}, "colors": {"bed": "#cfcac0", "cushion": ["#b98a4a", "#2f3133"], "throw": "#a5693c", "curtain": "#a9a7a2", "rug": "#b5b0a6"}},
+          {"wall": {"materialId": "wall-brick-white", "color": "#e7e3da"}, "floor": {"materialId": "floor-oak-dark"}, "colors": {"bed": "#4a4f55", "cushion": ["#d8d3c8", "#a5693c"], "throw": "#d8d3c8", "curtain": "#5a5d60", "rug": "#a5a099"}},
+          {"wall": {"materialId": "wall-concrete", "color": "#a9aaa8"}, "floor": {"materialId": "floor-oak-dark"}, "colors": {"bed": "#2f3a44", "cushion": ["#c97b3f", "#d8d3c8"], "throw": "#c97b3f", "curtain": "#d8d5ce", "rug": "#c9c5bc"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#5d4a3f"}, "floor": {"materialId": "floor-oak-dark"}, "colors": {"bed": "#d8cbb8", "cushion": ["#a5693c", "#2f3133"], "throw": "#2f3133", "curtain": "#c9b99f", "rug": "#a89880"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#39454a"}, "floor": {"materialId": "floor-oak-dark"}, "colors": {"bed": "#8a8680", "cushion": ["#b98a4a", "#d8d3c8"], "throw": "#d8d3c8", "curtain": "#8f9496", "rug": "#a5a099"}}
+        ],
+        "salle-de-bains": [
+          {"wall": {"materialId": "wall-metro-white", "color": "#f4f3ef"}, "floor": {"materialId": "floor-cement-black"}, "colors": {"washbasin": "#2e3032", "bath_accessory": "#303234", "rug": "#8a8680"}},
+          {"wall": {"materialId": "wall-concrete", "color": "#a9aaa8"}, "floor": {"materialId": "floor-tiles-dark"}, "colors": {"washbasin": "#a5693c", "bath_accessory": "#303234", "rug": "#d8d3c8"}}
+        ],
+        "wc": {"wall": {"materialId": "wall-brick-white", "color": "#e7e3da"}, "floor": {"materialId": "floor-cement-black"}},
+        "entree": [
+          {"wall": {"materialId": "wall-concrete", "color": "#b9b8b4"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#dcdad5"}, "floor": {"materialId": "floor-oak-dark"}}
+        ]
+      },
+      "woodwork": {"door": {"materialId": "wood-painted", "color": "#2d2f31"}, "stairs": {"materialId": "wood-walnut", "color": "#6b4a33"}},
+      "colors": {"rug": "#8a8680", "curtain": "#5a5d60", "chair": "#3a3c3f", "bench": "#7d4a2e", "console": "#2f3235"},
+      "light": {"sun": 1, "sunColor": "#fff0dc", "ambient": 0.9}
+    },
+    {
+      "id": "terracotta",
+      "name": "Terracotta",
+      "tagline": "Terre cuite, ocre et fibres naturelles.",
+      "swatch": ["#cf9273", "#dfb981", "#f0e2cf", "#7c8a68"],
+      "style": "scandinave",
+      "wood": "#a9743f",
+      "rooms": {
+        "autre": {"wall": {"materialId": "wall-plain-white", "color": "#f0e2cf"}, "floor": {"materialId": "floor-tomettes"}},
+        "sejour": {"wall": {"materialId": "wall-plain-white", "color": "#e7c3a1"}, "floor": {"materialId": "floor-tomettes"}, "colors": {"sofa": "#f0e6d6", "armchair": "#b5623f", "cushion": ["#b5623f", "#d39a45", "#7c7f58"], "throw": "#d39a45", "rug": "#dcb98f", "curtain": "#f2e6d3"}},
+        "cuisine": {"wall": {"materialId": "wall-plain-white", "color": "#f3e4cd"}, "floor": {"materialId": "floor-cement-ochre"}, "colors": {"kitchen_base": "#7c8a68", "kitchen_tall": "#7c8a68", "kitchen_wall": "#f3ead9"}},
+        "chambre": [
+          {"wall": {"materialId": "wall-plain-white", "color": "#cf9273"}, "floor": {"materialId": "floor-oak-honey"}, "colors": {"bed": "#f1e7d8", "cushion": ["#8f4a30", "#d39a45"], "throw": "#d39a45", "curtain": "#f2e6d3", "rug": "#e2c7a3"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#dfb981"}, "floor": {"materialId": "floor-oak-honey"}, "colors": {"bed": "#b5623f", "cushion": ["#f1e7d8", "#7c7f58"], "throw": "#f1e7d8", "curtain": "#f5ead6", "rug": "#ecd6b0"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#a9a77f"}, "floor": {"materialId": "floor-oak-honey"}, "colors": {"bed": "#f1e7d8", "cushion": ["#b5623f", "#7c7f58"], "throw": "#b5623f", "curtain": "#f1e7d8", "rug": "#dcc79f"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#e9cdbb"}, "floor": {"materialId": "floor-oak-honey"}, "colors": {"bed": "#8a5a45", "cushion": ["#f1e7d8", "#d39a45"], "throw": "#f1e7d8", "curtain": "#f7eadf", "rug": "#dfc2ad"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#c7a58a"}, "floor": {"materialId": "floor-oak-honey"}, "colors": {"bed": "#d39a45", "cushion": ["#f1e7d8", "#8f4a30"], "throw": "#8f4a30", "curtain": "#f2e6d3", "rug": "#e2c7a3"}}
+        ],
+        "salle-de-bains": [
+          {"wall": {"materialId": "wall-zellige-green", "color": "#8fa88a"}, "floor": {"materialId": "floor-tomettes"}, "colors": {"washbasin": "#b5623f", "bath_accessory": "#f1e7d8", "rug": "#e2c7a3"}},
+          {"wall": {"materialId": "wall-zellige-white", "color": "#f0dcc4"}, "floor": {"materialId": "floor-cement-ochre"}, "colors": {"washbasin": "#7c8a68", "bath_accessory": "#bf8568", "rug": "#bf8568"}}
+        ],
+        "wc": {"wall": {"materialId": "wall-suns", "color": "#f0cfae"}, "floor": {"materialId": "floor-tomettes"}},
+        "entree": [
+          {"wall": {"materialId": "wall-plain-white", "color": "#f0e2cf"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#f0e2cf"}, "floor": {"materialId": "floor-oak-honey"}}
+        ]
+      },
+      "woodwork": {"door": {"materialId": "wood-oak-honey", "color": "#b98a58"}, "stairs": {"materialId": "wood-oak-honey", "color": "#b98a58"}},
+      "colors": {"rug": "#dcb98f", "curtain": "#f2e6d3", "chair": "#d9b98a", "bench": "#b5623f", "console": "#7c8a68"},
+      "light": {"sun": 1.05, "sunColor": "#ffe6c4", "ambient": 1}
+    },
+    {
+      "id": "jardin",
+      "name": "Jardin d’hiver",
+      "tagline": "Feuillages, verts profonds et rotin.",
+      "swatch": ["#a9b89e", "#47604e", "#d9cfae", "#d9b36a"],
+      "style": "scandinave",
+      "wood": "#c09a66",
+      "rooms": {
+        "autre": {"wall": {"materialId": "wall-plain-white", "color": "#eef0e4"}, "floor": {"materialId": "floor-oak-light"}},
+        "sejour": {"wall": {"materialId": "wall-plain-white", "color": "#a8b79c"}, "colors": {"sofa": "#efe9dc", "armchair": "#47604e", "cushion": ["#4d6b4f", "#d9b36a", "#c7d1b7"], "throw": "#4d6b4f", "rug": "#d9cfae", "curtain": "#f1efe4"}},
+        "cuisine": {"wall": {"materialId": "wall-zellige-green", "color": "#9db79f"}, "floor": {"materialId": "floor-cement-sage"}, "colors": {"kitchen_base": "#47604e", "kitchen_tall": "#47604e", "kitchen_wall": "#eceadd"}},
+        "chambre": [
+          {"wall": {"materialId": "wall-foliage", "color": "#a9b89e"}, "colors": {"bed": "#f1eee2", "cushion": ["#47604e", "#d9b36a"], "throw": "#6f8a68", "curtain": "#f1efe4", "rug": "#ded5b8"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#c9d3b4"}, "colors": {"bed": "#5d7a63", "cushion": ["#f1eee2", "#d9b36a"], "throw": "#f1eee2", "curtain": "#f1efe4", "rug": "#d9cfae"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#5d7a63"}, "colors": {"bed": "#e9e3d0", "cushion": ["#33493a", "#d9b36a"], "throw": "#d9b36a", "curtain": "#e4e2cf", "rug": "#c9c39f"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#ece3c3"}, "colors": {"bed": "#d9b36a", "cushion": ["#f1eee2", "#6f8a68"], "throw": "#6f8a68", "curtain": "#f6f1dd", "rug": "#e2d8b6"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#b7c7b9"}, "colors": {"bed": "#f1eee2", "cushion": ["#4d6b4f", "#c98f77"], "throw": "#c98f77", "curtain": "#f1efe4", "rug": "#dcd9c4"}}
+        ],
+        "salle-de-bains": [
+          {"wall": {"materialId": "wall-zellige-green", "color": "#7fa08b"}, "floor": {"materialId": "floor-terrazzo"}, "colors": {"washbasin": "#eceadd", "bath_accessory": "#f1eee2", "rug": "#f1eee2"}},
+          {"wall": {"materialId": "wall-metro-white", "color": "#f4f3ef"}, "floor": {"materialId": "floor-cement-sage"}, "colors": {"washbasin": "#47604e", "bath_accessory": "#6f8a68", "rug": "#6f8a68"}}
+        ],
+        "wc": {"wall": {"materialId": "wall-foliage", "color": "#7f9a7b"}, "floor": {"materialId": "floor-cement-sage"}},
+        "entree": [
+          {"wall": {"materialId": "wall-plain-white", "color": "#eef0e4"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#c9d3b4"}}
+        ]
+      },
+      "woodwork": {"door": {"materialId": "wood-painted", "color": "#eef0e4"}, "stairs": {"materialId": "wood-oak-light", "color": "#cfa877"}},
+      "colors": {"rug": "#d9cfae", "curtain": "#f1efe4", "chair": "#c7d1b7", "bench": "#6f8a68", "console": "#47604e"},
+      "light": {"sun": 1.05, "sunColor": "#fff3d8", "ambient": 1.05}
+    },
+    {
+      "id": "classique",
+      "name": "Classique chic",
+      "tagline": "Moulures, point de Hongrie et laiton.",
+      "swatch": ["#d9bdb3", "#e3dccf", "#4f6658", "#c8a25a"],
+      "style": "classique",
+      "wood": "#6a4328",
+      "rooms": {
+        "autre": {"wall": {"materialId": "wall-panelling", "color": "#ece6da"}, "floor": {"materialId": "floor-chevron-oak"}},
+        "sejour": {"wall": {"materialId": "wall-panelling", "color": "#e3dccf"}, "colors": {"sofa": "#4f6658", "armchair": "#a9685f", "cushion": ["#c8a25a", "#ece4d6", "#a9685f"], "throw": "#ece4d6", "rug": "#c9a596", "curtain": "#d9cdb8"}},
+        "cuisine": {"wall": {"materialId": "wall-plain-white", "color": "#ece6da"}, "floor": {"materialId": "floor-checker"}, "colors": {"kitchen_base": "#3f4f5f", "kitchen_tall": "#3f4f5f", "kitchen_wall": "#ece6da"}},
+        "chambre": [
+          {"wall": {"materialId": "wall-panelling", "color": "#d9bdb3"}, "colors": {"bed": "#f3ece4", "cushion": ["#a9685f", "#c8a25a"], "throw": "#b98378", "curtain": "#f0e4da", "rug": "#e7d5c9"}},
+          {"wall": {"materialId": "wall-stripes", "color": "#cfd6d3"}, "colors": {"bed": "#7d8f86", "cushion": ["#f3ece4", "#c8a25a"], "throw": "#f3ece4", "curtain": "#eef0ec", "rug": "#d5d9d2"}},
+          {"wall": {"materialId": "wall-panelling", "color": "#bcc6d2"}, "colors": {"bed": "#f3ece4", "cushion": ["#3f5470", "#c8a25a"], "throw": "#3f5470", "curtain": "#eceef0", "rug": "#d9dce0"}},
+          {"wall": {"materialId": "wall-lattice", "color": "#e7dcc6"}, "colors": {"bed": "#6b4b45", "cushion": ["#e7dcc6", "#c8a25a"], "throw": "#e7dcc6", "curtain": "#efe6d4", "rug": "#dccdb4"}},
+          {"wall": {"materialId": "wall-panelling", "color": "#cfcab6"}, "colors": {"bed": "#4f6658", "cushion": ["#ece4d6", "#c8a25a"], "throw": "#ece4d6", "curtain": "#ece7d8", "rug": "#d6cfba"}}
+        ],
+        "salle-de-bains": [
+          {"wall": {"materialId": "wall-metro-white", "color": "#f4f3ef"}, "floor": {"materialId": "floor-cabochon"}, "colors": {"washbasin": "#3f4f5f", "bath_accessory": "#f3ece4", "rug": "#f3ece4"}},
+          {"wall": {"materialId": "wall-zellige-white", "color": "#e9e2d6"}, "floor": {"materialId": "floor-checker"}, "colors": {"washbasin": "#4f6658", "bath_accessory": "#c8b28a", "rug": "#d9cdb8"}}
+        ],
+        "wc": {"wall": {"materialId": "wall-fans", "color": "#dcc48f"}, "floor": {"materialId": "floor-cabochon"}},
+        "entree": [
+          {"wall": {"materialId": "wall-panelling", "color": "#ece6da"}, "floor": {"materialId": "floor-cabochon"}},
+          {"wall": {"materialId": "wall-panelling", "color": "#ece6da"}}
+        ]
+      },
+      "woodwork": {"door": {"materialId": "wood-painted", "color": "#f3efe6"}, "stairs": {"materialId": "wood-walnut", "color": "#6a4328"}},
+      "colors": {"rug": "#c9a596", "curtain": "#d9cdb8", "chair": "#a9685f", "bench": "#4f6658", "console": "#ece6da"},
+      "light": {"sun": 1, "sunColor": "#fff0da", "ambient": 1}
+    },
+    {
+      "id": "bord-de-mer",
+      "name": "Bord de mer",
+      "tagline": "Bois flotté, bleu large et lin blanc.",
+      "swatch": ["#a9c6d4", "#f3f4f1", "#2f5f7d", "#e6d3ae"],
+      "style": "scandinave",
+      "wood": "#cdb48e",
+      "rooms": {
+        "autre": {"wall": {"materialId": "wall-plain-white", "color": "#f3f4f1"}, "floor": {"materialId": "floor-oak-white"}},
+        "sejour": {"wall": {"materialId": "wall-cladding-oak", "color": "#f1f2ee"}, "colors": {"sofa": "#e9e4d8", "armchair": "#6f93a8", "cushion": ["#2f5f7d", "#d9c7a3", "#f5f3ec"], "throw": "#2f5f7d", "rug": "#8fb0c0", "curtain": "#f5f3ec"}},
+        "cuisine": {"wall": {"materialId": "wall-zellige-blue", "color": "#9dbccb"}, "floor": {"materialId": "floor-limestone"}, "colors": {"kitchen_base": "#5f8299", "kitchen_tall": "#5f8299", "kitchen_wall": "#f5f4ee"}},
+        "chambre": [
+          {"wall": {"materialId": "wall-plain-white", "color": "#a9c6d4"}, "colors": {"bed": "#f6f4ee", "cushion": ["#2f5f7d", "#e6d3ae"], "throw": "#2f5f7d", "curtain": "#f8f6f0", "rug": "#e9dfc9"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#efe6d3"}, "colors": {"bed": "#7fa0b3", "cushion": ["#f6f4ee", "#2f5f7d"], "throw": "#f6f4ee", "curtain": "#f8f3e6", "rug": "#dfd3ba"}},
+          {"wall": {"materialId": "wall-cladding-oak", "color": "#d6e3e1"}, "colors": {"bed": "#f6f4ee", "cushion": ["#7fa9a6", "#e6d3ae"], "throw": "#7fa9a6", "curtain": "#f3f6f4", "rug": "#dfe6e2"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#6d93a6"}, "colors": {"bed": "#e6d3ae", "cushion": ["#f6f4ee", "#2f4f66"], "throw": "#f6f4ee", "curtain": "#eef2f2", "rug": "#d9cfb8"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#f0ede4"}, "colors": {"bed": "#2f5f7d", "cushion": ["#e6d3ae", "#f6f4ee"], "throw": "#e6d3ae", "curtain": "#f8f6f0", "rug": "#a9c6d4"}}
+        ],
+        "salle-de-bains": [
+          {"wall": {"materialId": "wall-zellige-blue", "color": "#7fa6b8"}, "floor": {"materialId": "floor-limestone"}, "colors": {"washbasin": "#f5f4ee", "bath_accessory": "#f6f4ee", "rug": "#e6d3ae"}},
+          {"wall": {"materialId": "wall-metro-white", "color": "#f4f3ef"}, "floor": {"materialId": "floor-cement-blue"}, "colors": {"washbasin": "#5f8299", "bath_accessory": "#8fb0c0", "rug": "#8fb0c0"}}
+        ],
+        "wc": {"wall": {"materialId": "wall-cladding-oak", "color": "#8fb0c0"}, "floor": {"materialId": "floor-oak-white"}},
+        "entree": [
+          {"wall": {"materialId": "wall-plain-white", "color": "#f3f4f1"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#dbe6ea"}}
+        ]
+      },
+      "woodwork": {"door": {"materialId": "wood-painted", "color": "#f3f4f1"}, "stairs": {"materialId": "wood-painted", "color": "#e9ece9"}},
+      "colors": {"rug": "#8fb0c0", "curtain": "#f5f3ec", "chair": "#d9c7a3", "bench": "#6f93a8", "console": "#5f8299"},
+      "light": {"sun": 1.1, "sunColor": "#fffaf0", "ambient": 1.1}
+    },
+    {
+      "id": "bleu-nuit",
+      "name": "Bleu nuit",
+      "tagline": "Murs profonds, laiton et velours moutarde.",
+      "swatch": ["#3a4f6b", "#b98a35", "#3f5749", "#5b3f4d"],
+      "style": "classique",
+      "wood": "#5a3b27",
+      "rooms": {
+        "autre": {"wall": {"materialId": "wall-plain-white", "color": "#e6e1d6"}, "floor": {"materialId": "floor-herringbone-dark"}},
+        "sejour": {"wall": {"materialId": "wall-plain-white", "color": "#2f3e56"}, "colors": {"sofa": "#b98a35", "armchair": "#47604e", "cushion": ["#2f3e56", "#e7dcc6", "#8a4a3c"], "throw": "#e7dcc6", "rug": "#c9b99a", "curtain": "#3d4e69"}},
+        "cuisine": {"wall": {"materialId": "wall-plain-white", "color": "#dfe0dc"}, "floor": {"materialId": "floor-checker"}, "colors": {"kitchen_base": "#26344a", "kitchen_tall": "#26344a", "kitchen_wall": "#26344a"}},
+        "chambre": [
+          {"wall": {"materialId": "wall-plain-white", "color": "#3a4f6b"}, "colors": {"bed": "#e7dfd0", "cushion": ["#b98a35", "#2a3950"], "throw": "#b98a35", "curtain": "#d9d0bf", "rug": "#c9b99a"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#3f5749"}, "colors": {"bed": "#d9c7a3", "cushion": ["#2c3f34", "#c98a4a"], "throw": "#2c3f34", "curtain": "#d9d3bd", "rug": "#bfb592"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#5b3f4d"}, "colors": {"bed": "#e3cfc6", "cushion": ["#8a5a6b", "#c8a25a"], "throw": "#8a5a6b", "curtain": "#e0d2cb", "rug": "#c4aaa6"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#d8cdb9"}, "colors": {"bed": "#26344a", "cushion": ["#b98a35", "#d8cdb9"], "throw": "#d8cdb9", "curtain": "#3a4f6b", "rug": "#a99a7d"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#6b4a3c"}, "colors": {"bed": "#e7dcc6", "cushion": ["#3a4f6b", "#c8a25a"], "throw": "#3a4f6b", "curtain": "#dccab2", "rug": "#c2a888"}}
+        ],
+        "salle-de-bains": [
+          {"wall": {"materialId": "wall-zellige-blue", "color": "#3f7088"}, "floor": {"materialId": "floor-terrazzo"}, "colors": {"washbasin": "#26344a", "bath_accessory": "#e7dfd0", "rug": "#e7dfd0"}},
+          {"wall": {"materialId": "wall-zellige-green", "color": "#4f7561"}, "floor": {"materialId": "floor-cabochon"}, "colors": {"washbasin": "#2c3f34", "bath_accessory": "#d9c7a3", "rug": "#d9c7a3"}}
+        ],
+        "wc": {"wall": {"materialId": "wall-fans", "color": "#d0ae6a"}, "floor": {"materialId": "floor-checker"}},
+        "entree": [
+          {"wall": {"materialId": "wall-plain-white", "color": "#26344a"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#d8d3c8"}}
+        ]
+      },
+      "woodwork": {"door": {"materialId": "wood-painted", "color": "#26344a"}, "stairs": {"materialId": "wood-walnut", "color": "#5a3b27"}},
+      "colors": {"rug": "#c9b99a", "curtain": "#3d4e69", "chair": "#8a4a3c", "bench": "#b98a35", "console": "#26344a"},
+      "light": {"sun": 0.9, "sunColor": "#ffe9c8", "ambient": 0.85}
+    },
+    {
+      "id": "retro-70",
+      "name": "Années 70",
+      "tagline": "Soleils, orange brûlé et noyer.",
+      "swatch": ["#e9b872", "#b5562f", "#7a7d3c", "#6b4a2f"],
+      "style": "scandinave",
+      "wood": "#8a5a34",
+      "rooms": {
+        "autre": {"wall": {"materialId": "wall-plain-white", "color": "#f3e6cd"}, "floor": {"materialId": "floor-herringbone-oak"}},
+        "sejour": {"wall": {"materialId": "wall-plain-white", "color": "#ecd3a0"}, "colors": {"sofa": "#b5562f", "armchair": "#7a7d3c", "cushion": ["#e0a43a", "#6b4a2f", "#f0e0c0"], "throw": "#6b4a2f", "rug": "#d98a3c", "curtain": "#e3b063"}},
+        "cuisine": {"wall": {"materialId": "wall-plain-white", "color": "#f3e6cd"}, "floor": {"materialId": "floor-checker"}, "colors": {"kitchen_base": "#d08a3c", "kitchen_tall": "#7a4a2c", "kitchen_wall": "#f3e6cd"}},
+        "chambre": [
+          {"wall": {"materialId": "wall-suns", "color": "#e9b872"}, "floor": {"materialId": "floor-carpet", "color": "#cbb08a"}, "colors": {"bed": "#f3e6cd", "cushion": ["#b5562f", "#6b4a2f"], "throw": "#b5562f", "curtain": "#f3e0b8", "rug": "#b5562f"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#b8693f"}, "floor": {"materialId": "floor-carpet", "color": "#d9c09a"}, "colors": {"bed": "#e0a43a", "cushion": ["#f3e6cd", "#6b4a2f"], "throw": "#f3e6cd", "curtain": "#f0d9ac", "rug": "#f0e0c0"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#9b9a5a"}, "floor": {"materialId": "floor-carpet", "color": "#cbb08a"}, "colors": {"bed": "#f0e0c0", "cushion": ["#d98a3c", "#5f5f30"], "throw": "#d98a3c", "curtain": "#efe2be", "rug": "#e0a43a"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#e7cf9f"}, "floor": {"materialId": "floor-carpet", "color": "#b98d62"}, "colors": {"bed": "#7a7d3c", "cushion": ["#e0a43a", "#f3e6cd"], "throw": "#e0a43a", "curtain": "#d98a3c", "rug": "#7a7d3c"}},
+          {"wall": {"materialId": "wall-stripes", "color": "#8a6040"}, "floor": {"materialId": "floor-carpet", "color": "#cbb08a"}, "colors": {"bed": "#d98a3c", "cushion": ["#f3e6cd", "#5a3b27"], "throw": "#f3e6cd", "curtain": "#ecd3a0", "rug": "#ecd3a0"}}
+        ],
+        "salle-de-bains": [
+          {"wall": {"materialId": "wall-zellige-white", "color": "#e9c48c"}, "floor": {"materialId": "floor-tiles-beige-old"}, "colors": {"washbasin": "#b5562f", "bath_accessory": "#d98a3c", "rug": "#d98a3c"}},
+          {"wall": {"materialId": "wall-zellige-green", "color": "#a7a15c"}, "floor": {"materialId": "floor-checker"}, "colors": {"washbasin": "#6b4a2f", "bath_accessory": "#f0e0c0", "rug": "#e0a43a"}}
+        ],
+        "wc": {"wall": {"materialId": "wall-suns", "color": "#d98a4a"}, "floor": {"materialId": "floor-checker"}},
+        "entree": [
+          {"wall": {"materialId": "wall-plain-white", "color": "#d98a3c"}},
+          {"wall": {"materialId": "wall-plain-white", "color": "#f3e6cd"}}
+        ]
+      },
+      "woodwork": {"door": {"materialId": "wood-walnut", "color": "#7d5233"}, "stairs": {"materialId": "wood-walnut", "color": "#7d5233"}},
+      "colors": {"rug": "#d98a3c", "curtain": "#e3b063", "chair": "#e0a43a", "bench": "#b5562f", "console": "#7a4a2c"},
+      "light": {"sun": 1.05, "sunColor": "#ffe2b8", "ambient": 1}
+    }
   ]
 }

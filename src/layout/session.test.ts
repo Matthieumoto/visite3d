@@ -1,0 +1,190 @@
+import { describe, expect, test } from 'vitest';
+import type { FurnitureStyle, Layout, LayoutStateV2 } from '../types';
+import { boxPlan } from './__fixtures__/boxPlan';
+import { fakeDef } from './__fixtures__/realData';
+import { InvalidState, type StateRules } from './sanitize';
+import { LayoutSession } from './session';
+import { addItem, initialState, layoutContext, moveItems, removeItems } from './state';
+import { storageKey, type StorageLike } from './storage';
+
+const layout: Layout = {
+  version: 1, property: 'boite', zone: 'Test', defaultStyle: 'un',
+  items: [{ uid: 'canape', slot: 'sofa', label: 'Canapé', level: 0, at: [2, 1], rot: 0 }],
+};
+const styles: FurnitureStyle[] = [{ id: 'un', name: 'Un', tagline: '', swatch: [], slots: { sofa: 'sofa_a' } }];
+const ctx = layoutContext(layout, { version: 1, items: [fakeDef('sofa_a', { slot: 'sofa' })] }, styles);
+const rules: StateRules = { ctx, plan: boxPlan() };
+
+interface FakeBrowser extends StorageLike {
+  content: Record<string, string>;
+  writes: number;
+  broken: boolean;
+}
+
+/** Navigateur de test : compte les écritures, et peut tomber en panne. */
+function browser(): FakeBrowser {
+  const store: FakeBrowser = {
+    content: {}, writes: 0, broken: false,
+    getItem: (key) => store.content[key] ?? null,
+    setItem: (key, value) => {
+      if (store.broken) throw new DOMException('plein', 'QuotaExceededError');
+      store.writes += 1;
+      store.content[key] = value;
+    },
+  };
+  return store;
+}
+
+const saved = (store: FakeBrowser) => JSON.parse(store.content[storageKey('boite')] ?? 'null') as LayoutStateV2 | null;
+const moved = (state: LayoutStateV2, x: number) => moveItems(ctx, state, { canape: { at: [x, 1] } });
+const placeOf = (session: LayoutSession) => session.state.overrides.canape?.at?.[0] ?? 2;
+
+describe('modifier et enregistrer', () => {
+  test('part de l’aménagement d’origine, puis enregistre chaque changement', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    expect(session.state).toEqual(initialState(ctx));
+    expect(store.writes).toBe(0);
+    expect(session.update(moved(session.state, 3))).toBe(true);
+    expect(saved(store)).toEqual(session.state);
+    expect(session.update(session.state)).toBe(false);
+    expect(store.writes).toBe(1);
+  });
+
+  test('un état de même contenu n’est ni une étape, ni une écriture', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    expect(session.update(initialState(ctx))).toBe(false);
+    session.update(moved(session.state, 3));
+    expect(session.update(moved(session.state, 3))).toBe(false);
+    session.undo();
+    expect([session.canUndo, session.canRedo, store.writes]).toEqual([false, true, 2]);
+  });
+
+  test('retrouve l’aménagement à l’ouverture suivante', () => {
+    const store = browser();
+    const first = new LayoutSession(rules, store);
+    first.update(moved(first.state, 3.5));
+    const second = new LayoutSession(rules, store);
+    expect(JSON.stringify(second.state)).toBe(JSON.stringify(first.state));
+    expect([second.canUndo, second.notices]).toEqual([false, []]);
+  });
+
+  test('annuler et rétablir enregistrent aussi', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    session.update(moved(session.state, 3));
+    expect(session.undo()).toBe(true);
+    expect(placeOf(session)).toBe(2);
+    expect(saved(store)).toEqual(session.state);
+    expect([session.undo(), session.canUndo, session.canRedo]).toEqual([false, false, true]);
+    expect(session.redo()).toBe(true);
+    expect(saved(store)?.overrides.canape?.at).toEqual([3, 1]);
+    expect(session.redo()).toBe(false);
+  });
+
+  test('un échec d’enregistrement donne un message, retiré dès que ça remarche', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    store.broken = true;
+    session.update(moved(session.state, 3));
+    expect(placeOf(session)).toBe(3);
+    expect(session.notices.join()).toMatch(/pleine/);
+    store.broken = false;
+    session.update(moved(session.state, 3.2));
+    expect(session.notices).toEqual([]);
+  });
+
+  test('une sauvegarde illisible est signalée, et on repart de l’origine', () => {
+    const store = browser();
+    store.content[storageKey('boite')] = '{pas du json';
+    const session = new LayoutSession(rules, store);
+    expect(session.state).toEqual(initialState(ctx));
+    expect(session.notices.join()).toMatch(/illisible/);
+  });
+});
+
+describe('gestes', () => {
+  test('un glisser : une seule écriture et une seule étape, à la fin', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    session.begin();
+    for (let i = 1; i <= 50; i++) session.update(moved(session.state, 2 + i / 100));
+    expect([store.writes, session.busy]).toEqual([0, true]);
+    expect(session.end()).toBe(true);
+    expect([store.writes, session.busy, placeOf(session)]).toEqual([1, false, 2.5]);
+    session.undo();
+    expect([placeOf(session), session.canUndo]).toEqual([2, false]);
+  });
+
+  test('un geste sans effet ne laisse ni étape ni écriture', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    session.begin();
+    expect(session.end()).toBe(false);
+    expect(session.end()).toBe(false);
+    expect([store.writes, session.canUndo]).toEqual([0, false]);
+  });
+
+  test('un geste abandonné remet tout en place', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    session.begin();
+    session.update(moved(session.state, 3));
+    expect(session.cancel()).toBe(true);
+    expect([placeOf(session), store.writes, session.canUndo, session.cancel()]).toEqual([2, 0, false, false]);
+  });
+});
+
+describe('ouvrir un aménagement partagé', () => {
+  const shared = () => addItem(ctx, initialState(ctx), { model: 'sofa_a', level: 0, at: [6, 1], rot: 90 }).state;
+
+  test('à l’essai, il n’écrase pas celui du visiteur, même modifié', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    session.update(moved(session.state, 3));
+    session.open(shared(), false);
+    session.update(removeItems(ctx, session.state, ['canape']));
+    expect([session.draft, store.writes]).toEqual([true, 1]);
+    expect(saved(store)?.added).toEqual([]);
+    session.keep();
+    expect(session.draft).toBe(false);
+    expect(saved(store)).toEqual(session.state);
+    expect(saved(store)?.added).toHaveLength(1);
+  });
+
+  test('annuler l’ouverture rend au visiteur son aménagement, de nouveau enregistré', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    session.update(moved(session.state, 3));
+    session.open(shared(), false);
+    session.undo();
+    expect([session.draft, placeOf(session)]).toEqual([false, 3]);
+    session.update(moved(session.state, 3.4));
+    expect(saved(store)?.overrides.canape?.at).toEqual([3.4, 1]);
+  });
+
+  test('ouvert pour être gardé, il est enregistré tout de suite', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    session.open(shared(), true);
+    expect([session.draft, saved(store)?.added.length]).toEqual([false, 1]);
+  });
+
+  test('ce qui n’est pas valide est écarté et compté ; un contenu sans queue ni tête est refusé', () => {
+    const session = new LayoutSession(rules, browser());
+    const odd = { ...shared(), added: [...shared().added, { uid: 'a2', model: 'inconnu', level: 0, at: [1, 1], rot: 0 }] } as LayoutStateV2;
+    expect(session.open(odd, false)).toBe(1);
+    expect(session.state.added).toHaveLength(1);
+    expect(() => session.open('bonjour' as unknown as LayoutStateV2, false)).toThrow(InvalidState);
+    expect(session.state.added).toHaveLength(1);
+  });
+
+  test('garder un aménagement déjà à soi l’enregistre simplement', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    session.keep();
+    expect(saved(store)).toEqual(initialState(ctx));
+    expect(session.canUndo).toBe(false);
+  });
+});
