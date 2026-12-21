@@ -721,7 +721,7 @@ def build(plan, M, catalog):
         build_thresholds(lv, fp_raw, ctx, int_t, ow)
         build_switches(lv, fp_raw, ctx)
         if plan.get("plinths", True):
-            build_plinths(lv, fp_raw, ctx, M)
+            build_plinths(lv, fp_raw, ctx, M, int_t, ow)
         for r in lv.get("railings", []):
             build_railing(r, ctx, M)
         for f in lv.get("furniture", []):

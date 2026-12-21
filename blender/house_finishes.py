@@ -11,7 +11,7 @@ import math
 import bmesh
 from mathutils import Vector
 
-from house_kit import _beam, _merge, box_bm, box_uv_meters, frame_matrix, lib, material, mesh_obj, signed_area, slab_with_holes, transform_bm
+from house_kit import _beam, _merge, box_bm, box_uv_meters, frame_matrix, inset_polygon, lib, material, mesh_obj, signed_area, slab_with_holes, transform_bm
 from house_openings import joinery_offset
 
 WALL_COLOR = "#f2efe9"
@@ -121,9 +121,27 @@ def room_edges(lv):
                 yield a, d, length, Vector((-d.y, d.x)), room["id"]
 
 
-def build_plinths(lv, fp_raw, ctx, M, h=0.08, t=0.012, reach=0.45):
-    """Plinthes le long des murs de chaque pièce, coupées aux portes et portes-fenêtres."""
+def wall_test(lv, fp_raw, int_t, ext_t):
+    """Rend la question « ce point est-il dans un mur ? » : une cloison du niveau, ou au-delà du nu intérieur des façades."""
+    inner = inset_polygon(fp_raw, ext_t)
+    walls = [(Vector(w["from"]), Vector(w["to"]), w.get("thickness", int_t)) for w in lv.get("walls", [])]
+
+    def test(p):
+        if not inside(inner, p.x, p.y):
+            return True
+        for a, b, t in walls:
+            d = (b - a).normalized()
+            rel = p - a
+            if -t / 2 <= rel.dot(d) <= (b - a).length + t / 2 and abs(rel.dot(Vector((-d.y, d.x)))) <= t / 2 + 0.005:
+                return True
+        return False
+    return test
+
+
+def build_plinths(lv, fp_raw, ctx, M, int_t, ext_t, h=0.08, t=0.012, reach=0.45):
+    """Plinthes le long des murs de chaque pièce, coupées aux portes et portes-fenêtres. Rien devant un placard ouvert."""
     marks = openings_on_floor(lv, fp_raw)
+    in_wall = wall_test(lv, fp_raw, int_t, ext_t)
     bm = bmesh.new()
     for a, d, length, inward, _ in room_edges(lv):
         cuts = []
@@ -140,7 +158,7 @@ def build_plinths(lv, fp_raw, ctx, M, h=0.08, t=0.012, reach=0.45):
         if cur < length:
             segs.append((cur, length))
         for u0, u1 in segs:
-            if u1 - u0 >= 0.04:
+            if u1 - u0 >= 0.04 and in_wall(a + d * ((u0 + u1) / 2) - inward * 0.03):
                 _beam(bm, a + d * u0 + inward * (t / 2), a + d * u1 + inward * (t / 2), h, h, t, h)
     if not bm.verts:
         bm.free()
