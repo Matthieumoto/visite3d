@@ -1142,7 +1142,8 @@
         "chambre",
         "lit double",
         "couette"
-      ]
+      ],
+      "tint": "linen"
     },
     {
       "id": "evier_140",
@@ -1199,7 +1200,8 @@
       ],
       "surfaces": [
         0.91
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "bas_60_tiroirs",
@@ -1255,7 +1257,8 @@
       ],
       "surfaces": [
         0.91
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "bas_80_portes",
@@ -1310,7 +1313,8 @@
       ],
       "surfaces": [
         0.91
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "bas_40",
@@ -1365,7 +1369,8 @@
       ],
       "surfaces": [
         0.91
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "bas_angle_90",
@@ -1421,13 +1426,14 @@
       ],
       "surfaces": [
         0.91
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "four_plaque_60",
       "name": "Four encastré et plaque induction 60",
       "category": "kitchen",
-      "slot": "appliance",
+      "slot": "kitchen_base",
       "mount": "floor",
       "file": "four_plaque_60.glb",
       "thumb": "four_plaque_60.webp",
@@ -1475,13 +1481,14 @@
         "induction",
         "cuisson",
         "électroménager"
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "lave_vaisselle_60",
       "name": "Lave-vaisselle intégrable 60",
       "category": "kitchen",
-      "slot": "appliance",
+      "slot": "kitchen_base",
       "mount": "floor",
       "file": "lave_vaisselle_60.glb",
       "thumb": "lave_vaisselle_60.webp",
@@ -1528,6 +1535,7 @@
         "électroménager",
         "vaisselle"
       ],
+      "tint": "lacquer",
       "surfaces": [
         0.91
       ]
@@ -1583,7 +1591,8 @@
         "placard",
         "porte"
       ],
-      "mountHeight": 1.45
+      "mountHeight": 1.45,
+      "tint": "lacquer"
     },
     {
       "id": "haut_80",
@@ -1636,7 +1645,8 @@
         "placard",
         "portes"
       ],
-      "mountHeight": 1.45
+      "mountHeight": 1.45,
+      "tint": "lacquer"
     },
     {
       "id": "etagere_cuisine",
@@ -1816,7 +1826,8 @@
         "réfrigérateur",
         "congélateur",
         "électroménager"
-      ]
+      ],
+      "tint": "appliance"
     },
     {
       "id": "colonne_60",
@@ -1869,7 +1880,8 @@
         "placard",
         "garde-manger",
         "rangement"
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "ilot_120",
@@ -1925,7 +1937,8 @@
       ],
       "surfaces": [
         0.91
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "tabouret_haut",
@@ -1972,7 +1985,8 @@
         "bar",
         "îlot",
         "assise"
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "bouilloire",
@@ -2019,7 +2033,8 @@
         "bouilloire",
         "thé",
         "électroménager"
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "cafetiere",
@@ -2067,7 +2082,8 @@
         "cafetière",
         "machine à café",
         "électroménager"
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "grille_pain",
@@ -2115,7 +2131,8 @@
         "toasts",
         "petit déjeuner",
         "électroménager"
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "planche_pain",
@@ -2234,7 +2251,8 @@
         "fouet",
         "spatule",
         "pot"
-      ]
+      ],
+      "tint": "ceramic"
     },
     {
       "id": "egouttoir_vaisselle",
@@ -2319,7 +2337,8 @@
         "vaisselle",
         "assiettes",
         "bols"
-      ]
+      ],
+      "tint": "ceramic"
     },
     {
       "id": "micro_ondes",
@@ -2369,7 +2388,8 @@
       ],
       "surfaces": [
         0.274
-      ]
+      ],
+      "tint": "appliance"
     },
     {
       "id": "plante_aromatique",
@@ -2449,7 +2469,8 @@
         "cuvette",
         "sanitaire",
         "réservoir"
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "wc_suspendu",
@@ -2505,7 +2526,8 @@
       ],
       "surfaces": [
         1.154
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "lavabo_colonne",
@@ -2595,7 +2617,8 @@
       ],
       "surfaces": [
         0.782
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "douche_80",
@@ -2675,7 +2698,8 @@
         "italienne",
         "paroi fixe",
         "béton ciré"
-      ]
+      ],
+      "tint": "concrete"
     },
     {
       "id": "baignoire_170",
@@ -2755,7 +2779,8 @@
         "rond",
         "mur"
       ],
-      "mountHeight": 1.2
+      "mountHeight": 1.2,
+      "tint": "metal_black"
     },
     {
       "id": "miroir_led_80",
@@ -2853,7 +2878,8 @@
         "pharmacie",
         "mur"
       ],
-      "mountHeight": 1.2
+      "mountHeight": 1.2,
+      "tint": "lacquer"
     },
     {
       "id": "seche_serviettes",
@@ -2902,7 +2928,8 @@
         "chauffage",
         "mur"
       ],
-      "mountHeight": 0.45
+      "mountHeight": 0.45,
+      "tint": "lacquer"
     },
     {
       "id": "porte_serviettes",
@@ -2956,7 +2983,8 @@
         "mur",
         "linge"
       ],
-      "mountHeight": 0.72
+      "mountHeight": 0.72,
+      "tint": "terry"
     },
     {
       "id": "pile_serviettes",
@@ -3008,7 +3036,8 @@
         "serviettes",
         "linge",
         "pile"
-      ]
+      ],
+      "tint": "terry"
     },
     {
       "id": "panier_linge",
@@ -3092,7 +3121,8 @@
         "tapis",
         "bain",
         "éponge"
-      ]
+      ],
+      "tint": "terry"
     },
     {
       "id": "lave_linge",
@@ -3143,7 +3173,8 @@
       ],
       "surfaces": [
         0.85
-      ]
+      ],
+      "tint": "appliance"
     },
     {
       "id": "derouleur_papier",
@@ -3230,7 +3261,8 @@
         "brosse à dents",
         "flacon",
         "lavabo"
-      ]
+      ],
+      "tint": "ceramic"
     },
     {
       "id": "balai_wc",
@@ -3277,7 +3309,8 @@
         "toilettes",
         "brosse",
         "balai"
-      ]
+      ],
+      "tint": "ceramic"
     },
     {
       "id": "petit_meuble_wc",
@@ -3333,7 +3366,8 @@
       ],
       "surfaces": [
         0.82
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "porte_manteau",
@@ -3384,7 +3418,8 @@
         "chapeau",
         "mur"
       ],
-      "mountHeight": 0.71
+      "mountHeight": 0.71,
+      "tint": "oak"
     },
     {
       "id": "porte_manteau_pied",
@@ -3432,7 +3467,8 @@
         "perroquet",
         "manteau",
         "chapeau"
-      ]
+      ],
+      "tint": "oak"
     },
     {
       "id": "chaussures",
@@ -3519,7 +3555,8 @@
       ],
       "surfaces": [
         0.801
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "meuble_chaussures",
@@ -3575,7 +3612,8 @@
       ],
       "surfaces": [
         1.03
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "banc_entree",
@@ -3630,7 +3668,8 @@
       ],
       "surfaces": [
         0.48
-      ]
+      ],
+      "tint": "linen"
     },
     {
       "id": "paillasson",
@@ -3709,7 +3748,8 @@
         "parapluie",
         "porte-parapluies",
         "pluie"
-      ]
+      ],
+      "tint": "metal_black"
     },
     {
       "id": "vide_poche",
@@ -3762,7 +3802,8 @@
         "clés",
         "coupelle",
         "console"
-      ]
+      ],
+      "tint": "ceramic"
     },
     {
       "id": "convecteur_100",
@@ -3807,7 +3848,8 @@
         "électrique",
         "mur"
       ],
-      "mountHeight": 0.12
+      "mountHeight": 0.12,
+      "tint": "lacquer"
     },
     {
       "id": "ballon_eau_chaude",
@@ -3889,7 +3931,8 @@
         "bricolage",
         "mur"
       ],
-      "mountHeight": 1.15
+      "mountHeight": 1.15,
+      "tint": "lacquer"
     },
     {
       "id": "etabli",
@@ -3942,7 +3985,8 @@
       ],
       "surfaces": [
         0.88
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "etagere_metal",
@@ -3988,7 +4032,8 @@
         "cave",
         "cartons",
         "peinture"
-      ]
+      ],
+      "tint": "zinc"
     },
     {
       "id": "cartons",
@@ -4065,7 +4110,8 @@
         "outils",
         "caisse",
         "bricolage"
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "escabeau",
@@ -4109,7 +4155,8 @@
         "échelle",
         "bricolage",
         "buanderie"
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "poubelles",
@@ -4187,7 +4234,8 @@
         "entrée",
         "sport",
         "extérieur"
-      ]
+      ],
+      "tint": "lacquer"
     },
     {
       "id": "tondeuse",
@@ -4231,7 +4279,59 @@
         "garage",
         "pelouse",
         "extérieur"
-      ]
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "voiture",
+      "name": "Voiture citadine",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "voiture.glb",
+      "thumb": "voiture.webp",
+      "dimensions": [
+        1.834,
+        1.498,
+        3.644
+      ],
+      "triangles": 15518,
+      "variants": [
+        {
+          "id": "ardoise",
+          "name": "Bleu ardoise",
+          "color": "#4a6076"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#e4dac4"
+        },
+        {
+          "id": "gris",
+          "name": "Gris perle",
+          "color": "#a9adaf"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8b9a86"
+        }
+      ],
+      "defaultVariant": "ardoise",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "voiture",
+        "auto",
+        "garage",
+        "allée",
+        "parking",
+        "extérieur"
+      ],
+      "tint": "ceramic"
     }
   ]
 }

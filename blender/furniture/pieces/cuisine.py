@@ -247,7 +247,7 @@ def four(k, x, z, w=0.594, h=0.594):
     return zp
 
 
-@piece("four_plaque_60", "Four encastré et plaque induction 60", "kitchen", "appliance", variants=FACADES, styles=STYLES,
+@piece("four_plaque_60", "Four encastré et plaque induction 60", "kitchen", "kitchen_base", variants=FACADES, styles=STYLES,
        tags=["cuisine", "four", "plaque", "induction", "cuisson", "électroménager"])
 def four_plaque_60(k):
     caisson(k, -0.3, 0.3, z1=Z0 + 0.15, fond="lib_screen")
@@ -260,7 +260,7 @@ def four_plaque_60(k):
     plaque_induction(k, 0, 0.005, PLAN)
 
 
-@piece("lave_vaisselle_60", "Lave-vaisselle intégrable 60", "kitchen", "appliance", variants=FACADES, styles=STYLES,
+@piece("lave_vaisselle_60", "Lave-vaisselle intégrable 60", "kitchen", "kitchen_base", variants=FACADES, styles=STYLES,
        tags=["cuisine", "lave-vaisselle", "électroménager", "vaisselle"])
 def lave_vaisselle_60(k):
     caisson(k, -0.3, 0.3)
