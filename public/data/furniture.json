@@ -1093,6 +1093,56 @@
         "author": "Kirill Sannikov",
         "url": "https://polyhaven.com/a/ClassicNightstand_01"
       }
+    },
+    {
+      "id": "lit_double_tete_lin",
+      "name": "Lit 140 tête rembourrée",
+      "category": "bed",
+      "slot": "bed",
+      "mount": "floor",
+      "file": "lit_double_tete_lin.glb",
+      "thumb": "lit_double_tete_lin.webp",
+      "dimensions": [
+        1.663,
+        1.1,
+        2.124
+      ],
+      "triangles": 12204,
+      "variants": [
+        {
+          "id": "lin",
+          "name": "Lin naturel",
+          "color": "#dccfb8"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a3ad93"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#8c9bab"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#c08463"
+        }
+      ],
+      "defaultVariant": "lin",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "chambre",
+        "lit double",
+        "couette"
+      ]
     }
   ]
 }
