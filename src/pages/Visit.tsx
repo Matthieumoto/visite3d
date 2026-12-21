@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { HouseViewer, type NavMode, type ViewMode } from '../three/HouseViewer';
 import { formatPrice, loadLayout } from '../data';
 import { hashParams, href } from '../router';
-import type { AppData, AssetSource, FurnitureDef, MaterialTarget, Preset, Property } from '../types';
+import type { AppData, AssetSource, FurnitureDef, Preset, Property, SurfaceTarget as MaterialTarget } from '../types';
 import { Joystick } from '../ui/Joystick';
 import { Section, Segmented, Swatch, Switch } from '../ui/controls';
 

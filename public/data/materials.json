@@ -113,6 +113,11 @@
     { "id": "roof-tiles-flat", "name": "Petites tuiles plates", "target": "roof", "family": "Tuiles", "color": "#a9654a", "roughness": 0.9, "metalness": 0, "tileSizeM": [1.36, 1.32], "maps": { "map": "roofs/flat/color.webp", "normalMap": "roofs/flat/normal.webp" }},
     { "id": "roof-tiles-slate", "name": "Ardoises", "target": "roof", "family": "Tuiles", "color": "#596069", "roughness": 0.62, "metalness": 0, "tileSizeM": [1.32, 1.2], "maps": { "map": "roofs/slate/color.webp", "normalMap": "roofs/slate/normal.webp" }},
     { "id": "roof-zinc", "name": "Zinc à joint debout", "target": "roof", "family": "Métal", "color": "#9aa2a7", "roughness": 0.45, "metalness": 0.55, "tileSizeM": 1, "maps": { "map": "roofs/zinc/color.webp", "normalMap": "roofs/zinc/normal.webp" }},
-    { "id": "roof-bac-anthracite", "name": "Bac acier anthracite", "target": "roof", "family": "Métal", "color": "#3d4146", "roughness": 0.5, "metalness": 0.4, "tileSizeM": 1, "maps": { "map": "roofs/ribbed/color.webp", "normalMap": "roofs/ribbed/normal.webp" }}
+    { "id": "roof-bac-anthracite", "name": "Bac acier anthracite", "target": "roof", "family": "Métal", "color": "#3d4146", "roughness": 0.5, "metalness": 0.4, "tileSizeM": 1, "maps": { "map": "roofs/ribbed/color.webp", "normalMap": "roofs/ribbed/normal.webp" }},
+
+    { "id": "wood-painted", "name": "Peint", "target": "woodwork", "family": "Boiseries", "color": "#f1eee6", "roughness": 0.5, "metalness": 0, "tileSizeM": [1.1, 0.42], "maps": { "normalMap": "lib/wood_normal.webp" }},
+    { "id": "wood-oak-light", "name": "Chêne clair", "target": "woodwork", "family": "Boiseries", "color": "#d9b98a", "roughness": 0.55, "metalness": 0, "tileSizeM": [1.1, 0.42], "maps": { "map": "lib/wood_color.webp", "normalMap": "lib/wood_normal.webp" }},
+    { "id": "wood-oak-honey", "name": "Chêne doré", "target": "woodwork", "family": "Boiseries", "color": "#b98a58", "roughness": 0.52, "metalness": 0, "tileSizeM": [1.1, 0.42], "maps": { "map": "lib/wood_color.webp", "normalMap": "lib/wood_normal.webp" }},
+    { "id": "wood-walnut", "name": "Noyer", "target": "woodwork", "family": "Boiseries", "color": "#7d5233", "roughness": 0.5, "metalness": 0, "tileSizeM": [1.1, 0.42], "maps": { "map": "lib/wood_color.webp", "normalMap": "lib/wood_normal.webp" }}
   ]
 }

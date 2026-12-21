@@ -12,6 +12,7 @@ const BANK = [
   def('floor-oak', 'floor', { color: '#cfae82', maps: { map: 'f/c.webp', normalMap: 'f/n.webp' }, tileSizeM: [2, 4] }),
   def('floor-tiles', 'floor'),
   def('facade-beige', 'facade'),
+  def('wood-painted', 'woodwork'),
 ];
 
 function setup() {
@@ -21,7 +22,7 @@ function setup() {
     const g = new Group();
     g.name = `level_${level}`;
     root.add(g);
-    for (const [kind, material] of [['wall', `wall_default@r${level}`], ['wall', 'wall_default'], ['wall', 'facade_default'], ['floor', `floor_default@r${level}`], ['wall', 'lib_steel'], ['wall', 'plinth_wood']]) {
+    for (const [kind, material] of [['wall', `wall_default@r${level}`], ['wall', 'wall_default'], ['wall', 'facade_default'], ['floor', `floor_default@r${level}`], ['wall', 'lib_steel'], ['wall', 'plinth_wood'], ['ceiling', 'ceiling_default']]) {
       const m = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ name: material }));
       m.name = `${kind}_x`;
       g.add(m);
@@ -34,14 +35,15 @@ function setup() {
   const surfaces = new Surfaces(BANK, { lib: { get: (name: string) => (name === 'steel' ? steel : null) }, patch, loadTexture });
   surfaces.attach(root);
   const of = (key: string) => meshes[key].material as MeshStandardMaterial;
-  return { surfaces, of, steel, patch, loadTexture, flush: () => new Promise((r) => setTimeout(r)) };
+  return { surfaces, of, mesh: (key: string) => meshes[key], steel, patch, loadTexture, flush: () => new Promise((r) => setTimeout(r)) };
 }
 
 describe('parseSurface', () => {
   it('lit la surface et la pièce dans le nom de la matière', () => {
     expect(parseSurface('wall_default@sejour')).toEqual({ target: 'wall', room: 'sejour' });
     expect(parseSurface('facade_default')).toEqual({ target: 'facade', room: null });
-    expect(parseSurface('plinth_wood')).toBeNull();
+    expect(parseSurface('plinth_wood')).toEqual({ target: 'door', room: null });
+    expect(parseSurface('shutter_wood')).toEqual({ target: 'shutter', room: null });
     expect(parseSurface('lib_oak')).toBeNull();
   });
 });
@@ -53,7 +55,17 @@ describe('Surfaces', () => {
     expect(of('0:wall_default@r0').color.getHexString()).toBe('ff0000');
     expect(of('1:wall_default')).toBe(of('0:wall_default@r0'));
     expect(of('0:facade_default').color.getHexString()).not.toBe('ff0000');
-    expect(of('0:plinth_wood').name).toBe('plinth_wood');
+    expect(of('0:plinth_wood').name).toBe('door');
+  });
+
+  it('peint les boiseries sans toucher aux murs, et dit à quelle surface appartient un maillage', () => {
+    const { surfaces, of, mesh } = setup();
+    surfaces.set('door', { materialId: 'wood-painted', color: '#123456' });
+    expect(of('1:plinth_wood').color.getHexString()).toBe('123456');
+    expect(of('1:wall_default').color.getHexString()).not.toBe('123456');
+    expect(surfaces.at(mesh('1:plinth_wood'))).toEqual({ target: 'door', room: null, level: 1 });
+    expect(surfaces.at(mesh('0:wall_default@r0'))).toEqual({ target: 'wall', room: 'r0', level: 0 });
+    expect(surfaces.at(mesh('0:lib_steel'))).toBeNull();
   });
 
   it('donne la priorité à la pièce, puis à l’étage, puis au choix général', () => {
@@ -132,7 +144,8 @@ describe('Surfaces', () => {
     const { of, steel, patch } = setup();
     expect(of('0:lib_steel')).toBe(steel);
     const lit = patch.mock.calls.map(([m]) => (m as MeshStandardMaterial).name);
-    expect(lit).toContain('plinth_wood');
+    expect(lit).toContain('ceiling_default');
+    expect(lit).toContain('door');
     expect(lit).toContain('wall');
   });
 });

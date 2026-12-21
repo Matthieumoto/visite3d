@@ -1,7 +1,10 @@
 /** Types partagés entre les fichiers JSON de public/data/ et le code. */
 
-/** wall = murs intérieurs, facade = faces extérieures des murs (matériau `facade*` dans le .glb). */
-export type MaterialTarget = 'wall' | 'facade' | 'floor' | 'roof';
+/** Grandes surfaces. wall = murs intérieurs, facade = faces extérieures des murs (matériau `facade*` dans le .glb). */
+export type SurfaceTarget = 'wall' | 'facade' | 'floor' | 'roof';
+/** Boiseries et fermetures, d'une seule teinte dans toute la maison. door = portes intérieures et plinthes. */
+export type WoodworkTarget = 'door' | 'front_door' | 'garage_door' | 'shutter' | 'frame' | 'stairs';
+export type MaterialTarget = SurfaceTarget | WoodworkTarget;
 
 export type ProceduralKind =
   | 'plain'
@@ -19,7 +22,8 @@ export type ProceduralKind =
 export interface MaterialDef {
   id: string;
   name: string;
-  target: MaterialTarget;
+  /** `woodwork` : matière proposée pour toutes les boiseries. */
+  target: SurfaceTarget | 'woodwork';
   /** Famille affichée dans l'UI (crépis, parquets, carrelages…). */
   family: string;
   color: string;
@@ -230,6 +234,15 @@ export interface RoomFinish {
   floor?: { materialId: string; color?: string };
 }
 
+/** Matière et teinte d'une partie de la maison. */
+export interface SurfaceFinish {
+  materialId: string;
+  color?: string;
+}
+
+/** Façade, toit, volets, portes… : tout ce qui ne dépend pas d'une pièce. */
+export type HouseFinishes = Partial<Record<Exclude<MaterialTarget, 'wall' | 'floor'>, SurfaceFinish>>;
+
 /** Modification d'un meuble d'origine (clé = uid de l'emplacement). */
 export interface ItemOverride {
   removed?: true;
@@ -381,6 +394,8 @@ export interface Property {
     facade?: string; facadeColor?: string; roof?: string; wall?: string; wallColor?: string; floor?: string;
     /** Sol réel propre à un niveau, ex. { "1": "floor-laminate-light" } (stratifié à l'étage). */
     floorByLevel?: Record<string, string>;
+    /** Boiseries et fermetures réelles (portes, volets, porte de garage…). */
+    woodwork?: Partial<Record<WoodworkTarget, SurfaceFinish>>;
   };
   /** Vignette (relative à public/) générée par `npm run house -- … --preview`. */
   thumbnail?: string;

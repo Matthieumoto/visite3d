@@ -132,8 +132,11 @@ def slope_axes(face):
     return up.cross(n), up
 
 
-def box_uv_meters(obj, smooth=False):
-    """Projection UV « boîte » en mètres (coordonnées locales), calculée après les modifiers."""
+def box_uv_meters(obj, smooth=False, upright=False):
+    """Projection UV « boîte » en mètres (coordonnées locales), calculée après les modifiers.
+
+    upright : fil du bois vertical (vantaux, volets) ; u suit alors la hauteur.
+    """
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
@@ -147,7 +150,8 @@ def box_uv_meters(obj, smooth=False):
             if slope:
                 lp[uv].uv = (p.dot(slope[0]), p.dot(slope[1]))
             else:
-                lp[uv].uv = (p.y, p.z) if ax == 0 else (p.x, p.z) if ax == 1 else (p.x, p.y)
+                flat = (p.y, p.z) if ax == 0 else (p.x, p.z) if ax == 1 else (p.x, p.y)
+                lp[uv].uv = flat[::-1] if upright and ax != 2 else flat
         f.smooth = smooth
     bm.to_mesh(obj.data)
     bm.free()

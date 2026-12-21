@@ -114,7 +114,7 @@ def door_frame(name, pos, ang, o, t, z0, wall_h, ctx, M, exterior=False, cw=0.07
     obj = mesh_obj(f"wall_chambranle_{name}", bm, [M["plinth"]], ctx["col"], ctx["empty"])
     obj.location = (0, 0, z0)
     obj["keepMaterial"] = True
-    box_uv_meters(obj)
+    box_uv_meters(obj, upright=True)
     return obj
 
 
@@ -157,7 +157,7 @@ def door_leaf(name, hinge, ang, o, z0, wall_h, ctx, M):
             moulding(bm, margin, lw - margin, split + 0.07, lh - 0.13, face, side)
     leaf = mesh_obj(f"door_{name}_leaf", bm, [M["door"]], col, root)
     leaf.location.z = bottom
-    box_uv_meters(leaf)
+    box_uv_meters(leaf, upright=True)
     for side in (-1, 1):
         if name.startswith("placard"):
             rod(hw, (lw - 0.05, side * face, HANDLE_Z), (lw - 0.05, side * (face + 0.028), HANDLE_Z), 0.013, 10)
@@ -170,6 +170,8 @@ def door_leaf(name, hinge, ang, o, z0, wall_h, ctx, M):
 def build_door(name, path, o, t, z0, wall_h, ctx, M, exterior):
     """Porte simple ou double (`leaves: 2`) avec son huisserie."""
     off = joinery_offset(t) if exterior else 0.0
+    if exterior:
+        M = dict(M, door=M["front_door"])
 
     def hinge(s):
         p, a = path.pos(s), path.ang(s)
@@ -289,8 +291,8 @@ def build_window(name, pos, ang, o, t, z0, wall_h, ctx, M):
     if o.get("shutters"):
         sb = bmesh.new()
         _shutters(w, h, t, sb)
-        volets = mesh_obj(f"window_{name}_volets", sb, [lib("wood_painted")], col, root)
-        box_uv_meters(volets)
+        volets = mesh_obj(f"window_{name}_volets", sb, [M["shutter"]], col, root)
+        box_uv_meters(volets, upright=True)
     frame = mesh_obj(f"window_{name}_frame", fb, [M["frame"]], col, root)
     box_uv_meters(frame)
     glass = mesh_obj(f"window_{name}_glass", gb, [M["glass"]], col, root)

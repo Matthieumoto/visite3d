@@ -80,7 +80,10 @@ def mats():
         "ceiling": material("ceiling_default", "#fafafa", 0.95),
         "roof": material("roof_default", "#b5593a", 0.8),
         "stairs": material("stairs_wood", "#b99468", 0.6),
-        "door": material("door_wood", "#a27850", 0.55),             # vantaux chêne moyen : se détachent des murs
+        # Boiseries : le site les repeint d'après le nom de matière (WOODWORK dans src/three/house/Surfaces.ts).
+        "door": material("door_wood", "#a27850", 0.55),
+        "front_door": material("front_door_wood", "#a27850", 0.55),
+        "shutter": material("shutter_wood", "#efece5", 0.55),
         "frame": material("frame_alu", "#3a3d42", 0.5, 0.4),
         "glass": material("glass", "#cfe4f2", 0.05, 0.1, 0.28),
         "terrain": material("terrain_pad", "#e9ecef", 1.0),

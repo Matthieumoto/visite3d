@@ -1,18 +1,20 @@
 /**
- * Peintures, sols, façade et toit. Le nom de matière d'un maillage dit à quelle surface il appartient et dans quelle
- * pièce : `wall_default@sejour`, `floor_default@ch2`, `facade_default`, `roof_default`.
+ * Peintures, sols, façade, toit et boiseries. Le nom de matière d'un maillage dit à quelle surface il appartient et dans
+ * quelle pièce : `wall_default@sejour`, `floor_default@ch2`, `facade_default`, `roof_default`, `door_wood`, `shutter_wood`…
  *
  * Le choix le plus précis gagne : la pièce, puis l'étage (sols), puis le réglage général. Chaque niveau de choix a son
  * propre matériau, modifié sur place : changer une couleur ne recompile rien.
  */
 import { MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, type Mesh, type Object3D, type Texture } from 'three';
-import type { MaterialDef, MaterialTarget, RoomFinish } from '../../types';
+import type { MaterialDef, MaterialTarget, RoomFinish, SurfaceFinish, WoodworkTarget } from '../../types';
 import { levelOf, resolveKind } from '../conventions';
 import { parseLibName } from '../render/libMaterials';
 
-export interface SurfaceChoice {
-  materialId: string;
-  color?: string;
+/** Surface touchée du doigt ou de la souris. */
+export interface SurfaceRef {
+  target: MaterialTarget;
+  room: string | null;
+  level: number;
 }
 
 export interface SurfaceOptions {
@@ -25,23 +27,40 @@ export interface SurfaceOptions {
   anisotropy?: number;
 }
 
-interface Surface {
+interface Surface extends SurfaceRef {
   mesh: Mesh;
-  target: MaterialTarget;
-  room: string | null;
-  level: number;
 }
 
 interface Slot {
   material: MeshStandardMaterial;
-  choice: SurfaceChoice | null;
+  choice: SurfaceFinish | null;
 }
 
 /** Une couleur choisie sans matière est une peinture unie. */
 const PAINT = 'wall-plain-white';
-const DEFAULT_COLOR: Record<MaterialTarget, string> = { wall: '#f2efe9', facade: '#e4dccb', floor: '#cfae82', roof: '#6b4a3a' };
+/** Aspect de départ, avant celui du bien. */
+const DEFAULT: Record<MaterialTarget, SurfaceFinish> = {
+  wall: { materialId: PAINT, color: '#f2efe9' },
+  facade: { materialId: 'facade-roughcast-beige', color: '#e4dccb' },
+  floor: { materialId: 'floor-oak-light', color: '#cfae82' },
+  roof: { materialId: 'roof-tiles-brown', color: '#6b4a3a' },
+  door: { materialId: 'wood-oak-honey', color: '#b98a58' },
+  front_door: { materialId: 'wood-oak-honey', color: '#b98a58' },
+  garage_door: { materialId: 'wood-painted', color: '#e9e6de' },
+  shutter: { materialId: 'wood-painted', color: '#efece5' },
+  frame: { materialId: 'wood-painted', color: '#f1f1ec' },
+  stairs: { materialId: 'wood-oak-honey', color: '#b98a58' },
+};
+
+/** Boiseries et fermetures : nom de matière dans le .glb (blender/plan_to_house.py, `mats`). */
+const WOODWORK: Readonly<Record<string, WoodworkTarget>> = {
+  door_wood: 'door', plinth_wood: 'door', front_door_wood: 'front_door', garage_door: 'garage_door',
+  shutter_wood: 'shutter', frame_alu: 'frame', stairs_wood: 'stairs',
+};
 
 export function parseSurface(materialName: string): { target: MaterialTarget; room: string | null } | null {
+  const woodwork = WOODWORK[materialName];
+  if (woodwork) return { target: woodwork, room: null };
   const m = /^(wall|floor|facade|roof)(?:_\w+)?(?:@(\w+))?$/i.exec(materialName);
   return m ? { target: m[1].toLowerCase() as MaterialTarget, room: m[2] ?? null } : null;
 }
@@ -62,7 +81,10 @@ export class Surfaces {
 
   constructor(bank: readonly MaterialDef[], private readonly options: SurfaceOptions) {
     this.bank = new Map(bank.map((m) => [m.id, m]));
-    for (const target of ['wall', 'facade', 'floor', 'roof'] as const) this.slot(target).material.color.set(DEFAULT_COLOR[target]);
+    for (const [target, finish] of Object.entries(DEFAULT)) {
+      this.slot(target).material.color.set(finish.color ?? '#ffffff');
+      this.paint(target, finish);
+    }
   }
 
   /** Prend en main les matières d'une maison. */
@@ -87,7 +109,7 @@ export class Surfaces {
   }
 
   /** Réglage général d'une surface. */
-  set(target: MaterialTarget, choice: SurfaceChoice): void {
+  set(target: MaterialTarget, choice: SurfaceFinish): void {
     this.paint(target, choice);
   }
 
@@ -108,8 +130,14 @@ export class Surfaces {
   }
 
   /** Ce qui habille une surface en ce moment (pour l'affichage du choix courant). */
-  choiceFor(target: MaterialTarget, room: string | null, level: number): SurfaceChoice | null {
+  choiceFor(target: MaterialTarget, room: string | null, level: number): SurfaceFinish | null {
     return this.slots.get(this.keyFor({ target, room, level }))?.choice ?? null;
+  }
+
+  /** Surface à laquelle appartient un maillage de la maison. */
+  at(mesh: Object3D): SurfaceRef | null {
+    const found = this.surfaces.find((s) => s.mesh === mesh);
+    return found ? { target: found.target, room: found.room, level: found.level } : null;
   }
 
   dispose(): void {
@@ -139,7 +167,7 @@ export class Surfaces {
     return slot;
   }
 
-  private paint(key: string, choice: SurfaceChoice | null): void {
+  private paint(key: string, choice: SurfaceFinish | null): void {
     if (!choice) {
       if (this.slots.has(key)) this.slots.set(key, { ...this.slot(key), choice: null });
       return;
