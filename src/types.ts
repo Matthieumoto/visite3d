@@ -206,6 +206,8 @@ export interface LayoutItem {
   rot: number;
   /** Hauteur du bas de l'objet au-dessus du sol du niveau (m). Absent = 0, `mountHeight` ou plafond selon la pose. */
   z?: number;
+  /** Équipement fixe du bien (évier, WC, douche, placard, convecteur) : reste en place quand on vide le logement. */
+  fixed?: boolean;
   /** Pourquoi ce meuble est là (une ligne, pour la relecture humaine). */
   why?: string;
 }
