@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 /**
  * Fiche plan (JSON) -> maison prête à publier, en UNE commande :
- *   npm run house -- blender/plans/ma-maison.json [--no-preview] [--blend]
+ *   npm run house -- blender/plans/ma-maison.json [--no-preview] [--no-light] [--blend]
  *
  * Étapes : vérification de la fiche (plan-check) -> Blender (plan_to_house.py) -> Draco/WebP (gltf-transform)
  *          -> validation des noms -> vignette JPEG (public/models/thumbs/<id>.jpg)
- *          -> surfaces/volumes recopiés dans public/data/properties.json (bien dont model = "<id>.glb").
+ *          -> plan léger du site -> surfaces/volumes recopiés dans public/data/properties.json (bien dont model = "<id>.glb")
+ *          -> lumière intérieure (scripts/bake-light.mjs, 1 à 3 min : --no-light pour les essais).
  *
- * Blender : variable BLENDER (chemin de l'exécutable), sinon `blender` dans le PATH,
- * sinon le module Python `bpy` (pip install bpy, Python 3.13).
+ * Blender : variable BLENDER (chemin de l'exécutable), application macOS, `blender` dans le PATH,
+ * sinon le module Python `bpy` (pip install bpy, Python 3.13 ; sans calcul de lumière).
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { NO_BLENDER, findBlender } from './lib/blender.mjs';
 
 const args = process.argv.slice(2);
 const planPath = args.find((a) => !a.startsWith('--'));
@@ -31,7 +33,6 @@ const out = resolve(root, `public/models/${id}.glb`);
 const script = resolve(root, 'blender/plan_to_house.py');
 
 const run = (cmd, a) => spawnSync(cmd, a, { stdio: 'inherit' });
-const has = (cmd, a = ['--version']) => spawnSync(cmd, a, { stdio: 'ignore' }).status === 0;
 
 // 0. Vérification rapide de la fiche (erreurs bloquantes uniquement)
 if (run('node', [resolve(root, 'scripts/plan-check.mjs'), planPath, '--quiet']).status !== 0) {
@@ -42,15 +43,15 @@ if (run('node', [resolve(root, 'scripts/plan-check.mjs'), planPath, '--quiet']).
 // 1. Blender
 const flags = ['--no-draco', ...(preview ? ['--preview'] : []), ...(args.includes('--blend') ? ['--blend'] : [])];
 let status;
-const blender = process.env.BLENDER || 'blender';
-if (has(blender)) {
+const blender = findBlender();
+if (blender) {
   console.log(`> Blender : ${blender}`);
   status = run(blender, ['-b', '-P', script, '--', planPath, raw, ...flags]).status;
 } else if (spawnSync('python3', ['-c', 'import bpy'], { stdio: 'ignore' }).status === 0) {
   console.log('> Module Python bpy');
   status = run('python3', ['-W', 'ignore', script, planPath, raw, ...flags]).status;
 } else {
-  console.error('Blender introuvable : installez Blender (https://www.blender.org), définissez BLENDER=/chemin/vers/blender ou `pip install bpy`.');
+  console.error(NO_BLENDER);
   process.exit(1);
 }
 if (status !== 0) process.exit(status ?? 1);
@@ -86,3 +87,6 @@ if (existsSync(levelsFile)) {
     console.log(`(Aucun bien avec model = "${id}.glb" dans properties.json : ajoutez-le pour le publier.)`);
   }
 }
+
+// 7. Lumière intérieure
+if (blender && !args.includes('--no-light') && run('node', [resolve(root, 'scripts/bake-light.mjs'), id]).status !== 0) process.exit(1);
