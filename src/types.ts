@@ -177,6 +177,34 @@ export interface Preset {
   lighting: { sun: number; sunColor: string; ambient: number; sky: string };
 }
 
+/** Genre de pièce, lu dans son nom (src/layout/catalog.ts, `roomKindOf`). */
+export type RoomKind =
+  | 'sejour' | 'cuisine' | 'chambre' | 'salle-de-bains' | 'wc' | 'entree' | 'bureau' | 'garage' | 'rangement' | 'exterieur';
+
+/** Une valeur pour tous, ou une liste : chaque pièce ou meuble de la même sorte prend la suivante, en boucle. */
+export type Cycle<T> = T | T[];
+
+/**
+ * Ambiance : une décoration complète, décrite par genre de pièce et par sorte de meuble. Elle vaut donc pour n'importe
+ * quelle maison. La façade, le toit et les volets ne changent jamais : ce sont ceux du bien.
+ */
+export interface Ambiance {
+  id: string;
+  name: string;
+  tagline: string;
+  /** Teintes montrées sous l'image. */
+  swatch: string[];
+  /** Style de mobilier (id de furnitureStyles). */
+  style: string;
+  /** Murs et sols. `autre` : toutes les pièces sans réglage propre. */
+  rooms: Partial<Record<RoomKind | 'autre', Cycle<RoomFinish>>>;
+  /** Portes intérieures et escalier. */
+  woodwork?: Partial<Record<'door' | 'stairs', SurfaceFinish>>;
+  /** Teinte des meubles et des tissus (#rrggbb). */
+  colors: Partial<Record<FurnitureSlot, Cycle<string>>>;
+  light: { sun: number; sunColor: string; ambient: number };
+}
+
 /** Style de mobilier : pour chaque emplacement, le meuble à poser (« Remeubler » dans ce style). */
 export interface FurnitureStyle {
   id: string;

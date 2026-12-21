@@ -25,6 +25,9 @@ const OPEN = { walk: 0, orbit: 0.6 };
 const ENVIRONMENT = { withVolume: 0.75, orbit: 0.35, walk: 0.9 };
 const SHADOW = { bias: -0.0003, normalBias: 0.025, margin: 1.5 };
 
+/** auto : les lampes s'allument quand le jour baisse. */
+export type LampMode = 'auto' | 'on' | 'off';
+
 export interface LightingOptions {
   /** Téléphone : ombres plus légères, moins de lampes. */
   light: boolean;
@@ -42,6 +45,7 @@ export class Lighting {
   private readonly sunDirection = DEFAULT_SUN.direction.clone();
   private mood = { sun: 2.6, sunColor: new Color('#ffffff'), ambient: 0.55 };
   private walking = false;
+  private lampMode: LampMode = 'auto';
   private readonly viewer = new Vector3();
 
   constructor(private readonly renderer: WebGLRenderer, private readonly scene: Scene, { light }: LightingOptions) {
@@ -118,7 +122,12 @@ export class Lighting {
 
   /** 0 = lampes éteintes, 1 = allumées (les ampoules des meubles suivent). */
   get lampLevel(): number {
-    return this.day.lamps;
+    return this.lampMode === 'auto' ? this.day.lamps : Number(this.lampMode === 'on');
+  }
+
+  setLampMode(mode: LampMode): void {
+    this.lampMode = mode;
+    this.apply();
   }
 
   setLamps(lamps: readonly Lamp[]): void {
@@ -161,21 +170,21 @@ export class Lighting {
   }
 
   private apply(): void {
-    const { day, mood, walking } = this;
+    const { day, mood, walking, lampLevel } = this;
     this.sun.color.copy(day.sunColor).multiply(mood.sunColor);
     this.sun.intensity = mood.sun * day.sunPower;
     this.sun.castShadow = day.sunPower > 0;
     this.sky.set(day, this.sunDirection);
-    this.lamps.setLevel(day.lamps);
+    this.lamps.setLevel(lampLevel);
 
     const ambient = mood.ambient / 0.55;
     if (this.volume) {
       this.hemi.intensity = 0;
       this.scene.environmentIntensity = ENVIRONMENT.withVolume;
-      const night = CEILING_LIGHT.clone().multiplyScalar(day.lamps);
+      const night = CEILING_LIGHT.clone().multiplyScalar(lampLevel);
       this.volume.setLight(day.sky.clone().multiplyScalar(MathUtils.lerp(1, ambient, 0.5)), night, walking ? OPEN.walk : OPEN.orbit);
     } else {
-      const level = Math.max(day.sky.g, day.lamps * 0.5);
+      const level = Math.max(day.sky.g, lampLevel * 0.5);
       this.hemi.intensity = mood.ambient * level * (walking ? 1.5 : 1);
       this.scene.environmentIntensity = (walking ? ENVIRONMENT.walk : ENVIRONMENT.orbit) * level;
     }
