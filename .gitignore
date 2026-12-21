@@ -17,3 +17,5 @@ dist/
 /blender/listings/*/photos/
 # Tests
 /coverage/
+# Python
+__pycache__/
