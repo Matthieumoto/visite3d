@@ -60,8 +60,8 @@
             {
               "id": "cuisine",
               "name": "Cuisine",
-              "area": 12.4,
-              "volume": 31
+              "area": 12.1,
+              "volume": 30.3
             },
             {
               "id": "entree",
@@ -130,8 +130,8 @@
             {
               "id": "sdb2",
               "name": "Salle de bains 2",
-              "area": 3.3,
-              "volume": 8
+              "area": 3.2,
+              "volume": 7.7
             },
             {
               "id": "palier",

@@ -58,7 +58,7 @@
         2.6,
         -5.52,
         6.38,
-        0
+        -0.03
       ],
       "ridgeAxis": "y",
       "rise": 3,
@@ -81,6 +81,93 @@
       "aboveRidge": 0.45
     }
   ],
+  "site": {
+    "_comment": "Parcelle illustrative : 538 m² d'après l'annonce, forme, terrasse et allées supposées.",
+    "rect": [
+      -8.6,
+      -11,
+      9.9,
+      18.1
+    ],
+    "corner": 1.0,
+    "areas": [
+      {
+        "name": "terrasse",
+        "material": "pavers",
+        "top": -0.03,
+        "polygon": [
+          [
+            -4.9,
+            4.11
+          ],
+          [
+            1.5,
+            4.11
+          ],
+          [
+            1.5,
+            7.5
+          ],
+          [
+            -4.9,
+            7.5
+          ]
+        ]
+      },
+      {
+        "name": "allee_garage",
+        "material": "gravel",
+        "polygon": [
+          [
+            3.1,
+            -11
+          ],
+          [
+            5.9,
+            -11
+          ],
+          [
+            5.9,
+            -5.53
+          ],
+          [
+            3.1,
+            -5.53
+          ]
+        ],
+        "top": -0.13,
+        "slope": [
+          -5.53,
+          -0.012,
+          -6.9,
+          -0.13
+        ]
+      },
+      {
+        "name": "allee_entree",
+        "material": "pavers",
+        "top": -0.13,
+        "polygon": [
+          [
+            -0.57,
+            -11
+          ],
+          [
+            0.83,
+            -11
+          ],
+          [
+            0.83,
+            -5.08
+          ],
+          [
+            -0.57,
+            -5.08
+          ]
+        ]
+      }
+    ]
+  },
   "spawn": {
     "at": [
       0.13,
@@ -125,7 +212,8 @@
             "width": 0.83,
             "height": 2.15,
             "glazed": true,
-            "name": "cuisine_jardin"
+            "name": "cuisine_jardin",
+            "step": false
           },
           {
             "type": "window",
@@ -133,7 +221,8 @@
             "width": 1.5,
             "sill": 0.02,
             "height": 2.15,
-            "name": "sejour_jardin"
+            "name": "sejour_jardin",
+            "step": false
           }
         ]
       },
@@ -150,7 +239,10 @@
           "type": "shed",
           "low": "front",
           "rise": 0.45,
-          "overhang": 0.08
+          "overhang": 0.08,
+          "braces": [
+            -0.86
+          ]
         }
       ],
       "walls": [
@@ -591,7 +683,8 @@
             "type": "window",
             "at": 2.14,
             "width": 0.88,
-            "name": "ch4_rue"
+            "name": "ch4_rue",
+            "shutters": true
           },
           {
             "type": "window",
@@ -607,7 +700,8 @@
             "type": "window",
             "at": 1.965,
             "width": 0.87,
-            "name": "ch5_rue"
+            "name": "ch5_rue",
+            "shutters": true
           }
         ],
         "4": [
@@ -615,13 +709,15 @@
             "type": "window",
             "at": 3.225,
             "width": 0.89,
-            "name": "ch3_jardin"
+            "name": "ch3_jardin",
+            "shutters": true
           },
           {
             "type": "window",
             "at": 6.325,
             "width": 0.93,
-            "name": "ch2_jardin"
+            "name": "ch2_jardin",
+            "shutters": true
           }
         ],
         "5": [
@@ -629,7 +725,8 @@
             "type": "window",
             "at": 1.575,
             "width": 0.85,
-            "name": "ch1_pignon"
+            "name": "ch1_pignon",
+            "shutters": true
           }
         ]
       },

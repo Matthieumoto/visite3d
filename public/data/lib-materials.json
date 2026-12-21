@@ -47,6 +47,10 @@
     "soil": { "color": "#3a2c22", "roughness": 1, "map": "pile_color.webp", "tileM": [0.2, 0.2] },
     "shade": { "color": "#f3ead9", "roughness": 0.95, "map": "linen_color.webp", "tileM": [0.16, 0.16], "emissive": "#ffcf94", "lamp": 0.85 },
     "bulb": { "color": "#fff4e0", "roughness": 0.4, "emissive": "#ffd9a6", "lamp": 3 },
+    "zinc": { "color": "#8f979b", "roughness": 0.5, "metalness": 0.6 },
+    "grass": { "color": "#ffffff", "roughness": 1, "map": "grass_color.webp", "normalMap": "grass_normal.webp", "normalScale": 0.8, "tileM": [2.2, 2.2] },
+    "pavers": { "color": "#cfc6b6", "roughness": 0.88, "map": "pavers_color.webp", "normalMap": "pavers_normal.webp", "normalScale": 0.7, "tileM": [1.2, 1.2] },
+    "gravel": { "color": "#cbbfa9", "roughness": 0.96, "map": "gravel_color.webp", "normalMap": "gravel_normal.webp", "normalScale": 0.9, "tileM": [0.8, 0.8] },
     "accent": { "color": "#ffffff", "roughness": 0.75 }
   }
 }

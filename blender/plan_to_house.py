@@ -24,6 +24,9 @@ Formes disponibles (schéma complet : blender/plans/plan.schema.json, exemples :
   lucarnes, cheminées, annexes (garage, véranda…), escaliers droits ou tournants, meubles .glb réels ou factices.
 Outils internes de Blender utilisés : Boolean (ouvertures, lucarnes), Bevel (arêtes adoucies), Solidify (toits),
 import glTF + données liées (meubles instanciés, un seul mesh par modèle dans le .glb).
+
+Modules : house_kit (briques de géométrie), house_openings (portes, fenêtres, volets), house_finishes (murs et sols par
+pièce, plinthes, seuils), house_roof (toits, gouttières), house_outside (soubassement, marches, parcelle).
 """
 from __future__ import annotations
 
@@ -35,6 +38,18 @@ import sys
 import bpy  # doit être importé AVANT bmesh/mathutils quand on utilise le module pip `bpy`
 import bmesh
 from mathutils import Matrix, Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from house_finishes import build_plinths, build_room_floors, build_switches, build_thresholds, paint_rooms  # noqa: E402
+from house_kit import (  # noqa: E402
+    ArcPath, StraightPath, _beam, _merge, add_bevel, apply_modifiers, arc_value, band_bm, blob, boolean_cut, box_bm, box_uv_meters, ccw,
+    cyl, cyl_bm, densify_polygon, empty, frame_matrix, inset_polygon, level_collection, link, material, mesh_obj, poly_prism, prism_bm,
+    rbox, shoelace, signed_area, slab_with_holes, srgb_to_linear, transform_bm,
+)
+from house_openings import build_door, build_garage_door, build_window, opening_cutter  # noqa: E402
+from house_outside import GROUND_Z, build_base, build_site, build_steps  # noqa: E402
+from house_roof import build_braces, build_chimney, build_eaves, build_roofs, trim_roofs  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FURNITURE_DIR = os.path.join(ROOT, "public", "models", "furniture")
@@ -54,34 +69,6 @@ def parse_args():
 
 def clean_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-
-
-_MATS: dict[str, bpy.types.Material] = {}
-
-
-def srgb_to_linear(hex_color: str):
-    h = hex_color.lstrip("#")
-    rgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-    return [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
-
-
-def material(name: str, color="#cccccc", roughness=0.8, metallic=0.0, alpha=1.0):
-    if name in _MATS:
-        return _MATS[name]
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    lin = srgb_to_linear(color)
-    b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (*lin, 1)
-    b.inputs["Roughness"].default_value = roughness
-    b.inputs["Metallic"].default_value = metallic
-    if alpha < 1:
-        b.inputs["Alpha"].default_value = alpha
-        if hasattr(m, "blend_method"):
-            m.blend_method = "BLEND"
-    m.diffuse_color = (*lin, alpha)
-    _MATS[name] = m
-    return m
 
 
 def mats():
@@ -108,330 +95,7 @@ def mats():
     }
 
 
-def level_collection(name: str):
-    col = bpy.data.collections.get(name) or bpy.data.collections.new(name)
-    if col.name not in bpy.context.scene.collection.children:
-        bpy.context.scene.collection.children.link(col)
-    return col
-
-
-def link(obj, col):
-    col.objects.link(obj)
-    return obj
-
-
-def mesh_obj(name: str, bm: bmesh.types.BMesh, mat_list, col, parent=None):
-    mesh = bpy.data.meshes.new(name)
-    bm.to_mesh(mesh)
-    bm.free()
-    for m in mat_list:
-        mesh.materials.append(m)
-    obj = bpy.data.objects.new(name, mesh)
-    link(obj, col)
-    if parent is not None:
-        obj.parent = parent
-    return obj
-
-
-def apply_modifiers(obj):
-    bpy.context.view_layer.update()
-    dg = bpy.context.evaluated_depsgraph_get()
-    mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(dg))
-    old = obj.data
-    obj.modifiers.clear()
-    mats_ = list(old.materials)
-    obj.data = mesh
-    if not any(mesh.materials):
-        mesh.materials.clear()
-        for m in mats_:
-            mesh.materials.append(m)
-    bpy.data.meshes.remove(old)
-
-
-def boolean_cut(obj, cutter_bm, name="cut"):
-    """Soustrait `cutter_bm` (coordonnées MONDE) à `obj` avec le Boolean exact de Blender."""
-    cutter = mesh_obj(f"_cut_{obj.name}_{name}", cutter_bm, [], obj.users_collection[0])
-    m = obj.modifiers.new(name, "BOOLEAN")
-    m.object, m.operation, m.solver = cutter, "DIFFERENCE", "EXACT"
-    apply_modifiers(obj)
-    bpy.data.objects.remove(cutter)
-
-
-def add_bevel(obj, width=0.02, segments=2, angle=35):
-    m = obj.modifiers.new("bevel", "BEVEL")
-    m.width = width
-    m.segments = segments
-    m.limit_method = "ANGLE"
-    m.angle_limit = math.radians(angle)
-
-
-def box_bm(size, center=(0, 0, 0)):
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    for v in bm.verts:
-        v.co.x = v.co.x * size[0] + center[0]
-        v.co.y = v.co.y * size[1] + center[1]
-        v.co.z = v.co.z * size[2] + center[2]
-    return bm
-
-
-def transform_bm(bm, matrix):
-    bmesh.ops.transform(bm, matrix=matrix, verts=bm.verts[:])
-    return bm
-
-
-def box_uv_meters(obj, smooth=False):
-    """Projection UV « boîte » en mètres (coordonnées locales), calculée après les modifiers."""
-    bm = bmesh.new()
-    bm.from_mesh(obj.data)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    uv = bm.loops.layers.uv.verify()
-    for f in bm.faces:
-        n = f.normal
-        ax = max(range(3), key=lambda i: abs(n[i]))
-        for lp in f.loops:
-            p = lp.vert.co
-            lp[uv].uv = (p.y, p.z) if ax == 0 else (p.x, p.z) if ax == 1 else (p.x, p.y)
-        f.smooth = smooth
-    bm.to_mesh(obj.data)
-    bm.free()
-
-
-def empty(name, col, parent=None, loc=(0, 0, 0), rot_z=0.0):
-    e = bpy.data.objects.new(name, None)
-    e.empty_display_type = "PLAIN_AXES"
-    e.empty_display_size = 0.3
-    e.location = loc
-    e.rotation_euler.z = rot_z
-    link(e, col)
-    if parent is not None:
-        e.parent = parent
-    return e
-
-
-def signed_area(poly):
-    return sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1]
-               for i in range(len(poly))) / 2
-
-
-def shoelace(poly):
-    return abs(signed_area(poly))
-
-
-def _merge(dst, src, offset=(0, 0, 0), mat=0, smooth=False):
-    vmap = {}
-    off = Vector(offset)
-    for v in src.verts:
-        vmap[v] = dst.verts.new(v.co + off)
-    for f in src.faces:
-        nf = dst.faces.new([vmap[v] for v in f.verts])
-        nf.material_index = mat
-        nf.smooth = smooth
-    src.free()
-
-
-def ring_xz(r_out, r_in, depth, seg=40, a0=0.0, a1=2 * math.pi, closed=True):
-    """Anneau (ou arc d'anneau) dans le plan XZ, épaisseur `depth` selon Y, centré en (0,0,0)."""
-    bm = bmesh.new()
-    n = seg if closed else seg + 1
-    rings = []
-    for i in range(n):
-        a = a0 + (a1 - a0) * i / seg
-        c, s = math.cos(a), math.sin(a)
-        rings.append([bm.verts.new((r * c, y, r * s)) for r, y in
-                      ((r_out, -depth / 2), (r_out, depth / 2), (r_in, depth / 2), (r_in, -depth / 2))])
-    last = n if closed else n - 1
-    for i in range(last):
-        A, B = rings[i], rings[(i + 1) % n]
-        for k in range(4):
-            bm.faces.new([A[k], B[k], B[(k + 1) % 4], A[(k + 1) % 4]])
-    if not closed:
-        bm.faces.new(rings[0][::-1])
-        bm.faces.new(rings[-1])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return bm
-
-
-def disc_xz(r, depth, seg=40, a0=0.0, a1=2 * math.pi):
-    """Disque (ou demi-disque) dans le plan XZ, épaisseur selon Y."""
-    full = abs(a1 - a0) >= 2 * math.pi - 1e-6
-    pts = [(r * math.cos(a0 + (a1 - a0) * i / seg), r * math.sin(a0 + (a1 - a0) * i / seg)) for i in range(seg if full else seg + 1)]
-    bm = bmesh.new()
-    back = [bm.verts.new((x, -depth / 2, z)) for x, z in pts]
-    front = [bm.verts.new((x, depth / 2, z)) for x, z in pts]
-    bm.faces.new(back[::-1])
-    bm.faces.new(front)
-    m = len(pts)
-    for i in range(m):
-        j = (i + 1) % m
-        bm.faces.new([back[i], back[j], front[j], front[i]])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return bm
-
-
-def cyl_bm(r1, r2, depth, center=(0, 0, 0), seg=32):
-    t = bmesh.new()
-    bmesh.ops.create_cone(t, cap_ends=True, segments=seg, radius1=r1, radius2=r2, depth=depth)
-    for v in t.verts:
-        v.co += Vector(center)
-    return t
-
-
-# --------------------------------------------------------------------------- chemins de murs (droits / courbes)
-
-class StraightPath:
-    curved = False
-
-    def __init__(self, a, b):
-        self.a, self.b = Vector(a), Vector(b)
-        d = self.b - self.a
-        self.length = d.length
-        self.dir = d.normalized() if self.length > 1e-9 else Vector((1, 0))
-        self.angle = math.atan2(self.dir.y, self.dir.x)
-
-    def pos(self, s):
-        return self.a + self.dir * s
-
-    def ang(self, s):
-        return self.angle
-
-    def left_at(self, p):
-        return Vector((-self.dir.y, self.dir.x))
-
-
-class ArcPath:
-    """Arc de cercle paramétré par l'abscisse curviligne s ∈ [0, length]."""
-    curved = True
-
-    def __init__(self, center, radius, th0, dth):
-        self.c, self.r, self.th0, self.dth = Vector(center), radius, th0, dth
-        self.length = abs(dth) * radius
-
-    @staticmethod
-    def from_chord(a, b, sagitta):
-        """Arc de a vers b ; sagitta = flèche signée (positive = l'arc passe à GAUCHE du sens a→b)."""
-        a, b = Vector(a), Vector(b)
-        chord = (b - a).length
-        d = (b - a).normalized()
-        nl = Vector((-d.y, d.x))
-        s = sagitta
-        r = (chord * chord / 4 + s * s) / (2 * abs(s))
-        apex = (a + b) / 2 + nl * s
-        c = apex - nl * (math.copysign(1, s) * r)
-        th_a = math.atan2(a.y - c.y, a.x - c.x)
-        th_apex = math.atan2(apex.y - c.y, apex.x - c.x)
-        half = (th_apex - th_a + math.pi) % (2 * math.pi) - math.pi
-        return ArcPath(c, r, th_a, 2 * half)
-
-    def theta(self, s):
-        return self.th0 + self.dth * (s / self.length)
-
-    def pos(self, s):
-        t = self.theta(s)
-        return self.c + Vector((math.cos(t), math.sin(t))) * self.r
-
-    def ang(self, s):
-        return self.theta(s) + math.copysign(math.pi / 2, self.dth)
-
-    def left_at(self, p):
-        d = (self.c - Vector((p.x, p.y))).normalized()
-        return d if self.dth > 0 else -d
-
-    def offset(self, left):
-        """Arc concentrique décalé de `left` mètres vers la gauche du sens de parcours."""
-        r = self.r - left if self.dth > 0 else self.r + left
-        return ArcPath(self.c, r, self.th0, self.dth)
-
-    def samples(self, step=0.25):
-        n = max(8, math.ceil(self.length / step))
-        return [self.pos(self.length * i / n) for i in range(n + 1)]
-
-
-def prism_bm(poly, height):
-    """Prisme droit : polygone 2D (anti-horaire) extrudé de 0 à height."""
-    bm = bmesh.new()
-    lo = [bm.verts.new((x, y, 0)) for x, y in poly]
-    hi = [bm.verts.new((x, y, height)) for x, y in poly]
-    bm.faces.new(lo[::-1])
-    bm.faces.new(hi)
-    k = len(poly)
-    for j in range(k):
-        bm.faces.new([lo[j], lo[(j + 1) % k], hi[(j + 1) % k], hi[j]])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return bm
-
-
-def band_bm(points, thickness, height, angles):
-    """Mur suivant une polyligne (murs courbes) : bande épaisse extrudée en hauteur."""
-    bm = bmesh.new()
-    rows = []
-    for p, a in zip(points, angles):
-        nl = Vector((-math.sin(a), math.cos(a))) * (thickness / 2)
-        rows.append([bm.verts.new((q.x, q.y, z)) for q, z in
-                     ((p + nl, 0), (p - nl, 0), (p - nl, height), (p + nl, height))])
-    for i in range(len(rows) - 1):
-        A, B = rows[i], rows[i + 1]
-        for k in range(4):
-            bm.faces.new([A[k], B[k], B[(k + 1) % 4], A[(k + 1) % 4]])
-    bm.faces.new(rows[0])
-    bm.faces.new(rows[-1][::-1])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return bm
-
-
-def arc_value(arcs, i):
-    return float(arcs.get(str(i), arcs.get(i, 0)) or 0)
-
-
-def densify_polygon(poly, arcs):
-    """Contour avec arêtes courbes -> polygone fin. arcs = {index_arête: flèche vers l'EXTÉRIEUR (m)}."""
-    if not arcs:
-        return [tuple(p) for p in poly]
-    out = []
-    n = len(poly)
-    for i in range(n):
-        out.append(tuple(poly[i]))
-        bulge = arc_value(arcs, i)
-        if abs(bulge) > 1e-6:
-            path = ArcPath.from_chord(poly[i], poly[(i + 1) % n], -bulge)  # contour anti-horaire : extérieur = droite
-            pts = path.samples(0.2)
-            out.extend(tuple(p) for p in pts[1:-1])
-    return out
-
-
 # --------------------------------------------------------------------------- murs + ouvertures
-
-def opening_dims(o, wall_h):
-    kind = o["type"]
-    shape = o.get("shape", "rect")
-    w = o["width"]
-    if shape == "round":
-        sill = o.get("sill", 1.2 if kind == "window" else 0.0)
-        return sill, w, w, shape
-    sill = o.get("sill", 0.9 if kind == "window" else 0.0)
-    h = o.get("height", 1.25 if kind == "window" else 2.0 if kind == "garage" else 2.1)
-    h = min(h, wall_h - sill - 0.05)
-    return sill, h, w, shape
-
-
-def opening_cutter(bm_out, o, t, wall_h, M_world):
-    sill, h, w, shape = opening_dims(o, wall_h)
-    depth = t * 3 + 0.2
-    if shape == "round":
-        part = cyl_bm(w / 2, w / 2, depth, seg=40)
-        transform_bm(part, Matrix.Translation((0, 0, sill + w / 2)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
-        _merge(bm_out, transform_bm(part, M_world))
-        return
-    body_h = h - (w / 2 if shape == "arch" else 0)
-    _merge(bm_out, transform_bm(box_bm((w, depth, body_h), (0, 0, sill + body_h / 2)), M_world))
-    if shape == "arch":
-        part = cyl_bm(w / 2, w / 2, depth, seg=32)
-        transform_bm(part, Matrix.Translation((0, 0, sill + body_h)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
-        _merge(bm_out, transform_bm(part, M_world))
-
-
-def frame_matrix(p2, ang, z):
-    return Matrix.Translation((p2.x, p2.y, z)) @ Matrix.Rotation(ang, 4, "Z")
 
 
 def build_wall(spec, ctx, M, cfg):
@@ -472,46 +136,22 @@ def build_wall(spec, ctx, M, cfg):
     if not path.curved and not spec.get("miter"):  # pas de chanfrein sur les onglets : il creuserait l'angle
         add_bevel(wall, cfg.get("bevel", 0.012), 2)
         apply_modifiers(wall)
-    if spec.get("exterior"):
+    exterior = spec.get("exterior", False)
+    if exterior:
         mark_facade(wall, path, M)
+    paint_rooms(wall, path, t, ctx.get("rooms", []), M, exterior)
     box_uv_meters(wall)
 
     for o in openings:
         oname = o.get("name") or f"{name}_{int(o['at'] * 10)}"
         pos, ang = path.pos(o["at"]), path.ang(o["at"])
         if o["type"] == "window":
-            _window(oname, pos, ang, o, t, z0, h, ctx, M)
+            build_window(oname, pos, ang, o, t, z0, h, ctx, M)
         elif o["type"] == "garage":
-            _garage_door(oname, pos, ang, o, t, z0, h, ctx, M, spec.get("exterior", False))
+            build_garage_door(oname, pos, ang, o, t, z0, h, ctx, M, exterior)
         elif o["type"] == "door" and o.get("leaf", o.get("shape", "rect") == "rect"):
-            s_h = o["at"] - o["width"] / 2 + 0.02
-            if o.get("leaves", 1) == 2:
-                # Porte double : deux vantaux de demi-largeur, charnières aux deux tableaux, ouverts du même côté.
-                half = dict(o, width=o["width"] / 2 - 0.02)
-                s_b = o["at"] + o["width"] / 2 - 0.02
-                _door(oname, path.pos(s_h), path.ang(s_h), half, z0, h, ctx, M)
-                _door(f"{oname}_2", path.pos(s_b), path.ang(s_b) + math.pi, dict(half, open=-o.get("open", 75)), z0, h, ctx, M)
-            else:
-                _door(oname, path.pos(s_h), path.ang(s_h), o, z0, h, ctx, M)
-            _door_frame(oname, pos, ang, o, t, z0, h, ctx, M)
+            build_door(oname, path, o, t, z0, h, ctx, M, exterior)
     return wall
-
-
-def _door_frame(name, pos, ang, o, t, z0, wall_h, ctx, M, cw=0.07, proud=0.015):
-    """Chambranle (bois) sur les deux faces du mur : deux montants et une traverse autour de la baie."""
-    w = o["width"]
-    h = min(o.get("height", 2.1), wall_h - 0.05)
-    bm = bmesh.new()
-    for side in (-1, 1):
-        y = side * (t / 2 + proud / 2)
-        for x in (-w / 2 - cw / 2, w / 2 + cw / 2):
-            _merge(bm, box_bm((cw, proud, h + cw), (x, y, (h + cw) / 2)))
-        _merge(bm, box_bm((w + 2 * cw, proud, cw), (0, y, h + cw / 2)))
-    transform_bm(bm, frame_matrix(pos, ang, 0))
-    obj = mesh_obj(f"wall_chambranle_{name}", bm, [M["plinth"]], ctx["col"], ctx["empty"])
-    obj.location = (0, 0, z0)
-    obj["keepMaterial"] = True
-    return obj
 
 
 def mark_facade(wall, path, M):
@@ -536,101 +176,7 @@ def mark_facade(wall, path, M):
     bm.free()
 
 
-def _garage_door(name, pos, ang, o, t, z0, wall_h, ctx, M, exterior):
-    sill, h, w, _ = opening_dims(o, wall_h)
-    off = -t / 2 + 0.06 if exterior else 0  # au nu extérieur (côté droit du sens du mur)
-    root = empty(f"door_garage_{name}", ctx["col"], ctx["empty"], (pos.x, pos.y, z0), ang)
-    bm = bmesh.new()
-    n = max(4, round(h / 0.5))
-    for i in range(n):  # panneaux horizontaux (porte sectionnelle)
-        _merge(bm, box_bm((w, 0.05, h / n - 0.012), (0, off, (i + 0.5) * h / n)))
-    panel = mesh_obj(f"door_garage_{name}_panel", bm, [M["garage"]], ctx["col"], root)
-    box_uv_meters(panel)
-
-
-def _window(name, pos, ang, o, t, z0, wall_h, ctx, M):
-    sill, h, w, shape = opening_dims(o, wall_h)
-    col = ctx["col"]
-    root = empty(f"window_{name}", col, ctx["empty"], (pos.x, pos.y, z0 + sill), ang)
-    f = 0.05
-    d = t * 0.6
-    fb, gb = bmesh.new(), bmesh.new()
-    if shape == "round":
-        r = w / 2
-        _merge(fb, ring_xz(r, r - f, d), (0, 0, r))
-        _merge(fb, box_bm((w - f, d * 0.8, f * 0.6), (0, 0, r)))  # croisillon
-        _merge(gb, disc_xz(r - f, 0.02), (0, 0, r))
-    elif shape == "arch":
-        body = h - w / 2
-        for size, c in (((w, d, f), (0, 0, f / 2)), ((f, d, body), (-w / 2 + f / 2, 0, body / 2)),
-                        ((f, d, body), (w / 2 - f / 2, 0, body / 2))):
-            _merge(fb, box_bm(size, c))
-        _merge(fb, ring_xz(w / 2, w / 2 - f, d, 24, 0, math.pi, closed=False), (0, 0, body))
-        _merge(gb, box_bm((w - 2 * f, 0.02, body - f), (0, 0, f + (body - f) / 2)))
-        _merge(gb, disc_xz(w / 2 - f, 0.02, 24, 0, math.pi), (0, 0, body))
-    else:
-        for size, c in (((w, d, f), (0, 0, f / 2)), ((w, d, f), (0, 0, h - f / 2)),
-                        ((f, d, h), (-w / 2 + f / 2, 0, h / 2)), ((f, d, h), (w / 2 - f / 2, 0, h / 2))):
-            _merge(fb, box_bm(size, c))
-        if o.get("mullion", w >= 1.3):
-            _merge(fb, box_bm((f * 0.8, d * 0.8, h - 2 * f), (0, 0, h / 2)))
-        _merge(gb, box_bm((w - 2 * f, 0.02, h - 2 * f), (0, 0, h / 2)))
-    frame = mesh_obj(f"window_{name}_frame", fb, [M["frame"]], col, root)
-    box_uv_meters(frame)
-    glass = mesh_obj(f"window_{name}_glass", gb, [M["glass"]], col, root)
-    box_uv_meters(glass)
-    return root
-
-
-def _door(name, hinge, ang, o, z0, wall_h, ctx, M):
-    w = o["width"]
-    h = min(o.get("height", 2.1), wall_h - 0.05)
-    col = ctx["col"]
-    root = empty(f"door_{name}", col, ctx["empty"], (hinge.x, hinge.y, z0), ang + math.radians(o.get("open", 75)))
-    root["openDeg"] = o.get("open", 75)  # le viewer referme la porte en tournant de -openDeg autour de la charnière
-    lw, lh = w - 0.04, h - 0.02
-    if o.get("glazed"):
-        # Vantail vitré : montants et traverses pleins, un vitrage au centre.
-        st, top, bot = 0.24, 0.2, 0.42  # vitrage étroit, comme les portes de séjour des années 80-90
-        bm, gb = bmesh.new(), bmesh.new()
-        for size, c in (((st, 0.04, lh), (st / 2, 0, lh / 2)), ((st, 0.04, lh), (lw - st / 2, 0, lh / 2)),
-                        ((lw - 2 * st, 0.04, top), (lw / 2, 0, lh - top / 2)), ((lw - 2 * st, 0.04, bot), (lw / 2, 0, bot / 2))):
-            _merge(bm, box_bm(size, c))
-        _merge(gb, box_bm((lw - 2 * st, 0.012, lh - top - bot), (lw / 2, 0, bot + (lh - top - bot) / 2)))
-        glass = mesh_obj(f"door_{name}_glass", gb, [M["glass"]], col, root)
-        box_uv_meters(glass)
-    else:
-        bm = box_bm((lw, 0.04, lh), (lw / 2, 0, lh / 2))
-    leaf = mesh_obj(f"door_{name}_leaf", bm, [M["door"]], col, root)
-    box_uv_meters(leaf)
-
-
 # --------------------------------------------------------------------------- dalles, escaliers
-
-def poly_prism(poly, z_bottom, z_top):
-    bm = bmesh.new()
-    verts = [bm.verts.new((x, y, z_bottom)) for x, y in poly]
-    face = bm.faces.new(verts)
-    bmesh.ops.recalc_face_normals(bm, faces=[face])
-    if face.normal.z < 0:
-        face.normal_flip()
-    ret = bmesh.ops.extrude_face_region(bm, geom=[face])
-    for v in [e for e in ret["geom"] if isinstance(e, bmesh.types.BMVert)]:
-        v.co.z = z_top
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return bm
-
-
-def slab_with_holes(name, poly, holes, z_bottom, z_top, mat, ctx, cfg=None):
-    bm = poly_prism(poly, z_bottom, z_top)
-    obj = mesh_obj(name, bm, [mat], ctx["col"], ctx["empty"])
-    if holes:
-        hb = bmesh.new()
-        for hole in holes:
-            _merge(hb, poly_prism(hole, z_bottom - 0.5, z_top + 0.5))
-        boolean_cut(obj, hb, "holes")
-    box_uv_meters(obj)
-    return obj
 
 
 def build_stairs(spec, ctx, M):
@@ -711,28 +257,6 @@ def _ray_hit(origin, through, pts):
         if t >= 1.0 - 1e-6 and -1e-6 <= u <= 1 + 1e-6 and (best is None or t < best):
             best = t
     return origin + d * best if best is not None else through
-
-
-def _beam(bm, a, b, za, zb, w, h, mat=0):
-    """Poutre droite (limon, main courante) de a(za) à b(zb), section w × h, haut à z."""
-    a, b = Vector((a[0], a[1], 0)), Vector((b[0], b[1], 0))
-    d = b - a
-    if d.length < 1e-4:
-        return
-    n = Vector((-d.y, d.x, 0)).normalized() * (w / 2)
-    vs = []
-    for p, z in ((a, za), (b, zb)):
-        for off in (n, -n):
-            vs.append(bm.verts.new((p.x + off.x, p.y + off.y, z)))
-            vs.append(bm.verts.new((p.x + off.x, p.y + off.y, z - h)))
-    # vs : a+top, a+bot, a-top, a-bot, b+top, b+bot, b-top, b-bot
-    F = [(0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6), (0, 1, 3, 2), (4, 6, 7, 5)]
-    for f in F:
-        try:
-            face = bm.faces.new([vs[i] for i in f])
-            face.material_index = mat
-        except ValueError:
-            pass
 
 
 def build_winder_stairs(spec, ctx, M):
@@ -834,68 +358,6 @@ def build_winder_stairs(spec, ctx, M):
     return obj
 
 
-def door_marks(lv, fp_raw):
-    """Portes du niveau : (centre, direction du mur, largeur), pour couper les plinthes."""
-    marks = []
-    for w in lv.get("walls", []):
-        a, b = Vector(w["from"]), Vector(w["to"])
-        d = (b - a).normalized()
-        for o in w.get("openings", []):
-            if o.get("type") in ("door", "garage"):
-                marks.append((a + d * o["at"], d, o["width"]))
-    n = len(fp_raw)
-    for k, ops in lv.get("edges", {}).items():
-        a, b = Vector(fp_raw[int(k)]), Vector(fp_raw[(int(k) + 1) % n])
-        d = (b - a).normalized()
-        for o in ops:
-            if o.get("type") in ("door", "garage") or (o.get("type") == "window" and o.get("sill", 1) < 0.1):
-                marks.append((a + d * o["at"], d, o["width"]))
-    return marks
-
-
-def build_plinths(lv, fp_raw, ctx, M, h=0.08, t=0.012):
-    """Plinthes le long des murs de chaque pièce (polygones `rooms`), coupées aux portes et portes-fenêtres."""
-    marks = door_marks(lv, fp_raw)
-    bm = bmesh.new()
-    for room in lv.get("rooms", []):
-        poly = [Vector(p) for p in room["polygon"]]
-        if signed_area([tuple(p) for p in poly]) < 0:
-            poly = poly[::-1]
-        for i in range(len(poly)):
-            a, b = poly[i], poly[(i + 1) % len(poly)]
-            L = (b - a).length
-            if L < 0.05:
-                continue
-            d = (b - a) / L
-            inward = Vector((-d.y, d.x))
-            cuts = []
-            for c, dd, w in marks:
-                if abs(dd.dot(d)) < 0.9:
-                    continue
-                rel = c - a
-                if abs(rel.x * inward.x + rel.y * inward.y) < 0.3:
-                    u = rel.dot(d)
-                    cuts.append((u - w / 2 - 0.05, u + w / 2 + 0.05))
-            segs, cur = [], 0.0
-            for c0, c1 in sorted(cuts):
-                if c0 > cur:
-                    segs.append((cur, min(c0, L)))
-                cur = max(cur, c1)
-            if cur < L:
-                segs.append((cur, L))
-            for u0, u1 in segs:
-                if u1 - u0 < 0.04:
-                    continue
-                p0, p1 = a + d * u0 + inward * (t / 2), a + d * u1 + inward * (t / 2)
-                _beam(bm, p0, p1, h, h, t, h)
-    if not bm.verts:
-        return None
-    o = mesh_obj(f"wall_plinth_{ctx['idx']}", bm, [M["plinth"]], ctx["col"], ctx["empty"])
-    o.location = (0, 0, ctx["z"])
-    o["keepMaterial"] = True
-    return o
-
-
 def build_railing(r, ctx, M):
     """Garde-corps. style « wood » : lisses haute et basse + balustres (bois) ; sinon vitre."""
     if "from" in r:
@@ -966,265 +428,7 @@ def build_spiral_stairs(spec, ctx, M):
     return obj
 
 
-# --------------------------------------------------------------------------- toits
-
-def rect_of(poly):
-    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
-    return [min(xs), min(ys), max(xs), max(ys)]
-
-
-def solid_roof_obj(name, faces_pts, th, ctx, M, bevel=True):
-    """Pans de toit (polygones 3D) -> un objet épaissi vers le bas (équivalent Solidify), normales vers le haut."""
-    bm = bmesh.new()
-    vcache = {}
-
-    def V(p):
-        key = tuple(round(c, 5) for c in p)
-        if key not in vcache:
-            vcache[key] = bm.verts.new(p)
-        return vcache[key]
-
-    for pts in faces_pts:
-        vs = []
-        for p in pts:
-            v = V(p)
-            if v not in vs:
-                vs.append(v)
-        if len(vs) >= 3:
-            bm.faces.new(vs)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    for f in bm.faces:
-        f.normal_update()
-    if sum(f.normal.z for f in bm.faces) < 0:
-        for f in bm.faces:
-            f.normal_flip()
-    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=th)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    o = mesh_obj(name, bm, [M["roof"]], ctx["col"], ctx["empty"])
-    if bevel:
-        add_bevel(o, 0.012, 2)
-        apply_modifiers(o)
-    box_uv_meters(o)
-    return o
-
-
-def prism_wall_obj(name, poly_uz, axis, fixed_val, thickness, ctx, M, sign=1):
-    """Pignon / remplissage : polygone (u, z) dans le plan vertical `axis = fixed_val`, extrudé vers l'intérieur."""
-    bm = bmesh.new()
-
-    def P(u, z, off):
-        return (fixed_val + off, u, z) if axis == "x" else (u, fixed_val + off, z)
-
-    v1 = [bm.verts.new(P(u, z, 0)) for u, z in poly_uz]
-    v2 = [bm.verts.new(P(u, z, -sign * thickness)) for u, z in poly_uz]
-    bm.faces.new(v1)
-    bm.faces.new(v2[::-1])
-    n = len(poly_uz)
-    for k in range(n):
-        bm.faces.new([v1[k], v1[(k + 1) % n], v2[(k + 1) % n], v2[k]])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    o = mesh_obj(name, bm, [M["facade"]], ctx["col"], ctx["empty"])
-    box_uv_meters(o)
-    return o
-
-
-def build_roof_part(r, rect, top_z, ctx, M, wall_t, prefix="roof", gable_prefix="wall_gable"):
-    """Un toit sur un rectangle [x0,y0,x1,y1] (nu extérieur des murs). Retourne (objets, géométrie utile)."""
-    kind = r.get("type", "gable")
-    x0, y0, x1, y1 = rect
-    ov, rise, th = r.get("overhang", 0.5), r.get("rise", 2.4), r.get("thickness", 0.12)
-    out = []
-    if kind == "flat":
-        ov = r.get("overhang", 0.1)
-        parapet = r.get("parapet", 0.0)
-        poly = [(x0 - ov, y0 - ov), (x1 + ov, y0 - ov), (x1 + ov, y1 + ov), (x0 - ov, y1 + ov)]
-        out.append(slab_with_holes(f"{prefix}_flat", poly, [], top_z, top_z + th, M["roof"], ctx))
-        if parapet > 0:
-            pt = r.get("parapetThickness", 0.2)
-            inner = [(x0 - ov + pt, y0 - ov + pt), (x1 + ov - pt, y0 - ov + pt), (x1 + ov - pt, y1 + ov - pt), (x0 - ov + pt, y1 + ov - pt)]
-            o = mesh_obj(f"{gable_prefix}_parapet", poly_prism(poly, top_z, top_z + th + parapet), [M["facade"]], ctx["col"], ctx["empty"])
-            boolean_cut(o, poly_prism(inner, top_z - 1, top_z + th + parapet + 1), "inner")
-            box_uv_meters(o)
-            out.append(o)
-        return out, {"kind": kind, "ridge_z": top_z + th + parapet}
-
-    axis = r.get("ridgeAxis", "x" if (x1 - x0) >= (y1 - y0) else "y")
-    if axis == "x":
-        u0, u1, v0, v1 = x0, x1, y0, y1
-        def P(u, v, z): return (u, v, z)  # noqa: E704
-    else:
-        u0, u1, v0, v1 = y0, y1, x0, x1
-        def P(u, v, z): return (v, u, z)  # noqa: E704
-    half, mid = (v1 - v0) / 2, (v1 + v0) / 2
-    wall_axis = "x" if axis == "x" else "y"  # les pignons sont dans les plans u = u0 / u = u1
-
-    if kind == "shed":
-        # Appentis : pente unique ; `low` = côté bas ("front" = v min, soit -Y si ridgeAxis = x ; "back" = v max)
-        low_front = r.get("low", "front") == "front"
-        slope = rise / (v1 - v0)
-        va, vb = (v0 - ov, v1 + ov) if low_front else (v1 + ov, v0 - ov)
-        z_a = top_z - ov * slope + th
-        z_b = top_z + rise + ov * slope + th
-        quad = [P(u0 - ov, va, z_a), P(u1 + ov, va, z_a), P(u1 + ov, vb, z_b), P(u0 - ov, vb, z_b)]
-        out.append(solid_roof_obj(f"{prefix}_shed", [quad], th, ctx, M))
-        v_low, v_high = (v0, v1) if low_front else (v1, v0)
-        tri = [(v_low, top_z), (v_high, top_z), (v_high, top_z + rise - 0.02)]
-        for i, u in enumerate((u0, u1) if r.get("infill", True) else ()):
-            out.append(prism_wall_obj(f"{gable_prefix}_shed_{'ab'[i]}", tri, wall_axis, u, wall_t, ctx, M, -1 if i == 0 else 1))
-        return out, {"kind": kind, "ridge_z": z_b}
-
-    slope = rise / half
-    z_eave = top_z - ov * slope + th
-    z_ridge = top_z + rise + th
-    geo = {"kind": kind, "axis": axis, "P": P, "u": (u0, u1), "v": (v0, v1), "mid": mid, "slope": slope,
-           "top_z": top_z, "th": th, "ridge_z": z_ridge}
-
-    if kind == "hip":
-        # Croupe : 4 pans à pente égale ; le faîtage est raccourci de `half` à chaque bout.
-        hip_in = r.get("hipInset", half)
-        ra, rb = u0 + hip_in, u1 - hip_in
-        if rb < ra:
-            ra = rb = (u0 + u1) / 2
-        e_ov = ov
-        E = [P(u0 - e_ov, v0 - ov, z_eave), P(u1 + e_ov, v0 - ov, z_eave), P(u1 + e_ov, v1 + ov, z_eave), P(u0 - e_ov, v1 + ov, z_eave)]
-        R0, R1 = P(ra, mid, z_ridge), P(rb, mid, z_ridge)
-        faces = [[E[0], E[1], R1, R0], [E[2], E[3], R0, R1], [E[1], E[2], R1], [E[3], E[0], R0]]
-        o = solid_roof_obj(f"{prefix}_hip", faces, th, ctx, M)
-        out.append(o)
-        geo["objects"] = {"front": o, "back": o}
-        return out, geo
-
-    # Deux pans (gable) + pignons triangulaires
-    objs = {}
-    for v_eave, nm in ((v0 - ov, "front"), (v1 + ov, "back")):
-        q = [P(u0 - ov, v_eave, z_eave), P(u1 + ov, v_eave, z_eave), P(u1 + ov, mid, z_ridge), P(u0 - ov, mid, z_ridge)]
-        objs[nm] = solid_roof_obj(f"{prefix}_{nm}", [q], th, ctx, M)
-        out.append(objs[nm])
-    geo["objects"] = objs
-    gt = r.get("gableThickness", wall_t)
-    hh, dz = half - 0.1, 0.1 * slope  # légèrement plus petit que le toit : pas de z-fighting
-    tri = [(mid - hh, top_z), (mid + hh, top_z), (mid, top_z + rise - dz)]
-    skip = set(r.get("skipGables", []))  # "a" (début de l'axe) / "b" (fin) : pignon noyé dans un autre toit
-    for i, u in enumerate((u0, u1) if r.get("infill", True) else ()):
-        if "ab"[i] in skip:
-            continue
-        out.append(prism_wall_obj(f"{gable_prefix}_{'ab'[i]}", tri, wall_axis, u, gt, ctx, M, -1 if i == 0 else 1))
-    return out, geo
-
-
-def build_dormer(d, geo, idx, ctx, M, prefix):
-    """Lucarne à deux pans sur un pan (front/back) d'un toit gable/hip, + trou dans le toit (Boolean)."""
-    P, slope = geo["P"], geo["slope"]
-    v0, v1 = geo["v"]
-    mid = geo["mid"]
-    front = d.get("side", "front") == "front"
-    w, hgt = d.get("width", 1.3), d.get("height", 1.2)
-    u = d["at"]
-    setback = d.get("setback", 0.5)
-    sgn = 1 if front else -1  # sens vers le faîtage
-    v_face = v0 + setback if front else v1 - setback
-    z_base = geo["top_z"] + setback * slope
-    z_top = z_base + hgt
-    pitch = d.get("pitch", 0.8)
-    z_rd = z_top + (w / 2 + 0.1) * pitch
-    depth = min(abs(mid - v_face), (z_rd - geo["top_z"]) / slope - setback + 0.1)
-    v_back = v_face + sgn * depth
-    lo_v, hi_v = sorted((v_face, v_back))
-    wt = 0.12
-    name = d.get("name") or str(idx)
-
-    def box_uvz(ua, ub, va, vb, za, zb):
-        us, vs = sorted((ua, ub)), sorted((va, vb))
-        c = P((us[0] + us[1]) / 2, (vs[0] + vs[1]) / 2, (za + zb) / 2)
-        s = P(us[1] - us[0], vs[1] - vs[0], zb - za)
-        return box_bm(s, c)
-
-    walls = mesh_obj(f"wall_dormer_{name}", box_uvz(u - w / 2, u + w / 2, lo_v, hi_v, z_base - 0.4, z_top), [M["facade"]], ctx["col"], ctx["empty"])
-    hollow = box_uvz(u - w / 2 + wt, u + w / 2 - wt, lo_v + (wt if front else -1), hi_v + (1 if front else -wt), z_base - 1.0, z_top - 0.02)
-    boolean_cut(walls, hollow, "hollow")
-    win_w = min(d.get("windowWidth", w - 0.4), w - 2 * wt - 0.05)
-    win_h = min(d.get("windowHeight", hgt - 0.3), hgt - 0.15)
-    sill_z = z_base + 0.1
-    boolean_cut(walls, box_uvz(u - win_w / 2, u + win_w / 2, v_face - 0.3, v_face + 0.3, sill_z, sill_z + win_h), "win")
-    box_uv_meters(walls)
-    # fronton triangulaire
-    tri = [(u - w / 2, z_top), (u + w / 2, z_top), (u, z_rd - 0.05)]
-    gbm = bmesh.new()
-    va = [gbm.verts.new(P(uu, v_face, zz)) for uu, zz in tri]
-    vb = [gbm.verts.new(P(uu, v_face + sgn * wt, zz)) for uu, zz in tri]
-    gbm.faces.new(va)
-    gbm.faces.new(vb[::-1])
-    for k in range(3):
-        gbm.faces.new([va[k], va[(k + 1) % 3], vb[(k + 1) % 3], vb[k]])
-    bmesh.ops.recalc_face_normals(gbm, faces=gbm.faces[:])
-    gab = mesh_obj(f"wall_dormer_{name}_gable", gbm, [M["facade"]], ctx["col"], ctx["empty"])
-    box_uv_meters(gab)
-    # mini toit à 2 pans, faîtage perpendiculaire au faîtage principal
-    ovd = 0.12
-    vf, vbk = v_face - sgn * ovd, v_back
-    za = z_top - ovd * pitch + 0.06
-    faces = [[P(u - w / 2 - ovd, vf, za), P(u, vf, z_rd), P(u, vbk, z_rd), P(u - w / 2 - ovd, vbk, za)],
-             [P(u, vf, z_rd), P(u + w / 2 + ovd, vf, za), P(u + w / 2 + ovd, vbk, za), P(u, vbk, z_rd)]]
-    solid_roof_obj(f"{prefix}_dormer_{name}", faces, 0.06, ctx, M, bevel=False)
-    # fenêtre de la lucarne
-    p2 = Vector(P(u, v_face + sgn * wt / 2, 0)[:2])
-    ang = 0.0 if geo["axis"] == "x" else math.pi / 2
-    _window(f"dormer_{name}", p2, ang, {"type": "window", "width": win_w, "height": win_h, "sill": 0.0, "mullion": False},
-            wt, sill_z, 10, ctx, M)
-    # trou dans le pan principal (on voit l'intérieur de la lucarne depuis les combles)
-    roof_obj = geo["objects"]["front" if front else "back"]
-    boolean_cut(roof_obj, box_uvz(u - w / 2 + wt, u + w / 2 - wt, lo_v + (wt if front else -0.5), hi_v + (0.5 if front else -wt),
-                                  z_base - 0.6, z_top - 0.05), f"dormer_{idx}")
-    box_uv_meters(roof_obj)
-
-
-def build_chimney(c, idx, ridge_z, base_z, ctx, M):
-    x, y = c["at"]
-    sx, sy = c.get("size", [0.6, 0.5])
-    top = c.get("top", ridge_z + c.get("aboveRidge", 0.6))
-    bm = box_bm((sx, sy, top - base_z), (x, y, (base_z + top) / 2))
-    _merge(bm, box_bm((sx + 0.1, sy + 0.1, 0.08), (x, y, top + 0.04)))
-    o = mesh_obj(f"wall_chimney_{c.get('name', idx)}", bm, [M["facade"]], ctx["col"], ctx["empty"])
-    box_uv_meters(o)
-    return o
-
-
-def build_roofs(roof_cfg, footprint, top_z, ctx, M, wall_t, prefix="roof", gable_prefix="wall_gable"):
-    parts = roof_cfg if isinstance(roof_cfg, list) else [roof_cfg]
-    results = []
-    for i, r in enumerate(parts):
-        if r.get("type", "gable") == "none":
-            continue
-        nm = r.get("name")
-        pfx = f"{prefix}_{nm}" if nm else (prefix if len(parts) == 1 else f"{prefix}_{i}")
-        gpfx = f"{gable_prefix}_{nm}" if nm else (gable_prefix if len(parts) == 1 else f"{gable_prefix}_{i}")
-        rect = r.get("rect") or rect_of(footprint)
-        base = ctx["z"] + r["z"] if "z" in r else top_z + r.get("zOffset", 0)
-        objs, geo = build_roof_part(r, rect, base, ctx, M, wall_t, pfx, gpfx)
-        for k, d in enumerate(r.get("dormers", [])):
-            if geo.get("kind") in ("gable", "hip"):
-                build_dormer(d, geo, k, ctx, M, pfx)
-        results.append(geo)
-    return results
-
-
 # --------------------------------------------------------------------------- mobilier
-
-def rbox(bm, size, center, radius=0.05, mat=0, seg=3):
-    t = box_bm(size)
-    r = max(0.002, min(radius, min(size) / 2 - 0.002))
-    bmesh.ops.bevel(t, geom=t.verts[:] + t.edges[:], offset=r, offset_type="OFFSET", segments=seg, profile=0.5, affect="EDGES")
-    _merge(bm, t, center, mat, smooth=True)
-
-
-def cyl(bm, r1, r2, depth, center, mat=0, seg=32):
-    _merge(bm, cyl_bm(r1, r2, depth, seg=seg), center, mat, smooth=True)
-
-
-def blob(bm, radius, center, mat=0):
-    t = bmesh.new()
-    bmesh.ops.create_icosphere(t, subdivisions=2, radius=radius)
-    _merge(bm, t, center, mat, smooth=True)
 
 
 # Repère local : origine au sol, centre de l'objet ; face avant = -Y ; fond/tête = +Y.
@@ -1448,27 +652,6 @@ def footprint_walls(footprint, thickness, edges, arcs=None, skip=()):
     return out
 
 
-def inset_polygon(poly, dist):
-    """Polygone décalé vers l'intérieur (anti-horaire), avec angles vifs (miter)."""
-    n = len(poly)
-    res = []
-    for i in range(n):
-        p0, p1, p2 = Vector(poly[i - 1]), Vector(poly[i]), Vector(poly[(i + 1) % n])
-        d1, d2 = (p1 - p0).normalized(), (p2 - p1).normalized()
-        n1, n2 = Vector((-d1.y, d1.x)), Vector((-d2.y, d2.x))
-        bis = (n1 + n2).normalized()
-        res.append(tuple(p1 + bis * dist / max(0.2, bis.dot(n1))))
-    return res
-
-
-def ccw(poly):
-    poly = [tuple(p) for p in poly]
-    if signed_area(poly) < 0:
-        print("[plan_to_house] ⚠ contour en sens horaire : inversé (attention, les index d'arêtes `edges` changent).")
-        return poly[::-1]
-    return poly
-
-
 def build_annex(a, ctx0, M, catalog, used, cfg, ext_t, S):
     """Annexe de plain-pied (garage, véranda, cellier) : rectangle + murs + dalle + plafond + toit propre."""
     name = a["name"]
@@ -1510,7 +693,7 @@ def build(plan, M, catalog):
         if idx > 0:
             z = contexts[-1]["z"] + contexts[-1]["wall_h"] + S
         root = empty(f"level_{idx}", col)
-        ctx = {"col": col, "empty": root, "z": z, "wall_h": lh, "slab": S, "idx": idx}
+        ctx = {"col": col, "empty": root, "z": z, "wall_h": lh, "slab": S, "idx": idx, "rooms": lv.get("rooms", [])}
         contexts.append(ctx)
         fp_raw = ccw(lv.get("footprint", plan.get("footprint")))
         arcs = lv.get("edgeArcs", {} if "footprint" in lv else plan.get("edgeArcs", {}))
@@ -1534,6 +717,9 @@ def build(plan, M, catalog):
             build_wall(w, ctx, M, cfg)
         for s in lv.get("stairs", []):
             build_stairs(s, ctx, M)
+        build_room_floors(lv, holes, ctx)
+        build_thresholds(lv, fp_raw, ctx, int_t, ow)
+        build_switches(lv, fp_raw, ctx)
         if plan.get("plinths", True):
             build_plinths(lv, fp_raw, ctx, M)
         for r in lv.get("railings", []):
@@ -1543,7 +729,11 @@ def build(plan, M, catalog):
         for k, cpy in enumerate(lv.get("canopies", [])):  # auvents / marquises (toit seul, sans murs)
             cpy = dict(cpy, infill=False)
             build_roofs(cpy, [], z, ctx, M, ow, prefix=f"roof_canopy_{cpy.get('name', k)}", gable_prefix=f"wall_canopy_{k}")
+            build_braces(cpy, z, ctx, M)
         if idx == ground:
+            build_base(fp, ctx, M)
+            build_steps(lv, fp_raw, ctx)
+            build_site(plan.get("site"), ctx, M)
             for a in plan.get("annexes", []):
                 build_annex(a, ctx, M, catalog, used, cfg, ext_t, S)
         top_ctx, top_footprint, top_z = ctx, fp, z + lh
@@ -1564,16 +754,14 @@ def build(plan, M, catalog):
     ceil_poly = inset_polygon(top_footprint, plan.get("outerWall", ext_t))
     slab_with_holes(f"ceiling_{top_ctx['idx']}", ceil_poly, [], top_z - 0.02, top_z, M["ceiling"], top_ctx, cfg)
     geos = build_roofs(plan.get("roof", {"type": "gable"}), top_footprint, top_z, top_ctx, M, ext_t)
+    trim_roofs(top_ctx, inset_polygon(top_footprint, plan.get("outerWall", ext_t) - 0.01), top_z)
+    build_eaves(geos, plan.get("roof", {}), top_ctx, M, GROUND_Z)
     ridge_z = max([g.get("ridge_z", top_z) for g in geos] or [top_z])
     for i, c in enumerate(plan.get("chimneys", [])):
-        build_chimney(c, i, ridge_z, top_z - 0.5, top_ctx, M)
+        build_chimney(c, i, ridge_z, top_z, top_ctx, M)  # part du plafond : jamais de bloc dans une pièce
 
-    # Terrain (socle de maquette) + point d'apparition
+    # Point d'apparition
     root0 = contexts[0]
-    pad_bm = bmesh.new()
-    cyl(pad_bm, plan.get("padRadius", 15), plan.get("padRadius", 15), 0.1, (0, 0, -0.06), seg=96)
-    pad = mesh_obj("terrain_pad", pad_bm, [M["terrain"]], root0["col"], root0["empty"])
-    box_uv_meters(pad)
     sp = plan.get("spawn", {"at": [0, 0], "yaw": 0})
     empty("spawn_start", root0["col"], root0["empty"], (sp["at"][0], sp["at"][1], 0), math.radians(sp.get("yaw", 0)))
     return report
