@@ -100,12 +100,26 @@ def boolean_cut(obj, cutter_bm, name="cut"):
     bpy.data.objects.remove(cutter)
 
 
-def add_bevel(obj, width=0.02, segments=2, angle=35):
+def add_bevel(obj, width=0.02, segments=2, angle=35, sharp=()):
+    """Arrondit les arêtes vives. `sharp` : points [x, y] dont l'arête verticale reste vive (bout de mur contre un autre)."""
     m = obj.modifiers.new("bevel", "BEVEL")
     m.width = width
     m.segments = segments
-    m.limit_method = "ANGLE"
-    m.angle_limit = math.radians(angle)
+    if not sharp:
+        m.limit_method = "ANGLE"
+        m.angle_limit = math.radians(angle)
+        return
+    m.limit_method = "WEIGHT"
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    weight = bm.edges.layers.float.new("bevel_weight_edge")
+    for e in bm.edges:
+        a, b = (v.co for v in e.verts)
+        upright = math.hypot(a.x - b.x, a.y - b.y) < 1e-4
+        kept = upright and any(math.hypot(a.x - x, a.y - y) < 1e-3 for x, y in sharp)
+        e[weight] = float(not kept and len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(angle))
+    bm.to_mesh(obj.data)
+    bm.free()
 
 
 def box_bm(size, center=(0, 0, 0)):

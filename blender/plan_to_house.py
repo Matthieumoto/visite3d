@@ -137,7 +137,7 @@ def build_wall(spec, ctx, M, cfg):
             opening_cutter(cb, o, t, h, frame_matrix(path.pos(o["at"]), path.ang(o["at"]), z0))
         boolean_cut(wall, cb)
     if not path.curved and not spec.get("miter"):  # pas de chanfrein sur les onglets : il creuserait l'angle
-        add_bevel(wall, cfg.get("bevel", 0.012), 2)
+        add_bevel(wall, cfg.get("bevel", 0.012), 2, sharp=joined_corners(spec, path, t, ctx.get("walls", [])))
         apply_modifiers(wall)
     exterior = spec.get("exterior", False)
     if exterior:
@@ -155,6 +155,23 @@ def build_wall(spec, ctx, M, cfg):
         elif o["type"] == "door" and o.get("leaf", o.get("shape", "rect") == "rect"):
             build_door(oname, path, o, t, z0, h, ctx, M, exterior)
     return wall
+
+
+def joined_corners(spec, path, t, walls, reach=0.006):
+    """Coins de bout de mur appuyés contre un autre mur : arrondis, ils creuseraient une rainure dans l'angle de la pièce."""
+    d = (path.b - path.a).normalized()
+    side = Vector((-d.y, d.x)) * (t / 2)
+    ext = spec.get("extend", (0, 0))
+    corners = [end + s for end in (path.a - d * ext[0], path.b + d * ext[1]) for s in (side, -side)]
+
+    def leans(p, other):
+        a, b = Vector(other["from"]), Vector(other["to"])
+        axis = (b - a).normalized()
+        along = (p - a).dot(axis)
+        away = abs((p - a).cross(axis))
+        return -reach <= along <= (b - a).length + reach and away <= other["thickness"] / 2 + reach
+    others = [w for w in walls if w["name"] != spec["name"]]
+    return [(p.x, p.y) for p in corners if any(leans(p, w) for w in others)]
 
 
 def mark_facade(wall, path, M):
@@ -710,13 +727,14 @@ def build(plan, M, catalog):
         if idx > 0:
             prev = contexts[idx - 1]  # plafond du niveau inférieur, enfant du niveau inférieur
             slab_with_holes(f"ceiling_{idx - 1}", slab_poly, holes, prev["z"] + prev["wall_h"] - 0.02, prev["z"] + prev["wall_h"], M["ceiling"], prev, cfg)
-        for w in footprint_walls(fp_raw, ow, lv.get("edges", {}), arcs):
+        outer = footprint_walls(fp_raw, ow, lv.get("edges", {}), arcs)
+        inner = [{"thickness": int_t, **w} for w in lv.get("walls", [])]
+        ctx["walls"] = [w for w in outer + inner if "from" in w and not w.get("arc")]
+        for w in outer:
             if idx < n_levels - 1:
                 w["height"] = lh + S  # le mur extérieur monte jusqu'au plancher du dessus
             build_wall(w, ctx, M, cfg)
-        for w in lv.get("walls", []):
-            w = dict(w)
-            w.setdefault("thickness", int_t)
+        for w in inner:
             build_wall(w, ctx, M, cfg)
         for s in lv.get("stairs", []):
             build_stairs(s, ctx, M)

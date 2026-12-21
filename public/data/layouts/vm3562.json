@@ -4,6 +4,13 @@
   "zone": "Séjour et chambres",
   "defaultStyle": "scandinave",
   "_comment": "Home staging (maison vide sur les photos). Option A validée par Matt le 20/12/2026 : salon côté jardin, repas côté rue. Schéma coté : voir docs/AMENAGEMENT_vm3562.md. Coordonnées du plan blender/plans/vm3562.json : X droite, Y vers le jardin, rot en degrés (sens trigo), 0 = face avant vers la rue (-Y), 90 = vers l'est.",
+  "finishes": {
+    "garage": {
+      "floor": {
+        "materialId": "floor-concrete"
+      }
+    }
+  },
   "items": [
     {
       "uid": "sejour_media",
