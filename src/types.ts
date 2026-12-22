@@ -98,7 +98,7 @@ export interface FurnitureDef {
   mountHeight?: number;
   /** Hauteurs (m) des plateaux où l'on peut poser un objet `surface`. */
   surfaces?: number[];
-  /** Ce qui gêne vraiment au sol, quand le haut déborde (parasol, arbre, pergola) : [x, y, largeur, profondeur] dans le repère du meuble. */
+  /** Ce qui gêne vraiment au sol : pieds d'un meuble dont le haut déborde (parasol, arbre), bras d'un meuble en L. [x, y, largeur, profondeur] dans son repère. */
   feet?: [number, number, number, number][];
   /** Luminaire : lumière allumée le soir. */
   light?: FurnitureLight;

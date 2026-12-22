@@ -429,6 +429,7 @@ def lanterne_jardin(k):
        tags=["terrasse", "jardin", "dalle", "pierre", "opus", "sol", "allée", "carrelage"])
 def dalle_terrasse_100(k):
     j, k.net = 0.0055, True                                  # joint ; un demi-joint au bord du module
+    k.surface(0.04)                                          # on marche dessus : ce qu'on y pose monte d'autant
     k.box((0.998, 0.998, 0.0325), (0, 0, 0), "tint_concrete", r=0, color="#a39d94")      # joints : la pierre, en plus foncé
     for x0, y0, x1, y1 in ((0, 0, 0.6, 0.4), (0.6, 0, 1, 0.6), (0, 0.4, 0.4, 1), (0.4, 0.6, 1, 1), (0.4, 0.4, 0.6, 0.6)):
         w, d, contour = (x1 - x0 - j) / 2, (y1 - y0 - j) / 2, []
@@ -500,6 +501,7 @@ def tapis_exterieur_160(k):
        tags=["terrasse", "jardin", "lames", "bois", "teck", "deck", "sol", "plancher"])
 def terrasse_bois_200(k):
     n, jeu, lambourdes, k.net = 14, 0.005, (-0.9, -0.3, 0.3, 0.9), True
+    k.surface(0.04)
     pas, vis = 2 / n, []
     k.box((1.998, 1.998, 0.003), (0, 0, 0), "lib_rubber", r=0)
     for x in lambourdes:

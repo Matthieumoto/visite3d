@@ -36,8 +36,21 @@ const around: Places = (table, [w, , d]) => {
   ];
 };
 
-const facing: Places = (desk, [, , d]) => [beside(desk, 0, -(desk.box.hd + d / 2 - TUCK), 180)];
-const inFront: Places = (sofa, [, , d]) => [beside(sofa, 0, -(sofa.box.hd + SOFA_GAP + d / 2), 0)];
+/** Milieu et bord avant de ce devant quoi on s'installe : toute la largeur, ou le creux d'un meuble en L. */
+function frontOf({ box, footprint }: Body): { u: number; v: number } {
+  const [back, side] = footprint ?? [];
+  if (!back || !side || back[1] <= side[1]) return { u: 0, v: -box.hd };
+  return { u: (-Math.sign(side[0]) * side[2]) / 2, v: back[1] - back[3] / 2 };
+}
+
+const facing: Places = (desk, [, , d]) => {
+  const { u, v } = frontOf(desk);
+  return [beside(desk, u, v - d / 2 + TUCK, 180)];
+};
+const inFront: Places = (sofa, [, , d]) => {
+  const { u, v } = frontOf(sofa);
+  return [beside(sofa, u, v - SOFA_GAP - d / 2, 0)];
+};
 const atHead: Places = (bed, [w, , d]) => [1, -1].map((side) => beside(bed, side * (bed.box.hw + BED_GAP + w / 2), bed.box.hd - d / 2, 0));
 /** Au centre, les grands côtés dans le même sens. */
 const centred: Places = (table, [w, , d]) => [beside(table, 0, 0, w >= d === table.box.hw >= table.box.hd ? 0 : 90)];

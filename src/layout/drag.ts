@@ -2,12 +2,13 @@
  * Glisser un objet avec le pointeur. Le rayon du pointeur est donné dans le repère du niveau ; on en déduit l'endroit visé
  * (sol, mur, plafond ou dessus d'un meuble selon la pose), puis la place permise la plus proche.
  */
-import { bodyAt, isWallBacked, type Body, type Pose } from './bodies';
+import { bodyAt, isWallBacked, topsOf, type Body, type Pose } from './bodies';
 import { containsPoint, extentAlong, pointInPolygon, toBox, type Bounds } from './geometry';
 import type { LevelSpace, WallFace } from './level';
 import { isFree, march, settle, type Scene } from './placement';
 import { against, HANG_GAP, hangHeight, hangOn, onFace, snapPose } from './snap';
 import { DEFAULT_CEILING } from './suggest';
+import { ontoTop } from './support';
 import { widened } from './yard';
 
 type Point3 = readonly [number, number, number];
@@ -279,12 +280,9 @@ function aimedPlate(others: readonly Body[], body: Body, ray: Ray, grab: Grab): 
       if (t >= (best?.t ?? Infinity)) continue;
       const [px, py] = along(ray, t);
       const x = px + grab.dx, y = py + grab.dy;
-      if (!containsPoint(o.box, x, y, 0.03)) continue;
-      // L'objet entier tient sur le plateau, s'il n'est pas plus grand que lui.
-      const [u, v] = toBox(o.box, x, y);
-      const roomU = Math.max(0, o.box.hw - extentAlong(body.box, o.box.c, o.box.s)), roomV = Math.max(0, o.box.hd - extentAlong(body.box, -o.box.s, o.box.c));
-      const cu = clamped(u, -roomU, roomU), cv = clamped(v, -roomV, roomV);
-      best = { t, pose: { ...body.pose, x: o.box.x + cu * o.box.c - cv * o.box.s, y: o.box.y + cu * o.box.s + cv * o.box.c, z } };
+      if (!topsOf(o).some((top) => containsPoint(top, x, y, 0.03))) continue;
+      const { x: atX, y: atY } = ontoTop(o, body.box, x, y);
+      best = { t, pose: { ...body.pose, x: atX, y: atY, z } };
     }
   }
   return best;

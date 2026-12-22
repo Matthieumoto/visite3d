@@ -16,7 +16,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, draco, prune, weld } from '@gltf-transform/functions';
 import draco3d from 'draco3dgltf';
 import sharp from 'sharp';
-import { feetOf } from './lib/feet.mjs';
+import { armsOf, feetOf } from './lib/feet.mjs';
 import { trianglesOf } from './lib/triangles.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -49,6 +49,8 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
   'draco3d.encoder': await draco3d.createEncoderModule(),
   'draco3d.decoder': await draco3d.createDecoderModule(),
 });
+/** Un parasol ou un arbre ne gêne que par son pied, un canapé d'angle laisse son creux libre ; null : tout le rectangle compte. */
+const groundOf = (xyz, { category, dimensions }) => (category === 'outdoor' ? feetOf(xyz, dimensions) : null) ?? armsOf(xyz, dimensions);
 let heavy = 0;
 const entries = [];
 for (const id of built) {
@@ -62,8 +64,7 @@ for (const id of built) {
   const kb = statSync(file).size / 1024;
   if (kb > MAX_KB) { heavy += 1; console.warn(`[meubles] ${id} : ${kb.toFixed(0)} Ko (max ${MAX_KB})`); }
   const entry = JSON.parse(readFileSync(resolve(raw, `${id}.json`), 'utf8'));
-  // Un parasol ou un arbre ne gêne que par son pied : on peut mettre une table dessous, et y marcher.
-  const feet = entry.category === 'outdoor' && entry.mount === 'floor' ? feetOf(trianglesOf(doc, entry), entry.dimensions) : null;
+  const feet = entry.mount === 'floor' ? groundOf(trianglesOf(doc, entry), entry) : null;
   entries.push(feet ? { ...entry, feet } : entry);
 }
 

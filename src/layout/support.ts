@@ -1,6 +1,6 @@
 /** Objets posés sur un meuble : à quelle hauteur, sur lequel, et comment ils le suivent quand il bouge. */
-import type { Body, Pose } from './bodies';
-import { containsPoint, normalizeDeg, toBox } from './geometry';
+import { isDeck, topsOf, type Body, type Pose } from './bodies';
+import { containsPoint, extentAlong, normalizeDeg, toBox, type Obb } from './geometry';
 
 /** Hauteur visée quand on ne précise rien (m). */
 const HAND_HEIGHT = 0.9;
@@ -13,7 +13,22 @@ const canCarry = (b: Body) => b.surfaces.length > 0 && b.mount !== 'surface';
 
 /** Plateaux sous un point : le meuble et la hauteur absolue de chaque plateau. */
 function platesUnder(others: readonly Body[], x: number, y: number) {
-  return others.filter((o) => canCarry(o) && containsPoint(o.box, x, y)).flatMap((o) => o.surfaces.map((s) => ({ body: o, height: o.z0 + s })));
+  return others.filter((o) => canCarry(o) && topsOf(o).some((top) => containsPoint(top, x, y))).flatMap((o) => o.surfaces.map((s) => ({ body: o, height: o.z0 + s })));
+}
+
+/** Hauteur du sol en ce point : celui de la maison, ou le dessus des lames et des dalles qu'on y a posées. */
+export const floorAt = (others: readonly Body[], x: number, y: number, ground: number): number =>
+  others.reduce((top, o) => (isDeck(o) && containsPoint(o.box, x, y) ? Math.max(top, o.z1) : top), ground);
+
+/** Endroit du plateau le plus proche de (x, y) où l'objet tient en entier (centré s'il est trop grand), et de combien il faut le décaler. */
+export function ontoTop(support: Body, item: Obb, x: number, y: number): { x: number; y: number; moved: number } {
+  const room = (half: number, dx: number, dy: number) => Math.max(0, half - extentAlong(item, dx, dy));
+  const clamped = (t: number, limit: number) => Math.max(-limit, Math.min(limit, t));
+  return topsOf(support).map((top) => {
+    const [u, v] = toBox(top, x, y);
+    const cu = clamped(u, room(top.hw, top.c, top.s)), cv = clamped(v, room(top.hd, -top.s, top.c));
+    return { x: top.x + cu * top.c - cv * top.s, y: top.y + cu * top.s + cv * top.c, moved: Math.hypot(cu - u, cv - v) };
+  }).reduce((a, b) => (b.moved < a.moved ? b : a));
 }
 
 const closestTo = <T extends { height: number }>(plates: readonly T[], z: number): T | null =>
@@ -24,11 +39,12 @@ const closestTo = <T extends { height: number }>(plates: readonly T[], z: number
  * `masked` = meubles masqués (logement vidé) : un objet qui reposait dessus descend au sol. `ground` = hauteur du sol en ce point.
  */
 export function restHeight(others: readonly Body[], x: number, y: number, z: number | undefined, masked: readonly Body[] = [], ground = 0): number {
-  if (z !== undefined && z <= ON_FLOOR) return ground;
+  const floor = floorAt(others, x, y, ground);
+  if (z !== undefined && z <= ON_FLOOR) return floor;
   const plate = closestTo(platesUnder(others, x, y), z ?? HAND_HEIGHT);
   if (plate) return plate.height;
-  if (z === undefined) return ground;
-  return platesUnder(masked, x, y).some((p) => Math.abs(p.height - z) < CONTACT) ? ground : z;
+  if (z === undefined) return floor;
+  return platesUnder(masked, x, y).some((p) => Math.abs(p.height - z) < CONTACT) ? floor : z;
 }
 
 /** Meuble qui porte cet objet, ou null (au sol, ou posé sur la maison elle-même). */

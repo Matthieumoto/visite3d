@@ -324,5 +324,5 @@ describe('vrai catalogue dans la vraie maison', () => {
     }
     console.info(`[mesure] propositions : ${total}, sans place : ${refused}, la plus lente : ${slowest.toFixed(1)} ms`);
     expect(refused).toBeLessThan(total / 2);
-  });
+  }, 30_000);                                     // tout le catalogue dans chaque pièce : plus long à chaque meuble ajouté
 });

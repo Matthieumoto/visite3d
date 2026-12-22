@@ -1,6 +1,6 @@
 /**
- * Pieds d'un grand meuble de jardin : ce qui gêne vraiment au sol quand le haut déborde (parasol, arbre, pergola).
- * On regarde ce que le modèle occupe à hauteur du corps, et chaque morceau séparé donne une boîte.
+ * Place vraiment prise au sol par un meuble qui ne remplit pas son rectangle : les pieds d'un grand meuble de jardin dont le
+ * haut déborde (parasol, arbre, pergola), les deux bras d'un meuble en L. On regarde ce que le modèle occupe à hauteur du corps.
  */
 
 /** Côté d'une case (m). */
@@ -13,6 +13,8 @@ const TALL = 1.9;
 const GAP = 0.45;
 /** Si les pieds couvrent au moins cette part de l'emprise, ils n'apportent rien. */
 const MOST = 0.7;
+/** Côté minimal du creux d'un meuble en L : plus petit, rien ne s'y range (m). */
+const NOOK = 0.4;
 
 const round = (v) => Math.round(v * 100) / 100 || 0;
 
@@ -52,4 +54,30 @@ export function feetOf(xyz, [width, height, depth]) {
   const covered = boxes.reduce((sum, b) => sum + (b.x1 - b.x0) * (b.z1 - b.z0), 0);
   if (!boxes.length || covered > MOST * width * depth) return null;
   return boxes.map(({ x0, x1, z0, z1 }) => [round((x0 + x1) / 2), round(-(z0 + z1) / 2), round(x1 - x0), round(z1 - z0)]);
+}
+
+/** Le plus grand rectangle vide dans un coin de l'emprise. `sx`, `sz` : de quel côté est ce coin. */
+function nookAt(cells, [width, , depth], sx, sz) {
+  const gaps = cells
+    .map((b) => [width / 2 - (sx > 0 ? b.x1 : -b.x0), depth / 2 - (sz > 0 ? b.z1 : -b.z0)])
+    .sort((a, b) => a[0] - b[0]);
+  let best = { sx, sz, w: 0, d: 0 }, free = depth;
+  for (const [w, d] of gaps) {
+    if (w * free > best.w * best.d) best = { sx, sz, w, d: free };
+    free = Math.min(free, d);
+  }
+  return best;
+}
+
+/** Les deux bras d'un meuble en L (canapé, bureau, banquette d'angle), au même format : toute la largeur d'abord, puis le retour. null s'il est droit. */
+export function armsOf(xyz, [width, height, depth]) {
+  if (height >= TALL) return null;
+  const cells = occupied(xyz);
+  const { sx, sz, w, d } = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => nookAt(cells, [width, height, depth], x, z))
+    .reduce((a, b) => (b.w * b.d > a.w * a.d ? b : a));
+  if (w < NOOK || d < NOOK) return null;
+  return [
+    [0, (sz * d) / 2, width, depth - d],
+    [(-sx * w) / 2, (-sz * (depth - d)) / 2, width - w, d],
+  ].map((box) => box.map(round));
 }

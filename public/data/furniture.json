@@ -586,10 +586,10 @@
         "robinet",
         "plan de travail"
       ],
+      "tint": "lacquer",
       "surfaces": [
         0.91
-      ],
-      "tint": "lacquer"
+      ]
     },
     {
       "id": "bas_60_tiroirs",
@@ -643,10 +643,10 @@
         "casserolier",
         "plan de travail"
       ],
+      "tint": "lacquer",
       "surfaces": [
         0.91
-      ],
-      "tint": "lacquer"
+      ]
     },
     {
       "id": "bas_80_portes",
@@ -699,10 +699,10 @@
         "portes",
         "plan de travail"
       ],
+      "tint": "lacquer",
       "surfaces": [
         0.91
-      ],
-      "tint": "lacquer"
+      ]
     },
     {
       "id": "bas_40",
@@ -755,10 +755,10 @@
         "tiroir",
         "plan de travail"
       ],
+      "tint": "lacquer",
       "surfaces": [
         0.91
-      ],
-      "tint": "lacquer"
+      ]
     },
     {
       "id": "bas_angle_90",
@@ -812,10 +812,10 @@
         "coin",
         "plan de travail"
       ],
+      "tint": "lacquer",
       "surfaces": [
         0.91
-      ],
-      "tint": "lacquer"
+      ]
     },
     {
       "id": "four_plaque_60",
@@ -979,8 +979,8 @@
         "placard",
         "porte"
       ],
-      "mountHeight": 1.45,
-      "tint": "lacquer"
+      "tint": "lacquer",
+      "mountHeight": 1.45
     },
     {
       "id": "haut_80",
@@ -1033,8 +1033,8 @@
         "placard",
         "portes"
       ],
-      "mountHeight": 1.45,
-      "tint": "lacquer"
+      "tint": "lacquer",
+      "mountHeight": 1.45
     },
     {
       "id": "etagere_cuisine",
@@ -1323,10 +1323,10 @@
         "tiroirs",
         "snack"
       ],
+      "tint": "lacquer",
       "surfaces": [
         0.91
-      ],
-      "tint": "lacquer"
+      ]
     },
     {
       "id": "tabouret_haut",
@@ -2941,10 +2941,10 @@
         "palier",
         "couloir"
       ],
+      "tint": "lacquer",
       "surfaces": [
         0.801
-      ],
-      "tint": "lacquer"
+      ]
     },
     {
       "id": "meuble_chaussures",
@@ -4479,7 +4479,21 @@
         "grand canapé",
         "tissu"
       ],
-      "tint": "linen"
+      "tint": "linen",
+      "feet": [
+        [
+          0,
+          0.34,
+          2.5,
+          0.94
+        ],
+        [
+          0.65,
+          -0.47,
+          1.2,
+          0.68
+        ]
+      ]
     },
     {
       "id": "canape_angle_gauche",
@@ -4533,7 +4547,21 @@
         "grand canapé",
         "tissu"
       ],
-      "tint": "linen"
+      "tint": "linen",
+      "feet": [
+        [
+          0,
+          0.34,
+          2.5,
+          0.94
+        ],
+        [
+          -0.66,
+          -0.47,
+          1.19,
+          0.68
+        ]
+      ]
     },
     {
       "id": "canape_boucle_arrondi",
@@ -15978,6 +16006,20 @@
       "tint": "oak",
       "surfaces": [
         0.745
+      ],
+      "feet": [
+        [
+          0,
+          0.28,
+          1.4,
+          0.64
+        ],
+        [
+          -0.38,
+          -0.32,
+          0.65,
+          0.56
+        ]
       ]
     },
     {
@@ -18923,7 +18965,21 @@
         "coussins",
         "lambris"
       ],
-      "tint": "linen"
+      "tint": "linen",
+      "feet": [
+        [
+          0,
+          0.23,
+          1.59,
+          0.5
+        ],
+        [
+          0.55,
+          -0.25,
+          0.5,
+          0.45
+        ]
+      ]
     },
     {
       "id": "arbre_bouleau",
@@ -20862,7 +20918,10 @@
         "allée",
         "carrelage"
       ],
-      "tint": "concrete"
+      "tint": "concrete",
+      "surfaces": [
+        0.04
+      ]
     },
     {
       "id": "pas_japonais",
@@ -21016,7 +21075,10 @@
         "sol",
         "plancher"
       ],
-      "tint": "oak"
+      "tint": "oak",
+      "surfaces": [
+        0.04
+      ]
     },
     {
       "id": "jardiniere_120",

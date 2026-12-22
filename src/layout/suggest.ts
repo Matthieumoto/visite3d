@@ -5,7 +5,7 @@
  */
 import type { PlanRoom, Point2 } from '../types';
 import { anchorPoses } from './anchors';
-import { bodyAt, isWallBacked, KITCHEN, type Body, type Pose, type Shape } from './bodies';
+import { bodyAt, isDeck, isWallBacked, KITCHEN, topsOf, type Body, type Pose, type Shape } from './bodies';
 import { boundsOf, extentAlong, mainAngle, normalizeDeg, penetration, pointInPolygon, type Bounds } from './geometry';
 import { onFloor, type LevelSpace, type WallFace } from './level';
 import { isFree, isOutdoor, mustStayOut, pathClear, sameHeights, warningsOf, type Scene } from './placement';
@@ -231,7 +231,6 @@ function onCeiling(quest: Quest): Pose | null {
 /** Places libres sur le dessus (ou les tablettes) d'un meuble. */
 function onTop(support: Body, shape: Shape): Candidate[] {
   const [w, h, d] = shape.size;
-  const freeU = Math.max(0, support.box.hw - w / 2), freeV = Math.max(0, support.box.hd - d / 2);
   const spread = (free: number) => {
     const n = Math.ceil((2 * free) / WALL_STEP);
     return n ? Array.from({ length: n + 1 }, (_, i) => -free + (i * 2 * free) / n) : [0];
@@ -239,18 +238,17 @@ function onTop(support: Body, shape: Shape): Candidate[] {
   return support.surfaces.flatMap((plate, i) => {
     const roof = support.surfaces[i + 1];
     if (roof !== undefined && roof - plate < h) return [];
-    const { x, y, c, s } = support.box;
-    return spread(freeU).flatMap((u) => spread(freeV).map((v) => ({
+    return topsOf(support).flatMap(({ x, y, c, s, hw, hd }) => spread(Math.max(0, hw - w / 2)).flatMap((u) => spread(Math.max(0, hd - d / 2)).map((v) => ({
       pose: { x: x + u * c - v * s, y: y + u * s + v * c, rot: support.pose.rot, z: support.z0 + plate },
       malus: Math.abs(support.z0 + plate - 0.9) * 0.3,
-    })));
+    }))));
   });
 }
 
 function onFurniture(quest: Quest): Pose | null {
   const { shape, near } = quest;
   const [w, , d] = shape.size;
-  const wide = near.filter((o) => o.surfaces.length && o.mount !== 'surface' && o.size[0] > w - 0.05 && o.size[2] > d - 0.05);
+  const wide = near.filter((o) => o.surfaces.length && o.mount !== 'surface' && !isDeck(o) && o.size[0] > w - 0.05 && o.size[2] > d - 0.05);
   const soft = SOFT.has(shape.slot ?? '') ? wide.filter((o) => SOFT_SUPPORTS.has(o.slot ?? '')) : [];
   const carriers = soft.length ? soft : wide.filter((o) => !SOFT_SUPPORTS.has(o.slot ?? ''));
   const taken = near.filter((o) => o.mount === 'surface' || o.mount === 'wall');

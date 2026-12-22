@@ -1,9 +1,9 @@
 /**
- * Aimantation : dos au mur, meubles de cuisine bord à bord, objets accrochés au mur, calage au plafond.
+ * Aimantation : dos au mur, meubles de cuisine et modules de terrasse bord à bord, objets accrochés au mur, calage au plafond.
  * Ces fonctions proposent une place ; elles ne vérifient pas qu'elle est libre (voir placement.ts).
  */
 import type { Point2 } from '../types';
-import { KITCHEN, type Body, type Pose, type Shape } from './bodies';
+import { isDeck, KITCHEN, type Body, type Pose, type Shape } from './bodies';
 import { angleBetween, normalizeDeg, pointInPolygon, toBox } from './geometry';
 import { faceRotation, onFloor, type LevelSpace, type WallFace } from './level';
 import type { Scene } from './placement';
@@ -15,6 +15,8 @@ export const WALL_GAP = 0.01;
 export const HANG_GAP = 0.004;
 /** Deux meubles de cuisine plus proches que ça se touchent (m). */
 export const KITCHEN_SNAP = 0.06;
+/** Deux modules de terrasse plus proches que ça se touchent (m) : ils sont grands, on les lâche de plus loin. */
+export const DECK_SNAP = 0.2;
 /** Pas de rotation à la main (degrés). */
 export const TURN_STEP = 15;
 /** Écart d'angle maximal pour considérer que le dos regarde le mur (degrés). */
@@ -66,10 +68,10 @@ function wallSnap(space: LevelSpace, body: Body): Pose | null {
 /** Écart entre deux intervalles centrés, signé : négatif = recouvrement. */
 const spanGap = (center: number, halfA: number, halfB: number) => Math.abs(center) - halfA - halfB;
 
-function kitchenSnap(others: readonly Body[], body: Body, pose: Pose): Pose | null {
-  let best: Pose | null = null, closest = KITCHEN_SNAP;
-  for (const o of others) {
-    if (!KITCHEN.has(o.slot) || o.uid === body.uid || o.mount !== body.mount) continue;
+/** Colle l'objet au voisin le plus proche s'il en est à moins de `within`, et aligne leurs côtés s'ils le sont presque. */
+function edgeSnap(neighbours: readonly Body[], body: Body, pose: Pose, within: number): Pose | null {
+  let best: Pose | null = null, closest = within;
+  for (const o of neighbours) {
     const turn = angleBetween(pose.rot, o.pose.rot);
     const parallel = turn < 3 || turn > 177;
     if (!parallel && Math.abs(turn - 90) > 3) continue;
@@ -79,23 +81,26 @@ function kitchenSnap(others: readonly Body[], body: Body, pose: Pose): Pose | nu
     const gapU = spanGap(u, hu, o.box.hw), gapV = spanGap(v, hv, o.box.hd);
     const side = Math.abs(gapU) <= Math.abs(gapV);
     const gap = side ? gapU : gapV;
-    if (Math.abs(gap) >= closest || (side ? gapV : gapU) > -KITCHEN_SNAP) continue;
+    if (Math.abs(gap) >= closest || (side ? gapV : gapU) > -within) continue;
     let nu = side ? Math.sign(u) * (hu + o.box.hw) : u;
     let nv = side ? v : Math.sign(v) * (hv + o.box.hd);
-    // Dos (ou côtés) presque alignés : on aligne exactement.
+    // Dos (ou côtés) presque alignés : on aligne exactement. Un module de terrasse n'a pas de dos : ses deux bords comptent.
     const back = o.box.hd - hv, flank = o.box.hw - hu;
-    if (side && Math.abs(v - back) < KITCHEN_SNAP) nv = back;
-    if (!side && Math.abs(Math.abs(u) - flank) < KITCHEN_SNAP) nu = Math.sign(u) * flank;
+    const line = isDeck(body) ? Math.sign(v || 1) * back : back;
+    if (side && Math.abs(v - line) < within) nv = line;
+    if (!side && Math.abs(Math.abs(u) - flank) < within) nu = Math.sign(u) * flank;
     closest = Math.abs(gap);
     best = { ...pose, x: o.box.x + nu * o.box.c - nv * o.box.s, y: o.box.y + nu * o.box.s + nv * o.box.c };
   }
   return best;
 }
 
-/** Place aimantée : dos au mur pour un meuble au sol, puis bord à bord en cuisine. Rend la place de départ si rien n'attire. */
+/** Place aimantée : dos au mur pour un meuble au sol, puis bord à bord en cuisine et sur la terrasse. Rend la place de départ si rien n'attire. */
 export function snapPose({ space, others }: Scene, body: Body): Pose {
   const pose = (body.mount === 'floor' && space && wallSnap(space, body)) || body.pose;
-  return (KITCHEN.has(body.slot) && kitchenSnap(others, body, pose)) || pose;
+  const beside = others.filter((o) => o.uid !== body.uid && o.mount === body.mount);
+  if (isDeck(body)) return edgeSnap(beside.filter(isDeck), body, pose, DECK_SNAP) ?? pose;
+  return (KITCHEN.has(body.slot) && edgeSnap(beside.filter((o) => KITCHEN.has(o.slot)), body, pose, KITCHEN_SNAP)) || pose;
 }
 
 // ------------------------------------------------------------------ objets accrochés au mur

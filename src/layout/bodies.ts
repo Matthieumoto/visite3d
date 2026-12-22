@@ -23,14 +23,14 @@ export interface Shape {
   readonly surfaces: readonly number[];
   /** Hauteur de pose conseillée par le catalogue. */
   readonly mountHeight?: number;
-  /** Pieds, quand le haut déborde (voir FurnitureDef). */
+  /** Pieds, ou bras d'un meuble en L (voir FurnitureDef). */
   readonly footprint?: FurnitureDef['feet'];
 }
 
 export interface Body extends Shape {
   readonly pose: Pose;
   readonly box: Obb;
-  /** Ce qui gêne un autre meuble ou le visiteur : toute l'emprise, ou seulement les pieds d'un parasol, d'un arbre, d'une pergola. */
+  /** Ce qui gêne un autre meuble ou le visiteur : toute l'emprise, les pieds d'un parasol ou d'un arbre, les bras d'un canapé d'angle. */
   readonly feet: readonly Obb[];
   /** Bas et haut au-dessus du sol du niveau. */
   readonly z0: number;
@@ -60,7 +60,13 @@ const FLAT_TOPS = slots(
 /** Assises et matelas (m) : hauteurs mesurées sur les modèles du catalogue, pour les coussins et les plaids. */
 const SEAT_TOPS: Partial<Record<FurnitureSlot, number>> = { sofa: 0.4, armchair: 0.5, chair: 0.45, bench: 0.45, bed: 0.54 };
 
+/** À partir de cette hauteur, un meuble déborde au-dessus de ses pieds ; en dessous, ses morceaux sont les bras d'un L (m). Comme scripts/lib/feet.mjs. */
+const OVERHANG = 1.9;
+
 export const mountOf = (def: FurnitureDef): Mount => def.mount ?? 'floor';
+
+/** Sol à poser (terrasse en bois, dalles) : il se pose comme un tapis, et des meubles se posent dessus. */
+export const isDeck = ({ mount, surfaces }: Shape): boolean => mount === 'rug' && surfaces.length > 0;
 
 /** Meuble qui se range contre un mur (lit, canapé, rangement, cuisine, sanitaire). */
 export const isWallBacked = (slot: FurnitureSlot | undefined): boolean => WALL_BACKED.has(slot);
@@ -91,6 +97,13 @@ export function bodyAt(shape: Shape, pose: Pose): Body {
     surfaces: shape.surfaces, mountHeight: shape.mountHeight, footprint: shape.footprint,
     pose, box, feet: feet ?? [box], z0: pose.z, z1: pose.z + h,
   };
+}
+
+/** Rectangles que couvre le dessus d'un meuble : toute son emprise, ou les deux bras d'un L, qui se recouvrent dans l'angle. */
+export function topsOf({ box, feet: [back], footprint, size: [, height, depth] }: Body): readonly Obb[] {
+  const side = footprint?.[1];
+  if (!back || !side || height >= OVERHANG) return [box];
+  return [back, obb(box.x + side[0] * box.c, box.y + side[0] * box.s, side[2] / 2, depth / 2, (Math.atan2(box.s, box.c) * 180) / Math.PI)];
 }
 
 /** Place d'un meuble remplacé par un autre de taille `size` : adossé ou accroché, son dos reste où il était ; sinon, son centre. */
