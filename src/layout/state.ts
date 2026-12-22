@@ -221,7 +221,10 @@ const without = <T extends object>(record: T, key: PropertyKey): T =>
 const compact = <T extends object>(value: T): T => Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
 
 // Écriture unique (mêmes clés, même ordre, rien de vide) : deux états égaux donnent le même JSON.
-export const tidyOverride = ({ removed, model, variant, at, rot, z }: Edit) => compact({ removed, model, variant, at, rot, z }) as ItemOverride;
+export const tidyOverride = ({ removed, model, variant, at, rot, z, recent }: Edit) => {
+  const edit = compact({ removed, model, variant, at, rot, z });
+  return (recent && Object.keys(edit).length ? { ...edit, recent } : edit) as ItemOverride;   // la marque seule ne dit rien
+};
 export const tidyAdded = ({ uid, model, level, at, rot, z, variant, away }: AddedItem & { z?: number | undefined; variant?: string | undefined }) =>
   compact({ uid, model, level, at, rot, z, variant, away }) as AddedItem;
 export const tidyFinish = ({ wall, floor }: RoomFinish) => compact({ wall, floor }) as RoomFinish;
@@ -236,6 +239,9 @@ function editOverride(state: LayoutStateV2, uid: string, edit: Edit): LayoutStat
 function editAdded(state: LayoutStateV2, uid: string, edit: { [K in keyof AddedItem]?: AddedItem[K] | undefined }): LayoutStateV2 {
   return { ...state, added: state.added.map((a) => (a.uid === uid ? tidyAdded({ ...a, ...edit } as AddedItem) : a)) };
 }
+
+/** Ce qu'on touche dans une maison vide compte comme posé depuis : au retour des meubles, ce sont eux qui s'écartent. */
+const since = ({ emptied }: LayoutStateV2) => (emptied ? { recent: true, away: undefined } as const : {});
 
 const isAdded = (state: LayoutStateV2, uid: string) => state.added.some((a) => a.uid === uid);
 
@@ -290,15 +296,16 @@ export function replaceItem(ctx: LayoutContext, state: LayoutStateV2, uid: strin
   if (!usable(ctx, model) || (shown?.def.id === model && !state.overrides[uid]?.removed)) return state;
   if (shown?.origin === 'added') {
     const others = { ...state, added: state.added.filter((a) => a.uid !== uid) };
-    return editAdded(state, uid, { model, variant: shadeAt(ctx, others, model, shown.level, shown.at) });
+    return editAdded(state, uid, { model, variant: shadeAt(ctx, others, model, shown.level, shown.at), ...since(state) });
   }
-  return ctx.origin.has(uid) ? editOverride(state, uid, { model, variant: undefined, removed: undefined }) : state;
+  return ctx.origin.has(uid) ? editOverride(state, uid, { model, variant: undefined, removed: undefined, ...since(state) }) : state;
 }
 
 /** Déplace ou tourne un ou plusieurs objets en une fois. */
 export function moveItems(ctx: LayoutContext, state: LayoutStateV2, moves: Readonly<Record<string, Move>>): LayoutStateV2 {
   return Object.entries(moves).reduce((s, [uid, { at, rot, z }]) => {
-    const edit = compact({ at: at && point(at), rot: rot === undefined ? undefined : normalizeDeg(rot), z: z === undefined ? undefined : millimetres(z) });
+    const place = compact({ at: at && point(at), rot: rot === undefined ? undefined : normalizeDeg(rot), z: z === undefined ? undefined : millimetres(z) });
+    const edit = { ...place, ...since(s) };
     if (isAdded(s, uid)) return editAdded(s, uid, edit);
     return ctx.origin.has(uid) ? editOverride(s, uid, edit) : s;
   }, state);
@@ -338,10 +345,12 @@ export function setHouseFinish(state: LayoutStateV2, target: HouseTarget, finish
 /**
  * Vide le logement (les équipements fixes et les arbres restent), ou remontre ce qui était là. Ce que le visiteur avait ajouté
  * est mis de côté avec le reste ; ce qu'il ajoute ensuite, dans la maison vide, ne porte pas la marque et reste visible.
+ * Les marques ne servent que tant qu'elle est vide.
  */
 export function withEmptied(state: LayoutStateV2, emptied: boolean): LayoutStateV2 {
   if (state.emptied === emptied) return state;
-  return { ...state, emptied, added: state.added.map((a) => tidyAdded({ ...a, away: emptied || undefined })) };
+  const overrides = Object.entries(state.overrides).map(([uid, o]) => [uid, tidyOverride({ ...o, recent: undefined })] as const);
+  return { ...state, emptied, overrides: Object.fromEntries(overrides), added: state.added.map((a) => tidyAdded({ ...a, away: emptied || undefined })) };
 }
 
 /**

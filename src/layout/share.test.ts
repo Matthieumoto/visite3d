@@ -12,6 +12,7 @@ const context: ShareContext = { catalog, plan, layout, styles, materials: realMa
 const ctx = layoutContext(layout, catalog, styles);
 const usable = catalog.items.filter((d) => isUsable(d) && !d.hidden);
 const chair = usable[0].id;
+const [firstUid] = layout.items.map((i) => i.uid);
 const start = initialState(ctx);
 
 /** Ajoute `count` meubles variés, avec des places au millimètre. */
@@ -75,9 +76,18 @@ describe('aller-retour', () => {
     if (result.ok) expect(resolveItems(ctx, result.state).filter((r) => r.origin === 'added').map((r) => r.hidden)).toEqual([false, false]);
   });
 
-  test('la marque ne veut rien dire dans une maison meublée : elle est ignorée', async () => {
-    const link = pack([start.style, 0, [], [[1, chair, 0, 1000, 1000, 0, null, null, 1]], []]);
-    expect(await decodeShare(link, context)).toEqual({ ok: true, state: addItem(ctx, start, { model: chair, level: 0, at: [1, 1], rot: 0 }).state });
+  test('un équipement fixe déplacé dans la maison vide porte aussi un 1 de plus ; les autres lignes ne changent pas', async () => {
+    const [before, since] = layout.items.filter((i) => i.fixed).map((i) => i.uid);
+    const state = moveItems(ctx, withEmptied(moveItems(ctx, start, { [before]: { rot: 45 } }), true), { [since]: { rot: 45 } });
+    const code = await encodeShare(state);
+    expect(unpack(code)[2]).toEqual([[before, 0, null, null, null, null, 450], [since, 0, null, null, null, null, 450, null, 1]]);
+    expect(await decodeShare(code, context)).toEqual({ ok: true, state });
+  });
+
+  test('les marques ne veulent rien dire dans une maison meublée : elles sont ignorées', async () => {
+    const link = pack([start.style, 0, [[firstUid, 0, null, null, null, null, 450, null, 1]], [[1, chair, 0, 1000, 1000, 0, null, null, 1]], []]);
+    const { state } = addItem(ctx, moveItems(ctx, start, { [firstUid]: { rot: 45 } }), { model: chair, level: 0, at: [1, 1], rot: 0 });
+    expect(await decodeShare(link, context)).toEqual({ ok: true, state });
   });
 
   test('un lien de 40 meubles ajoutés reste court', async () => {
@@ -105,12 +115,13 @@ describe('ce qui ne tient pas dans un lien', () => {
 
 // ------------------------------------------------------------------ entrées hostiles
 
-const [firstUid] = layout.items.map((i) => i.uid);
 const good = () => [start.style, 0, [], [], []] as unknown[];
 const withAdded = (...added: unknown[]) => pack([start.style, 0, [], added, []]);
 /** Un meuble ajouté dans une maison vide, avec cette neuvième valeur. */
 const withAside = (value: unknown) => pack([start.style, 1, [], [[1, chair, 0, 0, 0, 0, null, null, value]], []]);
 const withOverride = (...entry: unknown[]) => pack([start.style, 0, [entry], [], []]);
+/** Un meuble d'origine tourné dans une maison vide, avec cette neuvième valeur. */
+const withTouched = (value: unknown) => pack([start.style, 1, [[firstUid, 0, null, null, null, null, 450, null, value]], [], []]);
 const withFinish = (...entry: unknown[]) => pack([start.style, 0, [], [], [entry]]);
 const MARK = 'zzcharge';
 
@@ -177,6 +188,11 @@ const HOSTILE: Record<string, unknown> = {
   'finition vide': withFinish('sejour'),
   'finition sans rien dedans': withFinish('sejour', null, null, null),
   'modification sans rien dedans': withOverride(firstUid, 0),
+  'modification avec trop de champs': withOverride(firstUid, 0, null, null, null, null, 450, null, 1, MARK),
+  'touché maison vide = 2': withTouched(2),
+  'touché maison vide = 0': withTouched(0),
+  'touché maison vide = vrai': withTouched(true),
+  'touché maison vide texte': withTouched('x'),
 };
 
 describe('entrées hostiles', () => {
@@ -202,7 +218,7 @@ describe('entrées hostiles', () => {
     expect(await decodeShare(pack(good()), context)).toEqual({ ok: true, state: start });
     expect(unpack(await encodeShare(start))).toEqual(good());
     expect((await decodeShare(withAdded([1, chair, 0, 0, 0, 0]), context)).ok).toBe(true);
-    for (const value of [1, null]) expect((await decodeShare(withAside(value), context)).ok).toBe(true);
+    for (const value of [1, null]) for (const link of [withAside(value), withTouched(value)]) expect((await decodeShare(link, context)).ok).toBe(true);
     expect((await decodeShare(withOverride(firstUid, 1), context)).ok).toBe(true);
     expect((await decodeShare(withFinish('sejour', null, '#ffffff', null), context)).ok).toBe(true);
   });

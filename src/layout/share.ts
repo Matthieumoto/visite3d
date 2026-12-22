@@ -2,7 +2,7 @@
  * Lien partageable : « 1.<base64url(deflate-raw(JSON compact))> ».
  *
  * JSON compact = [style, vidé 0|1, modifications, ajouts, finitions, ambiance, maison], sans aucun objet (donc aucune clé à piéger) :
- *   modification [uid, retiré 0|1, modèle, coloris, x, y, rotation, z]
+ *   modification [uid, retiré 0|1, modèle, coloris, x, y, rotation, z, touché maison vide 1]
  *   ajout [n°, modèle, niveau, x, y, rotation, z, coloris, mis de côté 1]
  *   finition [pièce, matériau du mur, couleur du mur, matériau du sol, couleur du sol]    maison [partie, matériau, couleur]
  * Longueurs en millimètres, angles en dixièmes de degré, null = absent, nulls de fin supprimés.
@@ -106,7 +106,7 @@ function pack(state: LayoutStateV2): unknown[] {
     state.style,
     state.emptied ? 1 : 0,
     Object.entries(state.overrides).map(([uid, o]) =>
-      trimmed([uid, o.removed ? 1 : 0, o.model, o.variant, milli(o.at?.[0]), milli(o.at?.[1]), tenth(o.rot), milli(o.z)])),
+      trimmed([uid, o.removed ? 1 : 0, o.model, o.variant, milli(o.at?.[0]), milli(o.at?.[1]), tenth(o.rot), milli(o.z), o.recent ? 1 : null])),
     state.added.map((a) =>
       trimmed([Number(a.uid.slice(1)), a.model, a.level, milli(a.at[0]), milli(a.at[1]), tenth(a.rot), milli(a.z), a.variant, a.away ? 1 : null])),
     Object.entries(state.finishes).map(([room, f]) => trimmed([room, f.wall?.materialId, f.wall?.color, f.floor?.materialId, f.floor?.color])),
@@ -170,8 +170,11 @@ function unpack(data: unknown): unknown {
     ambiance: given(ambiance),
     emptied: flag(emptied),
     overrides: keyed(row(overrides, 0, Infinity).map((entry) => {
-      const [uid, removed, model, variant, x, y, rot, z] = row(entry, 2, 8);
-      const edit = { removed: flag(removed) || undefined, model: given(model), variant: given(variant), at: spot(x, y), rot: scaled(rot, 10), z: scaled(z, 1000) };
+      const [uid, removed, model, variant, x, y, rot, z, recent] = row(entry, 2, 9);
+      const edit = {
+        removed: flag(removed) || undefined, model: given(model), variant: given(variant), at: spot(x, y), rot: scaled(rot, 10), z: scaled(z, 1000),
+        recent: mark(recent),
+      };
       return Object.values(edit).some((v) => v !== undefined) ? [uid, edit] : fail('format');
     })),
     added: row(added, 0, MAX_ITEMS).map((entry) => {

@@ -174,6 +174,23 @@ describe('vider, remeubler, changer de style', () => {
     expect(visible(withEmptied(withEmptied(mine.state, false), true))).toEqual(['evier']);
   });
 
+  test('ce qu’on déplace ou remplace dans la maison vide est noté, pour passer avant les meubles qui reviendront', () => {
+    const tree = addItem(ctx, moveItems(ctx, start, { evier: { rot: 90 } }), { model: 'pommier', level: 0, at: [9, 9], rot: 0 });
+    const emptied = frozen(withEmptied(tree.state, true));
+    expect(emptied.overrides).toEqual({ evier: { rot: 90 } });
+    const moved = moveItems(ctx, emptied, { evier: { at: [2, 2] }, [tree.uid]: { at: [8, 8] } });
+    expect(moved.overrides).toEqual({ evier: { at: [2, 2], rot: 90, recent: true } });
+    expect(moved.added).toEqual([{ ...tree.state.added[0], at: [8, 8] }]);
+    expect(replaceItem(ctx, emptied, 'evier', 'sofa_a').overrides.evier).toEqual({ model: 'sofa_a', rot: 90, recent: true });
+    expect(replaceItem(ctx, emptied, tree.uid, 'sofa_a').added[0]).not.toHaveProperty('away');
+    // Au retour des meubles, la note s'efface : il ne reste que le choix du visiteur.
+    expect(withEmptied(frozen(moved), false)).toEqual(moveItems(ctx, tree.state, { evier: { at: [2, 2] }, [tree.uid]: { at: [8, 8] } }));
+  });
+
+  test('une couleur choisie dans la maison vide n’est pas notée : elle ne gêne personne', () => {
+    expect(recolorItem(ctx, withEmptied(start, true), 'evier', 'fonce').overrides).toEqual({ evier: { variant: 'fonce' } });
+  });
+
   test('une sauvegarde d’avant, sans la marque, montre ses ajouts comme avant', () => {
     const { state, uid } = addItem(ctx, start, { model: 'sofa_a', level: 0, at: [0, 0], rot: 0 });
     expect(visible({ ...state, emptied: true })).toEqual(['evier', uid]);

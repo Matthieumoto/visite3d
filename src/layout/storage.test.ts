@@ -126,6 +126,15 @@ describe('données abîmées', () => {
       expect(read(true, wrong), String(wrong)).toMatchObject({ state: { added: [chest] }, warning: expect.stringMatching(/ignoré/) });
   });
 
+  test('de même pour ce qui a été touché dans la maison vide ; seule, la marque ne dit rien', () => {
+    const read = (emptied: boolean, recent: unknown, rot?: number) => load({ ...initialState(ctx), emptied, overrides: { canape: { rot, recent } } });
+    expect(read(true, true, 45)).toEqual({ state: { ...initialState(ctx), emptied: true, overrides: { canape: { rot: 45, recent: true } } } });
+    expect(read(false, true, 45)).toEqual({ state: { ...initialState(ctx), overrides: { canape: { rot: 45 } } } });
+    expect(read(true, true)).toEqual({ state: { ...initialState(ctx), emptied: true } });
+    for (const wrong of [false, 1, 'oui', {}])
+      expect(read(true, wrong, 45), String(wrong)).toEqual({ state: { ...initialState(ctx), emptied: true, overrides: { canape: { rot: 45 } } }, warning: expect.stringMatching(/ignoré/) });
+  });
+
   test('aucune clé piégée ne passe', () => {
     const { state } = load(`{"version":2,"style":"un","emptied":false,"overrides":{"__proto__":{"removed":true},"constructor":{"removed":true}},"added":[],"finishes":{"__proto__":{"floor":{"materialId":"x"}}}}`);
     expect(state).toEqual(initialState(ctx));

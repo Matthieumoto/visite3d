@@ -72,6 +72,8 @@ const matching = (value: unknown, pattern: RegExp, reason: Reason): string =>
   typeof value === 'string' && pattern.test(value) ? value : fail(reason);
 
 const angle = (value: unknown): number => normalizeDeg(number(value, -360, 360));
+/** Marque d'une maison vide (`away`, `recent`) : écrite seulement si elle est vraie. */
+const yes = (value: unknown): true => (value === true ? true : fail('format'));
 
 function position(value: unknown, box: Bounds): Point2 {
   const [x, y, ...rest] = Array.isArray(value) ? (value as unknown[]) : [];
@@ -123,10 +125,11 @@ function surface(value: unknown, target: MaterialDef['target'], rules: StateRule
 /** `attempt` applique le mode : en strict l'erreur remonte, en souple la valeur est écartée et comptée. */
 type Attempt = <T>(check: () => T) => T | undefined;
 
-function readOverride(value: unknown, item: LayoutItem, rules: StateRules, box: Bounds, attempt: Attempt): ItemOverride {
+/** `emptied` : la maison est vide. Meublée, les marques n'y veulent rien dire. */
+function readOverride(value: unknown, item: LayoutItem, rules: StateRules, box: Bounds, attempt: Attempt, emptied: boolean): ItemOverride {
   const o = record(value);
   const read = <T>(key: string, check: (v: unknown) => T) => (o[key] === undefined ? undefined : attempt(() => check(o[key])));
-  const def = read('model', (v) => model(v, rules.ctx));
+  const def = read('model', (v) => model(v, rules.ctx)), recent = read('recent', yes);
   return tidyOverride({
     removed: read('removed', (v) => (v === true || v === false ? v : fail('format'))) || undefined,
     model: def?.id,
@@ -134,17 +137,17 @@ function readOverride(value: unknown, item: LayoutItem, rules: StateRules, box: 
     at: read('at', (v) => position(v, box)),
     rot: read('rot', angle),
     z: read('z', (v) => number(v, 0, roomHeight(rules.plan, item.level))),
+    recent: emptied ? recent : undefined,
   });
 }
 
-/** `emptied` : la maison est vide. Meublée, elle n'a rien de mis de côté : la marque n'y veut rien dire. */
 function readAdded(value: unknown, taken: ReadonlySet<string>, rules: StateRules, box: Bounds, attempt: Attempt, emptied: boolean): AddedItem {
   const a = record(value);
   const uid = matching(a.uid, ADDED_UID, 'emplacement');
   if (taken.has(uid) || rules.ctx.origin.has(uid)) return fail('emplacement');
   const def = model(a.model, rules.ctx);
   const index = level(a.level, rules);
-  const away = a.away === undefined ? undefined : attempt((): true => (a.away === true ? true : fail('format')));
+  const away = a.away === undefined ? undefined : attempt(() => yes(a.away));
   return tidyAdded({
     uid, model: def.id, level: index, at: position(a.at, box), rot: angle(a.rot), away: emptied ? away : undefined,
     z: a.z === undefined ? undefined : attempt(() => number(a.z, 0, roomHeight(rules.plan, index))),
@@ -220,7 +223,7 @@ export function readState(raw: unknown, rules: StateRules, mode: 'strict' | 'len
       if (!wasRemoved(value)) dropped += 1;   // un meuble qu'on avait retiré n'est plus là : c'est ce qu'on voulait
       continue;
     }
-    const read = attempt(() => readOverride(value, item, rules, box, attempt));
+    const read = attempt(() => readOverride(value, item, rules, box, attempt, emptied));
     if (read && Object.keys(read).length) overrides[uid] = read;
   }
 

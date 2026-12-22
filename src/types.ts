@@ -249,6 +249,8 @@ export interface ItemOverride {
   at?: [number, number];
   rot?: number;
   z?: number;
+  /** Placé ou remplacé pendant que la maison est vide : il garde sa place quand les meubles reviennent. */
+  recent?: true;
 }
 
 /** Meuble ajouté par l'utilisateur depuis le catalogue. */
