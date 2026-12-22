@@ -101,6 +101,8 @@ describe('modifier et enregistrer', () => {
     const session = new LayoutSession(rules, store);
     expect(session.state).toEqual(initialState(ctx));
     expect([session.unsaved, session.notices]).toEqual([null, [expect.stringMatching(/illisible/)]]);
+    // On ne sait pas ce que le visiteur avait : un lien reçu ne doit pas prendre sa place sans demander.
+    expect(session.untouched).toBe(false);
     session.update(moved(session.state, 3));
     expect(session.notices).toEqual([]);
   });

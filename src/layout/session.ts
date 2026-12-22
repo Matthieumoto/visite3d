@@ -61,9 +61,12 @@ export class LayoutSession {
     return canRedo(this.history);
   }
 
-  /** Le visiteur n'a rien changé, ou tout remis : c'est l'aménagement d'origine. */
+  /**
+   * Le visiteur n'a rien changé, ou tout remis : c'est l'aménagement d'origine. Faux si sa sauvegarde n'a pas pu être relue en
+   * entier : on ne sait pas ce qu'il avait.
+   */
   get untouched(): boolean {
-    return sameState(this.state, initialState(this.rules.ctx));
+    return !this.loadNotice && sameState(this.state, initialState(this.rules.ctx));
   }
 
   /** Ce qu'a donné la lecture de la sauvegarde : abîmée, incomplète… Vide si tout va bien, et dès que quelque chose est réenregistré. */
