@@ -169,15 +169,20 @@ export class Mirrors {
     chosen.forEach((pane, i) => { pane.mesh.material = this.slots[i]!.material; });
   }
 
-  /** Prépare les matières pour les reflets : sans ça, le premier miroir croisé ferait saccader la visite. */
-  async warmUp(camera: PerspectiveCamera): Promise<void> {
+  /**
+   * Prépare des matières (`compile`) comme pour un reflet : la carte graphique n'y utilise pas les mêmes programmes qu'à l'écran, et le
+   * premier miroir croisé ferait saccader la visite. Rien à faire s'il n'y a pas de miroir.
+   */
+  asReflection<T>(compile: () => T): T | undefined {
     const slot = this.slots[0];
-    if (!slot || !this.panes.length) return;
+    if (!slot || !this.panes.length) return undefined;
     const before = this.renderer.getRenderTarget();
     this.renderer.setRenderTarget(slot.target);
-    const ready = this.renderer.compileAsync(this.scene, camera);
-    this.renderer.setRenderTarget(before);
-    await ready;
+    try {
+      return compile();
+    } finally {
+      this.renderer.setRenderTarget(before);
+    }
   }
 
   dispose(): void {

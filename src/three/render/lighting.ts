@@ -91,10 +91,10 @@ export class Lighting {
     renderer.shadowMap.type = PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
 
-    const pmrem = new PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
+    this.surround();
+    renderer.domElement.addEventListener('webglcontextrestored', this.onRestored);
 
+    // Toujours vrai, même la nuit : changer le nombre d'ombres recompilerait toutes les matières.
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.setScalar(light ? 1024 : 2048);
     this.sun.shadow.bias = SHADOW.bias;
@@ -174,7 +174,21 @@ export class Lighting {
   }
 
   requestShadows(): void {
-    this.renderer.shadowMap.needsUpdate = true;
+    // La nuit, personne ne les verrait.
+    if (this.sun.intensity > 0) this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  /**
+   * Fait `run` comme si les lampes étaient dans l'autre état, éteintes ou allumées : c'est le nombre de lumières qui décide des
+   * programmes de la carte graphique.
+   */
+  withLampsSwitched<T>(run: () => T): T {
+    this.lamps.setLevel(this.lampLevel > 0 ? 0 : 1);
+    try {
+      return run();
+    } finally {
+      this.lamps.setLevel(this.lampLevel);
+    }
   }
 
   /** À chaque image. `eye` : position de la caméra. */
@@ -187,6 +201,7 @@ export class Lighting {
   }
 
   dispose(): void {
+    this.renderer.domElement.removeEventListener('webglcontextrestored', this.onRestored);
     this.volume?.dispose();
     this.lamps.dispose();
     this.sky.dispose();
@@ -195,6 +210,19 @@ export class Lighting {
   }
 
   // ------------------------------------------------------------------ interne
+
+  /** Ce que reflètent les matières. */
+  private surround(): void {
+    const pmrem = new PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+  }
+
+  /** Le navigateur a repris puis rendu la carte graphique (onglet en arrière-plan sur téléphone) : ce qui y était dessiné est perdu. */
+  private readonly onRestored = (): void => {
+    this.surround();
+    this.requestShadows();
+  };
 
   private wantedExposure(): number {
     return this.volume ? exposureFor(this.volume.brightness(this.viewer)) : EXPOSURE.indoor;
@@ -222,7 +250,6 @@ export class Lighting {
     const { day, mood, walking, lampLevel } = this;
     this.sun.color.copy(day.sunColor).multiply(new Color(mood.sunColor));
     this.sun.intensity = (walking ? SUNLIGHT.walk : SUNLIGHT.orbit) * mood.sun * day.sunPower;
-    this.sun.castShadow = day.sunPower > 0;
     this.sky.set(day, this.sunDirection);
     this.lamps.setLevel(lampLevel);
     this.lightPanes();

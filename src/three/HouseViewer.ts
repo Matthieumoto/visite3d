@@ -31,6 +31,7 @@ import { LibMaterials, type LibMaterialFile } from './render/libMaterials';
 import { LightVolume } from './render/lightVolume';
 import { Lighting, lampsOf, type LampMode } from './render/lighting';
 import { Mirrors } from './render/mirrors';
+import { prepareQuietly } from './render/prepareQuietly';
 import { doorsOf, viewpointOf } from './viewpoint';
 import { WalkController, collisionWorldFromScene, doorsFromScene, type DoorSystem } from './walk';
 
@@ -218,9 +219,16 @@ export class HouseViewer {
 
   /** Prépare les matières avant de montrer la maison : la première image ne saccade pas. */
   async warmUp(): Promise<void> {
-    await this.renderer.compileAsync(this.scene, this.camera);
-    await this.mirrors.warmUp(this.camera);
-    if (!this.disposed) this.renderer.render(this.scene, this.camera);
+    const { renderer, scene, camera, mirrors } = this;
+    const compile = () => renderer.compileAsync(scene, camera);
+    await Promise.all([compile(), mirrors.asReflection(compile)]);
+    if (this.disposed) return;
+    renderer.render(scene, camera);
+    // Puis, sans faire attendre, pour l'autre état des lampes.
+    void prepareQuietly(scene, (mesh) => this.lighting.withLampsSwitched(() => {
+      renderer.compile(mesh, camera, scene);
+      mirrors.asReflection(() => renderer.compile(mesh, camera, scene));
+    }), () => this.disposed);
   }
 
   /** Hors de l'écran, rien ne tourne. */
@@ -311,7 +319,7 @@ export class HouseViewer {
   /** Montre ou cache les meubles, sans rien enregistrer. */
   setFurnished(on: boolean): void {
     this.furnished = on;
-    if (!on) this.select(null);
+    if (!on) this.choose(null);
     this.refreshLayout();
   }
 
@@ -360,9 +368,14 @@ export class HouseViewer {
       const here = shown.filter((p) => p.item.level === index);
       this.contact.update(index, group, here.filter((p) => mountOf(p.def) === 'floor').map(casterOf), here.filter((p) => mountOf(p.def) === 'rug').map(rugOf));
     }
-    this.lighting.setLamps(lampsOf(shown));
     this.lib?.setLamps(this.lighting.lampLevel);
+    this.placeLamps();
     this.lighting.requestShadows();
+  }
+
+  /** Les lampes éclairent d'où elles sont : à refaire aussi quand un étage s'écarte ou revient. */
+  private placeLamps(): void {
+    this.lighting.setLamps(lampsOf((this.furnisher?.items() ?? []).filter((p) => this.isShown(p))));
   }
 
   private visibleItem(uid: string): PlacedItem | null {
@@ -527,6 +540,7 @@ export class HouseViewer {
     }, this.mode === 'orbit' && !reducedMotion());
     this.lifting = this.mode === 'orbit';
     this.showFurniture();
+    this.placeLamps();
     this.lighting.requestShadows();
   }
 
@@ -645,13 +659,14 @@ export class HouseViewer {
     this.furnisher.beginGesture();
     this.furnisher.dragTo(uid, this.raycaster);
     this.dragged = uid;
-    this.orbit.enabled = false;
+    this.orbit.held = true;
     this.renderer.domElement.style.cursor = 'grabbing';
     return true;
   }
 
   private drag(ndc: Vector2): void {
     if (!this.dragged || !this.furnisher) return;
+    this.orbit.enabled = false;
     this.raycaster.setFromCamera(ndc, this.camera);
     const free = this.furnisher.dragTo(this.dragged, this.raycaster);
     this.selection.setBlocked(!free);
@@ -660,6 +675,7 @@ export class HouseViewer {
 
   private release(cancelled: boolean): void {
     this.dragged = null;
+    this.orbit.held = false;
     this.orbit.enabled = this.mode === 'orbit';
     this.renderer.domElement.style.cursor = '';
     if (cancelled) this.furnisher?.cancelGesture();
@@ -757,6 +773,7 @@ export class HouseViewer {
     } else this.orbit.update(dt);
     const swinging = this.doors?.update(dt, walking && this.walker ? this.walker.player : null) ?? false;
     if (lifting || swinging) this.lighting.requestShadows();
+    if (lifting || this.lifting) this.placeLamps();
     if (lifting !== this.lifting || (this.fromOutside && this.camera.position.distanceTo(this.lookedFrom) > DETAIL.step)) {
       this.lifting = lifting;
       this.showFurniture();
