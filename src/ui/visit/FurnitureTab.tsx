@@ -1,6 +1,7 @@
 /** Onglet Meubles : le catalogue, et la fiche du meuble que l'on modifie. */
 import type { FurnitureManager } from '../../three/FurnitureManager';
 import type { PlacedItem } from '../../three/furniture/types';
+import { canRecolour } from '../../layout/catalog';
 import { roomKindOf } from '../../layout/rooms';
 import type { AppData, FurnitureDef, PlanData, RoomInfo } from '../../types';
 import { Toggle } from '../controls';
@@ -90,7 +91,7 @@ function Sheet({ placed: { uid, def, variant, origin }, layout, data, onPush, on
   return (
     <Inspector
       def={def}
-      color={def.tint || def.variants.length > 1 ? variant?.color ?? null : null}
+      color={canRecolour(def) ? variant?.color ?? null : null}
       strips={data.materials.wallPalettes}
       alternatives={layout.alternatives(uid)}
       notes={layout.issues(uid).map((i) => i.message)}

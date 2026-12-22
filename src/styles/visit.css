@@ -91,6 +91,11 @@
 .familles small { color: var(--encre-douce); font-size: 13px; }
 .titre-liste { position: sticky; top: -4px; z-index: 1; display: flex; align-items: center; gap: 4px; margin: 10px -20px 8px; padding: 6px 20px 6px 12px; background: var(--craie); }
 .titre-liste h3 { margin: 0; flex: 1; font-size: 19px; }
+.rayons { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.rayons button { min-height: 36px; padding: 4px 11px; border-radius: 10px; background: var(--brume); font-size: 14.5px; transition: background-color 0.16s; }
+.rayons button:hover { background: var(--myosotis-pale); }
+.rayons button[aria-pressed='true'] { background: var(--encre); color: var(--craie); }
+.catalogue section h4 { margin: 18px 0 8px; font-size: 16px; }
 
 .tuiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .tuile { position: relative; display: grid; align-content: start; padding: 6px 8px 9px; border-radius: var(--rayon); background: var(--brume); text-align: left; font-size: 14px; line-height: 1.2; touch-action: manipulation; transition: background-color 0.16s; }

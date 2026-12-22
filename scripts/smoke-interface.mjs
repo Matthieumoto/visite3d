@@ -207,6 +207,17 @@ async function keyboard() {
   check('le clavier revient à l’onglet', !(await page.$('.volet')) && (await focused(page)) === 'Meubles', await focused(page));
   await page.keyboard.press('Enter');
   await pause(page);
+  const list = () => page.evaluate(() => ({ at: document.activeElement.getAttribute('aria-label') ?? document.activeElement.dataset.famille, tiles: document.querySelectorAll('.tuile').length, scrolled: document.querySelector('.catalogue').scrollTop }));
+  await page.focus('[data-famille="outdoor"]');
+  await page.keyboard.press('Enter');
+  await pause(page);
+  const all = await list();
+  await page.locator('.rayons').getByRole('button', { name: 'Arbres' }).press('Enter');
+  const trees = await list();
+  await page.getByRole('button', { name: 'Toutes les familles' }).press('Enter');
+  await pause(page);
+  const back = await list();
+  check('une famille s’ouvre en haut, un rayon la réduit, et le clavier suit', all.at === 'Toutes les familles' && !all.scrolled && trees.tiles > 1 && trees.tiles < all.tiles / 4 && back.at === 'outdoor', { all, trees, back });
   await pickSofa(page);
   check('choisir dans la liste ouvre la fiche', (await focused(page)) === 'nom', await focused(page));
   const spot = () => page.evaluate(() => __ui.spot(__ui.sofa).join());

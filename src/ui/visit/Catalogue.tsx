@@ -1,8 +1,10 @@
-/** Tous les meubles : recherche, familles, conseils pour la pièce. Un clic pose le meuble, un glisser le pose où l'on veut. */
+/** Tous les meubles : recherche, familles et leurs rayons, conseils pour la pièce. Un clic pose le meuble, un glisser le pose où l'on veut. */
 import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { aislesOf } from '../../layout/aisles';
 import { categoriesOf, isOffered, searchCatalog, type RoomKind } from '../../layout/catalog';
 import type { FurnitureCategory, FurnitureDef } from '../../types';
 import { Icon } from '../icons';
+import { focusSoon } from './focus';
 
 const THUMBS = `${import.meta.env.BASE_URL}models/furniture/thumbs/`;
 /** Déplacement (px) à partir duquel un appui devient un glisser. */
@@ -81,14 +83,27 @@ interface Props {
 export function Catalogue({ items, room, onAdd, hidden, present, children }: Props) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<FurnitureCategory | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  /** Rayon choisi dans la famille ; null pour tous. */
+  const [aisle, setAisle] = useState<string | null>(null);
   const families = useMemo(() => categoriesOf(items).map((c) => ({ ...c, count: items.filter((d) => isOffered(d) && d.category === c.id).length })), [items]);
   const found = useMemo(() => searchCatalog(items, { query, category, near: room?.kind }), [items, query, category, room]);
   const suggested = useMemo(() => (room ? pickVaried(searchCatalog(items, { room: room.kind }), SUGGESTED) : []), [items, room]);
-  const searching = query.trim() !== '' || category !== null;
+  const typed = query.trim() !== '';
+  const searching = typed || category !== null;
+  const aisles = category && !typed ? aislesOf(category, found) : [];
+  const chosen = aisles.find((a) => a.name === aisle);
+  /** Le bouton actionné disparaît : le clavier va à la flèche de retour, puis revient à la famille d'où l'on sort. */
+  const open = (next: FurnitureCategory | null) => {
+    setCategory(next);
+    setAisle(null);
+    panel.current?.scrollTo({ top: 0 });
+    focusSoon(next ? '.titre-liste .rond' : `.familles [data-famille="${category}"]`, { follow: true });
+  };
   const grid = (defs: readonly FurnitureDef[]) => <div className="tuiles">{defs.map((d) => <FurnitureTile key={d.id} def={d} onPick={onAdd} />)}</div>;
 
   return (
-    <div className="catalogue" hidden={hidden}>
+    <div className="catalogue" hidden={hidden} ref={panel}>
       <label className="champ">
         <Icon name="search" size={20} />
         <span className="sr-only">Chercher un meuble</span>
@@ -107,7 +122,7 @@ export function Catalogue({ items, room, onAdd, hidden, present, children }: Pro
           {present}
           <div className="familles">
             {families.map((f) => (
-              <button key={f.id} onClick={() => setCategory(f.id)}>
+              <button key={f.id} data-famille={f.id} onClick={() => open(f.id)}>
                 <Icon name={f.id} size={26} />
                 {f.name}
                 <small>{f.count}</small>
@@ -122,11 +137,21 @@ export function Catalogue({ items, room, onAdd, hidden, present, children }: Pro
       {searching && (
         <>
           <div className="titre-liste">
-            {category && <button className="rond" onClick={() => setCategory(null)} aria-label="Toutes les familles"><Icon name="left" /></button>}
+            {category && <button className="rond" onClick={() => open(null)} aria-label="Toutes les familles"><Icon name="left" /></button>}
             <h3>{category ? families.find((f) => f.id === category)?.name : 'Résultats'}</h3>
-            <small className="discret">{found.length}</small>
+            <small className="discret">{(chosen?.defs ?? found).length}</small>
           </div>
-          {found.length ? grid(found) : <p className="discret">Rien pour « {query} ». Essayez un mot plus court, ou choisissez une famille.</p>}
+          {aisles.length > 1 && (
+            <div className="rayons" role="group" aria-label="Rayons">
+              {[null, ...aisles.map((a) => a.name)].map((name) => (
+                <button key={name} aria-pressed={name === (chosen?.name ?? null)} onClick={() => setAisle(name)}>{name ?? 'Tout'}</button>
+              ))}
+            </div>
+          )}
+          {aisles.length > 1 && !chosen
+            ? aisles.map((a) => <section key={a.name}><h4>{a.name}</h4>{grid(a.defs)}</section>)
+            : grid(chosen?.defs ?? found)}
+          {!found.length && <p className="discret">Rien pour « {query} ». Essayez un mot plus court, ou choisissez une famille.</p>}
         </>
       )}
     </div>

@@ -32,6 +32,7 @@ dans un ordre variable. Ne livrer que les meubles vraiment changés.
 ## Règles
 
 - Mètres, sol à z = 0, face avant vers -Y, dos vers +Y. Cotes réelles.
+- `tags` en français : ils servent à la recherche et rangent le meuble dans son rayon (`src/layout/aisles.ts`, vérifié par `npm test`).
 - Matériaux de `public/data/lib-materials.json` uniquement : `lib_<nom>` ou `tint_<nom>`. Le site les partage entre tous les meubles.
 - Aucune arête vive : `r` ≥ 2 mm. Jeux de 2 à 3 mm entre portes et tiroirs, poignées, pieds, plinthes : ce sont ces détails qui font vrai.
 - Budget : 1 000 à 6 000 triangles, 12 000 pour un lit ou un canapé.

@@ -138,6 +138,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Murs | Deux cadres minces se superposaient, un plafonnier se posait au jardin | Refusé |
 | Suspensions | Une armoire ou un placard mural les traversait sans que rien ne soit dit | L'armoire est signalée, le placard s'écarte |
 | Changement de style | La couleur choisie se perdait | Gardée si le meuble reste le même |
+| Catalogue | Chaque famille montrait 45 à 70 meubles en vrac | Des rayons (canapés, fauteuils, chaises…), au choix ou à la suite ; ceux dont la couleur se change d'abord |
 | Clavier | On ne pouvait ni tourner la maison, ni choisir ou pousser un meuble | Flèches, + et -, liste des meubles de la pièce, boutons « Déplacer » |
 | Échap | Fermait deux choses à la fois, ou arrêtait la marche au lieu de fermer les crédits | Une seule : d'abord la fenêtre, puis la marche, puis le volet |
 | Écrans moyens et tablettes | Barres posées sur le mini-plan et sur le choix d'étage | Des zones qui ne se croisent pas, vérifiées à 60 tailles d'écran |

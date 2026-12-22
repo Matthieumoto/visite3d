@@ -90,10 +90,13 @@ function score(def: FurnitureDef, query: readonly string[]): number {
   return total;
 }
 
+/** Sa couleur se change : une matière à teindre, ou plusieurs coloris. */
+export const canRecolour = ({ tint, variants }: FurnitureDef): boolean => !!tint || variants.length > 1;
+
 /** Un meuble se propose s'il a un modèle et n'est pas caché. */
 export const isOffered = (def: FurnitureDef): boolean => isUsable(def) && !def.hidden;
 
-/** Meubles à proposer, les plus pertinents d'abord (l'ordre du catalogue départage). */
+/** Meubles à proposer, les plus pertinents d'abord. À égalité : ceux dont la couleur se change, puis l'ordre du catalogue. */
 export function searchCatalog(items: readonly FurnitureDef[], { query = '', category, room, near }: CatalogFilter = {}): FurnitureDef[] {
   const words = wordsOf(query).map(singular);
   return items
@@ -101,7 +104,7 @@ export function searchCatalog(items: readonly FurnitureDef[], { query = '', cate
     .map((def) => ({ def, value: words.length ? score(def, words) : 1 }))
     .filter((r) => r.value > 0)
     .map((r) => ({ ...r, here: near && recommendedRooms(r.def).includes(near) ? 1 : 0 }))
-    .sort((a, b) => b.value - a.value || b.here - a.here)
+    .sort((a, b) => b.value - a.value || b.here - a.here || Number(canRecolour(b.def)) - Number(canRecolour(a.def)))
     .map((r) => r.def);
 }
 

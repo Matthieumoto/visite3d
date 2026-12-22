@@ -48,6 +48,12 @@ describe('recherche', () => {
     expect(ids(items, { query: 'chev' })).toEqual(['chevet']);
   });
 
+  test('à note égale, un meuble dont la couleur se change passe devant', () => {
+    const fixed = fakeDef('scan', { name: 'Canapé ancien', category: 'seating', slot: 'sofa', variants: [] });
+    const tinted = fakeDef('teint', { name: 'Canapé en lin', category: 'seating', slot: 'sofa', variants: [], tint: 'tint_fabric' });
+    expect(ids([fixed, items[0]!, tinted], { query: 'canapé' })).toEqual(['canape', 'teint', 'scan']);
+  });
+
   test('à note égale, ce qui va dans la pièce regardée passe devant', () => {
     const rugs = [
       fakeDef('bain', { name: 'Tapis de bain', category: 'bathroom', slot: 'rug' }),

@@ -28,6 +28,8 @@ Vite, React 19, TypeScript, three. Le viewer est une classe sans React : l'inter
 - `level.ts` : murs, portes et pièces d'un étage, d'après `data/plans/<id>.json`.
 - `placement.ts` : ce qui gêne un meuble. `snap.ts` : aimantation. `suggest.ts` : où proposer un nouveau meuble. `drag.ts` : glisser.
 - `refit.ts` : retrouver une place à chacun après un changement de style ou une maison remeublée. `publish.ts` : ce qui s'écrit dans `layouts/`.
+- `catalog.ts` : recherche et familles. `aisles.ts` : les rayons d'une famille (« Assises » → canapés, fauteuils, chaises…),
+  d'après l'emplacement (`slot`) et les mots-clés (`tags`) du meuble ; ce qui ne va nulle part se montre dans « Autres ».
 - `bodies.ts` : la boîte de chaque meuble ; `feet` = pieds d'un parasol ou d'un arbre, bras d'un canapé d'angle.
 
 ### `src/three/`
