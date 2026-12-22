@@ -1,7 +1,9 @@
-/** Vraie maison : 10 minutes de marche au hasard (graine fixe), sorties par les portes extérieures, et coût de calcul. */
+/** Vraie maison, vide puis meublée : 10 minutes de marche au hasard (graine fixe), sorties par les portes extérieures, et coût de calcul. */
 import { describe, expect, test } from 'vitest';
-import { doorSight, enter, inside, loadHouse, loadPlan, middleOf, planDoors, report, seeded, wallGauge } from './__fixtures__/house';
+import { doorSight, enter, inside, loadHouse, loadPlan, middleOf, planDoors, realFurniture, report, seeded, wallGauge } from './__fixtures__/house';
+import { collisionWorldFromScene } from './CollisionWorld';
 import type { Obstacle } from './types';
+import { WalkController } from './WalkController';
 
 const FRAME = 1 / 60;
 const MINUTES = 10;
@@ -47,15 +49,24 @@ function wanderer(random: () => number) {
   };
 }
 
+type Visit = ReturnType<typeof enter>;
+
+/** Le même visiteur, qui bute sur les meubles sans jamais les contourner : pour lui, ce sont des portes fermées. */
+function enterStubborn(furniture: readonly Obstacle[]): Visit {
+  const { doors } = enter(root);
+  const blockers = () => [...furniture, ...doors.blockers()];
+  return { doors, walk: new WalkController({ world: collisionWorldFromScene(root), doors: { blockers } }) };
+}
+
 /** `minutes` de marche. Toutes les `every` secondes, on repart d'une pièce de `from` tirée au sort. */
-function wander(seed: number, minutes: number, { check = true, from = rooms, every = 60 } = {}) {
-  const { walk, doors } = enter(root);
+function wander(seed: number, minutes: number, { check = true, from = rooms, every = 60, visit = enter(root) } = {}) {
+  const { walk, doors } = visit;
   const random = seeded(seed);
   const steer = wanderer(random);
   const visited = new Set<string>();
   const stats = {
     closest: 9, closestDoor: 9, stuck: 0, badExits: [] as string[], exits: 0, frames: 0, cost: 0, worst: 0, jump: 0, distance: 0, ungrounded: 0,
-    openings: 0, hiddenOpenings: [] as string[],
+    openings: 0, hiddenOpenings: [] as string[], stops: 0,
   };
   let still = { x: 0, z: 0, since: 0 }, outsideSince = -1, clock = 0, leg = -1, isIndoors = false;
   const enterRoom = () => {
@@ -90,6 +101,8 @@ function wander(seed: number, minutes: number, { check = true, from = rooms, eve
     if (dt === FRAME) stats.jump = Math.max(stats.jump, Math.abs(walk.eyeY - eye0));
     if (!walk.grounded) stats.ungrounded++;
     if (Math.hypot(x - still.x, z - still.z) > 0.05) still = { x, z, since: clock };
+    // Un arrêt compte une fois, quand il dépasse 0,3 s.
+    if (clock - still.since > 0.3 && clock - still.since - dt <= 0.3) stats.stops++;
     stats.stuck = Math.max(stats.stuck, clock - still.since);
     // Sortie : on était dans une pièce, on est hors du contour. Le renfoncement extérieur d'une fenêtre ne compte pas.
     const isOut = !inside(x, -z, levelAt(y).footprint);
@@ -142,6 +155,41 @@ describe('marche au hasard dans la vraie maison', () => {
   test('le calcul coûte moins de 0,3 ms par image', () => {
     const r = wander(42, 3, { check: false });
     report('coût de update()', `${r.mean.toFixed(4)} ms en moyenne, ${r.worst.toFixed(2)} ms au pire, ${r.frames} images`);
+    expect(r.mean).toBeLessThan(0.3);
+  }, 60_000);
+});
+
+describe('marche au hasard dans la maison meublée', () => {
+  const furniture = realFurniture();
+
+  test('10 minutes : contourner les petits meubles ne fait ni passer un mur, ni se coincer', () => {
+    const r = wander(20261221, MINUTES, { visit: enter(root, () => furniture) });
+    const stubborn = wander(20261221, MINUTES, { check: false, visit: enterStubborn(furniture) });
+    report('maison meublée 10 min', `${r.distance.toFixed(0)} m, ${r.visited}/${rooms.length} pièces, ${r.exits} sorties, dont ${r.badExits.length} ailleurs que par une porte, mur au plus près ${r.closest.toFixed(3)} m`);
+    report('maison meublée, arrêts', `${r.stops}, le plus long ${r.stuck.toFixed(2)} s ; sans contourner : ${stubborn.stops}, le plus long ${stubborn.stuck.toFixed(2)} s`);
+    expect(r.badExits).toEqual([]);
+    expect(r.hiddenOpenings).toEqual([]);
+    expect(r.closest).toBeGreaterThanOrEqual(0.2);
+    expect(r.closestDoor).toBeGreaterThanOrEqual(0.2);
+    expect(r.jump).toBeLessThanOrEqual(0.03);
+    expect(r.ungrounded).toBe(0);
+    expect(r.stuck).toBeLessThan(stubborn.stuck + 0.3);
+    // Les deux marches divergent dès le premier meuble : d'une graine à l'autre, le compte varie de quelques pour cent.
+    expect(r.stops).toBeLessThan(stubborn.stops * 1.2);
+  }, 120_000);
+
+  test('depuis les pièces qui donnent dehors, on sort toujours, et seulement par la porte', () => {
+    const r = wander(7, 5, { from: roomsWithExit, every: 10, visit: enter(root, () => furniture) });
+    report('maison meublée, près des portes extérieures, 5 min', `${r.exits} sorties, dont ${r.badExits.length} ailleurs que par la porte, mur au plus près ${r.closest.toFixed(3)} m`);
+    expect(r.exits).toBeGreaterThan(5);
+    expect(r.badExits).toEqual([]);
+    expect(r.hiddenOpenings).toEqual([]);
+    expect(r.closest).toBeGreaterThanOrEqual(0.2);
+  }, 120_000);
+
+  test('le calcul coûte moins de 0,3 ms par image, sondes comprises', () => {
+    const r = wander(42, 3, { check: false, visit: enter(root, () => furniture) });
+    report('coût de update(), maison meublée', `${r.mean.toFixed(4)} ms en moyenne, ${r.worst.toFixed(2)} ms au pire, ${furniture.length} meubles`);
     expect(r.mean).toBeLessThan(0.3);
   }, 60_000);
 });

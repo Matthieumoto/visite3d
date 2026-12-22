@@ -101,12 +101,12 @@ export function planDoors(plan: PlanData): PlanDoor[] {
 /** Plus bas, on marche dessus : même seuil que `FurnitureStage.obstacles` (m). */
 const STEP_OVER = 0.15;
 
-/** Les meubles livrés avec la maison, tels qu'on les contourne à pied. */
-export function realFurniture(): Obstacle[] {
+/** Les meubles livrés avec la maison, tels qu'on les contourne à pied. `keep` en écarte certains. */
+export function realFurniture(keep: (uid: string) => boolean = () => true): Obstacle[] {
   const plan = loadPlan(), { ambiances, furnitureStyles } = realPresets();
   const ctx = layoutContext(realLayout(), realCatalog(), furnitureStyles ?? [], { ambiances, plan });
   const bodies = arrange(resolveItems(ctx, initialState(ctx)), (level) => levelSpace(plan, level));
-  return [...bodies.values()].filter(({ mount, size }) => mount === 'floor' && size[1] > STEP_OVER).flatMap(({ level, pose, feet, size }) => {
+  return [...bodies.values()].filter(({ uid, mount, size }) => mount === 'floor' && size[1] > STEP_OVER && keep(uid)).flatMap(({ level, pose, feet, size }) => {
     const minY = (plan.levels.find((l) => l.index === level)?.z ?? 0) + pose.z;
     return feet.map(({ x, y, hw, hd }) => ({ x, z: -y, halfX: hw, halfZ: hd, rot: (pose.rot * Math.PI) / 180, minY, maxY: minY + size[1] }));
   });
