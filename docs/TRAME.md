@@ -169,13 +169,13 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 
 | Demande de Matt | État |
 |---|---|
-| Accueil refait : beau, explicite, avec exemples, sans la maison de test | Page écrite ; **photos à prendre** (`npm run photos`), puis regarder la page finie sur ordinateur et téléphone |
+| Accueil refait : beau, explicite, avec exemples, sans la maison de test | Fait, regardé de 320 à 1920 px ; photos à reprendre avec la terrasse meublée |
 | Portes : passage fluide partout (« l'un des plus gros problèmes ») | Fait, testé (`npm run smoke:walk`) |
 | Escalier : collisions correctes | Fait, testé |
-| Maison vivante : chambres habillées, salon, cuisine, toilettes, tapis | Fait dedans (184 objets) ; **jardin encore vide** |
-| Catalogue de meubles sur le côté, pose libre, partage | Fait ; relecture du code et de la sécurité du partage à faire |
-| Ambiances (presets) réussies, avec de vrais meubles, et toutes les couleurs modifiables ensuite | Neuf ambiances faites, un tableau propre à chacune ; vignettes à photographier |
-| Beaucoup plus de meubles : plusieurs modèles, tailles et styles par famille, un vrai choix (visé : plus de 200) | 329 au catalogue ; jardin, variantes de cuisine et de salle de bains pas encore fabriqués |
+| Maison vivante : chambres habillées, salon, cuisine, toilettes, tapis | Fait, 274 objets avec la terrasse et le jardin planté |
+| Catalogue de meubles sur le côté, pose libre, partage | Fait ; sécurité relue et corrigée ; **relecture du code à faire** |
+| Ambiances (presets) réussies, avec de vrais meubles, et toutes les couleurs modifiables ensuite | Fait, neuf ambiances, un tableau propre à chacune |
+| Beaucoup plus de meubles : plusieurs modèles, tailles et styles par famille, un vrai choix (visé : plus de 200) | 436 au catalogue ; restent quelques objets de jardin et accessoires de bain |
 | Tenir cette trame | En place |
 
 ### Où reprendre (22/12/2026, 9 h 35)
