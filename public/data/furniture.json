@@ -31596,6 +31596,126 @@
         "renard"
       ],
       "tint": "cord"
+    },
+    {
+      "id": "niche_chien",
+      "name": "Niche pour chien",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "niche_chien.glb",
+      "thumb": "niche_chien.webp",
+      "dimensions": [
+        0.803,
+        0.775,
+        1.168
+      ],
+      "triangles": 4719,
+      "variants": [
+        {
+          "id": "miel",
+          "name": "Pin miel",
+          "color": "#cf9f63"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#93a58a"
+        },
+        {
+          "id": "gris",
+          "name": "Gris argenté",
+          "color": "#a8a296"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35322f"
+        }
+      ],
+      "defaultVariant": "miel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "classique",
+        "scandinave"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "niche",
+        "chien",
+        "animaux",
+        "animal",
+        "coussin",
+        "gamelle",
+        "ardoise",
+        "bois",
+        "os"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "poulailler",
+      "name": "Poulailler et ses deux poules",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "poulailler.glb",
+      "thumb": "poulailler.webp",
+      "dimensions": [
+        1.322,
+        1.192,
+        1.486
+      ],
+      "triangles": 5551,
+      "variants": [
+        {
+          "id": "rouge",
+          "name": "Rouge de Suède",
+          "color": "#93402f"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#93a58a"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#6f8ea3"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35383a"
+        }
+      ],
+      "defaultVariant": "rouge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "potager",
+        "poulailler",
+        "poules",
+        "poule",
+        "animaux",
+        "œufs",
+        "pondoir",
+        "rampe",
+        "ferme",
+        "bois"
+      ],
+      "tint": "wood_painted"
     }
   ]
 }
