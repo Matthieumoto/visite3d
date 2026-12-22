@@ -136,6 +136,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Enregistrement refusé, meuble introuvable, sauvegarde abîmée | Rien n'était dit | Bandeau avec le lien de partage, ou message |
 | Remeubler une maison vidée | Les meubles revenaient dans ceux du visiteur | Décalés de 60 cm au plus, sinon ils restent dans « Meubles retirés » |
 | Murs | Deux cadres minces se superposaient, un plafonnier se posait au jardin | Refusé |
+| Suspensions | Une armoire ou un placard mural les traversait sans que rien ne soit dit | L'armoire est signalée, le placard s'écarte |
 | Changement de style | La couleur choisie se perdait | Gardée si le meuble reste le même |
 | Clavier | On ne pouvait ni tourner la maison, ni choisir ou pousser un meuble | Flèches, + et -, liste des meubles de la pièce, boutons « Déplacer » |
 | Échap | Fermait deux choses à la fois, ou arrêtait la marche au lieu de fermer les crédits | Une seule : d'abord la fenêtre, puis la marche, puis le volet |

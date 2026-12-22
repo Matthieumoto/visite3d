@@ -38,7 +38,7 @@ describe('expliquer ce qui ne va pas', () => {
     expect(issuesOf(scene(), placed('coffre', [0.8, 0.5, 0.5], [1, 0.4]), labelOf)).toEqual([{ blocking: false, message: 'Gêne le passage d’une porte.' }]);
     const hood = placed('hotte', [0.6, 0.6, 0.35], [2.5, 2.82], { mount: 'wall', slot: 'kitchen_wall' }, { z: 1.45 });
     const wardrobe = placed('armoire', [1, 2, 0.6], [2.5, 2.7]);
-    expect(issuesOf(scene(hood), wardrobe, labelOf)).toEqual([{ blocking: false, message: 'Touche l’élément fixé au mur : Hotte.' }]);
+    expect(issuesOf(scene(hood), wardrobe, labelOf)).toEqual([{ blocking: false, message: 'Touche ce qui est accroché au-dessus : Hotte.' }]);
     expect(refusalOf(scene(hood), wardrobe, labelOf)).toBeNull();
   });
 

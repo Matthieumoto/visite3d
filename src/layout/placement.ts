@@ -45,7 +45,7 @@ export interface Blocker {
 }
 
 export interface PlacementWarning {
-  /** `passage` : gêne une porte. `overlap` : touche un élément accroché au mur. */
+  /** `passage` : gêne une porte. `overlap` : touche ce qui est accroché au-dessus, au mur ou au plafond. */
   readonly kind: 'passage' | 'overlap';
   readonly name: string;
   /** De combien l'objet empiète (m). */
@@ -149,15 +149,15 @@ function covered({ others }: Scene, body: Body, from?: Body): Blocker[] {
 
 export const isFree = (scene: Scene, body: Body, from?: Body): boolean => blockersOf(scene, body, from).length === 0;
 
-/** Ce qui est permis mais gênant : meuble bas devant une porte, meuble haut dans un élément mural. */
+/** Ce qui est permis mais gênant : meuble bas devant une porte, meuble haut dans un élément mural ou une suspension. */
 export function warningsOf({ space, others }: Scene, body: Body): PlacementWarning[] {
   if (body.mount !== 'floor') return [];
   const touched = (kind: PlacementWarning['kind'], name: string, box: Obb): PlacementWarning[] => {
     const depth = Math.max(...body.feet.map((foot) => penetration(foot, box)?.depth ?? 0));
     return depth > TOLERANCE ? [{ kind, name, depth }] : [];
   };
-  const bulky = others.filter((o) => o.mount === 'wall' && o.size[2] > BULKY_WALL_UNIT && sameHeights(body, o));
-  return [...(space?.passages ?? []).flatMap((p) => touched('passage', p.name, p.box)), ...bulky.flatMap((o) => touched('overlap', o.uid, o.box))];
+  const above = others.filter((o) => (o.mount === 'ceiling' || (o.mount === 'wall' && o.size[2] > BULKY_WALL_UNIT)) && sameHeights(body, o));
+  return [...(space?.passages ?? []).flatMap((p) => touched('passage', p.name, p.box)), ...above.flatMap((o) => touched('overlap', o.uid, o.box))];
 }
 
 // ------------------------------------------------------------------ trajets

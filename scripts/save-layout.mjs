@@ -44,7 +44,7 @@ try {
   console.log(`${file.slice(root.length + 1)} : ${next.items.length} meubles (avant : ${layout.items.length}).`);
   if (result.dropped) console.log(`Ce lien date d'avant le dernier aménagement : ${result.dropped} retouche(s) ignorée(s), sur des meubles qui n'y sont plus.`);
   if (result.state.house) console.log(`Façade, portes, volets : à reporter dans \`look\` (public/data/properties.json) : ${JSON.stringify(result.state.house)}`);
-  console.log('Vérifiez les places : npm test');
+  console.log('Vérifiez les places : npm test. Rechargez la page du site avant de continuer à meubler.');
 } catch (error) {
   console.error(`Aménagement non enregistré : ${error.message}`);
   process.exitCode = 1;

@@ -133,6 +133,13 @@ describe('objets accrochés au mur', () => {
     expect(Math.abs(near(other) - 3.2)).toBeCloseTo(0.5, 6);
   });
 
+  test('un placard profond s’écarte d’une suspension toute proche du mur, un cadre passe derrière', () => {
+    const lamp = placed('suspension', [0.4, 1, 0.4], [3.2, 2.72], { mount: 'ceiling', slot: 'lamp_ceiling' }, { z: 1.5 });
+    const x = (depth: number) => nearestWallPose(space, art({ slot: 'shelf' }, [0.6, 0.6, depth]), [3.2, 2.9], 1.4, [lamp])!.x;
+    expect(Math.abs(x(0.35) - 3.2)).toBeCloseTo(0.5, 6);
+    expect(x(0.04)).toBeCloseTo(3.2, 6);
+  });
+
   test('dehors, une applique va sur la façade', () => {
     const pose = nearestWallPose(space, art({ slot: 'lamp_wall', category: 'outdoor' }, [0.2, 0.3, 0.1]), [-1, 1])!;
     expect(pose.x).toBeLessThan(-0.2);

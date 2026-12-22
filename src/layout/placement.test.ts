@@ -240,6 +240,12 @@ describe('portes', () => {
     expect(warningsOf(scene(cupboard), placed('frigo', [0.6, 1.9, 0.6], [3, 2.69]))).toEqual([{ kind: 'overlap', name: 'placard', depth: expect.any(Number) }]);
     expect(warningsOf(scene(cupboard), placed('bas', [0.6, 0.9, 0.6], [3, 2.69]))).toEqual([]);
   });
+
+  test('une armoire dans une suspension se signale, une table dessous non', () => {
+    const lamp = placed('suspension', [0.5, 0.9, 0.5], [2.5, 1.6], { mount: 'ceiling', slot: 'lamp_ceiling' }, { z: 1.6 });
+    expect(warningsOf(scene(lamp), placed('armoire', [1, 2, 0.6], [2.5, 1.5]))).toEqual([{ kind: 'overlap', name: 'suspension', depth: expect.any(Number) }]);
+    expect(warningsOf(scene(lamp), placed('table', [1.6, 0.75, 0.9], [2.5, 1.5]))).toEqual([]);
+  });
 });
 
 describe('settle (repousser hors des obstacles)', () => {

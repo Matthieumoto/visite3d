@@ -123,9 +123,9 @@ interface Taken {
   readonly top: number;
 }
 
-/** Ce que les objets accrochés occupent de cette face, à la profondeur de `shape` : ses voisins, et ce qui dépasse du mur d'à côté. */
+/** Ce que les objets accrochés occupent de cette face, à la profondeur de `shape` : ses voisins, ce qui dépasse du mur d'à côté, une suspension toute proche. */
 function hungOn(face: WallFace, shape: Shape, others: readonly Body[]): Taken[] {
-  return others.filter((o) => sharesWall(shape, o) && o.uid !== shape.uid).flatMap((o) => {
+  return others.filter((o) => (sharesWall(shape, o) || o.mount === 'ceiling') && o.uid !== shape.uid).flatMap((o) => {
     const { along, away } = onFace(face, [o.box.x, o.box.y]);
     const deep = extentAlong(o.box, face.normal[0], face.normal[1]), wide = extentAlong(o.box, face.dir[0], face.dir[1]);
     const inFront = away + deep > HANG_GAP + CONTACT && away - deep < shape.size[2] - CONTACT;
