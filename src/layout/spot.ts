@@ -1,13 +1,18 @@
-/** Place d'un nouveau meuble : celle que l'on demande si elle convient, sinon la meilleure que l'on trouve. */
+/**
+ * Place d'un nouveau meuble : celle que l'on demande si elle convient, sinon la meilleure que l'on trouve. Et quand il n'y en
+ * a pas, le meuble déjà là qu'il pourrait remplacer.
+ */
 import type { FurnitureDef, Point2 } from '../types';
-import { bodyAt, shapeOf, type Pose, type Shape } from './bodies';
-import { roomsFor } from './catalog';
+import { bodyAt, shapeOf, swapPose, type Body, type Pose, type Shape } from './bodies';
+import { roomsFor, sameUse } from './catalog';
 import { insideBounds, normalizeDeg } from './geometry';
-import { isFree, settle, type Scene } from './placement';
+import { onFloor } from './level';
+import { yardNooks, type Nook } from './outside';
+import { isFree, isLarge, isOutdoor, mustStayOut, settle, shutsDoor, type Scene } from './placement';
 import { roomCenter } from './rooms';
-import { hangHeight } from './snap';
-import { DEFAULT_CEILING, defaultZ, suggestPose } from './suggest';
-import { holders, restHeight } from './support';
+import { hangHeight, nearestWallPose } from './snap';
+import { bodiesIn, DEFAULT_CEILING, defaultZ, suggestPose, targetRoom } from './suggest';
+import { carried, holders, restHeight } from './support';
 
 /** Une place demandée mais gênée est décalée de ça au plus ; au-delà, on en propose une autre (m). */
 const NUDGE = 0.6;
@@ -27,6 +32,8 @@ export interface Wish {
   level: number;
   /** Point visé. Absent : la pièce la plus adaptée du niveau. */
   at?: Point2;
+  /** Le visiteur montre `at` lui-même (meuble lâché à la souris) : ni devant une porte ni sur l'allée, rien ne lui est refusé pour ça. */
+  aimed?: boolean;
   /** Avec `at` : place exacte, prise telle quelle si elle est libre. */
   rot?: number;
   z?: number;
@@ -50,18 +57,33 @@ function exactPose(scene: Scene, shape: Shape, at: Point2, rot: number, z: numbe
   return (isFree(scene, body) ? body : settle(scene, body, NUDGE))?.pose ?? null;
 }
 
-/** Points à essayer quand le visiteur n'en vise aucun : le milieu des pièces, la plus adaptée d'abord. */
+/** Points à essayer dans la maison quand le visiteur n'en vise aucun : le milieu des pièces, la plus adaptée d'abord. */
 function centres(def: FurnitureDef, { space }: Scene): Point2[] {
   if (space?.rooms.length) return roomsFor(def, space.rooms).map(roomCenter);
   const b = space?.bounds;
   return [b ? [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2] : [0, 0]];
 }
 
-function findPose(scene: Scene, def: FurnitureDef, shape: Shape, { at, rot, z, yaw = rot ?? 0 }: Wish): Pose | null {
-  if (at && rot !== undefined) return exactPose(scene, shape, at, rot, z) ?? suggestPose(scene, shape, at, yaw);
+/**
+ * Endroits à essayer, du meilleur au dernier recours. Un meuble d'extérieur va dehors, sauf si l'on se tient dans une pièce où
+ * il peut être ; un vélo rentre au garage, et sort s'il n'y tient plus.
+ */
+function nooksFor(scene: Scene, def: FurnitureDef, shape: Shape, { at, aimed }: Wish): Nook[] {
+  const { space } = scene;
+  const here = (at ? [at] : centres(def, scene)).map((point) => ({ at: point }));
+  if (aimed || !space?.ground || !isOutdoor(shape)) return here;
+  const yard = yardNooks(scene, def, shape, at);
+  const outside = !!at && !onFloor(space, at[0], at[1]);
+  const goesOut = shape.category === 'outdoor' && (!at || isLarge(shape) || mustStayOut(space, shape));
+  return outside || goesOut ? yard : [...here, ...yard];
+}
+
+function findPose(scene: Scene, def: FurnitureDef, shape: Shape, wish: Wish): Pose | null {
+  const { at, rot, z, yaw = rot ?? 0, aimed } = wish;
+  if (at && rot !== undefined) return exactPose(scene, shape, at, rot, z) ?? suggestPose(scene, shape, at, yaw, { aimed: true });
   const wanted: Shape = z !== undefined && shape.mount === 'wall' ? { ...shape, mountHeight: z } : shape;
-  for (const point of at ? [at] : centres(def, scene)) {
-    const pose = suggestPose(scene, wanted, point, yaw);
+  for (const { at: point, ...limits } of nooksFor(scene, def, wanted, wish)) {
+    const pose = suggestPose(scene, wanted, point, yaw, { aimed, ...limits });
     if (pose) return pose;
   }
   return null;
@@ -76,4 +98,35 @@ export function spotFor(scene: Scene, def: FurnitureDef, wish: Wish): Spot | nul
   if (!pose) return null;
   const spot: Spot = { level, at: [pose.x, pose.y], rot: pose.rot };
   return shape.mount === 'wall' || shape.mount === 'surface' ? { ...spot, z: pose.z } : spot;
+}
+
+/**
+ * Le nouveau tiendrait-il là où est l'ancien, une fois celui-ci retiré avec ce qu'il porte ? Mêmes essais que pour un vrai
+ * remplacement (refit.ts) : dos au même mur, à peine décalé, sinon ailleurs dans la pièce. Au jardin, là ou rien.
+ */
+function takesOver({ space, others }: Scene, shape: Shape, old: Body, within?: Nook['within']): boolean {
+  const gone = new Set([old, ...carried(others, old)].map((b) => b.uid));
+  const scene: Scene = { space, others: others.filter((o) => !gone.has(o.uid)) };
+  const wanted = bodyAt(shape, swapPose(old, shape.size)), { x, y, z, rot } = wanted.pose;
+  if (shape.mount === 'wall') return nearestWallPose(space, wanted, [x, y], z, scene.others) !== null;
+  const there = settle(scene, wanted, NUDGE);
+  if (there) return (!within || within(there)) && !shutsDoor(space, there, scene.others);
+  return !within && suggestPose(scene, shape, [x, y], rot) !== null;
+}
+
+/**
+ * Pas de place libre : l'objet en place que ce meuble remplacerait bien, dans la pièce visée. Il sert à la même chose et,
+ * lui parti, le nouveau tiendrait. `defOf` : le modèle d'un objet déjà là. null s'il n'y en a pas.
+ */
+export function rivalFor(scene: Scene, def: FurnitureDef, wish: Wish, defOf: (uid: string) => FurnitureDef | undefined): string | null {
+  const shape = shapeOf('', wish.level, def);
+  for (const { at, within } of nooksFor(scene, def, shape, wish)) {
+    const away = ({ box }: Body) => Math.hypot(box.x - at[0], box.y - at[1]);
+    const rival = [...bodiesIn(scene, targetRoom(scene.space, shape, at))].sort((a, b) => away(a) - away(b)).find((o) => {
+      const model = defOf(o.uid);
+      return o.mount === shape.mount && !!model && sameUse(def, model) && takesOver(scene, shape, o, within);
+    });
+    if (rival) return rival.uid;
+  }
+  return null;
 }

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import type { FurnitureDef } from '../types';
 import { fakeDef, realCatalog, realPlan } from './__fixtures__/realData';
 import { categoriesOf, CATEGORIES, normalizeText, recommendedRooms, roomKindOf, roomsFor, searchCatalog } from './catalog';
 import { signedArea } from './geometry';
@@ -87,6 +88,11 @@ describe('filtres', () => {
     expect(recommendedRooms(fakeDef('x', { slot: 'decor', tags: ['salle de bains'] }))).toContain('salle-de-bains');
   });
 
+  test('un meuble d’extérieur ne se conseille que dehors, même si un mot-clé nomme une pièce', () => {
+    const bike = fakeDef('velo_enfant', { category: 'outdoor', slot: 'outdoor_decor', tags: ['jardin', 'garage', 'entrée'] });
+    expect(recommendedRooms(bike)).toEqual(['exterieur']);
+  });
+
   test('les jeux et le sport ont leur famille, trouvée par les mots qu’on tape', () => {
     const game = fakeDef('babyfoot', { name: 'Baby-foot', category: 'leisure', slot: 'toy' });
     expect(categoriesOf([game])).toEqual([{ id: 'leisure', name: 'Jeux et loisirs' }]);
@@ -124,11 +130,23 @@ describe('vrai catalogue', () => {
 describe('choisir une pièce à la place du visiteur', () => {
   const rooms = realPlan().levels[0].rooms;
 
-  test('la plus grande des pièces conseillées d’abord, puis les autres', () => {
-    const sofa = roomsFor(fakeDef('canape', { slot: 'sofa' }), rooms);
-    expect(roomKindOf(sofa[0])).toBe('sejour');
-    expect(sofa).toHaveLength(rooms.length);
-    expect(roomKindOf(roomsFor(fakeDef('evier', { slot: 'kitchen_base' }), rooms)[0])).toBe('cuisine');
+  const real = (id: string) => realCatalog().items.find((d) => d.id === id)!;
+  const idsOf = (def: FurnitureDef, among = rooms) => roomsFor(def, among).map((r) => r.id);
+
+  test('les pièces conseillées et elles seules : ni canapé au vestibule, ni évier au garage', () => {
+    expect(idsOf(fakeDef('canape', { slot: 'sofa' }))).toEqual(['sejour']);
+    expect(idsOf(real('evier_140'))).toEqual(['cuisine']);
+  });
+
+  test('la plus grande d’abord', () => {
+    const upstairs = realPlan().levels[1].rooms, area = (id: string) => Math.abs(signedArea(upstairs.find((r) => r.id === id)!.polygon));
+    const areas = idsOf(fakeDef('lit', { slot: 'bed' }), upstairs).map(area);
+    expect(areas).toHaveLength(5);
+    expect(areas).toEqual([...areas].sort((a, b) => b - a));
+  });
+
+  test('la maison n’a pas la pièce qu’il faudrait : toutes conviennent', () => {
+    expect(idsOf(fakeDef('baignoire', { slot: 'bathtub' }))).toHaveLength(rooms.length);
   });
 
   test('un meuble sans emplacement va dans la plus grande pièce', () => {

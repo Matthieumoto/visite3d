@@ -4,7 +4,7 @@ import { boxPlan, placed } from './__fixtures__/boxPlan';
 import { bodyAt, shifted, type Body } from './bodies';
 import { penetration } from './geometry';
 import { levelSpace } from './level';
-import { blockersOf, isFree, march, pathClear, settle, shutsDoor, turned, warningsOf, type Scene } from './placement';
+import { blockersOf, isFree, isLarge, march, pathClear, settle, shutsDoor, turned, warningsOf, type Scene } from './placement';
 
 const space = levelSpace(boxPlan(), 0)!;
 /** La porte « rue » de la maquette, deux fois plus large. */
@@ -177,6 +177,13 @@ describe('parcelle', () => {
   test('un meuble d’intérieur sorti par erreur n’est pas repoussé vers la clôture : c’est dehors qui ne convient pas', () => {
     expect(blockersOf(scene(), placed('m', [1, 0.8, 0.5], [3, 6]))).toEqual([{ kind: 'outside', name: '' }]);
   });
+});
+
+test('grande pièce : ce qui prend 2 m au sol ; la toile d’un parasol et le feuillage d’un arbre ne comptent pas', () => {
+  const large = (size: [number, number, number], feet?: [number, number, number, number][]) => isLarge(placed('x', size, [0, 6], { category: 'outdoor', feet }));
+  expect([large([2, 2.2, 1.6]), large([1.9, 0.8, 1.2])]).toEqual([true, false]);
+  expect(large([2.5, 2.55, 2.5], [[0, 0, 0.5, 0.5]]), 'parasol').toBe(false);
+  expect(large([3.5, 2.5, 3.4], [[-1.3, -1.1, 0.2, 0.2], [1.1, 1.3, 0.2, 0.2]]), 'pergola : le vide entre ses poteaux compte').toBe(true);
 });
 
 describe('ce qui n’a pas sa place dans une pièce', () => {

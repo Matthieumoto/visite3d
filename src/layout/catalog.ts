@@ -52,24 +52,47 @@ const ROOM_SLOTS: Record<RoomKind, readonly FurnitureSlot[]> = {
 /** Familles qui ne vont que dans leur pièce : un tapis de bain ne se conseille pas au salon, même si un tapis y a sa place. */
 const OWN_ROOMS: Partial<Record<FurnitureCategory, readonly RoomKind[]>> = { bathroom: ['salle-de-bains', 'wc'], kitchen: ['cuisine'] };
 
-/** Pièces où ce meuble a sa place : selon son emplacement, sa famille et ses mots-clés. */
+/** Pièces où ce meuble a sa place : selon son emplacement, sa famille et ses mots-clés. Un meuble d'extérieur ne se range qu'au jardin. */
 export function recommendedRooms(def: FurnitureDef): RoomKind[] {
+  if (def.category === 'outdoor') return ['exterieur'];
   const tagged = new Set((def.tags ?? []).map(kindIn));
   const own = OWN_ROOMS[def.category];
   const suits = (room: RoomKind) => !!def.slot && ROOM_SLOTS[room].includes(def.slot) && (!own || own.includes(room));
   return (Object.keys(ROOM_SLOTS) as RoomKind[]).filter((room) => tagged.has(room) || suits(room));
 }
 
-/** Pièces où proposer un meuble quand le visiteur n'en vise aucune : les conseillées d'abord, la plus grande en tête. */
+/**
+ * Pièces où proposer un meuble quand le visiteur n'en vise aucune, la plus grande en tête : les conseillées et elles seules,
+ * même pleines (un évier ne va pas au garage). Toutes, si la maison n'a pas la pièce qu'il faudrait.
+ */
 export function roomsFor(def: FurnitureDef, rooms: readonly PlanRoom[]): PlanRoom[] {
   const advised = recommendedRooms(def);
-  const rank = (room: PlanRoom) => {
+  const suited = rooms.filter((room) => {
     const kind = roomKindOf(room);
-    return kind && advised.includes(kind) ? 0 : 1;
-  };
+    return kind !== null && advised.includes(kind);
+  });
   const area = (room: PlanRoom) => Math.abs(signedArea(room.polygon));
-  return [...rooms].sort((a, b) => rank(a) - rank(b) || area(b) - area(a));
+  return [...(suited.length ? suited : rooms)].sort((a, b) => area(b) - area(a));
 }
+
+/** Emplacements où se côtoient des meubles sans rapport : un évier et un four, un vélo et un escabeau. */
+const MIXED: ReadonlySet<FurnitureSlot | undefined> = new Set<FurnitureSlot | undefined>([
+  undefined, 'kitchen_base', 'kitchen_wall', 'kitchen_tall', 'appliance', 'worktop_decor', 'utility', 'shelf', 'dresser', 'stool', 'side_table',
+  'bath_accessory', 'decor', 'toy', 'hedge', 'outdoor_seat', 'outdoor_decor',
+]);
+/** Mots-clés qui disent où et pour qui, pas ce que c'est. */
+const VAGUE: ReadonlySet<string> = new Set(['enfant', 'animal', 'potager', 'façade', 'mur']);
+
+/** Ce qu'est un meuble, d'après son premier mot-clé précis : « évier », « four », « piscine »… */
+export const natureOf = ({ tags = [] }: FurnitureDef): string | undefined => tags.find((tag) => !VAGUE.has(tag) && !kindIn(tag));
+
+/** Une petite salle de bains n'a de place que pour l'une des deux. */
+const BATHING: ReadonlySet<FurnitureSlot | undefined> = new Set<FurnitureSlot | undefined>(['shower', 'bathtub']);
+
+/** L'un peut prendre la place de l'autre : un canapé pour un canapé, un évier pour un évier, une baignoire pour une douche. */
+export const sameUse = (a: FurnitureDef, b: FurnitureDef): boolean =>
+  (BATHING.has(a.slot) && BATHING.has(b.slot))
+  || (a.slot === b.slot && (!MIXED.has(a.slot) || (natureOf(a) !== undefined && natureOf(a) === natureOf(b))));
 
 // ------------------------------------------------------------------ recherche
 

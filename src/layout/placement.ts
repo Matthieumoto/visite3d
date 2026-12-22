@@ -22,6 +22,8 @@ const TURN_SHIFT = 0.35;
 const MAST_PLAY = 0.05;
 /** Un élément mural plus épais que ça gêne un meuble haut placé dessous (m). */
 const BULKY_WALL_UNIT = 0.15;
+/** À partir de cette taille au sol, un objet du jardin est une grande pièce : piscine, trampoline, serre, abri, pergola (m). */
+const LARGE = 2;
 /** Un meuble qui entre de moins que ça devant une porte ne la barre pas (m). */
 const DOORSTEP = 0.2;
 /** Largeur d'un seul tenant qu'il faut laisser pour passer une porte (m). */
@@ -92,10 +94,17 @@ export function touches(a: Body, b: Body): boolean {
 /** Objet qui a sa place dans le jardin : meuble d'extérieur, plante, ou ce que le catalogue laisse sortir. */
 export const isOutdoor = ({ mount, category, outside }: Shape): boolean => mount !== 'ceiling' && (category === 'outdoor' || category === 'plant' || !!outside);
 
-const isTooTall = ({ height }: LevelSpace, { mount, size }: Shape): boolean => mount === 'floor' && size[1] > height + TOLERANCE;
+const isTooTall = ({ height }: Pick<LevelSpace, 'height'>, { mount, size }: Shape): boolean => mount === 'floor' && size[1] > height + TOLERANCE;
 
 /** N'a rien à faire dans une pièce : planté en pleine terre, ou plus haut que le plafond. */
-export const mustStayOut = (space: LevelSpace, shape: Shape): boolean => ROOTED.has(shape.slot) || isTooTall(space, shape);
+export const mustStayOut = (space: Pick<LevelSpace, 'height'>, shape: Shape): boolean => ROOTED.has(shape.slot) || isTooTall(space, shape);
+
+/** Prend au sol la place d'une piscine ou d'un trampoline : ses pieds comptent, pas le feuillage d'un arbre ni la toile d'un parasol. */
+export function isLarge({ size: [w, , d], footprint = [[0, 0, w, d]] }: Shape): boolean {
+  const span = (axis: 0 | 1) =>
+    Math.max(...footprint.map((f) => f[axis] + f[axis + 2] / 2)) - Math.min(...footprint.map((f) => f[axis] - f[axis + 2] / 2));
+  return Math.max(span(0), span(1)) >= LARGE - TOLERANCE;
+}
 
 /** De combien l'emprise dépasse du terrain, et par où la rentrer ; null si elle y tient tout entière. */
 function overflow({ garden }: LevelSpace, { box }: Body): Push | null {
