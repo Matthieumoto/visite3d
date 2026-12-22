@@ -4047,6 +4047,59 @@
       "rot": 90,
       "z": 1.4,
       "why": "Au-dessus du coin lecture : les histoires du soir à portée du fauteuil."
+    },
+    {
+      "uid": "entree_lanterne",
+      "slot": "outdoor_decor",
+      "model": "applique_exterieure",
+      "label": "Lanterne de l'entrée",
+      "level": 0,
+      "at": [
+        1.5,
+        -4.27
+      ],
+      "rot": 0,
+      "why": "Sous l'auvent : elle éclaire la porte et le banc quand on rentre."
+    },
+    {
+      "uid": "terrasse_lanterne_mur",
+      "slot": "outdoor_decor",
+      "model": "applique_exterieure",
+      "label": "Lanterne de la terrasse",
+      "level": 0,
+      "at": [
+        -1.25,
+        4.22
+      ],
+      "rot": 180,
+      "z": 1.9,
+      "why": "Entre la porte de la cuisine et celle du séjour, pour dîner dehors."
+    },
+    {
+      "uid": "terrasse_lampe",
+      "slot": "lamp_table",
+      "model": "lampe_portable",
+      "label": "Lampe nomade",
+      "level": 0,
+      "at": [
+        0.38,
+        6.28
+      ],
+      "rot": 0,
+      "why": "Sur la table du jardin : on la sort le soir, sans fil."
+    },
+    {
+      "uid": "terrasse_salade",
+      "slot": "worktop_decor",
+      "model": "bol_salade",
+      "label": "Saladier",
+      "level": 0,
+      "at": [
+        -0.38,
+        6.3
+      ],
+      "rot": 0,
+      "why": "Le dîner est presque prêt."
     }
   ]
 }
