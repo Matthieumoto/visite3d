@@ -16271,31 +16271,31 @@
       "file": "arbre_erable.glb",
       "thumb": "arbre_erable.webp",
       "dimensions": [
-        4.808,
-        5.99,
-        4.632
+        4.76,
+        5.799,
+        4.6
       ],
-      "triangles": 8964,
+      "triangles": 8796,
       "variants": [
         {
           "id": "vert",
           "name": "Vert",
-          "color": "#6f9a4a"
+          "color": "#7ba851"
         },
         {
           "id": "dore",
           "name": "Doré d'automne",
-          "color": "#d9a43a"
+          "color": "#e2ae44"
         },
         {
           "id": "rouge",
           "name": "Rouge d'automne",
-          "color": "#bb5030"
+          "color": "#c4583a"
         },
         {
           "id": "pourpre",
           "name": "Pourpre",
-          "color": "#7a3b42"
+          "color": "#87434b"
         }
       ],
       "defaultVariant": "vert",
@@ -16311,13 +16311,13 @@
         "automne",
         "grand"
       ],
-      "tint": "leaf",
+      "tint": "leaves",
       "feet": [
         [
-          0.49,
-          0.2,
-          1.2,
-          0.62
+          0.15,
+          0.06,
+          0.46,
+          0.35
         ]
       ]
     },
@@ -18924,6 +18924,1361 @@
         "lambris"
       ],
       "tint": "linen"
+    },
+    {
+      "id": "arbre_bouleau",
+      "name": "Bouleau à trois troncs",
+      "category": "outdoor",
+      "slot": "tree",
+      "mount": "floor",
+      "file": "arbre_bouleau.glb",
+      "thumb": "arbre_bouleau.webp",
+      "dimensions": [
+        3.44,
+        6.622,
+        3.32
+      ],
+      "triangles": 8725,
+      "variants": [
+        {
+          "id": "tendre",
+          "name": "Vert tendre",
+          "color": "#9dbd62"
+        },
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#74a04f"
+        },
+        {
+          "id": "dore",
+          "name": "Doré d'automne",
+          "color": "#e3b843"
+        }
+      ],
+      "defaultVariant": "tendre",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave"
+      ],
+      "tags": [
+        "jardin",
+        "arbre",
+        "bouleau",
+        "cépée",
+        "écorce blanche",
+        "léger",
+        "grand"
+      ],
+      "tint": "leaf",
+      "style": "scandinave",
+      "feet": [
+        [
+          0,
+          -0.02,
+          0.48,
+          0.46
+        ],
+        [
+          -1.36,
+          -0.42,
+          0.06,
+          0.07
+        ],
+        [
+          0.09,
+          1.02,
+          0.88,
+          0.57
+        ],
+        [
+          0.34,
+          -1.34,
+          0.45,
+          0.34
+        ]
+      ]
+    },
+    {
+      "id": "arbre_fruitier",
+      "name": "Arbre fruitier",
+      "category": "outdoor",
+      "slot": "tree",
+      "mount": "floor",
+      "file": "arbre_fruitier.glb",
+      "thumb": "arbre_fruitier.webp",
+      "dimensions": [
+        2.945,
+        3.45,
+        3.16
+      ],
+      "triangles": 8452,
+      "variants": [
+        {
+          "id": "pomme",
+          "name": "Pommes rouges",
+          "color": "#c2402f"
+        },
+        {
+          "id": "jaune",
+          "name": "Pommes jaunes",
+          "color": "#dcbc4c"
+        },
+        {
+          "id": "abricot",
+          "name": "Abricots",
+          "color": "#e59a4d"
+        },
+        {
+          "id": "prune",
+          "name": "Prunes",
+          "color": "#694a7c"
+        }
+      ],
+      "defaultVariant": "pomme",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "jardin",
+        "verger",
+        "arbre",
+        "pommier",
+        "fruits",
+        "potager"
+      ],
+      "tint": "wax",
+      "feet": [
+        [
+          -0.13,
+          -0.11,
+          2.65,
+          2.44
+        ]
+      ]
+    },
+    {
+      "id": "arbre_pin",
+      "name": "Pin",
+      "category": "outdoor",
+      "slot": "tree",
+      "mount": "floor",
+      "file": "arbre_pin.glb",
+      "thumb": "arbre_pin.webp",
+      "dimensions": [
+        3.712,
+        6.055,
+        3.64
+      ],
+      "triangles": 8702,
+      "variants": [
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#a5cb80"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleuté",
+          "color": "#aecfc4"
+        },
+        {
+          "id": "dore",
+          "name": "Vert doré",
+          "color": "#d2dc84"
+        }
+      ],
+      "defaultVariant": "vert",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "jardin",
+        "arbre",
+        "pin",
+        "conifère",
+        "persistant",
+        "aiguilles",
+        "grand"
+      ],
+      "tint": "needles"
+    },
+    {
+      "id": "arbre_olivier",
+      "name": "Olivier",
+      "category": "outdoor",
+      "slot": "tree",
+      "mount": "floor",
+      "file": "arbre_olivier.glb",
+      "thumb": "arbre_olivier.webp",
+      "dimensions": [
+        3.008,
+        3.42,
+        3.048
+      ],
+      "triangles": 7591,
+      "variants": [
+        {
+          "id": "argent",
+          "name": "Vert argenté",
+          "color": "#a9c48c"
+        },
+        {
+          "id": "olive",
+          "name": "Vert olive",
+          "color": "#9bb263"
+        },
+        {
+          "id": "gris",
+          "name": "Gris bleuté",
+          "color": "#a3bfb0"
+        }
+      ],
+      "defaultVariant": "argent",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "arbre",
+        "olivier",
+        "méditerranée",
+        "persistant",
+        "terrasse"
+      ],
+      "tint": "leaves",
+      "style": "classique",
+      "feet": [
+        [
+          -0.16,
+          -0.16,
+          2.26,
+          2.27
+        ]
+      ]
+    },
+    {
+      "id": "haie_200",
+      "name": "Haie taillée",
+      "category": "outdoor",
+      "slot": "hedge",
+      "mount": "floor",
+      "file": "haie_200.glb",
+      "thumb": "haie_200.webp",
+      "dimensions": [
+        2,
+        1.656,
+        0.688
+      ],
+      "triangles": 3462,
+      "variants": [
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#7faa55"
+        },
+        {
+          "id": "fonce",
+          "name": "Vert foncé",
+          "color": "#5f8c52"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge photinia",
+          "color": "#c0644a"
+        },
+        {
+          "id": "cuivre",
+          "name": "Hêtre cuivré",
+          "color": "#bd884f"
+        }
+      ],
+      "defaultVariant": "vert",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "jardin",
+        "haie",
+        "clôture",
+        "brise-vue",
+        "alignable"
+      ],
+      "tint": "leaves"
+    },
+    {
+      "id": "haie_basse_100",
+      "name": "Bordure de buis",
+      "category": "outdoor",
+      "slot": "hedge",
+      "mount": "floor",
+      "file": "haie_basse_100.glb",
+      "thumb": "haie_basse_100.webp",
+      "dimensions": [
+        1,
+        0.448,
+        0.424
+      ],
+      "triangles": 2850,
+      "variants": [
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#82a956"
+        },
+        {
+          "id": "fonce",
+          "name": "Vert foncé",
+          "color": "#5c864c"
+        },
+        {
+          "id": "argent",
+          "name": "Gris argenté",
+          "color": "#b0bca2"
+        }
+      ],
+      "defaultVariant": "vert",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "haie",
+        "bordure",
+        "buis",
+        "allée",
+        "alignable"
+      ],
+      "tint": "leaves",
+      "style": "classique"
+    },
+    {
+      "id": "buis_boule",
+      "name": "Boule de buis",
+      "category": "outdoor",
+      "slot": "hedge",
+      "mount": "floor",
+      "file": "buis_boule.glb",
+      "thumb": "buis_boule.webp",
+      "dimensions": [
+        0.686,
+        0.582,
+        0.682
+      ],
+      "triangles": 3820,
+      "variants": [
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#82a956"
+        },
+        {
+          "id": "fonce",
+          "name": "Vert foncé",
+          "color": "#5c864c"
+        },
+        {
+          "id": "argent",
+          "name": "Gris argenté",
+          "color": "#b0bca2"
+        }
+      ],
+      "defaultVariant": "vert",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "buis",
+        "boule",
+        "topiaire",
+        "entrée",
+        "allée"
+      ],
+      "tint": "leaves",
+      "style": "classique"
+    },
+    {
+      "id": "hortensia",
+      "name": "Hortensia",
+      "category": "outdoor",
+      "slot": "hedge",
+      "mount": "floor",
+      "file": "hortensia.glb",
+      "thumb": "hortensia.webp",
+      "dimensions": [
+        1.072,
+        0.797,
+        1.104
+      ],
+      "triangles": 5920,
+      "variants": [
+        {
+          "id": "rose",
+          "name": "Rose",
+          "color": "#dd9aa9"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#92a7d8"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2eee2"
+        },
+        {
+          "id": "vert",
+          "name": "Vert anis",
+          "color": "#c3d09a"
+        }
+      ],
+      "defaultVariant": "rose",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "fleurs",
+        "massif",
+        "hortensia",
+        "buisson",
+        "ombre"
+      ],
+      "tint": "petal",
+      "style": "classique"
+    },
+    {
+      "id": "lavande",
+      "name": "Lavande",
+      "category": "outdoor",
+      "slot": "hedge",
+      "mount": "floor",
+      "file": "lavande.glb",
+      "thumb": "lavande.webp",
+      "dimensions": [
+        0.702,
+        0.564,
+        0.707
+      ],
+      "triangles": 4334,
+      "variants": [
+        {
+          "id": "lavande",
+          "name": "Lavande",
+          "color": "#9a86c8"
+        },
+        {
+          "id": "violet",
+          "name": "Violet",
+          "color": "#74579f"
+        },
+        {
+          "id": "rose",
+          "name": "Rose pâle",
+          "color": "#d3a3bd"
+        }
+      ],
+      "defaultVariant": "lavande",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "fleurs",
+        "lavande",
+        "méditerranée",
+        "massif",
+        "bordure",
+        "terrasse"
+      ],
+      "tint": "petal",
+      "style": "classique"
+    },
+    {
+      "id": "graminees",
+      "name": "Graminées",
+      "category": "outdoor",
+      "slot": "hedge",
+      "mount": "floor",
+      "file": "graminees.glb",
+      "thumb": "graminees.webp",
+      "dimensions": [
+        1.43,
+        0.966,
+        1.482
+      ],
+      "triangles": 3954,
+      "variants": [
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#a3b872"
+        },
+        {
+          "id": "blond",
+          "name": "Blond",
+          "color": "#dcc48a"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge",
+          "color": "#a9553f"
+        }
+      ],
+      "defaultVariant": "vert",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave"
+      ],
+      "tags": [
+        "jardin",
+        "graminées",
+        "herbes hautes",
+        "massif",
+        "naturel",
+        "terrasse",
+        "plumeaux"
+      ],
+      "tint": "leaf",
+      "style": "scandinave"
+    },
+    {
+      "id": "massif_fleurs_150",
+      "name": "Massif de fleurs",
+      "category": "outdoor",
+      "slot": "hedge",
+      "mount": "floor",
+      "file": "massif_fleurs_150.glb",
+      "thumb": "massif_fleurs_150.webp",
+      "dimensions": [
+        1.533,
+        0.647,
+        0.681
+      ],
+      "triangles": 5663,
+      "variants": [
+        {
+          "id": "rose",
+          "name": "Rose",
+          "color": "#d987a3"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f5f0e4"
+        },
+        {
+          "id": "jaune",
+          "name": "Jaune",
+          "color": "#eac14c"
+        },
+        {
+          "id": "corail",
+          "name": "Corail",
+          "color": "#e07a58"
+        }
+      ],
+      "defaultVariant": "rose",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "jardin",
+        "fleurs",
+        "massif",
+        "plate-bande",
+        "bordure",
+        "coloré"
+      ],
+      "tint": "petal"
+    },
+    {
+      "id": "touffe_herbe",
+      "name": "Touffe d'herbe",
+      "category": "outdoor",
+      "slot": "hedge",
+      "mount": "floor",
+      "file": "touffe_herbe.glb",
+      "thumb": "touffe_herbe.webp",
+      "dimensions": [
+        0.622,
+        0.218,
+        0.61
+      ],
+      "triangles": 297,
+      "variants": [
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#86a94f"
+        },
+        {
+          "id": "tendre",
+          "name": "Vert tendre",
+          "color": "#a9c36a"
+        },
+        {
+          "id": "seche",
+          "name": "Herbe sèche",
+          "color": "#cbb779"
+        }
+      ],
+      "defaultVariant": "vert",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "jardin",
+        "herbe",
+        "pelouse",
+        "prairie",
+        "naturel"
+      ],
+      "tint": "leaf"
+    },
+    {
+      "id": "haie_400",
+      "name": "Grande haie taillée",
+      "category": "outdoor",
+      "slot": "hedge",
+      "mount": "floor",
+      "file": "haie_400.glb",
+      "thumb": "haie_400.webp",
+      "dimensions": [
+        4,
+        1.664,
+        0.724
+      ],
+      "triangles": 2918,
+      "variants": [
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#7faa55"
+        },
+        {
+          "id": "fonce",
+          "name": "Vert foncé",
+          "color": "#5f8c52"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge photinia",
+          "color": "#c0644a"
+        },
+        {
+          "id": "cuivre",
+          "name": "Hêtre cuivré",
+          "color": "#bd884f"
+        }
+      ],
+      "defaultVariant": "vert",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "jardin",
+        "haie",
+        "clôture",
+        "brise-vue",
+        "alignable",
+        "grand"
+      ],
+      "tint": "leaves"
+    },
+    {
+      "id": "haie_basse_200",
+      "name": "Longue bordure de buis",
+      "category": "outdoor",
+      "slot": "hedge",
+      "mount": "floor",
+      "file": "haie_basse_200.glb",
+      "thumb": "haie_basse_200.webp",
+      "dimensions": [
+        2,
+        0.468,
+        0.468
+      ],
+      "triangles": 2348,
+      "variants": [
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#82a956"
+        },
+        {
+          "id": "fonce",
+          "name": "Vert foncé",
+          "color": "#5c864c"
+        },
+        {
+          "id": "argent",
+          "name": "Gris argenté",
+          "color": "#b0bca2"
+        }
+      ],
+      "defaultVariant": "vert",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "haie",
+        "bordure",
+        "buis",
+        "allée",
+        "alignable"
+      ],
+      "tint": "leaves",
+      "style": "classique"
+    },
+    {
+      "id": "robot_patissier",
+      "name": "Robot pâtissier",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "robot_patissier.glb",
+      "thumb": "robot_patissier.webp",
+      "dimensions": [
+        0.376,
+        0.347,
+        0.224
+      ],
+      "triangles": 3688,
+      "variants": [
+        {
+          "id": "eau",
+          "name": "Vert d'eau",
+          "color": "#a9c7b8"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#ece4d2"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge cerise",
+          "color": "#a3302c"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2b2c2e"
+        }
+      ],
+      "defaultVariant": "eau",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "classique",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "robot",
+        "pâtisserie",
+        "gâteau",
+        "bol inox",
+        "électroménager"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "balance_cuisine",
+      "name": "Balance à cadran et citrons",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "balance_cuisine.glb",
+      "thumb": "balance_cuisine.webp",
+      "dimensions": [
+        0.244,
+        0.275,
+        0.244
+      ],
+      "triangles": 3880,
+      "variants": [
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#ece4d2"
+        },
+        {
+          "id": "eau",
+          "name": "Vert d'eau",
+          "color": "#a9c7b8"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge cerise",
+          "color": "#a3302c"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2b2c2e"
+        }
+      ],
+      "defaultVariant": "creme",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "classique",
+        "mediterraneen"
+      ],
+      "tags": [
+        "cuisine",
+        "balance",
+        "cadran",
+        "citrons",
+        "pâtisserie",
+        "vintage"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "machine_expresso",
+      "name": "Machine à expresso",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "machine_expresso.glb",
+      "thumb": "machine_expresso.webp",
+      "dimensions": [
+        0.291,
+        0.388,
+        0.381
+      ],
+      "triangles": 6004,
+      "variants": [
+        {
+          "id": "rouge",
+          "name": "Rouge cerise",
+          "color": "#a3302c"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#ece4d2"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2b2c2e"
+        },
+        {
+          "id": "eau",
+          "name": "Vert d'eau",
+          "color": "#a9c7b8"
+        }
+      ],
+      "defaultVariant": "rouge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "contemporain",
+        "industriel"
+      ],
+      "tags": [
+        "cuisine",
+        "café",
+        "expresso",
+        "machine à café",
+        "tasses",
+        "petit déjeuner",
+        "électroménager"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "blender",
+      "name": "Blender et smoothie",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "blender.glb",
+      "thumb": "blender.webp",
+      "dimensions": [
+        0.198,
+        0.413,
+        0.238
+      ],
+      "triangles": 3336,
+      "variants": [
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#ece4d2"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2b2c2e"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#9dab92"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge cerise",
+          "color": "#a3302c"
+        }
+      ],
+      "defaultVariant": "creme",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "retro",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "blender",
+        "mixeur",
+        "smoothie",
+        "fraises",
+        "électroménager"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "etagere_epices",
+      "name": "Étagère à épices",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "etagere_epices.glb",
+      "thumb": "etagere_epices.webp",
+      "dimensions": [
+        0.342,
+        0.268,
+        0.082
+      ],
+      "triangles": 3920,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "japandi",
+        "classique",
+        "mediterraneen"
+      ],
+      "tags": [
+        "cuisine",
+        "épices",
+        "étagère",
+        "bocaux",
+        "paprika",
+        "curry",
+        "herbes"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "bouteilles_huile",
+      "name": "Huile, vinaigre et moulin à poivre",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "bouteilles_huile.glb",
+      "thumb": "bouteilles_huile.webp",
+      "dimensions": [
+        0.33,
+        0.292,
+        0.175
+      ],
+      "triangles": 3588,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "mediterraneen",
+        "classique",
+        "scandinave",
+        "japandi"
+      ],
+      "tags": [
+        "cuisine",
+        "huile d'olive",
+        "vinaigre",
+        "poivre",
+        "sel",
+        "moulin",
+        "ail",
+        "condiments"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "pots_conserve",
+      "name": "Confitures et bocal d'olives",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "pots_conserve.glb",
+      "thumb": "pots_conserve.webp",
+      "dimensions": [
+        0.201,
+        0.158,
+        0.202
+      ],
+      "triangles": 6796,
+      "variants": [
+        {
+          "id": "rouge",
+          "name": "Rouge",
+          "color": "#b5473c"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9b"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#93a487"
+        },
+        {
+          "id": "moutarde",
+          "name": "Moutarde",
+          "color": "#d1a13e"
+        }
+      ],
+      "defaultVariant": "rouge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "mediterraneen",
+        "retro"
+      ],
+      "tags": [
+        "cuisine",
+        "confiture",
+        "conserve",
+        "bocal",
+        "olives",
+        "tissu",
+        "pots"
+      ],
+      "tint": "cotton"
+    },
+    {
+      "id": "theiere_tasses",
+      "name": "Théière à anse de rotin et deux tasses",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "theiere_tasses.glb",
+      "thumb": "theiere_tasses.webp",
+      "dimensions": [
+        0.336,
+        0.202,
+        0.279
+      ],
+      "triangles": 4886,
+      "variants": [
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a3ae97"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#efe8da"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#8096a5"
+        },
+        {
+          "id": "ocre",
+          "name": "Ocre",
+          "color": "#c99a55"
+        }
+      ],
+      "defaultVariant": "sauge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "thé",
+        "théière",
+        "tasses",
+        "madeleine",
+        "petit déjeuner",
+        "goûter",
+        "grès"
+      ],
+      "tint": "stoneware"
+    },
+    {
+      "id": "livre_recettes",
+      "name": "Livre de recettes sur lutrin",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "livre_recettes.glb",
+      "thumb": "livre_recettes.webp",
+      "dimensions": [
+        0.42,
+        0.283,
+        0.198
+      ],
+      "triangles": 3024,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique",
+        "japandi",
+        "mediterraneen"
+      ],
+      "tags": [
+        "cuisine",
+        "livre",
+        "recettes",
+        "lutrin",
+        "bois"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "plat_a_tarte",
+      "name": "Tarte aux pommes dans son plat",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "plat_a_tarte.glb",
+      "thumb": "plat_a_tarte.webp",
+      "dimensions": [
+        0.306,
+        0.053,
+        0.306
+      ],
+      "triangles": 4828,
+      "variants": [
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#efe8da"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a3ae97"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#8096a5"
+        },
+        {
+          "id": "ocre",
+          "name": "Ocre",
+          "color": "#c99a55"
+        }
+      ],
+      "defaultVariant": "creme",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "retro",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "tarte",
+        "pommes",
+        "plat",
+        "dessert",
+        "gâteau",
+        "goûter"
+      ],
+      "tint": "ceramic"
+    },
+    {
+      "id": "bol_salade",
+      "name": "Saladier garni et couverts",
+      "category": "kitchen",
+      "slot": "worktop_decor",
+      "mount": "surface",
+      "file": "bol_salade.glb",
+      "thumb": "bol_salade.webp",
+      "dimensions": [
+        0.304,
+        0.212,
+        0.329
+      ],
+      "triangles": 5460,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "mediterraneen",
+        "japandi",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "salade",
+        "saladier",
+        "tomates",
+        "concombre",
+        "couverts",
+        "repas",
+        "été"
+      ],
+      "tint": "oak"
     }
   ]
 }

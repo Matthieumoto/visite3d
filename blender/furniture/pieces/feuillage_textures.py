@@ -2,9 +2,10 @@
 
     /usr/bin/python3 blender/furniture/pieces/feuillage_textures.py        (numpy + Pillow ; environ 15 s)
 
-C'est la peau du cœur des haies, des buissons et des houppes (matières « leaves » et « needles »), vue entre les feuilles en relief de
-vegetation.py. L'image se répète sans raccord et reste presque blanche : la couleur vient de la matière et des sommets. Une feuille entière,
-couchée sur la ligne médiane, habille les feuilles en relief : nervure et pliure. Sur cette ligne, l'image retournée par le site montre la même.
+« leaves » est la peau du cœur des haies, des buissons et des houppes, vue entre les feuilles en relief de vegetation.py ; « needles » habille
+les pousses du pin. Les images se répètent sans raccord et restent presque blanches : la couleur vient de la matière et des sommets. Dans
+« leaves », une feuille entière, couchée sur la ligne médiane, habille les feuilles en relief : nervure et pliure. Sur cette ligne, l'image
+retournée par le site montre la même.
 """
 import os
 import sys
@@ -13,8 +14,8 @@ import numpy as np
 
 # Côté de l'image sur la plante (m), le « tileM » de la matière : 1 / côté doit rester entier.
 TUILE = {"leaves": 0.25, "needles": 0.5}
-# Feuille entière : point d'attache, d'où elle va vers u croissant, puis longueur et largeur (en part de l'image).
-MODELE = {"leaves": (0.36, 0.5, 0.2, 0.108), "needles": (0.3, 0.5, 0.32, 0.012)}
+# Feuille entière de « leaves » : point d'attache, d'où elle va vers u croissant, puis longueur et largeur (en part de l'image).
+MODELE = (0.36, 0.5, 0.2, 0.108)
 CALCUL, IMAGE = 1024, 512    # côté calculé, puis réduit (pixels)
 FOND = 0.16                  # ton du fond, entre les feuilles
 
@@ -103,13 +104,13 @@ def feuilles(nombre: int = 450, graine: int = 5) -> Lit:
         angle = rng.uniform(0, 2 * np.pi)
         lit.poser(semis(i, rng) - 0.45 * long * np.array([np.cos(angle), np.sin(angle)]), angle, long, long * rng.uniform(0.46, 0.56), 0.12 * t, nuance,
                   monte=rng.uniform(-0.1, 0.45), roule=rng.normal(0, 0.28), pli=rng.uniform(0.2, 0.5), tombe=rng.uniform(0.2, 0.55))
-    u, v, *taille = MODELE["leaves"]
-    lit.poser((u, v), 0.0, *taille, 0.15, (1.0, 1.0, 0.97), monte=0.1, pli=0.3, tombe=0.3, dessus=True)
+    u, v, long, large = MODELE
+    lit.poser((u, v), 0.0, long, large, 0.15, (1.0, 1.0, 0.97), monte=0.1, pli=0.3, tombe=0.3, dessus=True)
     return lit
 
 
 def aiguilles(nombre: int = 110, graine: int = 8) -> Lit:
-    """Pousses de pin vues du dessus : des étoiles d'aiguilles sur deux rangs, les plus hautes devant, puis l'aiguille entière."""
+    """Pousses de pin vues du dessus : des étoiles d'aiguilles sur deux rangs, les plus hautes devant."""
     rng, lit = np.random.default_rng(graine), Lit()
     for i in range(nombre):
         t, centre, long, phase = i / nombre, semis(i, rng), 0.15 * rng.uniform(0.8, 1.15), rng.uniform(0, 2 * np.pi)
@@ -119,8 +120,6 @@ def aiguilles(nombre: int = 110, graine: int = 8) -> Lit:
                 nuance = (ton * (1 + rng.normal(0, 0.05)), ton, ton * (1 + rng.normal(0, 0.05)))
                 lit.poser(centre, phase + rang + 2 * np.pi * (j + rng.uniform(-0.35, 0.35)) / n, long * rng.uniform(0.85, 1.1) * (1 - 0.25 * rang), 0.0095,
                           0.16 * t + 0.01 * rang, nuance, aiguille, monte=monte + rng.uniform(-0.1, 0.1), pli=0.9, tombe=0.35)
-    u, v, *taille = MODELE["needles"]
-    lit.poser((u, v), 0.0, *taille, 0.3, (1.0, 1.0, 1.0), aiguille, pli=0.5, tombe=0.1, dessus=True)
     return lit
 
 
