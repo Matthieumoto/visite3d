@@ -11,6 +11,8 @@ export interface CatalogFilter {
   query?: string;
   category?: FurnitureCategory | null;
   room?: RoomKind | null;
+  /** Pièce que l'on regarde : à note égale, ce qui y a sa place passe devant. */
+  near?: RoomKind | null;
 }
 
 /** Familles dans l'ordre des onglets, avec les mots qu'on tape pour les trouver. */
@@ -46,10 +48,15 @@ const ROOM_SLOTS: Record<RoomKind, readonly FurnitureSlot[]> = {
   exterieur: ['outdoor_table', 'outdoor_seat', 'outdoor_decor', 'tree', 'hedge', 'plant'],
 };
 
-/** Pièces où ce meuble a sa place : selon son emplacement et ses mots-clés. */
+/** Familles qui ne vont que dans leur pièce : un tapis de bain ne se conseille pas au salon, même si un tapis y a sa place. */
+const OWN_ROOMS: Partial<Record<FurnitureCategory, readonly RoomKind[]>> = { bathroom: ['salle-de-bains', 'wc'], kitchen: ['cuisine'] };
+
+/** Pièces où ce meuble a sa place : selon son emplacement, sa famille et ses mots-clés. */
 export function recommendedRooms(def: FurnitureDef): RoomKind[] {
   const tagged = new Set((def.tags ?? []).map(kindIn));
-  return (Object.keys(ROOM_SLOTS) as RoomKind[]).filter((k) => tagged.has(k) || (def.slot && ROOM_SLOTS[k].includes(def.slot)));
+  const own = OWN_ROOMS[def.category];
+  const suits = (room: RoomKind) => !!def.slot && ROOM_SLOTS[room].includes(def.slot) && (!own || own.includes(room));
+  return (Object.keys(ROOM_SLOTS) as RoomKind[]).filter((room) => tagged.has(room) || suits(room));
 }
 
 /** Pièces où proposer un meuble quand le visiteur n'en vise aucune : les conseillées d'abord, la plus grande en tête. */
@@ -86,13 +93,14 @@ function score(def: FurnitureDef, query: readonly string[]): number {
 export const isOffered = (def: FurnitureDef): boolean => isUsable(def) && !def.hidden;
 
 /** Meubles à proposer, les plus pertinents d'abord (l'ordre du catalogue départage). */
-export function searchCatalog(items: readonly FurnitureDef[], { query = '', category, room }: CatalogFilter = {}): FurnitureDef[] {
+export function searchCatalog(items: readonly FurnitureDef[], { query = '', category, room, near }: CatalogFilter = {}): FurnitureDef[] {
   const words = wordsOf(query).map(singular);
   return items
     .filter((d) => isOffered(d) && (!category || d.category === category) && (!room || recommendedRooms(d).includes(room)))
     .map((def) => ({ def, value: words.length ? score(def, words) : 1 }))
     .filter((r) => r.value > 0)
-    .sort((a, b) => b.value - a.value)
+    .map((r) => ({ ...r, here: near && recommendedRooms(r.def).includes(near) ? 1 : 0 }))
+    .sort((a, b) => b.value - a.value || b.here - a.here)
     .map((r) => r.def);
 }
 

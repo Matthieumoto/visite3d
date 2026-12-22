@@ -12,7 +12,7 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import type { PlanData } from '../../types';
-import { REACH, roomMap, type RoomMap, type Zone } from './roomMap';
+import { OUTSIDE, REACH, roomMap, type RoomMap, type Zone } from './roomMap';
 
 export interface LightFile {
   /** Nombre de sondes [x, y, z] (Three.js, Y vers le haut). */
@@ -217,6 +217,9 @@ const APPLY = /* glsl */ `
     float lvAside = texture( lvWalls, lvCell( vec3( lvAt.x + lvG.x * ${REACH}, lvP.y, lvAt.z + lvG.z * ${REACH} ) ) ).r;
     float lvAbove = min( lvAt.y - lvEnds.x, lvEnds.y - lvAt.y ) / ${REACH} + lvG.y * lvG.y;
     lvAo = lvCorner( lvAside ) * lvCorner( lvAbove );
+  } else if ( lvZone == ${OUTSIDE} ) {
+    // Une façade n'est pas éclairée par les pièces qui sont derrière elle ; le pas de porte, lui, garde leur lueur.
+    lvIn *= lvG.y * lvG.y;
   }
   // En plein air : ciel au-dessus, sol clair en dessous. Sert dehors, et adoucit l'intérieur vu d'en haut (maquette).
   float lvSky = mix( 0.5, 0.9, lvN.y * 0.5 + 0.5 );

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { boxPlan } from '../../layout/__fixtures__/boxPlan';
 import type { PlanData, Point2 } from '../../types';
-import { REACH, rectanglesOf, roomMap, type RoomMap } from './roomMap';
+import { FREE, OUTSIDE, REACH, rectanglesOf, roomMap, type RoomMap } from './roomMap';
 
 /** Case de la carte sous un point du plan. */
 const cellAt = (map: RoomMap, level: number, [x, y]: Point2) => {
@@ -44,8 +44,9 @@ describe('carte des pièces', () => {
     expect(zoneAt(map, 0, [4.11, 0.3])).toMatchObject({ x0: 4.1, x1: 7.1 });
   });
 
-  test('dans une porte et dehors, la lumière se lit librement', () => {
-    for (const at of [[4.05, 1.5], [1, -0.1], [-0.5, 1]] as Point2[]) expect(map.zone[cellAt(map, 0, at)]).toBe(0);
+  test('dans une porte, la lumière se lit librement ; dehors, c’est le plein air', () => {
+    for (const at of [[4.05, 1.5], [1, -0.1]] as Point2[]) expect(map.zone[cellAt(map, 0, at)]).toBe(FREE);
+    for (const at of [[-0.5, 1], [2, -0.5]] as Point2[]) expect(map.zone[cellAt(map, 0, at)]).toBe(OUTSIDE);
   });
 
   test('mesure la distance au mur, et une porte n’est pas un mur', () => {
@@ -65,7 +66,7 @@ describe('carte des pièces', () => {
 
   test('une pièce de biais garde ses coins sombres, sans limite de lecture', () => {
     const slanted = roomMap(withRoom([[0, 0], [4, 1], [3, 4.8], [-0.8, 3.8]]));
-    expect(slanted.zone[cellAt(slanted, 0, [2, 2])]).toBe(0);
+    expect(slanted.zone[cellAt(slanted, 0, [2, 2])]).toBe(FREE);
     expect(wallAt(slanted, 0, [0.12, 0.2])).toBeLessThan(0.25);
   });
 

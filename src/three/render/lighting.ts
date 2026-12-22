@@ -20,6 +20,10 @@ const SUN_DISTANCE = 30;
 const DEFAULT_SUN = { altitude: 38, direction: new Vector3(9, 14, 8).normalize() };
 /** Lumière des plafonniers au plus fort. Leur ton chaud est déjà dans le calcul (blender/bake_light.py). */
 const CEILING_LIGHT = new Color(1, 0.94, 0.86);
+/** Le même vu de dehors, la nuit : l'œil est fait au noir, les fenêtres paraissent plus vives et plus dorées. */
+const WINDOW_GLOW = new Color(1.75, 1.42, 0.98);
+/** Vitres éclairées de l'intérieur, vues de dehors : nom de leur matière dans le modèle, teinte et force. */
+const PANE = { name: 'glass', color: '#ffb964', power: 2 };
 /** Part de la clarté du plein air rendue à l'intérieur vu d'en haut, toit et plafonds ôtés. */
 const OPEN = { walk: 0, orbit: 0.6 };
 const ENVIRONMENT = { withVolume: 0.75, orbit: 0.35, walk: 0.9 };
@@ -69,6 +73,7 @@ export class Lighting {
   private readonly sky = new Sky();
   private readonly lamps: LampPool;
   private volume: LightVolume | null = null;
+  private readonly panes = new Set<MeshStandardMaterial>();
 
   private readonly center = new Vector3();
   private day: Daylight = daylightAt(DEFAULT_SUN.altitude);
@@ -103,13 +108,22 @@ export class Lighting {
   setVolume(volume: LightVolume | null): void {
     this.volume?.dispose();
     this.volume = volume;
+    this.panes.clear();
     this.apply();
   }
 
   /** À appeler sur tout matériau de la scène, avant son premier affichage. */
   readonly patch = (material: MeshStandardMaterial): void => {
     this.volume?.patch(material);
+    if (material.name !== PANE.name) return;
+    material.emissive.set(PANE.color);
+    this.panes.add(material);
+    this.lightPanes();
   };
+
+  private lightPanes(): void {
+    for (const pane of this.panes) pane.emissiveIntensity = this.walking ? 0 : PANE.power * this.lampLevel;
+  }
 
   /** Cale les ombres sur la maison : un cadre serré donne des ombres nettes. */
   frame(bounds: Box3): void {
@@ -207,11 +221,12 @@ export class Lighting {
     this.sun.castShadow = day.sunPower > 0;
     this.sky.set(day, this.sunDirection);
     this.lamps.setLevel(lampLevel);
+    this.lightPanes();
 
     if (this.volume) {
       this.hemi.intensity = 0;
       this.scene.environmentIntensity = ENVIRONMENT.withVolume;
-      const night = CEILING_LIGHT.clone().multiplyScalar(lampLevel);
+      const night = (walking ? CEILING_LIGHT : WINDOW_GLOW).clone().multiplyScalar(lampLevel);
       this.volume.setLight(day.sky.clone().multiplyScalar(mood.ambient), night, walking ? OPEN.walk : OPEN.orbit);
     } else {
       const level = Math.max(day.sky.g, lampLevel * 0.5);

@@ -1,6 +1,8 @@
 /* La visite : la maison occupe tout l'écran, les outils tiennent dans une colonne à droite (en bas sur téléphone). */
 
-.visite { --rail: 92px; --volet: 348px; --bord: 16px; --droite: var(--rail); position: fixed; inset: 0; overflow: hidden; background: var(--myosotis-pale); }
+.visite { --rail: 92px; --volet: 348px; --bord: 16px; --droite: var(--rail); position: fixed; inset: 0; overflow: hidden; background: var(--myosotis-pale); transition: background-color 0.8s; }
+.visite[data-ciel='couchant'] { background-color: #f8dcc6; }
+.visite[data-ciel='nuit'] { background-color: #1d2a4d; }
 .visite.ouvert { --droite: calc(var(--rail) + var(--volet)); }
 .scene { position: absolute; inset: 0; touch-action: none; }
 .scene canvas { outline: none; }
@@ -157,7 +159,10 @@
 .miniature .toit { position: relative; height: 39px; margin: 0 0 2px; background: none; }
 .miniature .toit svg { display: block; width: 100%; height: 100%; fill: var(--encre); transition: transform 0.3s var(--sortie); }
 .miniature .toit span { position: absolute; inset: auto 0 4px; color: var(--craie); font-weight: 700; }
+.miniature .toit:hover { background: none; }
 .miniature .toit:hover svg { fill: #24315a; }
+.visite[data-ciel='nuit'] .toit svg { fill: var(--craie); }
+.visite[data-ciel='nuit'] .toit span { color: var(--encre); }
 .miniature .toit.ouvert svg { transform: translateY(-9px) rotate(-5deg); }
 .miniature .toit.ouvert span { transform: translateY(-9px); }
 .miniature .etage[aria-checked='true'] { background: var(--coeur); font-weight: 700; }
@@ -226,6 +231,7 @@
   .miniature .toit span { font-size: 12px; bottom: 1px; }
   .barre-meuble { left: 50%; bottom: calc(var(--barre) + 66px); }
   .barre-meuble strong { display: none; }
+  .visite:has(.barre-meuble) .miniature { display: none; }
   .mini-plan { left: auto; right: var(--bord); top: 66px; bottom: auto; width: 138px; padding: 5px 7px 7px; border-radius: var(--rayon); }
   .mini-plan figcaption { font-size: 13px; }
   .mini-plan text { display: none; }

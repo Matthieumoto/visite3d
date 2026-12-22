@@ -36,6 +36,7 @@
 .ouverture { position: absolute; z-index: 2; left: var(--marge); bottom: clamp(18px, 4.6svh, 48px); width: min(41rem, 46vw); display: grid; justify-items: start; gap: clamp(14px, 2.4svh, 26px); pointer-events: none; transition: opacity 0.35s, translate 0.6s var(--sortie); }
 .ouverture > :is(.btn, .pots) { pointer-events: auto; }
 .ouverture h1 { font-size: clamp(3rem, 6.9vw, 6rem); line-height: 0.9; letter-spacing: -0.035em; max-width: 8.6ch; }
+.ouverture h1 span { white-space: nowrap; }
 .ouverture p { max-width: 30em; }
 .ouverture .btn { color: var(--encre); }
 .scene-maison:not([data-etape='0']) .ouverture { opacity: 0; translate: 0 -40px; }

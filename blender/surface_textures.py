@@ -166,8 +166,8 @@ def concrete():
     """Béton ciré : nuages larges et passages de lisseuse."""
     c = Canvas(2.4, 2.4, 1024, 28)
     trowel = c.noise(0.5, 0.05) * 0.5 + c.noise(0.05, 0.5) * 0.5
-    tone = 0.92 + 0.022 * c.noise(0.6) + 0.02 * c.noise(0.16) + 0.012 * trowel + 0.008 * c.noise(0.006)
-    return c, Maps(tint(tone), 0.3 * trowel + 0.12 * c.noise(0.03), rough=0.82 - 1.6 * (tone - 0.92), relief=1.0)
+    tone = 0.92 + 0.009 * c.noise(0.6) + 0.009 * c.noise(0.16) + 0.006 * trowel + 0.012 * c.noise(0.006)
+    return c, Maps(tint(tone), 0.12 * trowel + 0.12 * c.noise(0.02), rough=0.85 - 1.6 * (tone - 0.92), relief=1.0)
 
 
 def granite():
@@ -297,7 +297,7 @@ def roughcast():
     c = Canvas(1.5, 1.5, 1024, 51)
     grit = 0.6 * c.noise(0.0048) + 0.45 * c.noise(0.010)
     pits = smooth(1.3, 2.5, c.noise(0.011))
-    tone = 0.94 + 0.02 * grit - 0.09 * pits + 0.012 * c.noise(0.35)
+    tone = 0.94 + 0.02 * grit - 0.08 * pits + 0.004 * c.noise(0.35)
     return c, Maps(tint(tone, 0.004), 0.75 * grit - 1.5 * pits, relief=1.0)
 
 
@@ -328,7 +328,7 @@ def shingles(c: Canvas, w: float, h: float, *, lip: float, spread: float, gap: f
     down = np.clip((ly + 0.0012 * c.per(ids)) / h, 0, 1)
     side = np.minimum(lx, w - lx)
     shadow = 1 - 0.62 * np.exp(-(ly / 0.011)) - 0.5 * (1 - smooth(gap / 2, gap / 2 + 0.002, side))
-    stain = 0.045 * c.noise(0.4) + 0.04 * c.noise(0.05) + 0.03 * c.noise(0.007)
+    stain = 0.025 * c.noise(0.4) + 0.03 * c.noise(0.05) + 0.03 * c.noise(0.007)
     tone = 0.84 * (1 + c.per(ids, spread)) + stain
     height = lip * down + (lx / w - 0.5) * c.per(ids, lip * 0.12) + 0.35 * c.noise(0.006) - 2 * (1 - smooth(0, gap, side))
     if wave is not None:
@@ -343,13 +343,13 @@ def roof_mechanical():
     def wave(u):
         return 7 * np.cos(TAU * 2 * u) + 10 * np.exp(-((u - 0.93) / 0.05) ** 2)
 
-    return c, shingles(c, 0.225, 0.33, lip=20, spread=0.085, gap=0.003, wave=wave)
+    return c, shingles(c, 0.225, 0.33, lip=20, spread=0.055, gap=0.003, wave=wave)
 
 
 def roof_flat():
     """Petite tuile plate de Champagne, 17 cm de large, 11 cm de pureau."""
     c = Canvas(1.36, 1.32, 1024, 62)
-    return c, shingles(c, 0.17, 0.11, lip=11, spread=0.11, gap=0.003)
+    return c, shingles(c, 0.17, 0.11, lip=11, spread=0.065, gap=0.003)
 
 
 def roof_slate():

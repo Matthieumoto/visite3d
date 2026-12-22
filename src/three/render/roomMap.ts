@@ -46,13 +46,17 @@ export interface RoomMap {
   size: Point2;
   /** Hauteurs qui séparent les étages. */
   splits: number[];
-  /** Numéro de zone par case ; 0 = lecture libre (dehors, dans une porte, dans un mur). */
+  /** Numéro de zone par case : FREE, OUTSIDE, ou celui d'une partie de pièce. */
   zone: Uint8Array<ArrayBuffer>;
   /** Distance au mur par case : 0 = contre le mur, 255 = REACH ou plus. */
   wall: Uint8Array<ArrayBuffer>;
   zones: Zone[];
 }
 
+/** Zone des cases où la lumière se lit librement : dans une ouverture, dans un mur. */
+export const FREE = 0;
+/** Zone des cases hors de la maison : une façade ne reçoit pas la lumière des pièces qui sont derrière elle. */
+export const OUTSIDE = 1;
 const NOWHERE: Zone = { x0: 0, y0: 0, x1: 0, y1: 0, bottom: 1, top: 0, floor: null, ceiling: null };
 
 const distinct = (values: number[]) => [...values].sort((a, b) => a - b).filter((v, i, all) => i === 0 || v - all[i - 1] > SAME);
@@ -121,9 +125,9 @@ export function roomMap(plan: PlanData): RoomMap {
   const house = areaOf(levels.flatMap((l) => l.footprint), MARGIN);
   const width = Math.ceil((house.x1 - house.x0) / CELL), height = Math.ceil((house.y1 - house.y0) / CELL);
   const splits = levels.slice(1).map((l, i) => (levels[i].z + levels[i].height + l.z) / 2);
-  const zone = new Uint8Array(width * height * levels.length);
+  const zone = new Uint8Array(width * height * levels.length).fill(OUTSIDE);
   const wall = new Uint8Array(zone.length).fill(255);
-  const zones: Zone[] = [NOWHERE];
+  const zones: Zone[] = [NOWHERE, NOWHERE];
 
   /** Parcourt les cases d'un étage qui touchent un rectangle. */
   const each = (k: number, area: Rect, visit: (cell: number, x: number, y: number) => void) => {
@@ -146,7 +150,7 @@ export function roomMap(plan: PlanData): RoomMap {
       if (isInside) wall[cell] = shade(Math.min(...sides.map(([a, b]) => closestOnSegment([x, y], a, b).distance)));
       const depths = rects.map((r) => depthIn(r, x, y));
       const best = depths.indexOf(Math.max(...depths));
-      if (best < 0 || depths[best] < -EDGE || (!isInside && zone[cell])) return;
+      if (best < 0 || depths[best] < -EDGE || (!isInside && zone[cell] > OUTSIDE)) return;
       const down = isWell(levels[k], x, y), up = isWell(levels[k + 1], x, y);
       const key = `${best}${down}${up}`;
       const id = known.get(key) ?? zones.push({
@@ -165,7 +169,9 @@ export function roomMap(plan: PlanData): RoomMap {
     const openings = level.walls.flatMap((w) => w.openings);
     // Dans les murs, distance nulle. Les pièces, puis les ouvertures, passent par-dessus.
     each(k, areaOf(level.footprint), (cell, x, y) => {
-      if (pointInPolygon([x, y], level.footprint)) wall[cell] = 0;
+      if (!pointInPolygon([x, y], level.footprint)) return;
+      zone[cell] = FREE;
+      wall[cell] = 0;
     });
     for (const room of level.rooms) drawRoom(room, k, openings);
     for (const o of openings) {
@@ -173,7 +179,7 @@ export function roomMap(plan: PlanData): RoomMap {
       each(k, { x0: o.at[0] - reach, y0: o.at[1] - reach, x1: o.at[0] + reach, y1: o.at[1] + reach }, (cell, x, y) => {
         const jamb = jambDistance(o, x, y);
         if (jamb === null) return;
-        zone[cell] = 0;
+        zone[cell] = FREE;
         wall[cell] = shade(jamb);
       });
     }

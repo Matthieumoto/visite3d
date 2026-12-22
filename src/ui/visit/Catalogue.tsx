@@ -80,7 +80,7 @@ export function Catalogue({ items, room, onAdd, hidden, children }: Props) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<FurnitureCategory | null>(null);
   const families = useMemo(() => categoriesOf(items).map((c) => ({ ...c, count: items.filter((d) => isOffered(d) && d.category === c.id).length })), [items]);
-  const found = useMemo(() => searchCatalog(items, { query, category }), [items, query, category]);
+  const found = useMemo(() => searchCatalog(items, { query, category, near: room?.kind }), [items, query, category, room]);
   const suggested = useMemo(() => (room ? pickVaried(searchCatalog(items, { room: room.kind }), SUGGESTED) : []), [items, room]);
   const searching = query.trim() !== '' || category !== null;
   const grid = (defs: readonly FurnitureDef[]) => <div className="tuiles">{defs.map((d) => <FurnitureTile key={d.id} def={d} onPick={onAdd} />)}</div>;

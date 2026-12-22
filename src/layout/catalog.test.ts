@@ -48,6 +48,17 @@ describe('recherche', () => {
     expect(ids(items, { query: 'chev' })).toEqual(['chevet']);
   });
 
+  test('à note égale, ce qui va dans la pièce regardée passe devant', () => {
+    const rugs = [
+      fakeDef('bain', { name: 'Tapis de bain', category: 'bathroom', slot: 'rug' }),
+      fakeDef('salon', { name: 'Tapis berbère', category: 'textile', slot: 'rug' }),
+      fakeDef('lampe', { name: 'Lampe tapis', category: 'lighting', slot: 'lamp_floor' }),
+    ];
+    expect(ids(rugs, { query: 'tapis' })).toEqual(['bain', 'salon', 'lampe']);
+    expect(ids(rugs, { query: 'tapis', near: 'sejour' })).toEqual(['salon', 'lampe', 'bain']);
+    expect(ids(rugs, { query: 'tapis', near: 'salle-de-bains' })[0]).toBe('bain');
+  });
+
   test('une recherche vide ou faite de symboles rend tout', () => {
     expect(ids(items, { query: '  ' })).toHaveLength(6);
     expect(ids(items, { query: '!?' })).toHaveLength(6);

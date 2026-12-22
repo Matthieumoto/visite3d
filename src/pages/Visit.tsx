@@ -32,6 +32,11 @@ import { useShortcuts } from '../ui/visit/useShortcuts';
 import '../styles/visit.css';
 
 const WIDE = '(min-width: 1081px)';
+/** Hauteur du soleil (degrés) sous laquelle le ciel rosit. */
+const LOW_SUN = 12;
+/** Couleur du fond autour de la maquette, d'après la hauteur du soleil. */
+const skyOf = (altitude = 90) => (altitude <= 0 ? 'nuit' : altitude < LOW_SUN ? 'couchant' : 'jour');
+
 const PHONE = '(max-width: 820px)';
 const TOUCH = '(pointer: coarse)';
 const matches = (query: string) => window.matchMedia(query).matches;
@@ -207,7 +212,7 @@ export function Visit({ data, property, params }: Props) {
   const doorAction = house.door?.open ? 'Fermer la porte' : 'Ouvrir la porte';
   const views = <Choice label="Vue de la maison" value={view} options={VIEWS} onChange={(v) => { setView(v); viewer?.setView(v); }} />;
   return (
-    <main className={`visite${tab ? ' ouvert' : ''}`} data-mode={mode}>
+    <main className={`visite${tab ? ' ouvert' : ''}`} data-mode={mode} data-ciel={skyOf(sun?.altitude)}>
       <title>{`${nameOf(property)}, visite 3D | ${SITE.brand}`}</title>
       <div className="scene" ref={scene} />
 

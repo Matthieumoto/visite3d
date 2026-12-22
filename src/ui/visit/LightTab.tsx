@@ -12,11 +12,11 @@ export interface Moment {
 
 type DayPart = 'matin' | 'midi' | 'fin' | 'soir';
 
-/** Solstices et équinoxe : le soleil le plus bas, moyen, le plus haut. */
+/** Solstices et équinoxe : le soleil le plus bas, moyen, le plus haut. En fin de journée, il est à une dizaine de degrés. */
 export const SEASONS: readonly { label: string; month: number; day: number; hours: Record<DayPart, number> }[] = [
-  { label: 'Hiver', month: 11, day: 21, hours: { matin: 9.75, midi: 12.75, fin: 16, soir: 18.5 } },
-  { label: 'Mi-saison', month: 8, day: 21, hours: { matin: 9, midi: 13.75, fin: 18.25, soir: 20.5 } },
-  { label: 'Été', month: 5, day: 21, hours: { matin: 8, midi: 13.75, fin: 19.25, soir: 22.5 } },
+  { label: 'Hiver', month: 11, day: 21, hours: { matin: 9.75, midi: 12.75, fin: 15.5, soir: 18.5 } },
+  { label: 'Mi-saison', month: 8, day: 21, hours: { matin: 9, midi: 13.75, fin: 18.5, soir: 20.5 } },
+  { label: 'Été', month: 5, day: 21, hours: { matin: 8, midi: 13.75, fin: 20.5, soir: 22.5 } },
 ];
 
 const PARTS: readonly { id: DayPart; label: string; icon: IconName }[] = [
