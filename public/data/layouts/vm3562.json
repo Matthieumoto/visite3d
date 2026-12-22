@@ -2545,6 +2545,7 @@
         -8.645
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
     },
     {
@@ -2558,6 +2559,7 @@
         -8.645
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté droit."
     },
     {
@@ -2571,6 +2573,7 @@
         -4.645
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
     },
     {
@@ -2584,6 +2587,7 @@
         -4.645
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté droit."
     },
     {
@@ -2597,6 +2601,7 @@
         -0.645
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
     },
     {
@@ -2610,6 +2615,7 @@
         -0.645
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté droit."
     },
     {
@@ -2623,6 +2629,7 @@
         3.355
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
     },
     {
@@ -2636,6 +2643,7 @@
         3.355
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté droit."
     },
     {
@@ -2649,6 +2657,7 @@
         7.355
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
     },
     {
@@ -2662,6 +2671,7 @@
         7.355
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté droit."
     },
     {
@@ -2675,6 +2685,7 @@
         11.355
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
     },
     {
@@ -2688,6 +2699,7 @@
         11.355
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté droit."
     },
     {
@@ -2701,6 +2713,7 @@
         15.355
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
     },
     {
@@ -2714,6 +2727,7 @@
         15.355
       ],
       "rot": 90,
+      "fixed": true,
       "why": "Limite de parcelle, côté droit."
     },
     {
@@ -2727,6 +2741,7 @@
         17.74
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Fond du jardin."
     },
     {
@@ -2740,6 +2755,7 @@
         17.74
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Fond du jardin."
     },
     {
@@ -2753,6 +2769,7 @@
         17.74
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Fond du jardin."
     },
     {
@@ -2766,6 +2783,7 @@
         17.74
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Fond du jardin."
     },
     {
@@ -2779,6 +2797,7 @@
         17.74
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Fond du jardin, dernier morceau."
     },
     {
@@ -2792,6 +2811,7 @@
         -10.72
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
     },
     {
@@ -2805,6 +2825,7 @@
         -10.72
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
     },
     {
@@ -2818,6 +2839,7 @@
         -10.72
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
     },
     {
@@ -2831,6 +2853,7 @@
         -10.72
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
     },
     {
@@ -2844,6 +2867,7 @@
         -10.72
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
     },
     {
@@ -2857,6 +2881,7 @@
         -10.72
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Jusqu'à l'allée de la porte d'entrée."
     },
     {
@@ -2870,6 +2895,7 @@
         -10.72
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Jusqu'à la haie."
     },
     {
@@ -2883,6 +2909,7 @@
         12.6
       ],
       "rot": 20,
+      "fixed": true,
       "why": "Au fond à droite : il fait de l'ombre l'après-midi, loin des murs."
     },
     {
@@ -2896,6 +2923,7 @@
         15.1
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Dans l'angle du fond, dans l'axe de la vue du séjour."
     },
     {
@@ -2909,6 +2937,7 @@
         10.4
       ],
       "rot": 30,
+      "fixed": true,
       "why": "À quelques pas de la terrasse, on le voit depuis le canapé."
     },
     {
@@ -2922,6 +2951,7 @@
         -7.3
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Devant la maison, côté rue, sans cacher la porte-fenêtre."
     },
     {
@@ -2935,6 +2965,7 @@
         -4.86
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Au pied de la façade, à gauche de la porte-fenêtre."
     },
     {
@@ -2949,6 +2980,7 @@
         -4.86
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Entre la porte-fenêtre et l'entrée."
     },
     {
@@ -2962,6 +2994,7 @@
         -6.3
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Le long de l'allée, elle sent bon quand on rentre."
     },
     {
@@ -2975,6 +3008,7 @@
         -7.7
       ],
       "rot": 35,
+      "fixed": true,
       "why": "Le long de l'allée, elle sent bon quand on rentre."
     },
     {
@@ -2988,6 +3022,7 @@
         -9.1
       ],
       "rot": 70,
+      "fixed": true,
       "why": "Le long de l'allée, elle sent bon quand on rentre."
     },
     {
@@ -3001,6 +3036,7 @@
         -6.9
       ],
       "rot": 105,
+      "fixed": true,
       "why": "Le long de l'allée, elle sent bon quand on rentre."
     },
     {
@@ -3014,6 +3050,7 @@
         -8.4
       ],
       "rot": 140,
+      "fixed": true,
       "why": "Le long de l'allée, elle sent bon quand on rentre."
     },
     {
@@ -3027,6 +3064,7 @@
         4.62
       ],
       "rot": 180,
+      "fixed": true,
       "why": "Au pied du mur du garage, côté jardin."
     },
     {
@@ -3041,6 +3079,7 @@
         4.62
       ],
       "rot": 180,
+      "fixed": true,
       "why": "Au pied du mur du garage, côté jardin."
     },
     {
@@ -3054,6 +3093,7 @@
         2.6
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Contre le pignon aveugle, elles bougent avec la lumière."
     },
     {
@@ -3068,6 +3108,7 @@
         -2.4
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Contre le pignon aveugle."
     },
     {
@@ -3082,6 +3123,7 @@
         13.05
       ],
       "rot": 0,
+      "fixed": true,
       "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
     },
     {
@@ -3096,6 +3138,7 @@
         12.15
       ],
       "rot": 50,
+      "fixed": true,
       "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
     },
     {
@@ -3110,6 +3153,7 @@
         14.3
       ],
       "rot": 100,
+      "fixed": true,
       "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
     },
     {
@@ -3124,6 +3168,7 @@
         16.9
       ],
       "rot": 150,
+      "fixed": true,
       "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
     },
     {
@@ -3138,6 +3183,7 @@
         11.9
       ],
       "rot": 200,
+      "fixed": true,
       "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
     },
     {
@@ -3152,6 +3198,7 @@
         16.9
       ],
       "rot": 250,
+      "fixed": true,
       "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
     },
     {
@@ -3166,6 +3213,7 @@
         16.9
       ],
       "rot": 300,
+      "fixed": true,
       "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
     },
     {
@@ -3180,6 +3228,7 @@
         6.4
       ],
       "rot": 350,
+      "fixed": true,
       "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
     },
     {
@@ -3194,6 +3243,7 @@
         5.2
       ],
       "rot": 400,
+      "fixed": true,
       "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
     },
     {
@@ -3208,6 +3258,7 @@
         -4.6
       ],
       "rot": 450,
+      "fixed": true,
       "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
     },
     {
