@@ -5,7 +5,7 @@
  */
 import type { PlanRoom, Point2 } from '../types';
 import { anchorPoses } from './anchors';
-import { bodyAt, isDeck, isWallBacked, KITCHEN, straddles, topsOf, type Body, type Pose, type Shape } from './bodies';
+import { bodyAt, isDeck, canStraddle, isWallBacked, KITCHEN, straddles, topsOf, type Body, type Pose, type Shape } from './bodies';
 import { boundsOf, extentAlong, mainAngle, normalizeDeg, penetration, pointInPolygon, type Bounds } from './geometry';
 import { onFloor, type LevelSpace, type WallFace } from './level';
 import { isFree, isOutdoor, mustStayOut, pathClear, sameHeights, warningsOf, type Scene } from './placement';
@@ -116,7 +116,7 @@ const spacingOf = (shape: Shape) => (shape.mount === 'wall' && !KITCHEN.has(shap
 
 /** Un objet mural qui se place au-dessus d'un meuble : meuble haut, hotte et crédence sur la cuisine, miroir sur le lavabo, étagère sur les WC. */
 const goesAbove = (hung: Shape, o: Shape): boolean =>
-  hung.mount === 'wall' && o.mount === 'floor' && (bothKitchen(hung, o) || (hung.slot === 'mirror' && o.slot === 'washbasin') || straddles(hung, o));
+  hung.mount === 'wall' && o.mount === 'floor' && (bothKitchen(hung, o) || (hung.slot === 'mirror' && o.slot === 'washbasin') || canStraddle(hung, o));
 
 /**
  * Abscisses à essayer le long d'une face : à hauteur du point, aux coins, contre les voisins, au bord des ouvertures.
@@ -155,7 +155,7 @@ function alongWalls(quest: Quest, space: LevelSpace): Candidate[] {
 function onWalls(quest: Quest, space: LevelSpace): Candidate[] {
   const { shape, room, near } = quest;
   // Une étagère faite pour enjamber les WC n'a rien à faire ailleurs s'il y en a.
-  const apart = near.some((o) => straddles(shape, o)) ? COST.astray : near.some((o) => goesAbove(shape, o)) ? COST.alone : 0;
+  const apart = near.some((o) => canStraddle(shape, o)) ? COST.astray : near.some((o) => goesAbove(shape, o)) ? COST.alone : 0;
   return facesOf(space, room).flatMap((face) => stations(quest, face).flatMap(({ along, linked }) => {
     const pose = hangOn(face, shape, along, space.height);
     return pose ? [{ pose, malus: linked ? 0 : apart }] : [];
@@ -213,7 +213,7 @@ function onWall(quest: Quest): Pose | null {
   const [w, h, d] = shape.size;
   const margin = 2 * Math.max(0, spacingOf(shape) - 0.005);
   const crowded = (body: Body) => near.some((o) => o.mount === 'wall' && overlaps(bodyAt({ ...shape, size: [w + margin, h, d] }, body.pose), o));
-  const covered = (body: Body) => near.some((o) => o.mount === 'floor' && !straddles(shape, o) && overlaps(body, massive(o)));
+  const covered = (body: Body) => near.some((o) => o.mount === 'floor' && !straddles(body, o) && overlaps(body, massive(o)));
   return choose(quest, onWalls(quest, space), (body) => (crowded(body) || covered(body) ? null : 0));
 }
 

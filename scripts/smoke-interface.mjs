@@ -218,6 +218,13 @@ async function keyboard() {
   await pause(page);
   const back = await list();
   check('une famille s’ouvre en haut, un rayon la réduit, et le clavier suit', all.at === 'Toutes les familles' && !all.scrolled && trees.tiles > 1 && trees.tiles < all.tiles / 4 && back.at === 'outdoor', { all, trees, back });
+  await page.keyboard.press('Enter');
+  await page.focus('.catalogue input');
+  await page.keyboard.type('banc');
+  await page.getByRole('button', { name: 'Toutes les familles' }).press('Enter');
+  await pause(page);
+  check('sortir d’une famille pendant une recherche garde le clavier aux résultats', (await page.evaluate(() => document.activeElement.textContent)) === 'Résultats', await focused(page));
+  await page.fill('.catalogue input', '');
   await pickSofa(page);
   check('choisir dans la liste ouvre la fiche', (await focused(page)) === 'nom', await focused(page));
   const spot = () => page.evaluate(() => __ui.spot(__ui.sofa).join());

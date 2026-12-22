@@ -22,8 +22,13 @@ function blockerMessage({ kind, name }: Blocker, labelOf: LabelOf): string {
   }
 }
 
-const warningMessage = ({ kind, name }: PlacementWarning, labelOf: LabelOf): string =>
-  kind === 'passage' ? 'Gêne le passage d’une porte.' : `Touche ce qui est accroché au-dessus : ${labelOf(name)}.`;
+function warningMessage({ kind, name }: PlacementWarning, labelOf: LabelOf): string {
+  switch (kind) {
+    case 'passage': return 'Gêne le passage d’une porte.';
+    case 'overlap': return `Touche ce qui est accroché au-dessus : ${labelOf(name)}.`;
+    case 'beside': return `Touche : ${labelOf(name)}.`;
+  }
+}
 
 /** Tout ce qui gêne un objet là où il est, le plus grave d'abord, sans répétition. */
 export function issuesOf(scene: Scene, body: Body, labelOf: LabelOf): PlacementIssue[] {

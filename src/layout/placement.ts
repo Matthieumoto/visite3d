@@ -45,8 +45,8 @@ export interface Blocker {
 }
 
 export interface PlacementWarning {
-  /** `passage` : gêne une porte. `overlap` : touche ce qui est accroché au-dessus, au mur ou au plafond. */
-  readonly kind: 'passage' | 'overlap';
+  /** `passage` : gêne une porte. `overlap` : touche ce qui est accroché au-dessus, au mur ou au plafond. `beside` : touche un meuble à ses pieds. */
+  readonly kind: 'passage' | 'overlap' | 'beside';
   readonly name: string;
   /** De combien l'objet empiète (m). */
   readonly depth: number;
@@ -150,15 +150,22 @@ function covered({ others }: Scene, body: Body, from?: Body): Blocker[] {
 
 export const isFree = (scene: Scene, body: Body, from?: Body): boolean => blockersOf(scene, body, from).length === 0;
 
-/** Ce qui est permis mais gênant : meuble bas devant une porte, meuble haut dans un élément mural ou une suspension. */
+/** Rangé contre le mur, mais les pieds au sol : étagère à cheval sur les WC, treillis. */
+const standsAtWall = ({ mount, mountHeight }: Shape): boolean => mount === 'wall' && mountHeight === 0;
+
+/** Ce qui est permis mais gênant : meuble bas devant une porte, meuble haut dans un élément mural ou une suspension, montant dans un meuble. */
 export function warningsOf({ space, others }: Scene, body: Body): PlacementWarning[] {
-  if (body.mount !== 'floor') return [];
+  const leans = standsAtWall(body);
+  if (body.mount !== 'floor' && !leans) return [];
   const touched = (kind: PlacementWarning['kind'], name: string, box: Obb): PlacementWarning[] => {
     const depth = Math.max(...body.feet.map((foot) => penetration(foot, box)?.depth ?? 0));
     return depth > TOLERANCE ? [{ kind, name, depth }] : [];
   };
-  const above = others.filter((o) => (o.mount === 'ceiling' || (o.mount === 'wall' && o.size[2] > BULKY_WALL_UNIT)) && sameHeights(body, o) && !straddles(o, body));
-  return [...(space?.passages ?? []).flatMap((p) => touched('passage', p.name, p.box)), ...above.flatMap((o) => touched('overlap', o.uid, o.box))];
+  const inWay = (space?.passages ?? []).flatMap((p) => touched('passage', p.name, p.box));
+  const near = others.filter((o) => sameHeights(body, o));
+  if (leans) return [...inWay, ...near.filter((o) => o.mount === 'floor' && !straddles(body, o)).flatMap((o) => o.feet.flatMap((foot) => touched('beside', o.uid, foot)))];
+  const above = near.filter((o) => (o.mount === 'ceiling' || (o.mount === 'wall' && o.size[2] > BULKY_WALL_UNIT)) && !straddles(o, body));
+  return [...inWay, ...above.flatMap((o) => touched('overlap', o.uid, o.box))];
 }
 
 // ------------------------------------------------------------------ trajets

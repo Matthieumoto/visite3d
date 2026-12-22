@@ -93,12 +93,13 @@ export function Catalogue({ items, room, onAdd, hidden, present, children }: Pro
   const searching = typed || category !== null;
   const aisles = category && !typed ? aislesOf(category, found) : [];
   const chosen = aisles.find((a) => a.name === aisle);
-  /** Le bouton actionné disparaît : le clavier va à la flèche de retour, puis revient à la famille d'où l'on sort. */
+  /** Le bouton actionné disparaît : le clavier va à la flèche de retour, puis revient à la famille d'où l'on sort, ou au titre des résultats. */
   const open = (next: FurnitureCategory | null) => {
     setCategory(next);
     setAisle(null);
     panel.current?.scrollTo({ top: 0 });
-    focusSoon(next ? '.titre-liste .rond' : `.familles [data-famille="${category}"]`, { follow: true });
+    const home = typed ? '.titre-liste h3' : `.familles [data-famille="${category}"]`;
+    focusSoon(next ? '.titre-liste .rond' : home, { follow: true });
   };
   const grid = (defs: readonly FurnitureDef[]) => <div className="tuiles">{defs.map((d) => <FurnitureTile key={d.id} def={d} onPick={onAdd} />)}</div>;
 
@@ -138,7 +139,7 @@ export function Catalogue({ items, room, onAdd, hidden, present, children }: Pro
         <>
           <div className="titre-liste">
             {category && <button className="rond" onClick={() => open(null)} aria-label="Toutes les familles"><Icon name="left" /></button>}
-            <h3>{category ? families.find((f) => f.id === category)?.name : 'Résultats'}</h3>
+            <h3 tabIndex={-1}>{category ? families.find((f) => f.id === category)?.name : 'Résultats'}</h3>
             <small className="discret">{(chosen?.defs ?? found).length}</small>
           </div>
           {aisles.length > 1 && (

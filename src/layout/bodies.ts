@@ -1,6 +1,6 @@
 /** Un meuble vu par les règles de pose : sa taille, comment il tient, et la boîte qu'il occupe une fois posé. */
 import type { FurnitureCategory, FurnitureDef, FurnitureSlot, Mount } from '../types';
-import { moved, obb, type Obb } from './geometry';
+import { extentAlong, moved, obb, toBox, type Obb } from './geometry';
 
 /** Place d'un objet : centre de l'emprise (plan), rotation (degrés), bas au-dessus du sol du niveau (m). */
 export interface Pose {
@@ -68,6 +68,8 @@ const LOW_TABLE = 0.5;
 const MAST_OFFSET = 0.05;
 /** Hauteur libre sous la première tablette d'une étagère qui enjambe les WC (m). */
 const UNDER_SHELF = 0.93;
+/** Place d'un montant de cette étagère, à chaque bout (m). */
+const UPRIGHT = 0.03;
 
 export const mountOf = (def: FurnitureDef): Mount => def.mount ?? 'floor';
 
@@ -88,10 +90,15 @@ export function isParasolTable(a: Shape, b: Shape): boolean {
     && a.slot === 'outdoor_decor' && a.size[1] >= OVERHANG && !!foot && !second && Math.hypot(foot[0], foot[1]) < MAST_OFFSET;
 }
 
-/** L'étagère sur pieds d'une salle de bains enjambe les WC, si le réservoir passe sous ses tablettes. */
-export const straddles = (shelf: Shape, bowl: Shape): boolean =>
+/** L'étagère sur pieds d'une salle de bains peut enjamber les WC, si le réservoir passe sous ses tablettes et la cuvette entre ses montants. */
+export const canStraddle = (shelf: Shape, bowl: Shape): boolean =>
   shelf.slot === 'bath_accessory' && shelf.mount === 'wall' && shelf.mountHeight === 0
-  && bowl.slot === 'toilet' && bowl.size[1] <= UNDER_SHELF && bowl.size[0] < shelf.size[0];
+  && bowl.slot === 'toilet' && bowl.size[1] <= UNDER_SHELF && bowl.size[0] <= shelf.size[0] - 2 * UPRIGHT;
+
+/** Elle les enjambe bien : là où sont les deux, la cuvette est entre les montants. */
+export const straddles = (shelf: Body, bowl: Body): boolean =>
+  canStraddle(shelf, bowl)
+  && Math.abs(toBox(shelf.box, bowl.box.x, bowl.box.y)[0]) + extentAlong(bowl.box, shelf.box.c, shelf.box.s) <= shelf.box.hw - UPRIGHT + 1e-6;
 
 /** Meuble qui se range contre un mur (lit, canapé, rangement, cuisine, sanitaire). */
 export const isWallBacked = (slot: FurnitureSlot | undefined): boolean => WALL_BACKED.has(slot);
