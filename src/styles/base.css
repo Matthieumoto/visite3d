@@ -56,9 +56,11 @@ img { display: block; max-width: 100%; }
 .entete-site { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: clamp(14px, 2vw, 26px) var(--marge, clamp(20px, 4.4vw, 72px)); }
 .entete-site .plaque { font-size: 1.25rem; }
 .entete-site nav { display: flex; gap: clamp(14px, 2.4vw, 34px); }
-.entete-site nav :is(a, button) { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; text-decoration: none; }
+.entete-site nav :is(a, button) { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .entete-site nav :is(a, button):hover { text-decoration: underline; }
 .entete-site nav [aria-current] { text-decoration: underline; text-decoration-thickness: 0.14em; }
+/* Très petit téléphone : « Qui on est » n'est qu'un raccourci dans la page, il laisse la place. */
+@media (max-width: 350px) { .entete-site nav button { display: none; } }
 
 /* Boutons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 48px; padding: 0.55em 1.25em; border-radius: var(--rayon); font-weight: 700; text-decoration: none; background: var(--craie); color: var(--encre); transition: background-color 0.18s, transform 0.18s var(--sortie); }

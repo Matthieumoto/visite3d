@@ -133,9 +133,11 @@ async function shootTop(browser, url) {
       v.setView('plan');
       v.setFocusLevel(level);
       v.setFurnished(on);
-      v.house.root.traverse((o) => { if (o.name.startsWith('terrain_')) o.visible = false; });   // seul l'étage compte
       await new Promise((done) => { setTimeout(done, 1800); });
       v.setActive(false);
+      // Seul l'étage compte : ni terrain, ni meubles et jardin du rez-de-chaussée, ni leurs ombres au sol.
+      v.house.root.traverse((o) => { if (o.name.startsWith('terrain_')) o.visible = false; });
+      v.house.level(0).group.traverse((o) => { if (o.userData.dynamic) o.visible = false; });
       const FAR = 400, c = v.camera;
       c.clearViewOffset();
       c.near = FAR - 20;

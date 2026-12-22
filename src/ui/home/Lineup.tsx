@@ -38,7 +38,7 @@ export function Lineup({ items, count }: { items: readonly FurnitureDef[]; count
   if (!standing.length) return null;
   return (
     <section className="alignement">
-      <h2>{count} meubles, tous à la vraie taille.</h2>
+      <h2>{count} meubles et objets, tous à la vraie taille.</h2>
       <p>Vous les posez, vous les tournez, vous changez leur couleur. Et vous voyez tout de suite si le canapé passe.</p>
       <div className="mur" tabIndex={0} role="group" aria-label="Quelques meubles du catalogue, à la même échelle">
         <div className="rang" style={{ '--longueur': length } as CSSProperties}>

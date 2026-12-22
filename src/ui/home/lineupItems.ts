@@ -15,6 +15,8 @@ export interface LineupItem {
 export const LINEUP: readonly LineupItem[] = [
   { id: 'porte_manteau_pied' },
   { id: 'banc_entree', gap: 0.12 },
+  { id: 'lampadaire_trepied', gap: 0.3 },
+  { id: 'canape_3p_tissu', gap: 0.06 },
   { id: 'lit_double_tete_lin', gap: 0.3 },
   { id: 'vasque_80', gap: 0.3 },
   { id: 'miroir_rond_60', lift: 1.2, over: true },

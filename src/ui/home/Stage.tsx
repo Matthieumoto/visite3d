@@ -86,8 +86,8 @@ export function Stage({ data, property }: { data: AppData | null; property: Prop
         <div className="ouverture" inert={step !== 0}>
           <h1><span>Visitez-la</span> avant d’y aller.</h1>
           <p>
-            On transforme le plan d’une maison à vendre en visite 3D. Vous passez les portes, vous posez vos meubles, vous
-            repeignez les murs. Dans le navigateur, sans rien installer.
+            On transforme le plan d’une maison à vendre en visite 3D.{' '}
+            <span>Vous passez les portes, vous posez vos meubles, vous repeignez les murs. Dans le navigateur, sans rien installer.</span>
           </p>
           <a className="btn fort grand" href={visit}><Icon name="door" />Entrer dans la maison</a>
           <fieldset className="pots">

@@ -31,13 +31,13 @@
 .maison > .fondu { position: absolute; inset: 0; transition: opacity 0.5s 0.25s; }
 .en-vrai > .fondu { opacity: 0; }
 /* L'image est prise avec la même caméra que la 3D : même hauteur, même centre, elles se remplacent sans saut. */
-.maison .fondu img { position: absolute; inset: 0 auto auto 68%; width: auto; max-width: none; height: 100%; translate: -50% 0; }
+.maison .fondu img { position: absolute; inset: 0 auto auto 68%; width: auto; max-width: none; height: 130%; translate: -50% 0; }
 
-.ouverture { position: absolute; z-index: 2; left: var(--marge); bottom: clamp(18px, 4.6svh, 48px); width: min(41rem, 46vw); display: grid; justify-items: start; gap: clamp(14px, 2.4svh, 26px); pointer-events: none; transition: opacity 0.35s, translate 0.6s var(--sortie); }
+.ouverture { position: absolute; z-index: 2; left: var(--marge); top: clamp(84px, 15svh, 170px); bottom: clamp(18px, 4.6svh, 48px); width: min(41rem, 46vw); display: grid; grid-template-rows: auto auto 1fr auto; place-items: start; gap: clamp(14px, 2.4svh, 26px); pointer-events: none; transition: opacity 0.35s, translate 0.6s var(--sortie); }
 .ouverture > :is(.btn, .pots) { pointer-events: auto; }
-.ouverture h1 { font-size: clamp(3rem, 6.9vw, 6rem); line-height: 0.9; letter-spacing: -0.035em; max-width: 8.6ch; }
+.ouverture h1 { font-size: clamp(3rem, min(6.9vw, 13.5svh), 6rem); line-height: 0.9; letter-spacing: -0.035em; max-width: 8.6ch; }
 .ouverture h1 span { white-space: nowrap; }
-.ouverture p { max-width: 30em; }
+.ouverture p { max-width: min(26em, 34vw); }
 .ouverture .btn { color: var(--encre); }
 .scene-maison:not([data-etape='0']) .ouverture { opacity: 0; translate: 0 -40px; }
 
@@ -53,10 +53,12 @@
 .pot-brique { background: url('/textures/thumbs/walls-brick-red-color.webp') center / 74px; }
 .pot-nuit { background-image: linear-gradient(var(--coeur) 0 0), linear-gradient(var(--coeur) 0 0); background-size: 11px 13px; background-position: 34% 62%, 62% 62%; background-repeat: no-repeat; }
 
-.legende { position: absolute; z-index: 2; left: var(--marge); bottom: clamp(48px, 13svh, 130px); width: min(33rem, 40vw); display: grid; justify-items: start; gap: 18px; opacity: 0; translate: 0 36px; pointer-events: none; transition: opacity 0.4s, translate 0.7s var(--sortie); }
+.legende { position: absolute; z-index: 2; left: var(--marge); top: clamp(84px, 15svh, 170px); width: min(33rem, 40vw); display: grid; justify-items: start; gap: 18px; opacity: 0; translate: 0 36px; pointer-events: none; transition: opacity 0.4s, translate 0.7s var(--sortie); }
 .accueil .legende h2 { font-size: clamp(2.4rem, 5.4vw, 5rem); line-height: 0.94; }
+.accueil .legende p { max-width: 23em; }
 [data-etape='1'] [data-pour='1'], [data-etape='2'] [data-pour='2'], [data-etape='3'] [data-pour='3'] { opacity: 1; translate: 0 0; transition-delay: 0.12s; }
 .legende .btn { color: var(--encre); pointer-events: auto; }
+.legende[data-pour='3'] { top: auto; bottom: clamp(48px, 13svh, 130px); }
 
 /* La porte d'entrée s'ouvre sur le séjour, puis prend tout l'écran. */
 .seuil { position: absolute; z-index: 1; inset: 0; visibility: hidden; transition: visibility 0s 0.6s; }
@@ -83,7 +85,7 @@
 .dessin .vitre { stroke-width: 0.035; }
 .dessin .battant { stroke-width: 0.035; }
 .dessin .marches { stroke-width: 0.03; }
-.dessin text { font-size: 0.44px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: var(--encre); pointer-events: none; }
+.dessin text { font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: var(--encre); pointer-events: none; }
 
 .vue { margin: 0; }
 .vue .fondu { border-radius: var(--rayon-grand); overflow: hidden; background: var(--brume); aspect-ratio: 16 / 10; }
@@ -96,7 +98,7 @@
 .compare { position: relative; height: min(100svh, 62vw); min-height: 420px; overflow: hidden; cursor: ew-resize; touch-action: pan-y; user-select: none; }
 .compare > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .compare .vide { clip-path: inset(0 calc(100% - var(--coupe)) 0 0); }
-.compare h2 { position: absolute; inset: auto var(--marge) clamp(20px, 4vw, 52px); display: flex; justify-content: space-between; gap: 12px; font-size: clamp(1.35rem, 3.1vw, 3rem); pointer-events: none; }
+.compare h2 { position: absolute; z-index: 1; inset: auto var(--marge) clamp(20px, 4vw, 52px); display: flex; justify-content: space-between; gap: 12px; font-size: clamp(1.35rem, 3.1vw, 3rem); pointer-events: none; }
 .compare h2 span { padding: 0.32em 0.5em 0.3em; border-radius: 0.3em; }
 .compare h2 span:first-child { background: var(--craie); }
 .compare h2 span:last-child { background: var(--coeur); }
@@ -109,7 +111,7 @@
 .alignement { position: relative; padding-top: var(--haut); background: var(--feuille); color: var(--craie); }
 .alignement > :is(h2, p) { margin-inline: var(--marge); }
 .alignement > p { margin-top: 18px; }
-.alignement .mur { --m: clamp(104px, 13vw, 200px); --parquet: clamp(76px, 8vw, 120px); overflow-x: auto; scrollbar-width: none; cursor: grab; background: linear-gradient(to top, transparent var(--parquet), #f3f1ea 0 calc(var(--parquet) + var(--m) * 0.09), rgba(16, 40, 28, 0.35) 0 calc(var(--parquet) + var(--m) * 0.09 + 2px), transparent 0) local, url('/textures/thumbs/floors-parquet-color.webp') bottom left / auto var(--parquet) repeat-x; }
+.alignement .mur { --m: clamp(104px, 13vw, 200px); --parquet: clamp(76px, 8vw, 120px); overflow-x: auto; scrollbar-width: none; cursor: grab; background: linear-gradient(to top, transparent var(--parquet), #f3f1ea 0 calc(var(--parquet) + var(--m) * 0.09), rgba(16, 40, 28, 0.35) 0 calc(var(--parquet) + var(--m) * 0.09 + 2px), transparent 0) local, repeating-linear-gradient(#a9774c 0 2px, transparent 0 calc(var(--parquet) / 3)) bottom / 100% var(--parquet) no-repeat, linear-gradient(#cf9f6e, #c08d5c) bottom / 100% var(--parquet) no-repeat; }
 .alignement .mur::-webkit-scrollbar { display: none; }
 .alignement .mur:active { cursor: grabbing; }
 .rang { position: relative; height: calc(var(--m) * 2.55 + var(--parquet)); width: calc(var(--longueur) * var(--m) + var(--marge) * 2 + 60px); }
@@ -164,16 +166,19 @@
 
 /* ------------------------------------------------------------------ téléphone et tablette debout */
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
-  .maison .fondu img { inset: 41svh auto auto 50%; height: auto; width: max(142vw, 62svh); translate: -50% -50%; }
+  /* La maison tient entre le titre et le texte : `--debut` et `--fin` sont la place qu'ils prennent, en haut et en bas. */
+  .scene-maison { --titre: clamp(2.3rem, 12.4vw, 5rem); --debut: calc(84px + var(--titre) * 1.9); --fin: 336px; --place: calc(100svh - var(--debut) - var(--fin)); }
+  .maison .fondu img { --large: min(150vw, calc(var(--place) * 1.5)); inset: calc(var(--debut) + var(--place) / 2) auto auto 50%; height: auto; width: var(--large); translate: -50% calc(-50% - var(--large) * 0.064); }
   .ouverture { top: 78px; bottom: 14px; width: auto; right: var(--marge); grid-template-rows: auto 1fr auto auto; }
-  .ouverture h1 { font-size: clamp(2.7rem, 13.4vw, 5rem); }
+  .ouverture h1 { max-width: none; font-size: var(--titre); }
+  .ouverture p { max-width: 26em; }
   .ouverture p { align-self: end; font-size: 1rem; line-height: 1.4; }
   .pots { width: calc(100% + var(--marge) * 2); max-width: none; margin-inline: calc(var(--marge) * -1); }
   .pots legend { padding-inline: var(--marge); }
-  .pots > div { padding: 8px var(--marge) 6px; margin-top: -8px; overflow-x: auto; scrollbar-width: none; }
+  .pots > div { padding: 12px var(--marge) 6px; margin-top: -12px; overflow-x: auto; scrollbar-width: none; }
   .pots button { flex: none; width: 80px; }
   .pots i { height: 34px; }
-  .legende { right: var(--marge); width: auto; bottom: clamp(32px, 8svh, 80px); gap: 12px; }
+  .legende, .legende[data-pour='3'] { right: var(--marge); width: auto; top: auto; bottom: clamp(32px, 8svh, 80px); gap: 12px; }
   .accueil .legende h2 { font-size: clamp(2.3rem, 10.5vw, 4rem); }
   .seuil img { clip-path: inset(38% 45% 50% 45% round 3px); }
 
@@ -183,10 +188,17 @@
   .plans .dessin { max-height: none; }
   .vue .btn { margin-left: 0; width: 100%; }
   .compare { height: 118vw; max-height: 86svh; }
-  .compare h2 { flex-direction: column; align-items: start; }
+  .compare h2 { flex-direction: column; align-items: start; font-size: 1.25rem; }
   .compare h2 span:last-child { align-self: end; }
   .fabrique ol { gap: 18px; grid-template-columns: 1fr; }
   .nous > div { margin-left: 0; }
-  .nuitee { min-height: 92svh; }
+  .nuitee { min-height: 92svh; align-content: space-between; }
+  .nuitee img { object-position: 45% 50%; }
   .accueil .pied p { margin-left: 0; }
+}
+
+/* Petit téléphone : on ne garde que l'essentiel du texte, la maison a besoin de la place. */
+@media (max-width: 900px) and (max-height: 720px) {
+  .scene-maison { --fin: 286px; }
+  .ouverture p span { display: none; }
 }

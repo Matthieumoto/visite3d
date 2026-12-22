@@ -1,6 +1,7 @@
 /** Plan d'architecte d'un étage : murs, fenêtres, battants des portes et marches, tels qu'ils sont dans le fichier du plan. */
 import { roomCenter } from '../../layout/rooms';
 import type { PlanLevel, PlanOpening, PlanRoom, Point2 } from '../../types';
+import { labelSpot } from './planLabels';
 
 /** Marge autour des murs (m). Les vues de dessus de l'accueil sont prises avec la même : tout se superpose. */
 export const PLAN_MARGIN = 0.4;
@@ -64,6 +65,18 @@ interface Props {
 
 /** Noms raccourcis, pour tenir dans les petites pièces. */
 const shortName = (name: string) => name.replace('Salle de bains', 'Bains').replace('Rangement', 'Rgt');
+/** Hauteurs de lettres à essayer (m du plan), de la plus grande à la plus petite, et largeur moyenne d'une lettre pour un corps de 1. */
+const LETTERS = { sizes: [0.44, 0.38, 0.32], width: 0.55 };
+
+function RoomName({ room, level }: { room: PlanRoom; level: PlanLevel }) {
+  const name = shortName(room.name);
+  const spots = LETTERS.sizes.flatMap((size) => {
+    const at = labelSpot(room, level, [name.length * LETTERS.width * size, size * 0.8]);
+    return at ? [{ size, at }] : [];
+  });
+  const { size, at: [x, y] } = spots[0] ?? { size: LETTERS.sizes[0]!, at: roomCenter(room) };
+  return <text x={x} y={-y} fontSize={size}>{name}</text>;
+}
 
 export function PlanDrawing({ level, label, current, onRoom, names }: Props) {
   return (
@@ -85,10 +98,7 @@ export function PlanDrawing({ level, label, current, onRoom, names }: Props) {
         {level.walls.flatMap((w) => w.openings.map((o) => <Opening key={o.name} o={o} />))}
         {level.stairs.map((s) => <Steps key={s.name} {...s} />)}
       </g>
-      {names && level.rooms.map((room) => {
-        const [x, y] = roomCenter(room);
-        return <text key={room.id} x={x} y={-y}>{shortName(room.name)}</text>;
-      })}
+      {names && level.rooms.map((room) => <RoomName key={room.id} room={room} level={level} />)}
     </svg>
   );
 }
