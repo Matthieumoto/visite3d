@@ -30406,6 +30406,665 @@
         "intensity": 2.6,
         "distance": 2.8
       }
+    },
+    {
+      "id": "pergola_300",
+      "name": "Pergola et sa vigne",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "pergola_300.glb",
+      "thumb": "pergola_300.webp",
+      "dimensions": [
+        3.5,
+        2.522,
+        3.448
+      ],
+      "triangles": 6903,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "grise",
+          "name": "Teck grisé",
+          "color": "#a79f92"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "mediterraneen",
+        "jardin",
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "pergola",
+        "tonnelle",
+        "ombre",
+        "bois",
+        "vigne",
+        "raisin",
+        "grimpante",
+        "treille"
+      ],
+      "tint": "oak",
+      "feet": [
+        [
+          -1.33,
+          -1.15,
+          0.19,
+          0.19
+        ],
+        [
+          -1.33,
+          1.31,
+          0.19,
+          0.19
+        ],
+        [
+          1.14,
+          -1.15,
+          0.19,
+          0.19
+        ],
+        [
+          1.12,
+          1.29,
+          0.23,
+          0.24
+        ]
+      ]
+    },
+    {
+      "id": "voile_ombrage_300",
+      "name": "Voile d'ombrage tendue",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "voile_ombrage_300.glb",
+      "thumb": "voile_ombrage_300.webp",
+      "dimensions": [
+        3.621,
+        2.677,
+        3.124
+      ],
+      "triangles": 4410,
+      "variants": [
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e8dfcc"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b96f50"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9c"
+        }
+      ],
+      "defaultVariant": "ecru",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "bord-de-mer",
+        "mediterraneen",
+        "jardin"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "voile",
+        "ombrage",
+        "ombre",
+        "toile",
+        "triangle",
+        "tendue",
+        "mât",
+        "soleil"
+      ],
+      "tint": "linen",
+      "feet": [
+        [
+          1.59,
+          -1.41,
+          0.3,
+          0.27
+        ],
+        [
+          0,
+          1.29,
+          0.21,
+          0.29
+        ],
+        [
+          -1.56,
+          -1.4,
+          0.3,
+          0.27
+        ]
+      ]
+    },
+    {
+      "id": "table_pique_nique_180",
+      "name": "Table de pique-nique",
+      "category": "outdoor",
+      "slot": "outdoor_table",
+      "mount": "floor",
+      "file": "table_pique_nique_180.glb",
+      "thumb": "table_pique_nique_180.webp",
+      "dimensions": [
+        1.8,
+        0.747,
+        1.493
+      ],
+      "triangles": 1708,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "grise",
+          "name": "Teck grisé",
+          "color": "#a79f92"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "scandinave",
+        "classique",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "table",
+        "pique-nique",
+        "bancs",
+        "bois",
+        "repas",
+        "6 places",
+        "guinguette",
+        "camping"
+      ],
+      "tint": "oak",
+      "surfaces": [
+        0.745
+      ]
+    },
+    {
+      "id": "balancelle",
+      "name": "Balancelle à auvent",
+      "category": "outdoor",
+      "slot": "outdoor_seat",
+      "mount": "floor",
+      "file": "balancelle.glb",
+      "thumb": "balancelle.webp",
+      "dimensions": [
+        2.083,
+        1.761,
+        1.219
+      ],
+      "triangles": 5908,
+      "variants": [
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e8dfcc"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b96f50"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9c"
+        }
+      ],
+      "defaultVariant": "ecru",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "retro",
+        "classique",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "balancelle",
+        "balançoire",
+        "banquette",
+        "auvent",
+        "3 places",
+        "coussins",
+        "sieste",
+        "ombre"
+      ],
+      "tint": "linen"
+    },
+    {
+      "id": "fauteuil_suspendu",
+      "name": "Fauteuil œuf suspendu",
+      "category": "outdoor",
+      "slot": "outdoor_seat",
+      "mount": "floor",
+      "file": "fauteuil_suspendu.glb",
+      "thumb": "fauteuil_suspendu.webp",
+      "dimensions": [
+        1.036,
+        1.953,
+        1.147
+      ],
+      "triangles": 5960,
+      "variants": [
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e8dfcc"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b96f50"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9c"
+        }
+      ],
+      "defaultVariant": "ecru",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "bord-de-mer",
+        "jardin",
+        "mediterraneen"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "véranda",
+        "fauteuil",
+        "œuf",
+        "suspendu",
+        "rotin",
+        "tressé",
+        "cocon",
+        "balançoire",
+        "lecture"
+      ],
+      "tint": "linen"
+    },
+    {
+      "id": "pouf_jardin",
+      "name": "Pouf en cordage",
+      "category": "outdoor",
+      "slot": "outdoor_seat",
+      "mount": "floor",
+      "file": "pouf_jardin.glb",
+      "thumb": "pouf_jardin.webp",
+      "dimensions": [
+        0.561,
+        0.456,
+        0.564
+      ],
+      "triangles": 5660,
+      "variants": [
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e8dfcc"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b96f50"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9c"
+        }
+      ],
+      "defaultVariant": "ecru",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "bord-de-mer",
+        "contemporain",
+        "mediterraneen",
+        "jardin"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "pouf",
+        "repose-pieds",
+        "tabouret",
+        "cordage",
+        "corde",
+        "tressé",
+        "rond",
+        "appoint"
+      ],
+      "tint": "linen"
+    },
+    {
+      "id": "fauteuil_adirondack",
+      "name": "Fauteuil Adirondack",
+      "category": "outdoor",
+      "slot": "outdoor_seat",
+      "mount": "floor",
+      "file": "fauteuil_adirondack.glb",
+      "thumb": "fauteuil_adirondack.webp",
+      "dimensions": [
+        0.79,
+        0.968,
+        0.942
+      ],
+      "triangles": 1601,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#93a58a"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu marine",
+          "color": "#3f5c78"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "bord-de-mer",
+        "jardin",
+        "classique",
+        "scandinave"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "ponton",
+        "fauteuil",
+        "adirondack",
+        "lattes",
+        "bois",
+        "bas",
+        "canadien",
+        "détente"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "four_pizza",
+      "name": "Four à pizza maçonné",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "four_pizza.glb",
+      "thumb": "four_pizza.webp",
+      "dimensions": [
+        1.187,
+        1.83,
+        0.98
+      ],
+      "triangles": 5991,
+      "variants": [
+        {
+          "id": "chaux",
+          "name": "Blanc de chaux",
+          "color": "#ece6da"
+        },
+        {
+          "id": "terre",
+          "name": "Terre cuite",
+          "color": "#c98a66"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d6bf98"
+        },
+        {
+          "id": "gris",
+          "name": "Gris pierre",
+          "color": "#a9a59d"
+        }
+      ],
+      "defaultVariant": "chaux",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "mediterraneen",
+        "jardin",
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "four",
+        "pizza",
+        "pain",
+        "brique",
+        "feu",
+        "bûches",
+        "cuisine d'été",
+        "grillade",
+        "maçonnerie"
+      ],
+      "tint": "concrete",
+      "light": {
+        "at": [
+          -0.084,
+          1.015,
+          0.215
+        ],
+        "color": "#ff9d57",
+        "intensity": 3.2,
+        "distance": 2.8
+      }
+    },
+    {
+      "id": "etendoir_jardin",
+      "name": "Séchoir parapluie et son linge",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "etendoir_jardin.glb",
+      "thumb": "etendoir_jardin.webp",
+      "dimensions": [
+        1.679,
+        1.802,
+        1.794
+      ],
+      "triangles": 5944,
+      "variants": [
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e8dfcc"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b96f50"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9c"
+        }
+      ],
+      "defaultVariant": "ecru",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "retro",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "jardin",
+        "séchoir",
+        "étendoir",
+        "parapluie",
+        "linge",
+        "corde à linge",
+        "draps",
+        "lessive",
+        "pinces à linge",
+        "buanderie"
+      ],
+      "tint": "linen"
+    },
+    {
+      "id": "desserte_plantes",
+      "name": "Gradin à plantes garni",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "desserte_plantes.glb",
+      "thumb": "desserte_plantes.webp",
+      "dimensions": [
+        0.983,
+        1.162,
+        0.812
+      ],
+      "triangles": 5984,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "grise",
+          "name": "Teck grisé",
+          "color": "#a79f92"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "scandinave",
+        "mediterraneen",
+        "japandi"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "balcon",
+        "étagère",
+        "gradin",
+        "plantes",
+        "pot",
+        "fleurs",
+        "terre cuite",
+        "aromates",
+        "bois"
+      ],
+      "tint": "oak"
     }
   ]
 }
