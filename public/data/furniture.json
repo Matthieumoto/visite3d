@@ -31946,6 +31946,428 @@
         "terrasse"
       ],
       "tint": "fur"
+    },
+    {
+      "id": "gamelles",
+      "name": "Gamelles sur support",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "gamelles.glb",
+      "thumb": "gamelles.webp",
+      "dimensions": [
+        0.46,
+        0.118,
+        0.235
+      ],
+      "triangles": 3888,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "japandi",
+        "contemporain"
+      ],
+      "tags": [
+        "animal",
+        "chien",
+        "chat",
+        "gamelle",
+        "gamelles",
+        "croquettes",
+        "eau",
+        "bol",
+        "repas",
+        "cuisine",
+        "entrée"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "griffoir",
+      "name": "Griffoir cactus",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "griffoir.glb",
+      "thumb": "griffoir.webp",
+      "dimensions": [
+        0.36,
+        0.58,
+        0.36
+      ],
+      "triangles": 3532,
+      "variants": [
+        {
+          "id": "cactus",
+          "name": "Vert cactus",
+          "color": "#6f9163"
+        },
+        {
+          "id": "naturel",
+          "name": "Corde naturelle",
+          "color": "#d3b78a"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#c07650"
+        },
+        {
+          "id": "gris",
+          "name": "Gris",
+          "color": "#a09f9a"
+        }
+      ],
+      "defaultVariant": "cactus",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "scandinave",
+        "retro"
+      ],
+      "tags": [
+        "animal",
+        "chat",
+        "griffoir",
+        "cactus",
+        "corde",
+        "sisal",
+        "jeu de chat",
+        "salon",
+        "chambre",
+        "bureau"
+      ],
+      "tint": "cord"
+    },
+    {
+      "id": "arbre_chat",
+      "name": "Arbre à chat et son chat",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "arbre_chat.glb",
+      "thumb": "arbre_chat.webp",
+      "dimensions": [
+        0.67,
+        1.334,
+        0.49
+      ],
+      "triangles": 5970,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "japandi",
+        "contemporain"
+      ],
+      "tags": [
+        "animal",
+        "chat",
+        "arbre à chat",
+        "griffoir",
+        "niche",
+        "corde",
+        "sisal",
+        "perchoir",
+        "couchage",
+        "salon",
+        "chambre"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "aquarium_80",
+      "name": "Aquarium sur meuble",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "aquarium_80.glb",
+      "thumb": "aquarium_80.webp",
+      "dimensions": [
+        0.822,
+        1.186,
+        0.43
+      ],
+      "triangles": 5116,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "animal",
+        "aquarium",
+        "poisson",
+        "poissons",
+        "eau",
+        "plantes",
+        "meuble",
+        "lumière",
+        "salon",
+        "chambre",
+        "bureau"
+      ],
+      "tint": "oak",
+      "light": {
+        "at": [
+          0,
+          1.06,
+          0.041
+        ],
+        "color": "#d6ecff",
+        "intensity": 0.6,
+        "distance": 2
+      }
+    },
+    {
+      "id": "bocal_poisson",
+      "name": "Bocal et son poisson rouge",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "surface",
+      "file": "bocal_poisson.glb",
+      "thumb": "bocal_poisson.webp",
+      "dimensions": [
+        0.247,
+        0.202,
+        0.246
+      ],
+      "triangles": 5739,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Galets blancs",
+          "color": "#efeae0"
+        },
+        {
+          "id": "bleu",
+          "name": "Galets bleus",
+          "color": "#4f9ab5"
+        },
+        {
+          "id": "naturel",
+          "name": "Galets naturels",
+          "color": "#b59c80"
+        },
+        {
+          "id": "noir",
+          "name": "Galets noirs",
+          "color": "#44474c"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "animal",
+        "poisson",
+        "poisson rouge",
+        "bocal",
+        "aquarium",
+        "eau",
+        "galets",
+        "bureau",
+        "salon",
+        "cuisine",
+        "chambre"
+      ],
+      "tint": "stoneware"
+    },
+    {
+      "id": "cage_lapin",
+      "name": "Cage et son lapin",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "cage_lapin.glb",
+      "thumb": "cage_lapin.webp",
+      "dimensions": [
+        1.02,
+        0.638,
+        0.55
+      ],
+      "triangles": 5762,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique",
+        "jardin"
+      ],
+      "tags": [
+        "animal",
+        "lapin",
+        "cage",
+        "clapier",
+        "foin",
+        "rongeur",
+        "compagnie",
+        "chambre",
+        "salon",
+        "garage",
+        "buanderie"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "ruche",
+      "name": "Ruche",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "ruche.glb",
+      "thumb": "ruche.webp",
+      "dimensions": [
+        0.564,
+        0.996,
+        0.563
+      ],
+      "triangles": 4124,
+      "variants": [
+        {
+          "id": "miel",
+          "name": "Jaune miel",
+          "color": "#e0ad48"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu lavande",
+          "color": "#8a9cc6"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#93a58a"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f0ede4"
+        }
+      ],
+      "defaultVariant": "miel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "ruche",
+        "abeilles",
+        "apiculture",
+        "miel",
+        "bois",
+        "potager",
+        "verger",
+        "animal"
+      ],
+      "tint": "wood_painted"
     }
   ]
 }
