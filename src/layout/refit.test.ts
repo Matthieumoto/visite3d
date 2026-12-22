@@ -2,12 +2,13 @@ import { describe, expect, test } from 'vitest';
 import type { FurnitureDef, Layout, LayoutStateV2 } from '../types';
 import { boxPlan, placed } from './__fixtures__/boxPlan';
 import { fakeDef, realCatalog, realLayout, realPlan, realPresets } from './__fixtures__/realData';
-import { arrange } from './arrangement';
+import { arrange, follow } from './arrangement';
 import { levelSpace } from './level';
-import { blockersOf, isFree } from './placement';
+import { blockersOf, isFree, touches } from './placement';
 import { swapPose } from './bodies';
+import { supportOf } from './support';
 import { adaptModels, refilled, refit } from './refit';
-import { addItem, initialState, layoutContext, moveItems, recolorItem, replaceItem, resolveItems, restoreItem, removeItems, withAmbiance, withEmptied, withStyle, type NewItem } from './state';
+import { addItem, initialState, isPlaced, layoutContext, moveItems, recolorItem, replaceItem, resolveItems, restoreItem, removeItems, withAmbiance, withEmptied, withStyle, type NewItem } from './state';
 
 const layout: Layout = {
   version: 1, property: 'boite', zone: 'Test', defaultStyle: '',
@@ -85,14 +86,14 @@ describe('un meuble qui change ne reste pas dans un autre', () => {
   });
 });
 
-describe('vrai aménagement : les ambiances se succèdent', () => {
-  const plan = realPlan(), presets = realPresets();
-  const real = layoutContext(realLayout(), realCatalog(), presets.furnitureStyles ?? [], { ambiances: presets.ambiances ?? [], plan });
-  const spaces = new Map(plan.levels.map((l) => [l.index, levelSpace(plan, l.index)]));
-  const levels = (level: number) => spaces.get(level) ?? null;
-  const ids = [...real.ambiances.keys()];
-  const apply = (state: LayoutStateV2, id: string | null) => adaptModels(real, state, withAmbiance(real, state, id), levels);
+const plan = realPlan(), presets = realPresets();
+const real = layoutContext(realLayout(), realCatalog(), presets.furnitureStyles ?? [], { ambiances: presets.ambiances ?? [], plan });
+const spaces = new Map(plan.levels.map((l) => [l.index, levelSpace(plan, l.index)]));
+const levels = (level: number) => spaces.get(level) ?? null;
+const ids = [...real.ambiances.keys()];
+const apply = (state: LayoutStateV2, id: string | null) => adaptModels(real, state, withAmbiance(real, state, id), levels);
 
+describe('vrai aménagement : les ambiances se succèdent', () => {
   test('le résultat ne dépend pas de celles qu’on a essayées avant, et on revient au point de départ', () => {
     const tour = [...ids, ...[...ids].reverse()].reduce((state, id) => {
       const next = apply(state, id);
@@ -186,16 +187,103 @@ describe('remettre les meubles dans une maison vidée', () => {
     expect([vase.pose.x - table.pose.x, vase.pose.z]).toEqual([expect.closeTo(-0.3, 3), 0.75]);
   });
 
+  test('un vase au bord de sa table ne chasse pas la chaise qui passe dessous', () => {
+    const next = back(put({ model: 'table', at: [5.5, 1.5], rot: 0 }, { model: 'vase', at: [5.5, 1.2], rot: 0, z: 0.75 }));
+    expect(left(next)).toEqual(['table']);
+    expect(bodies(next).get('chaise')!.pose).toMatchObject({ x: 5.5, y: 0.95 });
+  });
+
+  test('un vase posé par terre garde sa place : la table ne revient pas dessus', () => {
+    expect(left(back(put({ model: 'vase', at: [5.5, 1.5], rot: 0, z: 0 })))).toContain('table');
+  });
+
   test('un objet accroché laisse la place à celui du visiteur, au mur comme derrière une bibliothèque', () => {
     expect(left(back(put({ model: 'etagere_murale', at: [3.2, 0.104], rot: 180, z: 1.3 })))).toEqual(['cadre']);
     expect(left(back(put({ model: 'bibliotheque', at: [3.3, 0.185], rot: 180 })))).toEqual(['cadre']);
   });
 
+  describe('ce qu’il avait ajouté avant de la vider', () => {
+    const laid = (...items: Omit<NewItem, 'level'>[]) => items.reduce((s, item) => addItem(home, s, { level: 0, ...item }).state, initialState(home));
+    const onTable = { model: 'vase', at: [5.75, 1.5], rot: 0, z: 0.75 } satisfies Omit<NewItem, 'level'>;
+
+    test('revient avec le reste, chaque objet exactement où il était', () => {
+      const state = laid(onTable, { model: 'coffre', at: [0.6, 0.5], rot: 30 }, { model: 'etagere_murale', at: [1.2, 0.104], rot: 180, z: 1.6 });
+      expect(back(withEmptied(state, true))).toEqual(state);
+    });
+
+    test('dans une sauvegarde d’avant, il est resté sous les yeux : un vase par terre remonte sur la table, il ne la chasse pas', () => {
+      const old = { ...laid(onTable, { model: 'coffre', at: [0.6, 0.5], rot: 30 }), emptied: true };
+      expect(bodies(old).get('a1')!.z0).toBe(0);
+      expect(back(old)).toEqual({ ...old, emptied: false });
+    });
+
+    test('sa place est prise par ce qui a été posé dans la maison vide : il se met à côté, rien n’est perdu', () => {
+      const before = laid({ model: 'coffre', at: [1, 0.6], rot: 0 }, onTable);
+      const mine = [{ model: 'table', at: [1, 0.6], rot: 0 }, { model: 'table', at: [5.5, 1.5], rot: 0 }, onTable] satisfies Omit<NewItem, 'level'>[];
+      const state = mine.reduce((s, item) => addItem(home, s, { level: 0, ...item }).state, withEmptied(before, true));
+      const next = back(state), all = [...bodies(next).values()];
+      expect(left(next)).toEqual(['table']);
+      expect(next.added.slice(2)).toEqual(state.added.slice(2));
+      const [chest, vase] = ['a1', 'a2'].map((uid) => all.find((b) => b.uid === uid)!);
+      expect(isFree({ space, others: all }, chest)).toBe(true);
+      expect(chest.pose.x).toBeLessThan(4);
+      expect(vase.z0).toBe(0.75);
+      expect(all.filter((b) => b !== vase && touches(b, vase))).toEqual([]);
+    });
+
+    test('il n’est perdu que s’il n’y a vraiment plus de place dans la pièce', () => {
+      const { state } = addItem(home, withEmptied(laid({ model: 'coffre', at: [1, 0.6], rot: 0 }), true), { model: 'enorme', level: 0, at: [2, 1.5], rot: 0 });
+      expect(back(state).added.map((a) => a.model)).toEqual(['enorme']);
+    });
+  });
+
+  describe('vraie maison, un bouquet au bout de la table des repas', () => {
+    const { state: flowers, uid } = addItem(real, initialState(real), { model: 'vase_fleurs', level: 0, at: [-3.2, -0.52], rot: 0, z: 0.75 });
+    const seen = (state: LayoutStateV2) => arrange(resolveItems(real, state), levels);
+    const refill = (state: LayoutStateV2) => refilled(real, state, levels);
+
+    test('tout vider, puis tout retrouver', () => {
+      expect(seen(withEmptied(flowers, true)).has(uid)).toBe(false);
+      expect(refill(withEmptied(flowers, true))).toEqual(flowers);
+    });
+
+    test('une maison vidée avant que les ajouts ne soient mis de côté retrouve aussi sa table et ses fruits', () => {
+      expect(refill({ ...flowers, emptied: true })).toEqual(flowers);
+    });
+
+    test('une table posée dans la maison vide à la place de l’ancienne reste ; l’ancienne part, le bouquet vient sur la nouvelle', () => {
+      const mine = addItem(real, withEmptied(flowers, true), { model: 'table_metal_180', level: 0, at: [-3.4, -1.1], rot: 90 });
+      const next = refill(mine.state);
+      expect(left(next)).toEqual(['sejour_table']);
+      expect(next.added).toEqual([...flowers.added, mine.state.added[1]]);
+      expect(seen(next).get(uid)!.z0).toBe(0.75);
+    });
+
+    test('ce qu’il a planté reste ; au retour, ni la table à l’ombre de l’érable ni le rosier derrière la haie ne s’en vont', () => {
+      const tree = addItem(real, flowers, { model: 'arbre_erable', level: 0, at: [-2, 7.8], rot: 0 });
+      const hedge = addItem(real, tree.state, { model: 'haie_basse_100', level: 0, at: [-4, 4.3], rot: 0 });
+      const full = seen(hedge.state), empty = withEmptied(hedge.state, true);
+      expect(['terrasse_salade', 'terrasse_lampe'].filter((u) => touches(full.get(u)!, full.get(tree.uid)!))).toHaveLength(2);
+      expect(touches(full.get('terrasse_rosier')!, full.get(hedge.uid)!)).toBe(true);
+      expect([tree.uid, hedge.uid].filter((u) => seen(empty).has(u))).toHaveLength(2);
+      expect(refill(empty)).toEqual(hedge.state);
+    });
+
+    test('ambiance changée pendant que la maison est vide : au retour, la même maison que si on ne l’avait pas vidée', () => {
+      /** Ce que fait le site quand on choisit une ambiance : les meubles changent, puis ce qui est posé dessus les suit. */
+      const redecorated = (state: LayoutStateV2, id: string) => {
+        const next = apply(state, id);
+        return moveItems(real, next, follow(seen(state), seen(next), undefined, (u) => isPlaced(real, next, u)));
+      };
+      for (const id of ids) {
+        const next = refill(redecorated(withEmptied(flowers, true), id));
+        expect(next, id).toEqual(redecorated(flowers, id));
+        expect(supportOf([...seen(next).values()].filter((b) => b.level === 0), seen(next).get(uid)!)?.uid, id).toBe('sejour_table');
+      }
+    });
+  });
+
   test('vrai aménagement : rien ne bouge sans ajout, dans aucun style ; meublée deux fois, rien ne se touche', () => {
-    const plan = realPlan(), presets = realPresets();
-    const real = layoutContext(realLayout(), realCatalog(), presets.furnitureStyles ?? [], { plan });
-    const spaces = new Map(plan.levels.map((l) => [l.index, levelSpace(plan, l.index)]));
-    const levels = (level: number) => spaces.get(level) ?? null;
     for (const style of real.styles.keys()) {
       const state = withStyle(real, initialState(real), style);
       expect(refilled(real, withEmptied(state, true), levels), style).toEqual(state);
