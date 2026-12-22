@@ -12,6 +12,7 @@ import {
 import { mountOf } from '../layout/bodies';
 import { nearestRoom } from '../layout/rooms';
 import type { AppData, Layout, MaterialTarget, PlanData, Point2, Property, SurfaceFinish } from '../types';
+import type { NavMode, Place, Touched, UiInset, ViewMode, ViewerEvents, ViewerOptions } from './viewerTypes';
 import { FurnitureManager, sharedLoaders, type PlacedItem } from './FurnitureManager';
 import { OrbitView } from './OrbitView';
 import { Pointer } from './Pointer';
@@ -35,46 +36,7 @@ import { prepareQuietly } from './render/prepareQuietly';
 import { doorsOf, viewpointOf } from './viewpoint';
 import { WalkController, collisionWorldFromScene, doorsFromScene, type DoorSystem } from './walk';
 
-export type NavMode = 'orbit' | 'walk';
-export type ViewMode = 'model' | 'exploded' | 'plan';
-
-/** Surface touchée : un mur ou un sol désigne sa pièce, une porte ou la façade se peint pour toute la maison. */
-export interface Touched {
-  target: MaterialTarget;
-  room: string | null;
-  level: number;
-}
-
-export interface ViewerEvents {
-  onSelectFurniture?: (uid: string | null) => void;
-  onSelectSurface?: (surface: Touched | null) => void;
-  /** L'aménagement a changé (retrait, ajout, déplacement, couleur…). */
-  onLayoutChange?: () => void;
-  onModeChange?: (mode: NavMode) => void;
-  /** Visite à pied : étage et pièce où l'on se trouve ; pas de pièce une fois dehors. */
-  onRoomChange?: (level: number, room: string | null) => void;
-  /** Porte à portée de main pendant la visite ; null s'il n'y en a pas. */
-  onDoorNear?: (door: { open: boolean } | null) => void;
-}
-
-export interface ViewerOptions {
-  /** Vitrine de l'accueil : on fait tourner la maison, on ne touche à rien, et la page défile par-dessus. */
-  showcase?: boolean;
-}
-
-export interface UiInset {
-  left?: number;
-  right?: number;
-  bottom?: number;
-}
-
-/** Où se tient le visiteur, dans le plan. */
-export interface Place {
-  level: number;
-  at: Point2;
-  /** Direction du regard (rad), 0 = vers le fond, sens trigonométrique. */
-  yaw: number;
-}
+export type { NavMode, Place, Touched, UiInset, ViewMode, ViewerEvents, ViewerOptions } from './viewerTypes';
 
 const BASE = import.meta.env.BASE_URL;
 /** Champ de vision vertical pendant la visite : plus ouvert sur un écran en hauteur. */
@@ -85,8 +47,13 @@ const DOOR_REACH = { click: 8, key: 2.4 };
 const MAX_FRAME = 0.05;
 /** Dans l'épaisseur d'une porte, on est encore dans une pièce (m). */
 const DOORWAY = 0.5;
-/** Vitesse à laquelle la vue se recentre quand un panneau s'ouvre (1/s). */
+/** Vitesse à laquelle la vue se recentre quand un panneau s'ouvre (1/s), et la tête tourne avec les flèches (rad/s). */
 const RECENTER_RATE = 9;
+const TURN_RATE = 1.7;
+/** Ce qu'on voit autour d'un meuble cadré seul, au jardin (m). */
+const ITEM_AROUND = 2.2;
+/** Place toujours comptée pour la maison, même si un panneau couvre tout un petit écran (part de sa hauteur). */
+const MIN_FREE = 0.2;
 /** Autour de l'escalier (m), on voit les deux étages : leurs meubles restent affichés. */
 const STAIR_VIEW = 3.2;
 /** Finesse de ce qu'on dessine par les fenêtres de la maison fermée, et pas (m) auquel on revoit ce choix en bougeant. */
@@ -104,7 +71,8 @@ export class HouseViewer {
   private readonly scene = new Scene();
   private readonly lighting: Lighting;
   private readonly mirrors: Mirrors;
-  private readonly orbit: OrbitView;
+  /** La vue d'en haut : l'interface la tourne et l'approche au clavier. */
+  readonly orbit: OrbitView;
   private readonly pointer: Pointer;
   private readonly keys: WalkKeys;
   private readonly selection = new SelectionFrame();
@@ -477,6 +445,11 @@ export class HouseViewer {
     return { level: this.house?.levelAt(feet.y) ?? 0, at: [feet.x, -feet.z], yaw: this.yaw };
   }
 
+  /** D'où l'on regarde (rad), 0 = depuis la rue, sens trigonométrique vu de dessus. */
+  get azimuth(): number {
+    return this.mode === 'walk' ? this.yaw : this.orbit.azimuth;
+  }
+
   /** Étage et point du plan sous le pointeur : où poser un meuble lâché sur la maison. */
   planPointAt(clientX: number, clientY: number): { level: number; at: Point2 } | null {
     const hit = this.hitUnder(this.pointer.ndc({ clientX, clientY }));
@@ -484,6 +457,22 @@ export class HouseViewer {
     if (level === null || !this.house) return null;
     const local = this.house.level(level)!.group.worldToLocal(hit!.point.clone());
     return this.furnisher ? { level, at: this.furnisher.toPlan(level, local.x, local.z) } : null;
+  }
+
+  /** Montre un meuble : tourne la tête vers lui pendant la visite, cadre ses abords sinon. */
+  lookAt(uid: string): void {
+    const item = this.furnisher?.get(uid);
+    if (!item) return;
+    const { x, y, z } = item.node.getWorldPosition(new Vector3());
+    if (this.mode === 'walk') {
+      const eye = this.camera.position;
+      this.yaw = Math.atan2(eye.x - x, eye.z - z);
+      this.pitch = 0;
+      this.look(0, Math.atan2(y + item.height / 2 - eye.y, Math.hypot(x - eye.x, z - eye.z)));
+      return;
+    }
+    const reach = Math.hypot(...item.half) + ITEM_AROUND;
+    this.orbit.room({ floor: [x - reach, x + reach, z - reach, z + reach], y, free: this.freeArea });
   }
 
   private endWalk(): void {
@@ -520,7 +509,7 @@ export class HouseViewer {
   private get freeArea(): [number, number] {
     const w = this.container.clientWidth || 1, h = this.container.clientHeight || 1;
     const { left = 0, right = 0, bottom = 0 } = this.inset;
-    return [(w - left - right) / h, (h - bottom) / h];
+    return [Math.max(MIN_FREE, (w - left - right) / h), Math.max(MIN_FREE, (h - bottom) / h)];
   }
 
   /** Fait glisser la vue vers le centre de la partie visible. */
@@ -684,6 +673,16 @@ export class HouseViewer {
     this.refreshGround();
   }
 
+  /** Pousse le meuble choisi de (dx, dz) mètres, comme s'il glissait. Faux s'il est bloqué. `layout.saveMove` termine la série. */
+  pushSelected(dx: number, dz: number): boolean {
+    const item = this.selectedUid ? this.furnisher?.get(this.selectedUid) : null;
+    if (!item) return false;
+    const { x, z } = item.node.position;
+    const moved = this.furnisher!.moveTo(item.uid, x + dx, z + dz, false);
+    this.refreshGround();
+    return moved;
+  }
+
   // ------------------------------------------------------------------ visite à pied
 
   /** Joystick tactile : x = côté, y = avant / arrière, de -1 à 1. */
@@ -767,6 +766,7 @@ export class HouseViewer {
     this.recenter(dt);
     const lifting = this.house?.animate(dt, this.view === 'exploded' && !walking, reducedMotion()) ?? false;
     if (walking && this.walker) {
+      this.look(this.keys.turn * TURN_RATE * dt, 0);
       this.walker.update(dt, this.keys.input, this.yaw);
       this.placeEye();
       this.announceDoor(this.nearestDoor());

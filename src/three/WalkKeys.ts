@@ -1,7 +1,10 @@
-/** Clavier et joystick de la visite à pied : ZQSD (ou WASD), flèches, Maj pour courir. */
+/**
+ * Clavier et joystick de la visite à pied. Les flèches suffisent à tout voir : avancer, reculer, tourner la tête.
+ * ZQSD (ou WASD) marche aussi de côté, Maj fait courir.
+ */
 import type { WalkInput } from './walk';
 
-const AHEAD = ['KeyW', 'ArrowUp'], BACK = ['KeyS', 'ArrowDown'], RIGHT = ['KeyD', 'ArrowRight'], LEFT = ['KeyA', 'ArrowLeft'], RUN = ['ShiftLeft', 'ShiftRight'];
+const AHEAD = ['KeyW', 'ArrowUp'], BACK = ['KeyS', 'ArrowDown'], RIGHT = ['KeyD'], LEFT = ['KeyA'], RUN = ['ShiftLeft', 'ShiftRight'];
 /** Joystick poussé à fond : on court. */
 const RUN_PUSH = 0.97;
 
@@ -26,12 +29,20 @@ export class WalkKeys {
 
   /** `event.code` désigne la touche physique : WASD sur un clavier anglais, ZQSD sur un clavier français. */
   get input(): WalkInput {
-    const on = (codes: readonly string[]) => (codes.some((c) => this.pressed.has(c)) ? 1 : 0);
     return {
-      forward: on(AHEAD) - on(BACK) + this.stick.y,
-      strafe: on(RIGHT) - on(LEFT) + this.stick.x,
-      run: on(RUN) === 1 || Math.hypot(this.stick.x, this.stick.y) > RUN_PUSH,
+      forward: this.held(AHEAD) - this.held(BACK) + this.stick.y,
+      strafe: this.held(RIGHT) - this.held(LEFT) + this.stick.x,
+      run: this.held(RUN) === 1 || Math.hypot(this.stick.x, this.stick.y) > RUN_PUSH,
     };
+  }
+
+  /** Tête qui tourne : 1 vers la gauche, -1 vers la droite, 0 si l'on regarde droit devant. */
+  get turn(): number {
+    return this.held(['ArrowLeft']) - this.held(['ArrowRight']);
+  }
+
+  private held(codes: readonly string[]): 0 | 1 {
+    return codes.some((c) => this.pressed.has(c)) ? 1 : 0;
   }
 
   /** Joystick tactile, de -1 à 1. */

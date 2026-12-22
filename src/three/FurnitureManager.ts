@@ -122,6 +122,12 @@ export class FurnitureManager {
     return !this.display.view.bodies.has(uid);
   }
 
+  /** Meubles en place, à l'endroit où ils sont maintenant. */
+  presentItems(): { uid: string; label: string; level: number; at: Point2 }[] {
+    const { items, bodies } = this.display.view;
+    return items.filter((r) => bodies.has(r.uid)).map(({ uid, item, level, at }) => ({ uid, label: item.label, level, at }));
+  }
+
   /** Meubles d'origine retirés par le visiteur, à proposer dans « Remettre ». */
   removedItems(): { uid: string; label: string; def: FurnitureDef }[] {
     const { overrides } = this.session.state;

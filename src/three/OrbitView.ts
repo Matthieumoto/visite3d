@@ -55,12 +55,15 @@ export class OrbitView {
     c.screenSpacePanning = false;
     c.mouseButtons = { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.PAN };
     c.touches = { ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN };
-    c.addEventListener('start', () => {
-      this.tween = null;
-      this.framed = false;
-    });
+    c.addEventListener('start', this.taken);
     this.controls = c;
   }
+
+  /** Quelqu'un prend la main : la transition en cours s'arrête, et on ne recadre plus tout seul. */
+  private readonly taken = (): void => {
+    this.tween = null;
+    this.framed = false;
+  };
 
   get fov(): number {
     return FOV;
@@ -73,6 +76,24 @@ export class OrbitView {
   /** Un doigt tient un meuble : la maison ne tourne plus, mais elle suit encore les doigts, prête à zoomer s'il en vient un deuxième. */
   set held(on: boolean) {
     this.controls.enableRotate = !on;
+  }
+
+  /** D'où l'on regarde (rad), 0 = depuis la rue, sens trigonométrique vu de dessus. */
+  get azimuth(): number {
+    return this.controls.getAzimuthalAngle();
+  }
+
+  /** Tourne autour de la maison, et passe plus au-dessus ou plus à côté (rad). */
+  turn(around: number, over: number): void {
+    this.taken();
+    this.controls.rotateLeft(around);
+    this.controls.rotateUp(over);
+  }
+
+  /** S'approche (`factor` < 1) ou s'éloigne (> 1). */
+  zoom(factor: number): void {
+    this.taken();
+    this.controls.dollyIn(factor);
   }
 
   setAutoRotate(on: boolean): void {

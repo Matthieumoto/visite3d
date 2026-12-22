@@ -152,6 +152,17 @@ describe('déplacer et tourner', () => {
     expect(manager.canRedo).toBe(true);
   });
 
+  test('annuler sans attendre la fin de la série : tout le déplacement revient, et la fin attendue ne casse rien', async () => {
+    const { manager } = await ready();
+    for (const x of [3.3, 3.2, 3.1]) manager.moveTo('bloc', x, -2, false);
+    expect(manager.undo()).toBe(true);
+    expect(place(manager, 'bloc')).toEqual([3.4, 0, -1.2]);
+    manager.saveMove('bloc');
+    expect([manager.canRedo, manager.canUndo]).toEqual([true, false]);
+    manager.redo();
+    expect(place(manager, 'bloc')).toEqual([3.1, 0, -2]);
+  });
+
   test('moveTo glisse le long des murs, ne traverse rien et dit s’il a bougé', async () => {
     const { manager } = await ready();
     expect(manager.moveTo('table', -5, -1.2)).toBe(true);

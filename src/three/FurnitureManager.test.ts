@@ -124,6 +124,18 @@ describe('retirer, remettre, vider', () => {
     expect(onChange).toHaveBeenCalledTimes(2);
   });
 
+  test('la liste des meubles en place suit les déplacements, les ajouts et les retraits', async () => {
+    const { manager } = await ready();
+    manager.moveTo('table', 1.2, -1.2);
+    manager.remove('canape');
+    const added = await manager.add('chaise', { level: 0, at: [5.6, 1.5], rot: 0 });
+    expect(manager.presentItems()).toEqual([
+      { uid: 'table', label: 'Table des repas', level: 0, at: [1.2, 1.2] },
+      { uid: 'evier', label: 'Évier', level: 0, at: [6.6, 2.7] },
+      { uid: added, label: 'Chaise', level: 0, at: [expect.closeTo(5.6, 1), expect.closeTo(1.5, 1)] },
+    ]);
+  });
+
   test('remis alors que sa place est prise : il se met à côté', async () => {
     const { manager } = await ready();
     manager.remove('canape');
