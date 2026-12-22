@@ -2,6 +2,7 @@ import { Group } from 'three';
 import { describe, expect, test } from 'vitest';
 import { fakeDef, realCatalog, realLayout, realPlan } from '../layout/__fixtures__/realData';
 import { boxPlan } from '../layout/__fixtures__/boxPlan';
+import { MAX_ITEMS } from '../layout/sanitize';
 import { storageKey } from '../layout/storage';
 import type { Layout } from '../types';
 import { fakeLoader } from './furniture/__fixtures__/fakeModels';
@@ -241,24 +242,23 @@ describe('sans plan', () => {
   });
 });
 
-/** La maison meublée, et tout ce qu'un visiteur a le droit d'y ajouter. */
-const CROWD = 400;
 
-describe('400 objets', () => {
-  /** Le vrai logement, rempli jusqu'à 400 objets avec tout le catalogue. */
+describe('maison pleine', () => {
+  /** Le vrai logement, et tout ce qu'un visiteur a le droit d'y ajouter. */
+  const crowd = realLayout().items.length + MAX_ITEMS;
   async function crowded() {
     const context = setup({ layout: realLayout(), catalog: realCatalog(), plan: realPlan() });
     const { manager } = context;
     await manager.init();
     const models = realCatalog().items.filter((d) => d.file && !d.hidden);
     const rooms = realPlan().levels.flatMap((l) => l.rooms.map((r) => ({ level: l.index, at: r.polygon[0] })));
-    for (let i = 0; manager.items().length < CROWD && i < 3000; i++) await manager.add(models[i % models.length].id, rooms[(i * 7) % rooms.length]);
+    for (let i = 0; manager.items().length < crowd && i < 3000; i++) await manager.add(models[i % models.length].id, rooms[(i * 7) % rooms.length]);
     return context;
   }
 
   test('un déplacement complet prend moins de 2 ms', async () => {
     const { manager } = await crowded();
-    expect(manager.items().length).toBe(CROWD);
+    expect(manager.items().length).toBe(crowd);
     const times: number[] = [];
     for (const uid of ['sejour_table', 'sejour_sofa', 'sejour_plant']) {
       const { x, z } = manager.get(uid)!.node.position;

@@ -4,8 +4,8 @@ import { boxPlan, placed } from './__fixtures__/boxPlan';
 import { fakeDef, realCatalog, realPlan } from './__fixtures__/realData';
 import { bodyAt, mountOf, shapeOf, type Body, type Pose } from './bodies';
 import { angleBetween, penetration, pointInPolygon } from './geometry';
-import { levelSpace } from './level';
-import { isFree, warningsOf, type Scene } from './placement';
+import { levelSpace, onFloor } from './level';
+import { isFree, mustStayOut, warningsOf, type Scene } from './placement';
 import { roomsOf } from './rooms';
 import { isOffered } from './catalog';
 import { duplicatePose, suggestPose } from './suggest';
@@ -265,6 +265,39 @@ describe('où cela tombe', () => {
   });
 });
 
+describe('ce qui se plante au jardin', () => {
+  const yard = { rect: [-6, -5, 13, 20] as [number, number, number, number], ground: -0.15, areas: [] };
+  const planted: Scene = { space: levelSpace({ ...boxPlan(), yard }, 0), others: [] };
+  const tree = shape([3, 5, 3], { category: 'outdoor', slot: 'tree', feet: [[0, 0, 0.4, 0.4]] });
+  const outside = (pose: Pose | null) => !!pose && !pointInPolygon([pose.x, pose.y], boxPlan().levels[0].footprint);
+
+  test('choisi depuis une pièce, un arbre va dehors, au plus près, sans que ses branches entrent dans la façade', () => {
+    const pose = suggestPose(planted, tree, [2, 1.5]);
+    expect(outside(pose)).toBe(true);
+    expect(isFree(planted, bodyAt(tree, pose!))).toBe(true);
+    expect(Math.hypot(pose!.x - 2, pose!.y - 1.5)).toBeLessThan(4.2);
+  });
+
+  test('montré au jardin, il se met là', () => {
+    expect(at(suggestPose(planted, tree, [3, 12]))).toEqual([3, 12]);
+  });
+
+  test('coin encombré : il se met plus loin', () => {
+    const pool = placed('bassin', [6, 0.4, 6], [3, 12], { category: 'outdoor', slot: 'outdoor_decor' });
+    const pose = suggestPose(withMore(planted, pool), tree, [3, 12]);
+    expect(isFree(withMore(planted, pool), bodyAt(tree, pose!))).toBe(true);
+  });
+
+  test('un parasol plus haut que la pièce va sur la terrasse, une chaise de jardin peut rester dedans', () => {
+    expect(outside(suggestPose(planted, shape([1, 2.7, 1], { category: 'outdoor', slot: 'outdoor_decor' }), [2, 1.5]))).toBe(true);
+    expect(outside(suggestPose(planted, shape([0.6, 0.9, 0.6], { category: 'outdoor', slot: 'outdoor_seat' }), [2, 1.5]))).toBe(false);
+  });
+
+  test('à l’étage, pas de terre : il n’y a pas de place', () => {
+    expect(suggestPose({ ...planted, space: { ...planted.space!, ground: false } }, tree, [2, 1.5])).toBeNull();
+  });
+});
+
 describe('vrai catalogue dans la vraie maison', () => {
   test('chaque proposition est libre, dans la bonne pièce, et calculée vite', () => {
     const plan = realPlan();
@@ -283,6 +316,7 @@ describe('vrai catalogue dans la vraie maison', () => {
           if (!pose) { refused += 1; continue; }
           const body = bodyAt(s, pose);
           expect(isFree(scene, body), `${def.id} dans ${room.id}`).toBe(true);
+          if (mustStayOut(scene.space!, s)) { expect(onFloor(scene.space!, pose.x, pose.y), def.id).toBe(false); continue; }
           expect(pose.z + def.dimensions[1], `${def.id} dans ${room.id}`).toBeLessThanOrEqual(level.height + 0.35);
           if (mountOf(def) !== 'wall') expect(pointInPolygon([pose.x, pose.y], room.polygon), `${def.id} dans ${room.id}`).toBe(true);
         }

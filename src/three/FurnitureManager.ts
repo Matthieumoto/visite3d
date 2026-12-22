@@ -189,7 +189,9 @@ export class FurnitureManager {
   /** Où ce meuble irait, sans rien poser. null s'il n'y a pas la place. `yaw` : direction du regard, en degrés. */
   suggest(modelId: string, wish: Wish): Spot | null {
     const def = this.ctx.defs.get(modelId);
-    return isUsable(def) && this.host.levelGroup(wish.level) ? spotFor(this.display.sceneAt(wish.level), def, wish) : null;
+    if (!isUsable(def) || !this.host.levelGroup(wish.level)) return null;
+    const level = this.display.spaces.levelFor(def, wish.level);
+    return spotFor(this.display.sceneAt(level), def, { ...wish, level });
   }
 
   /**

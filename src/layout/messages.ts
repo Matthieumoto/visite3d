@@ -17,6 +17,8 @@ function blockerMessage({ kind, name }: Blocker, labelOf: LabelOf): string {
     case 'wall': return 'Touche un mur ou l’escalier.';
     case 'passage': return 'Boucherait une porte.';
     case 'outside': return 'Sort de la maison.';
+    case 'rooted': return 'Se plante au jardin.';
+    case 'tall': return 'Trop haut pour la pièce.';
   }
 }
 

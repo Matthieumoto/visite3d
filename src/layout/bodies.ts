@@ -44,6 +44,8 @@ export const SEATS = slots('chair', 'stool', 'desk_chair', 'outdoor_seat', 'benc
 /** Tables sous lesquelles on glisse un siège. */
 export const TABLES = slots('dining_table', 'desk', 'outdoor_table', 'console');
 export const KITCHEN = slots('kitchen_base', 'kitchen_wall', 'kitchen_tall', 'appliance');
+/** Plantés en pleine terre. */
+export const ROOTED = slots('tree', 'hedge');
 const WALL_BACKED = slots(
   'bed', 'sofa', 'media', 'nightstand', 'wardrobe', 'dresser', 'desk', 'shelf', 'sideboard', 'console', 'bench',
   'kitchen_base', 'kitchen_wall', 'kitchen_tall', 'appliance',

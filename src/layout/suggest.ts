@@ -8,13 +8,15 @@ import { anchorPoses } from './anchors';
 import { bodyAt, isWallBacked, KITCHEN, type Body, type Pose, type Shape } from './bodies';
 import { boundsOf, extentAlong, mainAngle, normalizeDeg, penetration, pointInPolygon, type Bounds } from './geometry';
 import { onFloor, type LevelSpace, type WallFace } from './level';
-import { isFree, isOutdoor, pathClear, sameHeights, warningsOf, type Scene } from './placement';
+import { isFree, isOutdoor, mustStayOut, pathClear, sameHeights, warningsOf, type Scene } from './placement';
 import { distanceToEdge, roomCenter } from './rooms';
 import { against, ceilingZ, hangHeight, hangOn, onFace } from './snap';
 
 /** Pas d'essai le long des murs, puis au sol (m). */
 const WALL_STEP = 0.1;
 const FLOOR_STEP = 0.15;
+/** Pas d'essai quand il faut chercher dans tout le jardin (m). */
+const GARDEN_STEP = 0.5;
 /** Rayon de recherche autour du point quand aucune pièce ne le contient (m). */
 const OPEN_REACH = 2.5;
 /** Un meuble déjà là attire le nouveau s'il est à moins que ça du point (m). */
@@ -46,7 +48,7 @@ interface Quest {
   readonly shape: Shape;
   readonly point: Point2;
   readonly yaw: number;
-  /** null : dehors, ou bien sans plan. */
+  /** null : dehors, ou maison sans plan. */
   readonly room: PlanRoom | null;
   /** Objets de la même pièce. */
   readonly near: readonly Body[];
@@ -159,13 +161,17 @@ function onWalls(quest: Quest, space: LevelSpace): Candidate[] {
   }));
 }
 
-/** Toute la surface de la pièce (ou les environs du point), avec chaque orientation possible. */
-function onGrid({ point, room }: Quest, turns: readonly { rot: number; malus: number }[], z: number): Candidate[] {
-  const [px, py] = point;
-  const b: Bounds = room ? boundsOf([room.polygon]) : { minX: px - OPEN_REACH, minY: py - OPEN_REACH, maxX: px + OPEN_REACH, maxY: py + OPEN_REACH };
+/** Ce qu'on balaie : la pièce, ou les environs du point. */
+function aroundPoint({ point: [px, py], room }: Quest): Bounds {
+  return room ? boundsOf([room.polygon]) : { minX: px - OPEN_REACH, minY: py - OPEN_REACH, maxX: px + OPEN_REACH, maxY: py + OPEN_REACH };
+}
+
+/** Toute une surface, du plus près au plus loin du point, avec chaque orientation possible. */
+function onGrid(quest: Quest, turns: readonly { rot: number; malus: number }[], z: number, b = aroundPoint(quest), step = FLOOR_STEP): Candidate[] {
+  const [px, py] = quest.point;
   const range = (from: number, to: number) => {
-    const first = Math.ceil(from / FLOOR_STEP), count = Math.floor(to / FLOOR_STEP) - first + 1;
-    return Array.from({ length: Math.max(0, count) }, (_, i) => (first + i) * FLOOR_STEP);
+    const first = Math.ceil(from / step), count = Math.floor(to / step) - first + 1;
+    return Array.from({ length: Math.max(0, count) }, (_, i) => (first + i) * step);
   };
   const ys = range(b.minY - py, b.maxY - py);
   return range(b.minX - px, b.maxX - px).flatMap((dx) => ys.flatMap((dy) =>
@@ -195,7 +201,9 @@ function onFloorOrRug(quest: Quest): Pose | null {
   if (obvious) return obvious;
   const judge = floorJudge(quest);
   if (space?.faces.length && quest.room && isWallBacked(shape.slot)) return choose(quest, alongWalls(quest, space), judge);
-  return choose(quest, onGrid(quest, turnsOf(quest), 0), judge);
+  const near = choose(quest, onGrid(quest, turnsOf(quest), 0), judge);
+  if (near || quest.room || !space?.ground || !isOutdoor(shape)) return near;
+  return choose(quest, onGrid(quest, turnsOf(quest), 0, space.garden, GARDEN_STEP), judge);
 }
 
 function onWall(quest: Quest): Pose | null {
@@ -257,12 +265,14 @@ function onFurniture(quest: Quest): Pose | null {
 
 const roomAround = (space: LevelSpace | null, point: Point2): PlanRoom | null => space?.rooms.find((r) => pointInPolygon(point, r.polygon)) ?? null;
 
-/** Pièce visée : celle du point, sinon la plus proche. null dehors pour un meuble de jardin, ou sans plan. */
+/** Pièce visée : celle du point, sinon la plus proche. null pour un meuble de jardin montré dehors ou qui doit y rester, ou sans plan. */
 function targetRoom(space: LevelSpace | null, shape: Shape, point: Point2): PlanRoom | null {
   if (!space) return null;
+  const garden = isOutdoor(shape) && space.ground;
+  if (garden && mustStayOut(space, shape)) return null;
   const inside = roomAround(space, point);
   if (inside) return inside;
-  if (isOutdoor(shape) && space.ground && !onFloor(space, point[0], point[1])) return null;
+  if (garden && !onFloor(space, point[0], point[1])) return null;
   return [...space.rooms].sort((a, b) => distanceToEdge(point, a.polygon) - distanceToEdge(point, b.polygon))[0] ?? null;
 }
 

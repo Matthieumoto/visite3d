@@ -3,7 +3,7 @@
  * de l'endroit voulu. Seuls les objets `floor` se gênent entre eux ; tapis et meubles sont arrêtés par les murs.
  */
 import type { Point2 } from '../types';
-import { bodyAt, SEATS, shifted, TABLES, type Body, type Shape } from './bodies';
+import { bodyAt, ROOTED, SEATS, shifted, TABLES, type Body, type Shape } from './bodies';
 import { containsPoint, insideBounds, penetration, segmentHitsObb, type Obb, type Push } from './geometry';
 import { onFloor, type LevelSpace } from './level';
 
@@ -28,11 +28,14 @@ export interface Scene {
   readonly others: readonly Body[];
 }
 
+/** Sol qui ne convient pas : hors de la maison, dans une pièce alors que l'objet se plante, ou sous un plafond trop bas. */
+type Misplaced = 'outside' | 'rooted' | 'tall';
+
 export interface Blocker {
-  readonly kind: 'wall' | 'furniture' | 'passage' | 'outside';
+  readonly kind: 'wall' | 'furniture' | 'passage' | Misplaced;
   /** Mur, porte ou uid du meuble. */
   readonly name: string;
-  /** Poussée qui dégage l'objet ; absente quand il est dehors. */
+  /** Poussée qui dégage l'objet ; absente quand c'est le sol qui ne convient pas. */
   readonly push?: Push;
 }
 
@@ -57,10 +60,17 @@ export const sameHeights = (a: Body, b: Body): boolean => Math.min(a.z1, b.z1) -
 /** Objet qui a sa place dans le jardin. */
 export const isOutdoor = (shape: Shape): boolean => shape.category === 'outdoor' || shape.category === 'plant';
 
-/** L'objet repose-t-il sur un sol permis ? */
-function grounded(space: LevelSpace, body: Body): boolean {
-  if (onFloor(space, body.box.x, body.box.y)) return true;
-  return space.ground && isOutdoor(body) && insideBounds(space.garden, body.box.x, body.box.y);
+const isTooTall = ({ height }: LevelSpace, { mount, size }: Shape): boolean => mount === 'floor' && size[1] > height + TOLERANCE;
+
+/** N'a rien à faire dans une pièce : planté en pleine terre, ou plus haut que le plafond. */
+export const mustStayOut = (space: LevelSpace, shape: Shape): boolean => ROOTED.has(shape.slot) || isTooTall(space, shape);
+
+/** Pourquoi le sol ne convient pas à cet endroit, ou null s'il convient. */
+function misplaced(space: LevelSpace, body: Body): Misplaced | null {
+  const { x, y } = body.box;
+  if (!onFloor(space, x, y)) return space.ground && isOutdoor(body) && insideBounds(space.garden, x, y) ? null : 'outside';
+  if (ROOTED.has(body.slot)) return 'rooted';
+  return isTooTall(space, body) ? 'tall' : null;
 }
 
 /** `part` : la partie de l'objet qui compte, toute son emprise ou l'un de ses pieds. */
@@ -97,9 +107,9 @@ export function blockersOf(scene: Scene, body: Body, from?: Body): Blocker[] {
     found.push({ kind, name, push: { ...push, depth: push.depth - (allowed > TOLERANCE ? allowed : 0) } });
   });
   const { space } = scene;
-  if (space && (body.mount === 'floor' || body.mount === 'rug') && !grounded(space, body) && !(from && !grounded(space, from)))
-    found.push({ kind: 'outside', name: '' });
-  return found;
+  if (!space || (body.mount !== 'floor' && body.mount !== 'rug')) return found;
+  const wrong = misplaced(space, body);
+  return wrong && !(from && misplaced(space, from)) ? [...found, { kind: wrong, name: '' }] : found;
 }
 
 export const isFree = (scene: Scene, body: Body, from?: Body): boolean => blockersOf(scene, body, from).length === 0;

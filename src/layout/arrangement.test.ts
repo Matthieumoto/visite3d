@@ -3,7 +3,7 @@ import type { FurnitureDef, Layout, LayoutStateV2 } from '../types';
 import { boxPlan } from './__fixtures__/boxPlan';
 import { fakeDef, realCatalog, realLayout, realPlan, realPresets } from './__fixtures__/realData';
 import { arrange, follow } from './arrangement';
-import { levelSpace } from './level';
+import { levelSpace, onFloor } from './level';
 import { addItem, initialState, layoutContext, moveItems, removeItems, replaceItem, resolveItems, withEmptied, type NewItem } from './state';
 
 const layout: Layout = {
@@ -107,7 +107,8 @@ describe('hauteur de chaque objet affiché', () => {
     const spaces = new Map(plan.levels.map((l) => [l.index, levelSpace(plan, l.index)]));
     const bodies = arrange(items, (level) => spaces.get(level) ?? null);
     expect(bodies.size).toBe(items.length);
-    for (const body of bodies.values()) expect(body.z1, body.uid).toBeLessThanOrEqual(spaces.get(body.level)!.height + 0.01);
+    const indoors = [...bodies.values()].filter((b) => onFloor(spaces.get(b.level)!, b.box.x, b.box.y));
+    for (const body of indoors) expect(body.z1, body.uid).toBeLessThanOrEqual(spaces.get(body.level)!.height + 0.01);
   });
 });
 

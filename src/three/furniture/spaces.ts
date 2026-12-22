@@ -1,7 +1,9 @@
 /** Murs, portes et pièces de chaque étage, calculés une fois : lus dans le plan du bien, sinon dans la maison elle-même. */
+import { shapeOf } from '../../layout/bodies';
 import { levelSpace, type LevelSpace } from '../../layout/level';
+import { isOutdoor, mustStayOut } from '../../layout/placement';
 import { DEFAULT_CEILING } from '../../layout/suggest';
-import type { PlanData } from '../../types';
+import type { FurnitureDef, PlanData } from '../../types';
 import { spaceFromMeshes } from './meshSpace';
 import type { FurnitureHost } from './types';
 
@@ -16,6 +18,13 @@ export class LevelSpaces {
     if (space) this.known.set(level, space);
     return space;
   };
+
+  /** Étage où poser ce modèle : un arbre choisi depuis une chambre se plante au jardin. */
+  levelFor(def: FurnitureDef, level: number): number {
+    const space = this.of(level), shape = shapeOf('', level, def);
+    if (!space || space.ground || !isOutdoor(shape) || !mustStayOut(space, shape)) return level;
+    return this.plan?.levels.find(({ index }) => this.of(index)?.ground)?.index ?? level;
+  }
 
   /** À appeler quand la maison change. */
   clear(): void {

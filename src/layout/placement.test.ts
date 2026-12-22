@@ -67,6 +67,30 @@ describe('parcelle', () => {
   });
 });
 
+describe('ce qui n’a pas sa place dans une pièce', () => {
+  const upstairs: Scene = { space: { ...space, index: 1, ground: false }, others: [] };
+
+  test('un arbre, même petit, et une haie se plantent au jardin', () => {
+    for (const slot of ['tree', 'hedge'] as const) {
+      const plant = (y: number) => placed('p', [1, 1.6, 0.5], [2, y], { category: 'outdoor', slot });
+      expect(kinds(scene(), plant(1.5))).toEqual(['rooted']);
+      expect(isFree(scene(), plant(6))).toBe(true);
+      expect(kinds(upstairs, plant(1.5))).toEqual(['rooted']);
+    }
+  });
+
+  test('un abri plus haut que le plafond reste dehors', () => {
+    const shed = (y: number) => placed('abri', [1.5, 2.8, 1.5], [2, y], { category: 'outdoor', slot: 'outdoor_decor' });
+    expect(kinds(scene(), shed(1.5))).toEqual(['tall']);
+    expect(isFree(scene(), shed(6))).toBe(true);
+  });
+
+  test('un objet déjà mal placé peut encore bouger : il faut pouvoir l’en sortir', () => {
+    const tree = (x: number) => placed('p', [1, 4, 1], [x, 1.5], { category: 'outdoor', slot: 'tree' });
+    expect(isFree(scene(), tree(2.2), tree(2))).toBe(true);
+  });
+});
+
 describe('meubles entre eux', () => {
   const table = placed('table', [1.4, 0.75, 0.8], [2, 1.5], { slot: 'dining_table' });
   const sofa = placed('sofa', [2, 0.8, 0.9], [2, 1.5], { slot: 'sofa' });

@@ -2,6 +2,7 @@ import { MeshStandardMaterial, type Object3D } from 'three';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { fakeDef } from '../layout/__fixtures__/realData';
 import { boxPlan } from '../layout/__fixtures__/boxPlan';
+import { pointInPolygon } from '../layout/geometry';
 import { storageKey } from '../layout/storage';
 import type { Layout } from '../types';
 import { fakeLoader, materialsOf } from './furniture/__fixtures__/fakeModels';
@@ -543,6 +544,18 @@ describe('enregistrer et relire', () => {
     const { manager } = await ready();
     manager.exportState().overrides.canape = { removed: true };
     expect(manager.isHidden('canape')).toBe(false);
+  });
+});
+
+describe('jardin', () => {
+  test('un arbre choisi depuis une chambre de l’étage se plante au jardin ; il ne rentre dans aucune pièce', async () => {
+    const { manager, plan } = setup();
+    await manager.init();
+    const uid = (await manager.add('arbre_olivier', { level: 1, at: [2, 1] }))!;
+    const { item } = manager.get(uid)!;
+    expect(item.level).toBe(0);
+    expect(pointInPolygon(item.at, plan!.levels[0].footprint)).toBe(false);
+    expect(manager.issues(uid)).toEqual([]);
   });
 });
 
