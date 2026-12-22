@@ -44,6 +44,12 @@ describe('place demandée', () => {
     expect(spotFor(sceneOf(), lamp, { level: 0, at: [2, 1.5], rot: 0 })).toEqual({ level: 0, at: [2, 1.5], rot: 0 });
   });
 
+  test('au-dessus d’une baignoire : par terre, il flotterait au-dessus de l’eau', () => {
+    const bath = placed('bain', [1.7, 1, 0.86], [2, 1.5], { slot: 'bathtub', category: 'bathroom', surfaces: [0.58] });
+    expect(spotFor(sceneOf(bath), vase, { level: 0, at: [2, 1.5], rot: 0 })!.z).toBe(0);
+    expect(spotFor(sceneOf(bath), vase, { level: 0, at: [2, 1.5], rot: 0, z: 0.58 })!.z).toBe(0.58);
+  });
+
   test('loin de la maison : ramenée dans la pièce la plus proche', () => {
     for (const def of [picture, vase, lamp, chair]) {
       const spot = spotFor(sceneOf(), def, { level: 0, at: [900, 1.5], rot: 0 })!;

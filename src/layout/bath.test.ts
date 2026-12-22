@@ -7,6 +7,7 @@ import { bodyAt, bridges, shapeOf, type Body } from './bodies';
 import { dragged, grabAt, type Ray } from './drag';
 import { levelSpace } from './level';
 import type { Scene } from './placement';
+import { slideTo } from './slide';
 import { suggestPose } from './suggest';
 
 const RIM = 0.58;
@@ -49,6 +50,18 @@ describe('sur le bord d’une baignoire', () => {
     expect(dropOn(scene(bath()), candle(), [2, 1.5, RIM]).pose.z).toBeLessThan(0.05);
     const table = placed('table', [1.2, 0.75, 0.8], [3.2, 0.6], { slot: 'dining_table', surfaces: [0.75] });
     expect(suggestPose(scene(bath(), table), candle(), [2, 1.5])!.z).toBe(0.75);
+  });
+
+  test.each([0.75, RIM + 0.02, RIM])('aux flèches, une bougie venue de %f m ne s’arrête pas sur le bord ; un pont, si', (z) => {
+    const from = (body: Body) => bodyAt(body, { ...body.pose, z });
+    expect(slideTo(scene(bath()), from(candle()), 2, 1.5)!.pose.z).toBe(0);
+    expect(slideTo(scene(bath()), from(tray()), 2, 1.5)!.pose.z).toBe(RIM);
+  });
+
+  test('aux flèches, une tablette murale au-dessus de la baignoire garde la bougie', () => {
+    const shelf = placed('tablette', [0.8, 0.04, 0.3], [2, 1.5], { slot: 'shelf', mount: 'wall', surfaces: [0.04] }, { z: 1.4 });
+    const held = bodyAt(candle(), { ...candle().pose, z: 1.44 });
+    expect(slideTo(scene(bath(), shelf), held, 2, 1.5)!.pose.z).toBeCloseTo(1.44);
   });
 
   test('vrai catalogue : le pont va sur toutes les baignoires à bord libre, et lui seul', () => {

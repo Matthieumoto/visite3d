@@ -7,7 +7,7 @@ import { isFree, settle, type Scene } from './placement';
 import { roomCenter } from './rooms';
 import { hangHeight } from './snap';
 import { DEFAULT_CEILING, defaultZ, suggestPose } from './suggest';
-import { restHeight } from './support';
+import { holders, restHeight } from './support';
 
 /** Une place demandée mais gênée est décalée de ça au plus ; au-delà, on en propose une autre (m). */
 const NUDGE = 0.6;
@@ -37,7 +37,7 @@ export interface Wish {
 function heightAt({ space, others }: Scene, shape: Shape, [x, y]: Point2, z: number | undefined): number {
   const ceiling = space?.height ?? DEFAULT_CEILING;
   if (shape.mount === 'wall') return hangHeight(shape, ceiling, z);
-  if (shape.mount === 'surface') return Math.max(0, Math.min(restHeight(others, x, y, z), ceiling - shape.size[1]));
+  if (shape.mount === 'surface') return Math.max(0, Math.min(restHeight(z === undefined ? holders(others, shape) : others, x, y, z), ceiling - shape.size[1]));
   return defaultZ(space, shape);
 }
 

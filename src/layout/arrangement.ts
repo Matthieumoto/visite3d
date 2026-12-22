@@ -8,7 +8,7 @@ import { groundAt, type LevelSpace } from './level';
 import { hangHeight } from './snap';
 import type { Move, ResolvedItem } from './state';
 import { DEFAULT_CEILING, defaultZ } from './suggest';
-import { carried, carriedPose, floorAt, ontoTop, restHeight } from './support';
+import { carried, carriedPose, floorAt, holders, ontoTop, restHeight } from './support';
 
 /** Décalage entre deux tapis qui se recouvrent : sans lui, l'image scintille (m). */
 const RUG_LIFT = 0.004;
@@ -64,8 +64,10 @@ export function arrange(items: readonly ResolvedItem[], spaceOf: (level: number)
   }
   for (const { item, shape } of onFurniture) {
     const [x, y] = item.at;
-    const level = levels.get(item.level);
-    const z = restHeight(level?.shown ?? [], x, y, item.z, level?.masked, groundAt(spaceOf(item.level), x, y));
+    const level = levels.get(item.level), shown = level?.shown ?? [];
+    // Sans hauteur écrite, on choisit ; avec, on respecte ce qui a été enregistré.
+    const under = item.z === undefined ? holders(shown, shape) : shown;
+    const z = restHeight(under, x, y, item.z, level?.masked, groundAt(spaceOf(item.level), x, y));
     bodies.set(item.uid, bodyAt(shape, { x, y, rot: item.rot, z }));
   }
   return bodies;

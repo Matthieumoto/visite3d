@@ -32,6 +32,7 @@ const catalog = {
     fakeDef('etagere_profonde', { slot: 'shelf', mount: 'wall', mountHeight: 1.4, dimensions: [0.8, 0.3, 0.3] }),
     fakeDef('bibliotheque', { slot: 'shelf', dimensions: [0.8, 1.8, 0.35] }),
     fakeDef('vase', { slot: 'shelf', mount: 'surface', dimensions: [0.2, 0.3, 0.2] }),
+    fakeDef('baignoire', { slot: 'bathtub', dimensions: [1.7, 0.85, 0.86], surfaces: [0.75] }),
   ] satisfies FurnitureDef[],
 };
 const ctx = layoutContext(layout, catalog, []);
@@ -169,6 +170,10 @@ describe('remettre les meubles dans une maison vidée', () => {
     expect(left(back(put({ model: 'bibliotheque', at: [5.3, 1.5], rot: 90 })))).toEqual(['table', 'vase']);
     const laid = back(put({ model: 'table', at: [5.5, 1.5], rot: 0 }, { model: 'vase', at: [5.25, 1.5], rot: 0 }));
     expect(left(laid)).toEqual(['table', 'vase']);
+  });
+
+  test('la baignoire du visiteur a pris la place de la table : le vase ne finit pas sur son bord', () => {
+    expect(left(back(put({ model: 'baignoire', at: [5.5, 1.5], rot: 0 })))).toEqual(['table', 'vase']);
   });
 
   test('ce qui est posé suit le meuble décalé', () => {

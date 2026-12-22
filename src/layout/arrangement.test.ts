@@ -26,6 +26,8 @@ const catalog = {
     fakeDef('cadre', { slot: 'wall_art', mount: 'wall', dimensions: [0.6, 0.8, 0.03], mountHeight: 1.2 }),
     fakeDef('lustre', { slot: 'lamp_ceiling', mount: 'ceiling', dimensions: [0.5, 0.6, 0.5] }),
     fakeDef('tapis', { slot: 'rug', mount: 'rug', dimensions: [2, 0.01, 1.4] }),
+    fakeDef('baignoire', { slot: 'bathtub', dimensions: [1.7, 1, 0.86], surfaces: [0.58] }),
+    fakeDef('pont', { slot: 'bath_accessory', mount: 'surface', dimensions: [0.75, 0.19, 0.21] }),
   ] satisfies FurnitureDef[],
 };
 const ctx = layoutContext(layout, catalog, []);
@@ -66,6 +68,24 @@ describe('hauteur de chaque objet affiché', () => {
     const { state } = plus({ model: 'table_basse', at: [8, 8] });
     const both = addItem(ctx, state, { model: 'vase', level: 0, at: [8, 8], rot: 0 });
     expect(arrange(resolveItems(ctx, both.state), () => outside).get(both.uid)!.z0).toBeCloseTo(0.25);
+  });
+
+  test('au-dessus d’une baignoire, sans hauteur écrite : un vase va par terre, un pont sur le bord', () => {
+    const bath = plus({ model: 'baignoire', at: [5.5, 1.5] });
+    const heightOf = (model: string) => {
+      const { state, uid } = addItem(ctx, bath.state, { model, level: 0, at: [5.5, 1.5], rot: 0 });
+      return bodiesOf(state).get(uid)!.z0;
+    };
+    expect([heightOf('vase'), heightOf('pont')]).toEqual([0, 0.58]);
+  });
+
+  test('un vase déjà enregistré sur le bord d’une baignoire y reste, la suit, et descend quand elle est masquée', () => {
+    const tub = layoutContext({ ...layout, items: [{ uid: 'bain', slot: 'bathtub', model: 'baignoire', label: 'Baignoire', level: 0, at: [5.5, 1.5], rot: 0 }] }, catalog, []);
+    const { state, uid } = addItem(tub, initialState(tub), { model: 'vase', level: 0, at: [5.5, 1.5], rot: 0, z: 0.58 });
+    const seen = (s: LayoutStateV2) => arrange(resolveItems(tub, s), () => space);
+    expect(seen(state).get(uid)!.z0).toBe(0.58);
+    expect(follow(seen(state), seen(moveItems(tub, state, { bain: { at: [5.2, 1.5] } })))[uid]!.at![0]).toBeCloseTo(5.2);
+    expect(seen(withEmptied(state, true)).get(uid)!.z0).toBe(0);
   });
 
   test('un objet au plafond y reste, même si une autre hauteur est écrite', () => {

@@ -1,5 +1,5 @@
 /** Objets posés sur un meuble : à quelle hauteur, sur lequel, et comment ils le suivent quand il bouge. */
-import { isDeck, topsOf, type Body, type Pose } from './bodies';
+import { carries, isDeck, topsOf, type Body, type Pose, type Shape } from './bodies';
 import { containsPoint, extentAlong, normalizeDeg, toBox, type Obb } from './geometry';
 
 /** Hauteur visée quand on ne précise rien (m). */
@@ -10,6 +10,9 @@ const ON_FLOOR = 0.05;
 const CONTACT = 0.03;
 
 const canCarry = (b: Body) => b.surfaces.length > 0 && b.mount !== 'surface';
+
+/** Meubles sur lesquels on peut poser cet objet. Ce qui est déjà posé se lit avec `supportOf`, sans ce tri. */
+export const holders = (others: readonly Body[], item: Shape): Body[] => others.filter((o) => carries(o, item));
 
 /** Plateaux sous un point : le meuble et la hauteur absolue de chaque plateau. */
 function platesUnder(others: readonly Body[], x: number, y: number) {
@@ -35,7 +38,7 @@ const closestTo = <T extends { height: number }>(plates: readonly T[], z: number
   plates.reduce<T | null>((best, p) => (!best || Math.abs(p.height - z) < Math.abs(best.height - z) ? p : best), null);
 
 /**
- * Hauteur réelle d'un objet `surface` posé en (x, y) quand on le veut à `z`.
+ * Hauteur réelle d'un objet `surface` posé en (x, y) quand on le veut à `z`. Pour lui choisir une place, donner `holders(…)`.
  * `masked` = meubles masqués (logement vidé) : un objet qui reposait dessus descend au sol. `ground` = hauteur du sol en ce point.
  */
 export function restHeight(others: readonly Body[], x: number, y: number, z: number | undefined, masked: readonly Body[] = [], ground = 0): number {
