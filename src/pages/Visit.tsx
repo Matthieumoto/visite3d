@@ -1,10 +1,10 @@
 /** Page d'un bien : la maison en plein écran, et de quoi la visiter, la meubler, la peindre, l'éclairer et la partager. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { roomAt } from '../layout/rooms';
-import { href, withHour } from '../router';
+import { href } from '../router';
 import { SITE } from '../config';
 import { formatPrice } from '../data';
-import type { NavMode, Touched, ViewMode } from '../three/HouseViewer';
+import type { Touched, ViewMode } from '../three/HouseViewer';
 import type { LampMode } from '../three/render/lighting';
 import type { AppData, FurnitureDef, Property } from '../types';
 import { Choice } from '../ui/controls';
@@ -29,6 +29,7 @@ import { PaintTab, type Painting } from '../ui/visit/PaintTab';
 import { Rail, type Tab } from '../ui/visit/Rail';
 import { TopBar } from '../ui/visit/TopBar';
 import { WalkHint } from '../ui/visit/WalkHint';
+import { walkBack } from '../ui/visit/walkBack';
 import { catchFocus, focusSoon } from '../ui/visit/focus';
 import { parsePlace, placeGroups, placeOf, roomPlace, type Place } from '../ui/visit/places';
 import { wishFor } from '../ui/visit/placing';
@@ -36,7 +37,6 @@ import { sendLink, shareLink } from '../ui/visit/shareLink';
 import { DEFAULT_SITE, useHouse } from '../ui/visit/useHouse';
 import { usePanelInset } from '../ui/visit/usePanelInset';
 import { useShortcuts } from '../ui/visit/useShortcuts';
-import { walkBack } from '../ui/visit/walkBack';
 import '../styles/visit.css';
 
 const WIDE = '(min-width: 1081px)';
@@ -149,7 +149,7 @@ export function Visit({ data, property, params }: Props) {
   }, [viewer]);
   // Rechargée ou envoyée, l'adresse garde l'heure. `replaceState` ne prévient pas le routeur : la maison ne se recharge pas.
   useEffect(() => {
-    const writing = window.setTimeout(() => window.history.replaceState(null, '', withHour(window.location.hash, h)), HOUR_PAUSE);
+    const writing = window.setTimeout(() => window.history.replaceState(null, '', href.withHour(window.location.hash, h)), HOUR_PAUSE);
     return () => window.clearTimeout(writing);
   }, [h]);
   usePanelInset(tools, viewer);
@@ -180,7 +180,7 @@ export function Visit({ data, property, params }: Props) {
     viewer?.selectUid(uid);
     setSelected(uid);
   }
-  function changeMode(next: NavMode) {
+  function changeMode(next: typeof mode) {
     choose(null);
     setEditing(false);
     if (next !== 'walk') return viewer?.setMode(next);

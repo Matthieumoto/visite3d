@@ -49,13 +49,12 @@ export const href = {
     const query = new URLSearchParams(given).toString();
     return `#/bien/${encodeURIComponent(id)}${query && `?${query}`}`;
   },
+  /** La même adresse de visite à une autre heure ; sans `h`, à l'heure d'usage. Ailleurs que dans une visite, rien ne change. */
+  withHour: (hash: string, h: string | undefined): string => {
+    const route = parseRoute(hash);
+    return route.name === 'visit' ? href.visit(route.id, { ...Object.fromEntries(route.params), h }) : hash;
+  },
 };
-
-/** La même adresse de visite à une autre heure ; sans `h`, à l'heure d'usage. Ailleurs que dans une visite, rien ne change. */
-export function withHour(hash: string, h: string | undefined): string {
-  const route = parseRoute(hash);
-  return route.name === 'visit' ? href.visit(route.id, { ...Object.fromEntries(route.params), h }) : hash;
-}
 
 /**
  * Clé de la page d'une visite. Un lien qui porte un aménagement ou une heure rouvre la maison, même s'il est déjà ouvert ;

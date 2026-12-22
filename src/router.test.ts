@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { href, parseRoute, visitKey, withHour } from './router';
+import { href, parseRoute, visitKey } from './router';
 
 describe('parseRoute', () => {
   test('reconnaît l’accueil, la liste et une visite', () => {
@@ -41,24 +41,24 @@ describe('href.visit', () => {
 
 describe('régler l’heure', () => {
   test('l’adresse garde la maison reçue et le reste', () => {
-    expect(withHour('#/bien/vm3562?piece=ch1&a=1.aB-_9', '2-2230')).toBe('#/bien/vm3562?piece=ch1&a=1.aB-_9&h=2-2230');
-    expect(withHour('#/bien/vm3562?fps', '2-2230')).toBe('#/bien/vm3562?fps=&h=2-2230');
-    expect(withHour('#/bien/vm3562', '2-2230')).toBe('#/bien/vm3562?h=2-2230');
+    expect(href.withHour('#/bien/vm3562?piece=ch1&a=1.aB-_9', '2-2230')).toBe('#/bien/vm3562?piece=ch1&a=1.aB-_9&h=2-2230');
+    expect(href.withHour('#/bien/vm3562?fps', '2-2230')).toBe('#/bien/vm3562?fps=&h=2-2230');
+    expect(href.withHour('#/bien/vm3562', '2-2230')).toBe('#/bien/vm3562?h=2-2230');
   });
 
   test('la nouvelle heure remplace l’ancienne', () => {
-    expect(withHour('#/bien/vm3562?h=2-2230&a=1.aB-_9', '1-0900-on')).toBe('#/bien/vm3562?h=1-0900-on&a=1.aB-_9');
+    expect(href.withHour('#/bien/vm3562?h=2-2230&a=1.aB-_9', '1-0900-on')).toBe('#/bien/vm3562?h=1-0900-on&a=1.aB-_9');
   });
 
   test('revenue à l’heure d’usage, l’adresse n’en dit plus rien', () => {
-    expect(withHour('#/bien/vm3562?a=1.aB-_9&h=2-2230', undefined)).toBe('#/bien/vm3562?a=1.aB-_9');
-    expect(withHour('#/bien/vm3562?h=2-2230', undefined)).toBe('#/bien/vm3562');
+    expect(href.withHour('#/bien/vm3562?a=1.aB-_9&h=2-2230', undefined)).toBe('#/bien/vm3562?a=1.aB-_9');
+    expect(href.withHour('#/bien/vm3562?h=2-2230', undefined)).toBe('#/bien/vm3562');
   });
 
   // Le visiteur a pu quitter la maison pendant qu'on attendait l'arrêt du curseur.
   test('écrite trop tard, elle ne ramène pas dans la maison qu’on vient de quitter', () => {
-    expect(withHour('#/biens', '2-2230')).toBe('#/biens');
-    expect(withHour('', '2-2230')).toBe('');
+    expect(href.withHour('#/biens', '2-2230')).toBe('#/biens');
+    expect(href.withHour('', '2-2230')).toBe('');
   });
 });
 
