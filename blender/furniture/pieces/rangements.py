@@ -79,21 +79,6 @@ def vase(k, at, h, forme="soliflore", mat="lib_ceramic", color=None, seg=24, fin
     return k.lathe([(0, 0.001), *pts, (col - 0.0035, h), (max(0.004, bas[0] - 0.004), bas[1]), (max(0.003, bas[0] - 0.005), h * 0.8), (0, h * 0.79)], at, mat, seg, color=color)
 
 
-def rameau(k, at, h, n=5, ouvre=0.35, mat="lib_leaf_olive", tige="lib_bark", feuilles=9, taille=0.034):
-    """Branches de feuillage fin dans un vase : at = col du vase."""
-    lignes, (x, y, z) = [], at
-    for i in range(n):
-        a, long, o = math.tau * (i + 0.3 * k.rng.random()) / n, h * k.rng.uniform(0.75, 1), ouvre * k.rng.uniform(0.55, 1)
-        pts = [Vector((x + math.cos(a) * long * o * t ** 1.5, y + math.sin(a) * long * o * t ** 1.5, z + long * (t - 0.12 * o * t * t))) for t in (-0.18, 0.2, 0.45, 0.7, 1)]
-        lignes.append(pts)
-        for j in range(feuilles):
-            t = 0.25 + 0.75 * j / (feuilles - 1)
-            q = min(3, int(t * 4))
-            p = pts[q].lerp(pts[q + 1], t * 4 - q)
-            feuille(k, p, math.degrees(a) + (75 if j % 2 else -75) * (1 - 0.7 * t) + k.rng.uniform(-20, 20), k.rng.uniform(15, 45), taille * (1.15 - 0.4 * t), taille * 0.5, mat, n=2, creux=0.1)
-    k.strands(lignes, (0.0022, 0.001), tige, 4)
-
-
 def bougie(k, at, r, h, color="#f1e8d6"):
     k.lathe([(0, 0), (r, 0), (r, h - 0.003), (r - 0.003, h), (r * 0.7, h - 0.002), (0, h - 0.004)], at, "lib_paper", 20, color=color)
     k.tube([(at[0], at[1], at[2] + h - 0.005), (at[0] + 0.0012, at[1], at[2] + h + 0.008)], 0.0009, "lib_paper", seg=5, color="#3a322c")
