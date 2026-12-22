@@ -31719,6 +31719,225 @@
         "bois"
       ],
       "tint": "wood_painted"
+    },
+    {
+      "id": "panier_chien",
+      "name": "Chien dans son panier",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "panier_chien.glb",
+      "thumb": "panier_chien.webp",
+      "dimensions": [
+        0.741,
+        0.24,
+        0.741
+      ],
+      "triangles": 6318,
+      "variants": [
+        {
+          "id": "fauve",
+          "name": "Fauve",
+          "color": "#cf9458"
+        },
+        {
+          "id": "chocolat",
+          "name": "Chocolat",
+          "color": "#7a4d30"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#e8d6b7"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322d2b"
+        }
+      ],
+      "defaultVariant": "fauve",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "animal",
+        "chien",
+        "panier",
+        "couchage",
+        "coussin",
+        "dodo",
+        "sieste",
+        "compagnie",
+        "salon",
+        "chambre",
+        "entrée"
+      ],
+      "tint": "fur"
+    },
+    {
+      "id": "coussin_chat",
+      "name": "Chat endormi sur son coussin",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "coussin_chat.glb",
+      "thumb": "coussin_chat.webp",
+      "dimensions": [
+        0.5,
+        0.236,
+        0.459
+      ],
+      "triangles": 4964,
+      "variants": [
+        {
+          "id": "roux",
+          "name": "Roux",
+          "color": "#e09a55"
+        },
+        {
+          "id": "gris",
+          "name": "Gris",
+          "color": "#a3a5a8"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#ecdcc0"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35302e"
+        }
+      ],
+      "defaultVariant": "roux",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "animal",
+        "chat",
+        "coussin",
+        "couchage",
+        "dodo",
+        "sieste",
+        "tigré",
+        "compagnie",
+        "salon",
+        "chambre",
+        "bureau"
+      ],
+      "tint": "tabby"
+    },
+    {
+      "id": "chat_assis",
+      "name": "Chat assis",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "chat_assis.glb",
+      "thumb": "chat_assis.webp",
+      "dimensions": [
+        0.222,
+        0.375,
+        0.276
+      ],
+      "triangles": 5148,
+      "variants": [
+        {
+          "id": "roux",
+          "name": "Roux",
+          "color": "#e09a55"
+        },
+        {
+          "id": "gris",
+          "name": "Gris",
+          "color": "#a3a5a8"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#ecdcc0"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35302e"
+        }
+      ],
+      "defaultVariant": "roux",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "animal",
+        "chat",
+        "tigré",
+        "assis",
+        "compagnie",
+        "salon",
+        "chambre",
+        "entrée",
+        "cuisine"
+      ],
+      "tint": "tabby"
+    },
+    {
+      "id": "chien_assis",
+      "name": "Chien assis",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "chien_assis.glb",
+      "thumb": "chien_assis.webp",
+      "dimensions": [
+        0.35,
+        0.594,
+        0.548
+      ],
+      "triangles": 5564,
+      "variants": [
+        {
+          "id": "fauve",
+          "name": "Fauve",
+          "color": "#cf9458"
+        },
+        {
+          "id": "chocolat",
+          "name": "Chocolat",
+          "color": "#7a4d30"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#e8d6b7"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322d2b"
+        }
+      ],
+      "defaultVariant": "fauve",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "animal",
+        "chien",
+        "assis",
+        "collier",
+        "compagnie",
+        "salon",
+        "entrée",
+        "terrasse"
+      ],
+      "tint": "fur"
     }
   ]
 }

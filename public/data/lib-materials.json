@@ -102,6 +102,8 @@
     "leaves": { "color": "#ffffff", "roughness": 0.62, "map": "leaves_color.webp", "normalMap": "leaves_normal.webp", "normalScale": 0.9, "tileM": [0.25, 0.25], "doubleSide": true },
     "needles": { "color": "#ffffff", "roughness": 0.7, "map": "needles_color.webp", "normalMap": "needles_normal.webp", "normalScale": 0.9, "tileM": [0.5, 0.5], "doubleSide": true },
     "water": { "color": "#ffffff", "roughness": 0.05, "normalMap": "water_normal.webp", "normalScale": 0.3, "tileM": [1.7, 1.7], "opacity": 0.5 },
-    "pool": { "color": "#ffffff", "roughness": 0.55, "map": "water_color.webp", "tileM": [1.7, 1.7] }
+    "pool": { "color": "#ffffff", "roughness": 0.55, "map": "water_color.webp", "tileM": [1.7, 1.7] },
+    "fur": { "color": "#ffffff", "roughness": 1, "map": "fur_color.webp", "normalMap": "fur_normal.webp", "normalScale": 0.7, "tileM": [0.14, 0.14] },
+    "tabby": { "color": "#ffffff", "roughness": 1, "map": "tabby_color.webp", "normalMap": "tabby_normal.webp", "normalScale": 0.7, "tileM": [0.25, 0.25] }
   }
 }
