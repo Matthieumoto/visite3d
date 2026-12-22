@@ -209,28 +209,27 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 
 | Demande de Matt | État |
 |---|---|
-| Accueil refait : beau, explicite, avec exemples, sans la maison de test | Fait, regardé de 320 à 1920 px ; photos à reprendre avec la terrasse meublée |
+| Accueil refait : beau, explicite, avec exemples, sans la maison de test | Fait, regardé de 320 à 1920 px ; photos à reprendre (palier, WC et garage ont changé) |
 | Portes : passage fluide partout (« l'un des plus gros problèmes ») | Fait, testé (`npm run smoke:walk`) |
 | Escalier : collisions correctes | Fait, testé |
-| Maison vivante : chambres habillées, salon, cuisine, toilettes, tapis | Fait, 274 objets avec la terrasse et le jardin planté |
-| Catalogue de meubles sur le côté, pose libre, partage | Fait ; sécurité relue et corrigée ; **relecture du code à faire** |
+| Maison vivante : chambres habillées, salon, cuisine, toilettes, tapis | Fait, 296 objets avec la terrasse et le jardin planté |
+| Catalogue de meubles sur le côté, pose libre, partage | Fait, familles rangées en rayons ; relu et corrigé jusqu'à `52f48cf` ; **le code écrit depuis reste à relire** |
 | Ambiances (presets) réussies, avec de vrais meubles, et toutes les couleurs modifiables ensuite | Fait, neuf ambiances, un tableau propre à chacune |
-| Beaucoup plus de meubles : plusieurs modèles, tailles et styles par famille, un vrai choix (visé : plus de 200) | 436 au catalogue ; restent quelques objets de jardin et accessoires de bain |
+| Beaucoup plus de meubles : plusieurs modèles, tailles et styles par famille, un vrai choix (visé : plus de 200) | 510 au catalogue ; restent luminaires, enfants, animaux, eau au jardin |
 | Tenir cette trame | En place |
 
-### Où reprendre (22/12/2026, 9 h 35)
+### Où reprendre (22/12/2026, 13 h 45)
 
-Fait : portes, escalier, accueil, page des maisons, éditeur, ambiances, jardin et terrasse, 436 meubles, correctifs de sécurité.
-Vert à cette date : `npm test` (1165), `npm run build`, `npm run smoke -- --gpu`, `npm run smoke:walk`. Le test navigateur date d'avant
-les 34 derniers meubles, qui n'ont été vus qu'en vignette.
+Fait : portes, escalier, accueil, page des maisons, éditeur, ambiances, jardin, 510 meubles rangés en rayons, réseau lent, lampes de nuit.
+Vert à cette date : `npm test` (1318), `npm run build`, `npm run smoke -- --gpu`, `npm run smoke:ui -- --gpu` (62), `npm run smoke:walk`.
+Les 22 derniers meubles (musique, buanderie, abri, serre) sont arrivés après les essais dans le navigateur.
 
-1. Poser quelques objets de jardin dans `public/data/layouts/vm3562.json` : boîte aux lettres et plaque côté rue, jeux sur la pelouse
-   (x -3 à 1, y 9 à 12), brouette et arrosoir près du potager. Puis `npm test`.
-2. `npm run build`, `npm run photos`, regarder l'accueil : ses images datent d'avant la terrasse meublée.
-3. Relectures du code, pas encore faites : interface (`src/ui`, `src/pages`), moteur 3D (`src/three`), aménagement (`src/layout`).
-4. Meubles non fabriqués : clôture, claustra, portillon, abri à bûches, abri de jardin, composteur, niche, pergola ; accessoires, tapis,
-   radiateurs et buanderie des salles de bains.
-5. Relancer `npm run smoke -- --gpu`, essayer sur un vrai téléphone, supprimer le dossier local `chantier/` (jamais versionné).
+1. Meubles non fabriqués : appliques, lampadaires et suspensions de plus ; dînette, chaise haute, poussette, tapis d'éveil ; chien, chat,
+   aquarium ; piscine ronde, pergola et le reste de l'eau au jardin. Puis `npm run shades` et `npm test`.
+2. En poser quelques-uns : guitare au mur de la chambre ado (au-dessus du skate), abri et composteur au fond à droite, panier du chien au séjour.
+3. `npm run build`, `npm run photos`, `npm run build`, puis regarder l'accueil.
+4. Relire le code de `52f48cf` à aujourd'hui : bogues, et sécurité du lien reçu (`src/ui/visit/useHouse.ts`).
+5. Relancer tous les essais, essayer sur un vrai téléphone, supprimer le dossier local `chantier/` (jamais versionné).
 6. Fusionner : le changement de droits de `.github/workflows/pages.yml` n'est essayé qu'à la première publication depuis `main`.
 
 Corrigé le 22/12 : essayer plusieurs ambiances à la suite tournait le lit et déplaçait les chevets (un meuble que le visiteur n'a pas touché garde la place prévue par le style) ; miroirs avec de vrais reflets ; cheminée et consoles de l'auvent suivent le toit.
