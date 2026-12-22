@@ -2533,6 +2533,735 @@
       ],
       "rot": 15,
       "why": "Dos à la pelouse, il ferme le coin salon et laisse la sortie du séjour libre."
+    },
+    {
+      "uid": "haie_gauche_1",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 1",
+      "level": 0,
+      "at": [
+        -8.24,
+        -8.645
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_1",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 8",
+      "level": 0,
+      "at": [
+        9.54,
+        -8.645
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_gauche_2",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 2",
+      "level": 0,
+      "at": [
+        -8.24,
+        -4.645
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_2",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 9",
+      "level": 0,
+      "at": [
+        9.54,
+        -4.645
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_gauche_3",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 3",
+      "level": 0,
+      "at": [
+        -8.24,
+        -0.645
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_3",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 10",
+      "level": 0,
+      "at": [
+        9.54,
+        -0.645
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_gauche_4",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 4",
+      "level": 0,
+      "at": [
+        -8.24,
+        3.355
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_4",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 11",
+      "level": 0,
+      "at": [
+        9.54,
+        3.355
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_gauche_5",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 5",
+      "level": 0,
+      "at": [
+        -8.24,
+        7.355
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_5",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 12",
+      "level": 0,
+      "at": [
+        9.54,
+        7.355
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_gauche_6",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 6",
+      "level": 0,
+      "at": [
+        -8.24,
+        11.355
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_6",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 13",
+      "level": 0,
+      "at": [
+        9.54,
+        11.355
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_gauche_7",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 7",
+      "level": 0,
+      "at": [
+        -8.24,
+        15.355
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_7",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 14",
+      "level": 0,
+      "at": [
+        9.54,
+        15.355
+      ],
+      "rot": 90,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_fond_1",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 15",
+      "level": 0,
+      "at": [
+        -6.35,
+        17.74
+      ],
+      "rot": 0,
+      "why": "Fond du jardin."
+    },
+    {
+      "uid": "haie_fond_2",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 16",
+      "level": 0,
+      "at": [
+        -2.35,
+        17.74
+      ],
+      "rot": 0,
+      "why": "Fond du jardin."
+    },
+    {
+      "uid": "haie_fond_3",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 17",
+      "level": 0,
+      "at": [
+        1.65,
+        17.74
+      ],
+      "rot": 0,
+      "why": "Fond du jardin."
+    },
+    {
+      "uid": "haie_fond_4",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 18",
+      "level": 0,
+      "at": [
+        5.65,
+        17.74
+      ],
+      "rot": 0,
+      "why": "Fond du jardin."
+    },
+    {
+      "uid": "haie_fond_5",
+      "slot": "hedge",
+      "model": "haie_200",
+      "label": "Haie 19",
+      "level": 0,
+      "at": [
+        8.65,
+        17.74
+      ],
+      "rot": 0,
+      "why": "Fond du jardin, dernier morceau."
+    },
+    {
+      "uid": "bordure_1",
+      "slot": "hedge",
+      "model": "haie_basse_200",
+      "label": "Bordure 1",
+      "level": 0,
+      "at": [
+        -6.7,
+        -10.72
+      ],
+      "rot": 0,
+      "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
+    },
+    {
+      "uid": "bordure_2",
+      "slot": "hedge",
+      "model": "haie_basse_200",
+      "label": "Bordure 2",
+      "level": 0,
+      "at": [
+        -4.7,
+        -10.72
+      ],
+      "rot": 0,
+      "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
+    },
+    {
+      "uid": "bordure_3",
+      "slot": "hedge",
+      "model": "haie_basse_200",
+      "label": "Bordure 3",
+      "level": 0,
+      "at": [
+        -2.7,
+        -10.72
+      ],
+      "rot": 0,
+      "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
+    },
+    {
+      "uid": "bordure_4",
+      "slot": "hedge",
+      "model": "haie_basse_200",
+      "label": "Bordure 4",
+      "level": 0,
+      "at": [
+        1.97,
+        -10.72
+      ],
+      "rot": 0,
+      "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
+    },
+    {
+      "uid": "bordure_5",
+      "slot": "hedge",
+      "model": "haie_basse_200",
+      "label": "Bordure 5",
+      "level": 0,
+      "at": [
+        7.0,
+        -10.72
+      ],
+      "rot": 0,
+      "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
+    },
+    {
+      "uid": "bordure_6",
+      "slot": "hedge",
+      "model": "haie_basse_100",
+      "label": "Bordure 6",
+      "level": 0,
+      "at": [
+        -1.2,
+        -10.72
+      ],
+      "rot": 0,
+      "why": "Jusqu'à l'allée de la porte d'entrée."
+    },
+    {
+      "uid": "bordure_7",
+      "slot": "hedge",
+      "model": "haie_basse_100",
+      "label": "Bordure 7",
+      "level": 0,
+      "at": [
+        8.5,
+        -10.72
+      ],
+      "rot": 0,
+      "why": "Jusqu'à la haie."
+    },
+    {
+      "uid": "erable",
+      "slot": "tree",
+      "model": "arbre_erable",
+      "label": "Érable",
+      "level": 0,
+      "at": [
+        6.1,
+        12.6
+      ],
+      "rot": 20,
+      "why": "Au fond à droite : il fait de l'ombre l'après-midi, loin des murs."
+    },
+    {
+      "uid": "bouleau",
+      "slot": "tree",
+      "model": "arbre_bouleau",
+      "label": "Bouleau",
+      "level": 0,
+      "at": [
+        -6.0,
+        15.1
+      ],
+      "rot": 0,
+      "why": "Dans l'angle du fond, dans l'axe de la vue du séjour."
+    },
+    {
+      "uid": "pommier",
+      "slot": "tree",
+      "model": "arbre_fruitier",
+      "label": "Pommier",
+      "level": 0,
+      "at": [
+        -5.6,
+        10.4
+      ],
+      "rot": 30,
+      "why": "À quelques pas de la terrasse, on le voit depuis le canapé."
+    },
+    {
+      "uid": "olivier",
+      "slot": "tree",
+      "model": "arbre_olivier",
+      "label": "Olivier",
+      "level": 0,
+      "at": [
+        -5.9,
+        -7.3
+      ],
+      "rot": 0,
+      "why": "Devant la maison, côté rue, sans cacher la porte-fenêtre."
+    },
+    {
+      "uid": "hortensia_1",
+      "slot": "hedge",
+      "model": "hortensia",
+      "label": "Hortensia",
+      "level": 0,
+      "at": [
+        -4.62,
+        -4.86
+      ],
+      "rot": 0,
+      "why": "Au pied de la façade, à gauche de la porte-fenêtre."
+    },
+    {
+      "uid": "hortensia_2",
+      "slot": "hedge",
+      "model": "hortensia",
+      "variant": "blanc",
+      "label": "Hortensia",
+      "level": 0,
+      "at": [
+        -1.28,
+        -4.86
+      ],
+      "rot": 0,
+      "why": "Entre la porte-fenêtre et l'entrée."
+    },
+    {
+      "uid": "lavande_1",
+      "slot": "hedge",
+      "model": "lavande",
+      "label": "Lavande 1",
+      "level": 0,
+      "at": [
+        -0.98,
+        -6.3
+      ],
+      "rot": 0,
+      "why": "Le long de l'allée, elle sent bon quand on rentre."
+    },
+    {
+      "uid": "lavande_2",
+      "slot": "hedge",
+      "model": "lavande",
+      "label": "Lavande 2",
+      "level": 0,
+      "at": [
+        -0.98,
+        -7.7
+      ],
+      "rot": 35,
+      "why": "Le long de l'allée, elle sent bon quand on rentre."
+    },
+    {
+      "uid": "lavande_3",
+      "slot": "hedge",
+      "model": "lavande",
+      "label": "Lavande 3",
+      "level": 0,
+      "at": [
+        -0.98,
+        -9.1
+      ],
+      "rot": 70,
+      "why": "Le long de l'allée, elle sent bon quand on rentre."
+    },
+    {
+      "uid": "lavande_4",
+      "slot": "hedge",
+      "model": "lavande",
+      "label": "Lavande 4",
+      "level": 0,
+      "at": [
+        1.25,
+        -6.9
+      ],
+      "rot": 105,
+      "why": "Le long de l'allée, elle sent bon quand on rentre."
+    },
+    {
+      "uid": "lavande_5",
+      "slot": "hedge",
+      "model": "lavande",
+      "label": "Lavande 5",
+      "level": 0,
+      "at": [
+        1.25,
+        -8.4
+      ],
+      "rot": 140,
+      "why": "Le long de l'allée, elle sent bon quand on rentre."
+    },
+    {
+      "uid": "massif_1",
+      "slot": "hedge",
+      "model": "massif_fleurs_150",
+      "label": "Massif de fleurs",
+      "level": 0,
+      "at": [
+        2.75,
+        4.62
+      ],
+      "rot": 180,
+      "why": "Au pied du mur du garage, côté jardin."
+    },
+    {
+      "uid": "massif_2",
+      "slot": "hedge",
+      "model": "massif_fleurs_150",
+      "variant": "blanc",
+      "label": "Massif de fleurs",
+      "level": 0,
+      "at": [
+        4.75,
+        4.62
+      ],
+      "rot": 180,
+      "why": "Au pied du mur du garage, côté jardin."
+    },
+    {
+      "uid": "graminees_1",
+      "slot": "hedge",
+      "model": "graminees",
+      "label": "Graminées",
+      "level": 0,
+      "at": [
+        7.35,
+        2.6
+      ],
+      "rot": 0,
+      "why": "Contre le pignon aveugle, elles bougent avec la lumière."
+    },
+    {
+      "uid": "graminees_2",
+      "slot": "hedge",
+      "model": "graminees",
+      "variant": "blond",
+      "label": "Graminées",
+      "level": 0,
+      "at": [
+        7.3,
+        -2.4
+      ],
+      "rot": 0,
+      "why": "Contre le pignon aveugle."
+    },
+    {
+      "uid": "herbe_1",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "tendre",
+      "label": "Touffe d'herbe 1",
+      "level": 0,
+      "at": [
+        5.55,
+        13.05
+      ],
+      "rot": 0,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_2",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "vert",
+      "label": "Touffe d'herbe 2",
+      "level": 0,
+      "at": [
+        6.75,
+        12.15
+      ],
+      "rot": 50,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_3",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "tendre",
+      "label": "Touffe d'herbe 3",
+      "level": 0,
+      "at": [
+        -6.85,
+        14.3
+      ],
+      "rot": 100,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_4",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "vert",
+      "label": "Touffe d'herbe 4",
+      "level": 0,
+      "at": [
+        -4.6,
+        16.9
+      ],
+      "rot": 150,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_5",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "tendre",
+      "label": "Touffe d'herbe 5",
+      "level": 0,
+      "at": [
+        -7.35,
+        11.9
+      ],
+      "rot": 200,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_6",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "vert",
+      "label": "Touffe d'herbe 6",
+      "level": 0,
+      "at": [
+        2.6,
+        16.9
+      ],
+      "rot": 250,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_7",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "tendre",
+      "label": "Touffe d'herbe 7",
+      "level": 0,
+      "at": [
+        -1.6,
+        16.9
+      ],
+      "rot": 300,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_8",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "vert",
+      "label": "Touffe d'herbe 8",
+      "level": 0,
+      "at": [
+        8.7,
+        6.4
+      ],
+      "rot": 350,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_9",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "tendre",
+      "label": "Touffe d'herbe 9",
+      "level": 0,
+      "at": [
+        -7.35,
+        5.2
+      ],
+      "rot": 400,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_10",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "vert",
+      "label": "Touffe d'herbe 10",
+      "level": 0,
+      "at": [
+        -7.35,
+        -4.6
+      ],
+      "rot": 450,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "banc_entree",
+      "slot": "outdoor_seat",
+      "model": "banc_jardin",
+      "label": "Banc",
+      "level": 0,
+      "at": [
+        1.72,
+        -4.52
+      ],
+      "rot": 0,
+      "why": "Sous l'auvent, pour enlever ses bottes."
+    },
+    {
+      "uid": "transat_1",
+      "slot": "outdoor_seat",
+      "model": "transat",
+      "label": "Transat",
+      "level": 0,
+      "at": [
+        3.6,
+        9.3
+      ],
+      "rot": 25,
+      "why": "Au soleil le matin, à l'ombre de l'érable l'après-midi."
+    },
+    {
+      "uid": "transat_2",
+      "slot": "outdoor_seat",
+      "model": "transat",
+      "variant": "terracotta",
+      "label": "Transat",
+      "level": 0,
+      "at": [
+        4.6,
+        9.7
+      ],
+      "rot": 10,
+      "why": "À côté du premier."
+    },
+    {
+      "uid": "hamac",
+      "slot": "outdoor_seat",
+      "model": "hamac",
+      "label": "Hamac",
+      "level": 0,
+      "at": [
+        -2.4,
+        13.6
+      ],
+      "rot": 15,
+      "why": "Au calme, au fond du jardin."
     }
   ]
 }

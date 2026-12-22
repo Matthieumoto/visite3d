@@ -60,6 +60,8 @@ export class HouseModel {
   readonly levels: LevelEntry[] = [];
   /** Emprise de la maison, sans le terrain. */
   readonly bounds = new Box3();
+  /** Emprise de la maison et de son terrain. */
+  readonly site = new Box3();
   readonly spawn = new Vector3();
   readonly spawnYaw: number = 0;
 
@@ -79,8 +81,9 @@ export class HouseModel {
       if (isTop(o, 'ceiling')) this.ceilings.push(o);
       if (isTop(o, 'terrain')) this.terrain.push(o);
       if (!start && kindOf(o.name) === 'spawn') start = o;
-      if ((o as Mesh).isMesh && resolveKind(o) !== 'terrain') this.bounds.expandByObject(o, true);
+      if ((o as Mesh).isMesh) (resolveKind(o) === 'terrain' ? this.site : this.bounds).expandByObject(o, true);
     });
+    this.site.union(this.bounds);
     this.levels.sort((a, b) => a.index - b.index);
     for (const { index, group } of this.levels) this.floors.set(index, floorTop(group));
 

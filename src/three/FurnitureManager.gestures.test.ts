@@ -241,10 +241,11 @@ describe('sans plan', () => {
   });
 });
 
-const CROWD = 250;
+/** La maison meublée, et tout ce qu'un visiteur a le droit d'y ajouter. */
+const CROWD = 400;
 
-describe('250 objets', () => {
-  /** Le vrai logement, rempli jusqu'à 250 objets avec tout le catalogue. */
+describe('400 objets', () => {
+  /** Le vrai logement, rempli jusqu'à 400 objets avec tout le catalogue. */
   async function crowded() {
     const context = setup({ layout: realLayout(), catalog: realCatalog(), plan: realPlan() });
     const { manager } = context;

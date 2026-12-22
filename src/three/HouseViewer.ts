@@ -18,11 +18,14 @@ import { Pointer } from './Pointer';
 import { SelectionFrame } from './SelectionFrame';
 import { WalkKeys } from './WalkKeys';
 import { furnitureRoot, levelOf, resolveKind } from './conventions';
+import { casterOf, groundKeyOf, rugOf } from './furniture/groundMarks';
+import { canBeSeen } from './furniture/visibility';
 import { HouseModel } from './house/HouseModel';
 import { Surfaces } from './house/Surfaces';
+import { lookOf } from './house/look';
 import { mergeStatic } from './house/mergeStatic';
 import { blocksSun } from './render/blocksSun';
-import { ContactShadows, type Rug, type ShadowCaster } from './render/contactShadows';
+import { ContactShadows } from './render/contactShadows';
 import type { SunSite } from './render/daylight';
 import { LibMaterials, type LibMaterialFile } from './render/libMaterials';
 import { LightVolume } from './render/lightVolume';
@@ -85,9 +88,8 @@ const DOORWAY = 0.5;
 const RECENTER_RATE = 9;
 /** Autour de l'escalier (m), on voit les deux étages : leurs meubles restent affichés. */
 const STAIR_VIEW = 3.2;
-/** Marque au sol d'un meuble sans ombre calculée : pleine pour un caisson, légère pour un meuble sur pieds. */
-const LIGHT_BASE = new Set(['chair', 'stool', 'dining_table', 'coffee_table', 'side_table', 'desk', 'desk_chair', 'console', 'bench', 'outdoor_table', 'outdoor_seat', 'lamp_floor']);
-const CONTACT = { light: 0.32, solid: 0.62 };
+/** Finesse de ce qu'on dessine par les fenêtres de la maison fermée, et pas (m) auquel on revoit ce choix en bougeant. */
+const DETAIL = { desktop: 30, phone: 18, step: 1 };
 /** Miroirs calculés à la fois, et finesse de leur reflet. */
 const REFLECTIONS = { desktop: { count: 2, scale: 0.75 }, phone: { count: 1, scale: 0.45 } };
 
@@ -130,6 +132,10 @@ export class HouseViewer {
   private readonly stairs = new Vector3(Infinity, 0, Infinity);
   /** Étages dont on montre les meubles pendant la visite. */
   private shownLevels = '';
+  /** D'où l'on a choisi les meubles à dessiner. */
+  private readonly lookedFrom = new Vector3();
+  /** Le toit ou un étage se soulève, se repose ou s'écarte. */
+  private lifting = false;
   /** Dernier étage et dernière pièce annoncés. */
   private whereabouts = '';
   private doorNear: string | null = null;
@@ -247,7 +253,7 @@ export class HouseViewer {
     this.paintHouse();
     this.scene.add(root);
     this.walker = new WalkController({ world, doors: this.doors, obstacles: () => this.furnisher?.obstacles() ?? [] });
-    this.lighting.frame(this.house.bounds);
+    this.lighting.frame(this.house.site);
     this.refreshView();
     this.frame(false);
   }
@@ -331,8 +337,18 @@ export class HouseViewer {
   }
 
   private showFurniture(): void {
-    const near = this.shownLevels ? new Set(this.shownLevels.split(',').map(Number)) : null;
-    for (const p of this.furnisher?.items() ?? []) p.node.visible = this.isShown(p) && (!near || near.has(p.item.level));
+    const levels = this.shownLevels ? new Set(this.shownLevels.split(',').map(Number)) : null;
+    const sight = {
+      levels, closed: (this.fromOutside && this.house?.bounds) || null,
+      eye: this.lookedFrom.copy(this.camera.position), finest: coarsePointer ? DETAIL.phone : DETAIL.desktop,
+    };
+    for (const p of this.furnisher?.items() ?? []) p.node.visible = this.isShown(p) && canBeSeen(p, sight);
+  }
+
+  /** Vrai quand on regarde la maison fermée de dehors : du jardin, ou d'en haut avec son toit. */
+  private get fromOutside(): boolean {
+    if (this.mode === 'walk') return this.whereabouts.endsWith(':null');
+    return this.view === 'model' && this.focusLevel === null && this.roofVisible && !this.hiddenLevels.size && !this.lifting;
   }
 
   /** Ombres de contact, ombres portées et lampes : à refaire dès qu'un meuble bouge. */
@@ -509,6 +525,7 @@ export class HouseViewer {
       walking: this.mode === 'walk', exploded: this.view === 'exploded', plan: this.view === 'plan',
       focus: this.focusLevel, roof: this.roofVisible, hidden: this.hiddenLevels,
     }, this.mode === 'orbit' && !reducedMotion());
+    this.lifting = this.mode === 'orbit';
     this.showFurniture();
     this.lighting.requestShadows();
   }
@@ -699,14 +716,15 @@ export class HouseViewer {
     if (!house || !walker) return;
     const here = house.levelAt(walker.feet.y);
     const room = nearestRoom(this.plan, here, [walker.feet.x, -walker.feet.z], DOORWAY)?.id ?? null;
-    if (`${here}:${room}` !== this.whereabouts) {
+    const moved = `${here}:${room}` !== this.whereabouts;
+    if (moved) {
       this.whereabouts = `${here}:${room}`;
       this.events.onRoomChange?.(here, room);
     }
     const nearStairs = Math.hypot(walker.feet.x - this.stairs.x, walker.feet.z - this.stairs.z) < STAIR_VIEW;
     const levels = nearStairs ? house.levels.map((l) => l.index) : [here];
     const key = levels.join(',');
-    if (key === this.shownLevels) return;
+    if (key === this.shownLevels && !moved) return;
     this.shownLevels = key;
     this.showFurniture();
   }
@@ -731,14 +749,18 @@ export class HouseViewer {
   update(dt: number): void {
     const walking = this.mode === 'walk';
     this.recenter(dt);
-    let moving = this.house?.animate(dt, this.view === 'exploded' && !walking, reducedMotion()) ?? false;
+    const lifting = this.house?.animate(dt, this.view === 'exploded' && !walking, reducedMotion()) ?? false;
     if (walking && this.walker) {
       this.walker.update(dt, this.keys.input, this.yaw);
       this.placeEye();
       this.announceDoor(this.nearestDoor());
     } else this.orbit.update(dt);
-    moving = (this.doors?.update(dt, walking && this.walker ? this.walker.player : null) ?? false) || moving;
-    if (moving) this.lighting.requestShadows();
+    const swinging = this.doors?.update(dt, walking && this.walker ? this.walker.player : null) ?? false;
+    if (lifting || swinging) this.lighting.requestShadows();
+    if (lifting !== this.lifting || (this.fromOutside && this.camera.position.distanceTo(this.lookedFrom) > DETAIL.step)) {
+      this.lifting = lifting;
+      this.showFurniture();
+    }
     this.lighting.update(dt, this.camera.position);
   }
 
@@ -757,29 +779,4 @@ export class HouseViewer {
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
-}
-
-function casterOf({ node, half, def }: PlacedItem): ShadowCaster {
-  const { x, y, z } = node.position;
-  return { id: def.id, x, y, z, rot: node.rotation.y, half, strength: LIGHT_BASE.has(def.slot ?? '') ? CONTACT.light : CONTACT.solid };
-}
-
-function rugOf({ node, half, height }: PlacedItem): Rug {
-  const { x, y, z } = node.position;
-  return { x, z, rot: node.rotation.y, half, top: y + height };
-}
-
-const groundKeyOf = ({ uid, def, node: { position: p, rotation } }: PlacedItem): string =>
-  [uid, def.id, p.x.toFixed(3), p.y.toFixed(3), p.z.toFixed(3), rotation.y.toFixed(3)].join(':');
-
-/** Aspect réel du bien, pour toute la maison. */
-function lookOf(property: Property | null): Partial<Record<MaterialTarget, SurfaceFinish>> {
-  const { facade, facadeColor, roof, wall, wallColor, floor, woodwork } = property?.look ?? {};
-  return {
-    ...(facade && { facade: { materialId: facade, color: facadeColor } }),
-    ...(roof && { roof: { materialId: roof } }),
-    ...(wall && { wall: { materialId: wall, color: wallColor } }),
-    ...(floor && { floor: { materialId: floor } }),
-    ...woodwork,
-  };
 }

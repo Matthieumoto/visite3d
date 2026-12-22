@@ -13,9 +13,9 @@ import { daylightAt, solarPosition, sunVector, type Daylight, type SunSite } fro
 import { EXPOSURE, exposureFor, followExposure } from './exposure';
 import { LampPool, MAX_LAMPS, type Lamp } from './lamps';
 import type { LightVolume } from './lightVolume';
+import { shadowFrame } from './shadowFrame';
 import { Sky } from './sky';
 
-const SUN_DISTANCE = 30;
 /** Soleil par défaut, si le bien n'a pas de lieu : mi-hauteur, de trois quarts. */
 const DEFAULT_SUN = { altitude: 38, direction: new Vector3(9, 14, 8).normalize() };
 /** Lumière des plafonniers au plus fort : le ton doré du soir, en plus de celui du calcul (blender/bake_light.py). */
@@ -27,7 +27,7 @@ const PANE = { name: 'glass', color: '#ffb964', power: 2 };
 /** Part de la clarté du plein air rendue à l'intérieur vu d'en haut, toit et plafonds ôtés. */
 const OPEN = { walk: 0, orbit: 0.6 };
 const ENVIRONMENT = { withVolume: 0.75, orbit: 0.35, walk: 0.9 };
-const SHADOW = { bias: -0.0003, normalBias: 0.025, margin: 1.5 };
+const SHADOW = { bias: -0.0003, normalBias: 0.025, margin: 1 };
 
 /** Lumière d'une ambiance, par rapport à l'ordinaire : `sun` et `ambient` à 1, soleil blanc. */
 export interface Mood {
@@ -76,7 +76,7 @@ export class Lighting {
   private volume: LightVolume | null = null;
   private readonly panes = new Set<MeshStandardMaterial>();
 
-  private readonly center = new Vector3();
+  private readonly site = new Box3();
   private day: Daylight = daylightAt(DEFAULT_SUN.altitude);
   private readonly sunDirection = DEFAULT_SUN.direction.clone();
   private mood = ORDINARY;
@@ -126,17 +126,9 @@ export class Lighting {
     for (const pane of this.panes) pane.emissiveIntensity = this.walking ? 0 : PANE.power * this.lampLevel;
   }
 
-  /** Cale les ombres sur la maison : un cadre serré donne des ombres nettes. */
-  frame(bounds: Box3): void {
-    if (bounds.isEmpty()) return;
-    bounds.getCenter(this.center);
-    const radius = bounds.getSize(new Vector3()).length() / 2 + SHADOW.margin;
-    const cam = this.sun.shadow.camera;
-    cam.left = cam.bottom = -radius;
-    cam.right = cam.top = radius;
-    cam.near = SUN_DISTANCE - radius;
-    cam.far = SUN_DISTANCE + radius;
-    cam.updateProjectionMatrix();
+  /** Cale les ombres sur la maison et son terrain. */
+  frame(site: Box3): void {
+    this.site.copy(site);
     this.placeSun();
   }
 
@@ -214,9 +206,15 @@ export class Lighting {
   }
 
   private placeSun(): void {
-    this.sun.position.copy(this.center).addScaledVector(this.sunDirection, SUN_DISTANCE);
-    this.sun.target.position.copy(this.center);
-    this.sun.target.updateMatrixWorld();
+    const { sun, site } = this;
+    if (site.isEmpty()) return;
+    const center = site.getCenter(new Vector3());
+    const distance = site.getSize(new Vector3()).length() / 2 + 2 * SHADOW.margin;
+    sun.position.copy(center).addScaledVector(this.sunDirection, distance);
+    sun.target.position.copy(center);
+    sun.target.updateMatrixWorld();
+    Object.assign(sun.shadow.camera, shadowFrame(site, sun.position, center, SHADOW.margin));
+    sun.shadow.camera.updateProjectionMatrix();
     this.requestShadows();
   }
 

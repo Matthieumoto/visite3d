@@ -43,6 +43,13 @@ const shown = (root: Object3D, name: string) => {
 };
 
 describe('HouseModel', () => {
+  it('distingue la maison de son terrain, qui reçoit aussi des ombres', () => {
+    const { bounds, site } = new HouseModel(house());
+    expect(bounds.max.x).toBeCloseTo(2);
+    expect(site.max.x).toBeCloseTo(6);
+    expect(site.max.y).toBeCloseTo(bounds.max.y);
+  });
+
   it('lit les étages, la hauteur des sols et le point de départ', () => {
     const h = new HouseModel(house());
     expect(h.levels.map((l) => l.index)).toEqual([0, 1]);
