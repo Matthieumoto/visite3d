@@ -28123,6 +28123,486 @@
       ],
       "tint": "oak",
       "mountHeight": 0.12
+    },
+    {
+      "id": "table_enfant",
+      "name": "Table ronde et deux chaises",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "table_enfant.glb",
+      "thumb": "table_enfant.webp",
+      "dimensions": [
+        1.273,
+        0.618,
+        0.7
+      ],
+      "triangles": 5924,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f0ea"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a9b59c"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#dcb6a8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu ciel",
+          "color": "#a3bac9"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "enfant",
+        "chambre d'enfant",
+        "table",
+        "chaise",
+        "petite table",
+        "dessin",
+        "coloriage",
+        "crayons",
+        "activités",
+        "salon"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.482
+      ]
+    },
+    {
+      "id": "fauteuil_enfant",
+      "name": "Petit fauteuil club",
+      "category": "seating",
+      "slot": "armchair",
+      "mount": "floor",
+      "file": "fauteuil_enfant.glb",
+      "thumb": "fauteuil_enfant.webp",
+      "dimensions": [
+        0.56,
+        0.48,
+        0.445
+      ],
+      "triangles": 3908,
+      "variants": [
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a5b197"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#dcb3a5"
+        },
+        {
+          "id": "moutarde",
+          "name": "Moutarde",
+          "color": "#d3a95c"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#93a9b8"
+        }
+      ],
+      "defaultVariant": "sauge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "retro",
+        "classique"
+      ],
+      "tags": [
+        "enfant",
+        "chambre d'enfant",
+        "fauteuil",
+        "petit fauteuil",
+        "velours",
+        "lecture",
+        "club"
+      ],
+      "tint": "velvet"
+    },
+    {
+      "id": "pouf_animal",
+      "name": "Pouf éléphant",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "pouf_animal.glb",
+      "thumb": "pouf_animal.webp",
+      "dimensions": [
+        0.748,
+        0.42,
+        0.444
+      ],
+      "triangles": 5018,
+      "variants": [
+        {
+          "id": "gris",
+          "name": "Gris perle",
+          "color": "#b4b5b2"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#dcb3a5"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a9b59b"
+        },
+        {
+          "id": "moutarde",
+          "name": "Moutarde",
+          "color": "#d6ad60"
+        }
+      ],
+      "defaultVariant": "gris",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "enfant",
+        "bébé",
+        "chambre d'enfant",
+        "pouf",
+        "éléphant",
+        "tabouret",
+        "peluche",
+        "siège",
+        "salon"
+      ],
+      "tint": "boucle"
+    },
+    {
+      "id": "chaise_haute",
+      "name": "Chaise haute évolutive",
+      "category": "seating",
+      "slot": "chair",
+      "mount": "floor",
+      "file": "chaise_haute.glb",
+      "thumb": "chaise_haute.webp",
+      "dimensions": [
+        0.467,
+        0.802,
+        0.503
+      ],
+      "triangles": 5412,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "contemporain"
+      ],
+      "tags": [
+        "enfant",
+        "bébé",
+        "chaise haute",
+        "chaise",
+        "repas",
+        "évolutive",
+        "réglable",
+        "bois",
+        "cuisine",
+        "salle à manger"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "commode_enfant",
+      "name": "Commode étoile",
+      "category": "storage",
+      "slot": "dresser",
+      "mount": "floor",
+      "file": "commode_enfant.glb",
+      "thumb": "commode_enfant.webp",
+      "dimensions": [
+        0.8,
+        0.806,
+        0.445
+      ],
+      "triangles": 4764,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f0ea"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a9b59c"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#dcb6a8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu ciel",
+          "color": "#a3bac9"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "retro"
+      ],
+      "tags": [
+        "enfant",
+        "bébé",
+        "chambre d'enfant",
+        "commode",
+        "tiroirs",
+        "étoile",
+        "arrondie",
+        "rangement linge",
+        "laqué"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.806
+      ]
+    },
+    {
+      "id": "etagere_nuages",
+      "name": "Étagères nuages",
+      "category": "storage",
+      "slot": "shelf",
+      "mount": "wall",
+      "file": "etagere_nuages.glb",
+      "thumb": "etagere_nuages.webp",
+      "dimensions": [
+        0.887,
+        0.582,
+        0.158
+      ],
+      "triangles": 5830,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f0ea"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu ciel",
+          "color": "#a3bac9"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#dcb6a8"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a9b59c"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave"
+      ],
+      "tags": [
+        "enfant",
+        "bébé",
+        "chambre d'enfant",
+        "étagère",
+        "murale",
+        "nuage",
+        "livres",
+        "lot de 2"
+      ],
+      "tint": "lacquer",
+      "style": "scandinave",
+      "mountHeight": 1.05,
+      "surfaces": [
+        0.032,
+        0.392
+      ]
+    },
+    {
+      "id": "lampe_lapin",
+      "name": "Veilleuse lapin",
+      "category": "lighting",
+      "slot": "lamp_table",
+      "mount": "surface",
+      "file": "lampe_lapin.glb",
+      "thumb": "lampe_lapin.webp",
+      "dimensions": [
+        0.156,
+        0.303,
+        0.18
+      ],
+      "triangles": 4052,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc opale",
+          "color": "#ece2d2"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#efc9bb"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu ciel",
+          "color": "#c3d6e0"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#c8d3b8"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "japandi",
+        "contemporain"
+      ],
+      "tags": [
+        "enfant",
+        "bébé",
+        "chambre d'enfant",
+        "veilleuse",
+        "lapin",
+        "lampe",
+        "chevet",
+        "nuit",
+        "douce"
+      ],
+      "tint": "washi",
+      "light": {
+        "at": [
+          0,
+          0.17,
+          0.03
+        ],
+        "color": "#ffdcb4",
+        "intensity": 1.5,
+        "distance": 2.4
+      }
+    },
+    {
+      "id": "toise_murale",
+      "name": "Toise crayon",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "wall",
+      "file": "toise_murale.glb",
+      "thumb": "toise_murale.webp",
+      "dimensions": [
+        0.162,
+        1.3,
+        0.048
+      ],
+      "triangles": 1722,
+      "variants": [
+        {
+          "id": "moutarde",
+          "name": "Moutarde",
+          "color": "#dcb263"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a5b498"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#8fa9ba"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#dcaea0"
+        }
+      ],
+      "defaultVariant": "moutarde",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "retro",
+        "classique"
+      ],
+      "tags": [
+        "enfant",
+        "bébé",
+        "chambre d'enfant",
+        "toise",
+        "taille",
+        "mesure",
+        "crayon",
+        "mur",
+        "décoration murale"
+      ],
+      "tint": "lacquer",
+      "mountHeight": 0.45
     }
   ]
 }
