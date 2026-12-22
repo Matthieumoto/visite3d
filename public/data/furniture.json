@@ -28836,7 +28836,7 @@
       "thumb": "pataugeoire.webp",
       "dimensions": [
         1.417,
-        0.327,
+        0.347,
         1.412
       ],
       "triangles": 5685,
@@ -29438,7 +29438,7 @@
         1.86,
         1.312
       ],
-      "triangles": 9934,
+      "triangles": 9670,
       "variants": [
         {
           "id": "blanc",
@@ -30938,11 +30938,11 @@
       "light": {
         "at": [
           -0.084,
-          1.015,
-          0.215
+          0.975,
+          0.945
         ],
         "color": "#ff9d57",
-        "intensity": 3.2,
+        "intensity": 1.5,
         "distance": 2.8
       }
     },
@@ -31065,6 +31065,537 @@
         "bois"
       ],
       "tint": "oak"
+    },
+    {
+      "id": "dinette",
+      "name": "Petite cuisine en bois",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "dinette.glb",
+      "thumb": "dinette.webp",
+      "dimensions": [
+        0.6,
+        0.92,
+        0.336
+      ],
+      "triangles": 5974,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f0ea"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a9b59c"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#dcb6a8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu ciel",
+          "color": "#a3bac9"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "enfant",
+        "chambre d'enfant",
+        "jouet",
+        "dinette",
+        "cuisine",
+        "cuisinière",
+        "évier",
+        "four",
+        "bois",
+        "imitation"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.5
+      ]
+    },
+    {
+      "id": "tableau_craie",
+      "name": "Tableau à craie double face",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "tableau_craie.glb",
+      "thumb": "tableau_craie.webp",
+      "dimensions": [
+        0.568,
+        1.15,
+        0.603
+      ],
+      "triangles": 3309,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "enfant",
+        "chambre d'enfant",
+        "tableau",
+        "tableau noir",
+        "chevalet",
+        "craie",
+        "ardoise",
+        "dessin",
+        "école",
+        "jouet"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "parc_bebe",
+      "name": "Parc à barreaux",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "parc_bebe.glb",
+      "thumb": "parc_bebe.webp",
+      "dimensions": [
+        0.96,
+        0.74,
+        0.96
+      ],
+      "triangles": 5812,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique",
+        "contemporain"
+      ],
+      "tags": [
+        "enfant",
+        "bébé",
+        "chambre d'enfant",
+        "parc",
+        "barreaux",
+        "bois",
+        "jouets",
+        "éveil",
+        "boulier",
+        "salon"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "tapis_eveil",
+      "name": "Tapis d'éveil marguerite",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "rug",
+      "file": "tapis_eveil.glb",
+      "thumb": "tapis_eveil.webp",
+      "dimensions": [
+        1.01,
+        0.519,
+        0.982
+      ],
+      "triangles": 3966,
+      "variants": [
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a5b197"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#dcb3a5"
+        },
+        {
+          "id": "moutarde",
+          "name": "Moutarde",
+          "color": "#d3a95c"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#93a9b8"
+        }
+      ],
+      "defaultVariant": "sauge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave"
+      ],
+      "tags": [
+        "enfant",
+        "bébé",
+        "chambre d'enfant",
+        "tapis",
+        "tapis d'éveil",
+        "arches",
+        "mobile",
+        "portique",
+        "jouets",
+        "salon"
+      ],
+      "tint": "quilt",
+      "style": "scandinave"
+    },
+    {
+      "id": "draisienne",
+      "name": "Draisienne en bois",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "draisienne.glb",
+      "thumb": "draisienne.webp",
+      "dimensions": [
+        0.859,
+        0.55,
+        0.362
+      ],
+      "triangles": 4742,
+      "variants": [
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a9b59c"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#dcb6a8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu ciel",
+          "color": "#a3bac9"
+        },
+        {
+          "id": "moutarde",
+          "name": "Moutarde",
+          "color": "#d8ae60"
+        }
+      ],
+      "defaultVariant": "sauge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "contemporain",
+        "retro"
+      ],
+      "tags": [
+        "enfant",
+        "chambre d'enfant",
+        "jouet",
+        "draisienne",
+        "vélo",
+        "premier vélo",
+        "sans pédales",
+        "bois",
+        "entrée",
+        "garage",
+        "jardin"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "poussette",
+      "name": "Poussette à capote",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "poussette.glb",
+      "thumb": "poussette.webp",
+      "dimensions": [
+        0.61,
+        1.111,
+        0.94
+      ],
+      "triangles": 6964,
+      "variants": [
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#cdbb9f"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#9aa88e"
+        },
+        {
+          "id": "gris",
+          "name": "Gris ardoise",
+          "color": "#6a7076"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#d6ab9b"
+        }
+      ],
+      "defaultVariant": "sable",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "scandinave"
+      ],
+      "tags": [
+        "enfant",
+        "bébé",
+        "poussette",
+        "landau",
+        "capote",
+        "promenade",
+        "entrée",
+        "garage",
+        "buanderie"
+      ],
+      "tint": "linen"
+    },
+    {
+      "id": "marionnettes",
+      "name": "Théâtre de marionnettes",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "marionnettes.glb",
+      "thumb": "marionnettes.webp",
+      "dimensions": [
+        0.84,
+        1.317,
+        0.34
+      ],
+      "triangles": 5940,
+      "variants": [
+        {
+          "id": "brique",
+          "name": "Brique rosé",
+          "color": "#b8705e"
+        },
+        {
+          "id": "moutarde",
+          "name": "Moutarde",
+          "color": "#cda253"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d82"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#7e96a7"
+        }
+      ],
+      "defaultVariant": "brique",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "retro",
+        "scandinave"
+      ],
+      "tags": [
+        "enfant",
+        "chambre d'enfant",
+        "jouet",
+        "marionnettes",
+        "théâtre",
+        "spectacle",
+        "rideau",
+        "tissu",
+        "salon"
+      ],
+      "tint": "velvet"
+    },
+    {
+      "id": "garage_jouet",
+      "name": "Garage à étages",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "garage_jouet.glb",
+      "thumb": "garage_jouet.webp",
+      "dimensions": [
+        0.655,
+        0.397,
+        0.365
+      ],
+      "triangles": 3650,
+      "variants": [
+        {
+          "id": "bleu",
+          "name": "Bleu ciel",
+          "color": "#a3bac9"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a9b59c"
+        },
+        {
+          "id": "moutarde",
+          "name": "Moutarde",
+          "color": "#dcb566"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f0ea"
+        }
+      ],
+      "defaultVariant": "bleu",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "retro",
+        "contemporain"
+      ],
+      "tags": [
+        "enfant",
+        "chambre d'enfant",
+        "jouet",
+        "garage",
+        "voitures",
+        "petites voitures",
+        "parking",
+        "rampe",
+        "ascenseur",
+        "bois"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "arche_peluches",
+      "name": "Panier de peluches",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "arche_peluches.glb",
+      "thumb": "arche_peluches.webp",
+      "dimensions": [
+        0.696,
+        0.568,
+        0.652
+      ],
+      "triangles": 5942,
+      "variants": [
+        {
+          "id": "naturel",
+          "name": "Naturel",
+          "color": "#cba877"
+        },
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e8dece"
+        },
+        {
+          "id": "gris",
+          "name": "Gris perle",
+          "color": "#b5b2ac"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#c98c6e"
+        }
+      ],
+      "defaultVariant": "naturel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "japandi",
+        "classique"
+      ],
+      "tags": [
+        "enfant",
+        "bébé",
+        "chambre d'enfant",
+        "peluches",
+        "doudous",
+        "panier",
+        "corde",
+        "rangement jouets",
+        "ours",
+        "lapin",
+        "éléphant",
+        "renard"
+      ],
+      "tint": "cord"
     }
   ]
 }

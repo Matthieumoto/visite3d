@@ -132,15 +132,17 @@ def froisser(k: Kit, o: object, demi: tuple[float, float], amp: float = 0.02, pa
 
 
 def doudou(k: Kit, at: tuple, genre: str = "ours", echelle: float = 1.0, cap: float = 0.0, mat: str = "lib_fiber", color: str | None = "#c69a63", clair: str = "#f3e9d6",
-           noeud: str | None = None, penche: tuple[float, float] = (0, 0), budget: int = 1050) -> None:
-    """Peluche assise d'une seule peau, face à -Y, 26 cm (ours, lapin, éléphant ou renard) : deux fois plus légère que `ours`. penche = degrés autour de x puis y."""
+           noeud: str | None = None, penche: tuple[float, float] = (0, 0), budget: int = 1050, buste: bool = False) -> None:
+    """Peluche assise d'une seule peau, face à -Y, 26 cm (ours, lapin, éléphant ou renard) : deux fois plus légère que `ours`. penche = degrés autour de x puis y ;
+    buste = sans les jambes (rangée dans un panier)."""
     debut = len(k.parts)
     boule(k, 1, (0, 0, 0.082), mat, 0.062, 0.055, 0.08, 20, 12)
     boule(k, 1, (0, -0.012, 0.186), mat, 0.058, 0.053, 0.051, 20, 12)
     for s in (-1, 1):
         boudin(k, [(s * 0.045, -0.006, 0.128), (s * 0.072, -0.03, 0.1), (s * 0.08, -0.064, 0.07)], 0.021, 0.0195, mat)
-        boudin(k, [(s * 0.032, -0.02, 0.029), (s * 0.05, -0.075, 0.026), (s * 0.062, -0.122, 0.027)], 0.027, 0.025, mat)
-        boule(k, 1, (s * 0.063, -0.124, 0.034), mat, 0.024, 0.0195, 0.033, 14, 8)
+        if not buste:
+            boudin(k, [(s * 0.032, -0.02, 0.029), (s * 0.05, -0.075, 0.026), (s * 0.062, -0.122, 0.027)], 0.027, 0.025, mat)
+            boule(k, 1, (s * 0.063, -0.124, 0.034), mat, 0.024, 0.0195, 0.033, 14, 8)
         if genre == "ours":
             boule(k, 1, (s * 0.043, -0.004, 0.227), mat, 0.0205, 0.0125, 0.0205, 14, 8)
         elif genre == "lapin":
@@ -157,7 +159,12 @@ def doudou(k: Kit, at: tuple, genre: str = "ours", echelle: float = 1.0, cap: fl
     fondre(k, debut, mat, 0.0056, 6, budget, color)
     for s in (-1, 1):
         boule(k, 0.0056, (s * 0.0225, -0.0605, 0.196), "lib_accent", 1, 0.75, 1.1, 7, 4, ENCRE)
-        boule(k, 1, (s * 0.0635, -0.1405, 0.034), mat, 0.0155, 0.004, 0.022, 9, 4, clair)
+        if not buste:
+            boule(k, 1, (s * 0.0635, -0.1405, 0.034), mat, 0.0155, 0.004, 0.022, 9, 4, clair)
+        if genre == "éléphant":
+            boule(k, 1, (s * 0.0765, -0.0085, 0.189), mat, 0.029, 0.006, 0.034, 12, 5, clair, rot=(0, 0, s * 24))
+        elif genre == "renard":
+            boule(k, 1, (s * 0.0175, -0.0605, 0.1635), mat, 0.0205, 0.0125, 0.0145, 10, 6, clair, rot=(0, 0, s * 20))
     if genre in ("ours", "lapin"):
         boule(k, 1, (0, -0.0575, 0.172), mat, 0.026, 0.0185, 0.0195, 12, 6, clair)
         boule(k, 0.0068, (0, -0.0755, 0.179), "lib_accent", 1.3, 0.75, 0.9, 7, 4, "#c98a7c" if genre == "lapin" else ENCRE)
@@ -587,7 +594,7 @@ def lit_mezzanine_90(k: Kit) -> None:
     k.box((0.024, 0.058, 0.33), (-X + 0.0115, ye + 0.029, zl + 0.139), m, r=0.004, seg=1, grain=2)
     z = zl + 0.048
     c = Couchage(w, l, l / 2, z + 0.13, (k.cushion(w, l, 0.13, (0, 0, z), "lib_cotton", r=0.045, crown=0.004, res=0.9), *bords))
-    froisser(k, couette(k, c, "lib_cotton", recul=0.5, retombe=-0.01, pied=-0.04, ep=0.036, bosse=0.6, taille=0.12, coin=0.05, res=0.068, color="#b9c6cb", revers=0.24, envers_color="#fdfaf3"),
+    froisser(k, couette(k, c, "lib_cotton", recul=0.5, retombe=-0.01, pied=-0.04, ep=0.036, bosse=0.6, taille=0.12, coin=0.05, res=0.073, color="#b9c6cb", revers=0.24, envers_color="#fdfaf3"),
              (0.44, 0.83), 0.016, 0.22)
     oreiller(k, 0, c.tete + 0.005, c.haut, 0.62, 0.44, 48, cap=3, budget=440)
     k.group(0, rot=(0, 0, 90))
@@ -609,10 +616,10 @@ def lit_mezzanine_90(k: Kit) -> None:
     for c, couleur in ((-1, "#d9c7a6"), (1, "#a9b8ae")):      # deux bacs de toile
         k.boxed(0.2, 0.25, 0.22, (xb + c * 0.106, yb - 0.008, niveaux[0]), "lib_cotton", soft=0.12, res=0.11, bow=0.02, piping=0.003, both=False, color=couleur)
         k.strands([[(xb + c * 0.106 + 0.028 * math.cos(a), yb - 0.137 - 0.009 * abs(math.sin(a)), niveaux[0] + 0.15 + 0.02 * math.sin(a)) for a in (math.pi * j / 6 for j in range(7))]], 0.0035, "lib_cotton", seg=5, color="#8c6a48")
-    rangee_livres(k, xb - wb / 2 + 0.022, yb - 0.11, niveaux[1], 8, 0.24, 0.17, decalage=2)
+    rangee_livres(k, xb - wb / 2 + 0.022, yb - 0.11, niveaux[1], 7, 0.24, 0.17, decalage=2)
     fin = rangee_livres(k, xb + wb / 2 - 0.022, yb - 0.11, niveaux[2], 4, 0.21, 0.16, sens=-1, decalage=5)
     cube(k, min(fin - 0.06, xb - 0.12), yb - 0.05, niveaux[2], 0.07, VIVES[1], 14, motif=lambda r: etoile(r * 1.2))
-    doudou(k, (xb - 0.06, yb - 0.02, niveaux[3]), "ours", 0.92, 12, "lib_cotton", "#c79f74", budget=600)
+    doudou(k, (xb - 0.06, yb - 0.02, niveaux[3]), "ours", 0.92, 12, "lib_cotton", "#c79f74", budget=520)
     # bureau : plateau de pin, caisson à trois tiroirs, panneau perforé
     xg, xd, zb, yp = -Y + s / 2 + 0.002, xb - wb / 2 - 0.001, 0.74, X + s / 2
     k.box((xd - xg, 0.56, 0.022), ((xg + xd) / 2, yp - 0.28, zb - 0.022), bois, r=0.004, seg=1, grain=0)
