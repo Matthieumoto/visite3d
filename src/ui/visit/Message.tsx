@@ -31,8 +31,10 @@ export function Message({ note, onClose }: Props) {
       {note && (
         <div className="message">
           <span>{frenchSpaces(note.text)}</span>
-          {note.actions?.map((a) => <button key={a.label} onClick={() => { onClose(); a.run(); }}>{a.label}</button>)}
-          <button className="fermer" onClick={onClose} aria-label="Fermer le message"><Icon name="close" size={18} /></button>
+          <div className="reponses">
+            {note.actions?.map((a) => <button key={a.label} onClick={() => { onClose(); a.run(); }}>{a.label}</button>)}
+            <button className="fermer" onClick={onClose} aria-label="Fermer le message"><Icon name="close" size={18} /></button>
+          </div>
         </div>
       )}
     </div>
