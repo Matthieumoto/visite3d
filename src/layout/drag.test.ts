@@ -199,6 +199,16 @@ describe('plafond et dessus de meubles', () => {
     expect(space!.rooms.some((r) => pointInPolygon([pose.x, pose.y], r.polygon))).toBe(true);
   });
 
+  test('une suspension s’arrête contre sa voisine, puis passe de l’autre côté', () => {
+    const lamp = (uid: string, x: number) => placed(uid, [0.6, 0.5, 0.6], [x, 1.5], { mount: 'ceiling', slot: 'lamp_ceiling' }, { z: 2 });
+    const other = lamp('b', 2.2);
+    const near = drag(scene(other), lamp('a', 1), ABOVE, [1, 1.5, 2.2], [2, 1.5, 2.2]).body;
+    expect(isFree(scene(other), near)).toBe(true);
+    expect(near.pose.x).toBeGreaterThan(1.4);
+    const beyond = drag(scene(other), lamp('a', 1), ABOVE, [1, 1.5, 2.2], [2, 1.5, 2.2], [3.3, 1.5, 2.2]).body;
+    expect([beyond.pose.x, beyond.pose.y]).toEqual([expect.closeTo(3.3, 1), expect.closeTo(1.5, 1)]);
+  });
+
   test('un vase passe de la table au buffet, puis au sol', () => {
     const table = placed('table', [1, 0.75, 0.8], [1, 1.8], { slot: 'dining_table' });
     const sideboard = placed('buffet', [1.2, 0.9, 0.4], [3, 2.79]);

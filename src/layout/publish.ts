@@ -18,11 +18,12 @@ function freeName(slot: string, used: ReadonlySet<string>): string {
   return `${slot}_${n}`;
 }
 
-function toItem({ uid, origin, item, def, level, at, rot, z, variant }: ResolvedItem, used: ReadonlySet<string>): LayoutItem {
+/** `picked` : modèle imposé ou choisi à la main. Les autres meubles continuent de suivre le style de la maison. */
+function toItem({ uid, origin, item, def, level, at, rot, z, variant }: ResolvedItem, picked: boolean, used: ReadonlySet<string>): LayoutItem {
   return {
     uid: origin === 'added' ? freeName(item.slot, used) : uid,
     slot: item.slot, label: item.label,
-    model: def.id, ...(variant ? { variant: variant.id } : {}),
+    ...(picked ? { model: def.id } : {}), ...(variant ? { variant: variant.id } : {}),
     level, at: [at[0], at[1]], rot, ...(z === undefined ? {} : { z }),
     ...(item.fixed ? { fixed: true } : {}),
     why: item.why ?? BY_VISITOR,
@@ -33,7 +34,7 @@ function toItem({ uid, origin, item, def, level, at, rot, z, variant }: Resolved
 export function publishedLayout(ctx: LayoutContext, state: LayoutStateV2): Layout {
   const used = new Set(ctx.layout.items.map((i) => i.uid));
   const items = resolveItems(ctx, state).filter((r) => !r.hidden).map((resolved) => {
-    const item = toItem(resolved, used);
+    const item = toItem(resolved, !!(resolved.item.model ?? state.overrides[resolved.uid]?.model), used);
     used.add(item.uid);
     return item;
   });

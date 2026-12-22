@@ -87,6 +87,23 @@ describe('objets accrochés au même mur', () => {
   });
 });
 
+describe('objets pendus au plafond', () => {
+  const lamp = (uid: string, x: number, y = 1.5) => placed(uid, [0.6, 0.5, 0.6], [x, y], { mount: 'ceiling', slot: 'lamp_ceiling' }, { z: 2 });
+
+  test('deux suspensions ne se traversent pas, et on peut les séparer', () => {
+    expect(isFree(scene(lamp('b', 2.5)), lamp('a', 1.9))).toBe(true);
+    expect(blockersOf(scene(lamp('b', 2.5)), lamp('a', 2.2))).toMatchObject([{ kind: 'furniture', name: 'b', push: { nx: expect.closeTo(-1, 5) } }]);
+    expect(isFree(scene(lamp('b', 2.5)), lamp('a', 2.1), lamp('a', 2.2))).toBe(true);
+  });
+
+  test('ni un placard accroché au mur', () => {
+    const cupboard = placed('placard', [0.8, 0.7, 0.35], [2, 2.8], { mount: 'wall', slot: 'kitchen_wall' }, { z: 1.7 });
+    expect(kinds(scene(cupboard), lamp('a', 2, 2.5))).toEqual(['furniture']);
+    expect(kinds(scene(lamp('a', 2, 2.5)), cupboard)).toEqual(['furniture']);
+    expect(isFree(scene(cupboard), lamp('a', 2, 2.2))).toBe(true);
+  });
+});
+
 describe('meubles qui ne touchent le sol que par leurs pieds', () => {
   const outdoor = { category: 'outdoor', slot: 'outdoor_decor' } as const;
   const parasol = placed('parasol', [3, 2.5, 3], [3, 6], { ...outdoor, feet: [[0, 0, 0.5, 0.5]] });

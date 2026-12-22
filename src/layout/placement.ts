@@ -1,6 +1,7 @@
 /**
  * Règles de pose : ce qui bloque un meuble, ce qui mérite un avertissement, et comment l'amener au plus près
- * de l'endroit voulu. Seuls les objets `floor` se gênent entre eux ; tapis et meubles sont arrêtés par les murs.
+ * de l'endroit voulu. Au sol, les meubles se gênent entre eux ; au mur et au plafond, rien ne se traverse. Les murs
+ * arrêtent meubles et tapis.
  */
 import type { Point2 } from '../types';
 import { bodyAt, isParasolTable, ROOTED, shifted, tucksUnder, type Body, type Shape } from './bodies';
@@ -135,12 +136,15 @@ export function blockersOf(scene: Scene, body: Body, from?: Body): Blocker[] {
   return [...found, ...covered(scene, body, from)];
 }
 
-/** Objets accrochés que celui-ci recouvrirait : deux cadres ne partagent pas le même bout de mur. */
+const hangs = ({ mount }: Shape): boolean => mount === 'wall' || mount === 'ceiling';
+
+/** Objets accrochés que celui-ci traverserait : deux cadres ne partagent pas le même bout de mur, ni deux suspensions le même plafond. */
 function covered({ others }: Scene, body: Body, from?: Body): Blocker[] {
-  if (body.mount !== 'wall') return [];
+  if (!hangs(body)) return [];
+  const free = body.mount === 'ceiling';
   return others
-    .filter((o) => o.mount === 'wall' && o.uid !== body.uid && touches(body, o) && !(from && crossing(from, o) > crossing(body, o) - 1e-3))
-    .map((o) => ({ kind: 'furniture', name: o.uid }));
+    .filter((o) => hangs(o) && o.uid !== body.uid && touches(body, o) && !(from && crossing(from, o) > crossing(body, o) - 1e-3))
+    .map((o) => ({ kind: 'furniture', name: o.uid, ...(free ? { push: penetration(body.box, o.box)! } : {}) }));
 }
 
 export const isFree = (scene: Scene, body: Body, from?: Body): boolean => blockersOf(scene, body, from).length === 0;

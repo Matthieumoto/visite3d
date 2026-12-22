@@ -4,7 +4,7 @@ import { realCatalog, realLayout, realPlan, realPresets } from './__fixtures__/r
 import { emptyLayout, publishedLayout } from './publish';
 import { readState } from './sanitize';
 import { decodeShare, encodeShare } from './share';
-import { addItem, finishesOf, initialState, layoutContext, moveItems, recolorItem, removeItems, resolveItems, setRoomFinish, withAmbiance, withEmptied, withStyle, type LayoutContext } from './state';
+import { addItem, finishesOf, initialState, layoutContext, moveItems, recolorItem, removeItems, replaceItem, resolveItems, setRoomFinish, withAmbiance, withEmptied, withStyle, type LayoutContext } from './state';
 
 const catalog = realCatalog(), plan = realPlan(), { furnitureStyles: styles = [], ambiances = [] } = realPresets();
 const contextOf = (layout: Layout) => layoutContext(layout, catalog, styles, { ambiances, plan });
@@ -40,6 +40,15 @@ describe('un aménagement composé sur le site devient celui de la maison', () =
     const next = reopened(ctx, state);
     expect(seen(next.ctx, next.state)).toEqual(seen(ctx, state));
     expect(finishesOf(next.ctx, next.state)).toEqual(finishesOf(ctx, state));
+  });
+
+  test('les meubles qui suivent le style le suivent encore ; un modèle choisi à la main reste', () => {
+    const followers = ctx.layout.items.filter((i) => !i.model);
+    const picked = followers[0]!, other = catalog.items.find((d) => d.slot === picked.slot && d.id !== resolveItems(ctx, initialState(ctx)).find((r) => r.uid === picked.uid)!.def.id)!;
+    const next = reopened(ctx, replaceItem(ctx, initialState(ctx), picked.uid, other.id));
+    expect(next.layout.items.filter((i) => !i.model).map((i) => i.uid)).toEqual(followers.slice(1).map((i) => i.uid));
+    const models = (c: LayoutContext, state: LayoutStateV2) => resolveItems(c, state).filter((r) => r.uid !== picked.uid).map((r) => r.def.id);
+    for (const { id } of styles) expect(models(next.ctx, withStyle(next.ctx, next.state, id))).toEqual(models(ctx, withStyle(ctx, initialState(ctx), id)));
   });
 
   test('l’équipement de la maison reste fixe, et chaque meuble a un nom unique et une raison', () => {
