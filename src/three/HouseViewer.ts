@@ -27,6 +27,7 @@ import type { SunSite } from './render/daylight';
 import { LibMaterials, type LibMaterialFile } from './render/libMaterials';
 import { LightVolume } from './render/lightVolume';
 import { Lighting, lampsOf, type LampMode } from './render/lighting';
+import { Mirrors } from './render/mirrors';
 import { doorsOf, viewpointOf } from './viewpoint';
 import { WalkController, collisionWorldFromScene, doorsFromScene, type DoorSystem } from './walk';
 
@@ -87,6 +88,8 @@ const STAIR_VIEW = 3.2;
 /** Marque au sol d'un meuble sans ombre calculée : pleine pour un caisson, légère pour un meuble sur pieds. */
 const LIGHT_BASE = new Set(['chair', 'stool', 'dining_table', 'coffee_table', 'side_table', 'desk', 'desk_chair', 'console', 'bench', 'outdoor_table', 'outdoor_seat', 'lamp_floor']);
 const CONTACT = { light: 0.32, solid: 0.62 };
+/** Miroirs calculés à la fois, et finesse de leur reflet. */
+const REFLECTIONS = { desktop: { count: 2, scale: 0.75 }, phone: { count: 1, scale: 0.45 } };
 
 const media = (query: string) => typeof window !== 'undefined' && window.matchMedia(query).matches;
 const reducedMotion = () => media('(prefers-reduced-motion: reduce)');
@@ -97,6 +100,7 @@ export class HouseViewer {
   readonly camera = new PerspectiveCamera(42, 1, 0.05, 400);
   private readonly scene = new Scene();
   private readonly lighting: Lighting;
+  private readonly mirrors: Mirrors;
   private readonly orbit: OrbitView;
   private readonly pointer: Pointer;
   private readonly keys: WalkKeys;
@@ -155,6 +159,7 @@ export class HouseViewer {
     container.appendChild(el);
 
     this.lighting = new Lighting(this.renderer, this.scene, { light: coarsePointer });
+    this.mirrors = new Mirrors(this.renderer, this.scene, { ...(coarsePointer ? REFLECTIONS.phone : REFLECTIONS.desktop), patch: this.lighting.patch });
     this.camera.rotation.order = 'YXZ';
     this.orbit = new OrbitView(this.camera, el, reducedMotion);
     this.pointer = new Pointer(el, {
@@ -208,6 +213,7 @@ export class HouseViewer {
   /** Prépare les matières avant de montrer la maison : la première image ne saccade pas. */
   async warmUp(): Promise<void> {
     await this.renderer.compileAsync(this.scene, this.camera);
+    await this.mirrors.warmUp(this.camera);
     if (!this.disposed) this.renderer.render(this.scene, this.camera);
   }
 
@@ -248,6 +254,7 @@ export class HouseViewer {
 
   private clear(): void {
     this.select(null);
+    this.mirrors.collect([]);
     this.furnisher?.dispose();
     this.furnisher = null;
     this.surfaces?.dispose();
@@ -310,6 +317,7 @@ export class HouseViewer {
   /** Tout ce qui dépend des meubles : visibilité, ombres au sol, lampes, peintures de pièce, sélection. */
   private refreshLayout(): void {
     this.showFurniture();
+    this.mirrors.collect((this.furnisher?.items() ?? []).map((p) => p.node));
     this.paintHouse();
     const selected = this.selectedUid ? this.visibleItem(this.selectedUid) : null;
     if (this.selectedUid && !selected) {
@@ -723,6 +731,7 @@ export class HouseViewer {
     }
     this.update(Math.min(MAX_FRAME, (now - this.lastTime) / 1000));
     this.lastTime = now;
+    this.mirrors.render(this.camera, this.mode === 'walk');
     this.renderer.render(this.scene, this.camera);
   };
 
@@ -751,6 +760,7 @@ export class HouseViewer {
     this.clear();
     this.selection.dispose();
     this.contact.dispose();
+    this.mirrors.dispose();
     this.lighting.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
