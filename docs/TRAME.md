@@ -115,7 +115,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Ombres sous les meubles | Carrées, et par-dessus les tapis | Vraie forme de chaque modèle (`npm run shades`) |
 | Télévision | Deux télés superposées | Une seule |
 | Rideaux | Froncés, trop chargés | Droits, courts ou longs, et stores |
-| Ambiances | Essayées à la suite, elles tournaient le lit et déplaçaient les chevets | Places d'origine gardées |
+| Ambiances | Essayées à la suite, elles tournaient le lit et déplaçaient les chevets | Un meuble que le visiteur n'a pas touché garde la place prévue par le style |
 | Ambiances | Une annulation par couleur | Une ambiance = une seule annulation |
 | Curseur de couleur | Une annulation par pixel | Un geste = une annulation |
 | Changement de style | Un meuble plus profond entrait dans le mur | Le dos reste contre le mur |
@@ -172,6 +172,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Ombres au sol | Taches sombres sur le mur près d'un tapis d'éveil : l'ombre des meubles voisins montait à la hauteur de ses arches | Ce qui dépasse 5 cm ne compte plus comme un tapis où l'ombre se pose |
 | Vider la maison | Les ajouts du visiteur restaient (un bouquet debout par terre) ; au retour, table, chaise et bibliothèque manquaient | Ses ajouts sont mis de côté avec les meubles (`AddedItem.away`) et reviennent à l'identique. Arbres et haies restent plantés ; ce qu'il ajoute dans la maison vide reste |
 | Remettre les meubles | Un ajout sans place disparaissait sans un mot ; un vase au bord d'une table chassait la chaise dessous | Il cherche d'abord ailleurs dans la pièce ; s'il n'y a plus de place, le message le nomme (`leftOut.ts`) |
+| Meuble écarté au retour des autres | L'îlot ou les poubelles pouvaient finir devant une porte | Il se décale sans jamais barrer une porte, sinon il reste retiré et le message le dit |
 | Remettre les meubles, qui passe avant qui | Tout ce que le visiteur avait placé un jour chassait ce qui revenait | Seul passe avant ce qu'il a posé, déplacé ou remplacé depuis que la maison est vide (ajout sans `away`, équipement marqué `recent`) |
 | Ambiance changée maison vide | Un objet mis de côté pouvait revenir en l'air | Ce qui est de côté s'adapte comme si la maison était meublée (`adaptAside`) |
 | Objet tiré hors d'une table | Une fois sur trois il tombait derrière, hors de vue | Il attend au bord, cadre rouge, tant qu'on ne vise pas un sol où on le verrait |
@@ -181,10 +182,12 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Heure, saison et lampes | Le lien partagé et le rechargement remettaient 19 h | Réglage `h` dans l'adresse (`2-2230`, puis `-on` ou `-off`), absent à l'heure habituelle, vérifié à la lecture (`moment.ts`) |
 | Ajout vu d'en haut | Canapé au vestibule, évier et table de jardin au garage, barbecue en cuisine | Seules les pièces conseillées sont essayées, même pleines (`roomsFor`) ; un meuble d'extérieur va dehors (`outside.ts`) |
 | Meubles de jardin | Pergola à cheval sur la haie, trampoline et serre refusés | Table, sièges, parasol et barbecue sur la terrasse, le reste derrière la maison, tout entier dans le terrain ; rien sur l'allée |
+| Meuble de jardin tiré par-dessus la clôture | « Sort de la maison. » | « Sort du terrain. » |
 | Porte barrée par un ajout | Une place devant une porte coûtait des points sans être interdite | Une place proposée ne barre jamais une porte (`shutsDoor`, moins de 0,55 m de passage) |
 | Plus de place | « Pas assez de place ici », sans issue | Le message nomme la pièce et propose « Remplacer le canapé » (`rivalFor`) |
 | Meuble ajouté hors de vue | Il fallait le chercher | À pied la tête se tourne vers lui, d'en haut la vue va se placer devant lui (`src/three/onScreen.ts`) |
 | Grand meuble posé à ses pieds, à pied | Dans une pièce pleine, la seule place libre est celle où l'on se tient : on ne voyait que l'assise | On recule d'un pas, dans la même pièce, pour le voir en entier (`src/layout/stance.ts`) |
+| Seize meubles sans mots-clés (les premiers téléchargés) | « fauteuil » ne trouvait pas la bergère | Chacun a les siens, dans `furniture.json` |
 | Recherche de meubles | « canapé bleu », « sofa », « fauteil », « tv » ne donnaient rien ou presque | Coloris, styles, synonymes, féminins et pluriels, une faute pardonnée si rien d'exact ; la couleur demandée est écrite sur la vignette et posée |
 | « Pour cette pièce » | Porte-manteau et console d'entrée d'abord, au séjour comme dans les chambres | Un meuble par type, dans l'ordre où l'on meuble : canapé au séjour, lit dans une chambre (`suggestionsFor`) |
 | Message avec un long bouton, sur téléphone | Le texte se réduisait à une colonne de mots | Le bouton passe sous le texte |
@@ -258,7 +261,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 - Placards : portes coulissantes posées dans les trois niches du plan (ch2, ch4, palier) ; placard du vestibule à deux battants.
 - Le jardin planté est une **proposition** : rien n'est visible sur les photos de l'annonce.
 
-## 7. Demandes du 21/12/2026 (en cours, branche `feat/maison-vivante`)
+## 7. Demandes du 21/12/2026 (faites, branche `feat/maison-vivante`)
 
 | Demande de Matt | État |
 |---|---|
@@ -271,33 +274,26 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Beaucoup plus de meubles : plusieurs modèles, tailles et styles par famille, un vrai choix (visé : plus de 200) | 576 au catalogue, tous les lots prévus sont livrés |
 | Tenir cette trame | En place |
 
-### Où reprendre (22/12/2026, 18 h 55)
+### Où reprendre (23/12/2026)
 
-Fait : portes, escalier, accueil, page des maisons, éditeur, ambiances, jardin, 576 meubles, réseau lent, lampes de nuit.
-Vert à cette date : catalogue et règles de pose (151), `smoke:ui` pour l'accueil, la souris, le doigt et le clavier.
-Pas relancés depuis les derniers changements : `npm test` en entier, `npm run smoke -- --gpu`, `npm run smoke:walk`, le reste de `smoke:ui`.
+Tout ce qui est demandé plus haut est fait. Les huit défauts trouvés par un visiteur neuf le 22/12 sont corrigés (partie 3) et rejoués à
+chaque passage de `npm run smoke:ui -- --gpu --only visiteur`. Essayé dans Chrome et dans le moteur de Safari, sur un Mac, aux tailles
+d'un ordinateur et d'un téléphone. Les liens et les maisons enregistrés avec la version du 22/12 s'ouvrent dans la nouvelle.
 
-Un visiteur neuf (agent, Chrome, ordinateur et téléphone simulé) a tout essayé le 22/12. Corrigé : consigne de marche absente à l'arrivée,
-manette sur la barre du meuble, bande de l'accueil impossible à tirer, phrase fausse sur le soleil, nom de pièce barré. **Reste à corriger** :
+À faire par quelqu'un, pas par le code :
 
-1. « Partir d'une maison vide » laisse les ajouts du visiteur, puis « Remettre les meubles » perd table, chaise ou bibliothèque. Prévu : marquer
-   ces ajouts « de côté » (`AddedItem.away`), les cacher tant que la maison est vide (`state.ts`, `refit.ts`, `share.ts`, `sanitize.ts`).
-2. Vu d'en haut, un ajout part n'importe où (canapé au vestibule, table de jardin au garage, pergola sur la haie, trampoline refusé). Prévu :
-   pièces conseillées seulement, jardin d'abord pour le dehors, toute l'emprise dans le terrain, jamais devant une porte (`spot.ts`, `suggest.ts`, `placement.ts`).
-3. Un petit meuble bas pris de face arrête net (tabourets de la maison déjà écartés). Tests écrits sur la branche `fix/contourner-petits-meubles`.
-4. Un objet tiré au-delà du bord d'une table tombe derrière, hors de vue (`drag.ts`, `support.ts`).
-5. « D'en haut » puis « À pied » ramène au vestibule au lieu de l'endroit quitté.
-6. Le lien partagé et le rechargement oublient l'heure choisie.
-7. Recherche : « canapé bleu », « sofa », « fauteil », « tv » ne donnent presque rien (`catalog.ts`).
-8. « Pour cette pièce » propose d'abord des meubles d'entrée, même au séjour et dans les chambres.
+1. Essayer la visite sur un vrai téléphone.
+2. Donner une adresse pour « Nous écrire » : `SITE.contactEmail` dans `src/config.ts`. Le bouton n'apparaît qu'alors.
+3. Confirmer sur place les points de la partie 6.
 
-Ensuite :
+Petits défauts connus, laissés tels quels (rares, et le visiteur peut les défaire) :
 
-1. `npm run shades` (les 41 derniers meubles n'ont pas d'ombre au sol), `npm run build`, `npm run photos`, `npm run build`, regarder l'accueil.
-2. Relire ce code (format du lien compris), relancer tous les essais, essayer sur un vrai téléphone, supprimer le dossier local `chantier/`.
-3. Fusionner ces corrections dans `main` (le reste y est depuis la demande 6).
-
-Corrigé le 22/12 : essayer plusieurs ambiances à la suite tournait le lit et déplaçait les chevets (un meuble que le visiteur n'a pas touché garde la place prévue par le style) ; miroirs avec de vrais reflets ; cheminée et consoles de l'auvent suivent le toit.
+- Vu d'en haut, un objet tiré peut se poser sur un plateau caché derrière un meuble haut.
+- Une maison vidée et enregistrée avant le 22/12 peut laisser un ou deux objets accrochés dans « Meubles retirés ».
+- Évier déplacé dans la maison vide : au retour des meubles, l'égouttoir reste à son ancienne place.
+- Après un changement d'ambiance, un meuble d'origine plus grand peut toucher un meuble ajouté dans une pièce pleine : sa fiche le dit.
+- Dix minutes au plus après une mise en ligne, un navigateur peut garder l'ancien catalogue. Rien n'est perdu, recharger suffit.
+- Annuler une mise en ligne casserait les liens de maison vidée partagés depuis : corriger en avant.
 
 ## 8. Pistes abandonnées
 
