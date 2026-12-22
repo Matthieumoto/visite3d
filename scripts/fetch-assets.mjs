@@ -23,6 +23,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, getBounds, prune, simplify, weld } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
+import { checkGltfFiles, resolveInside } from './lib/paths.mjs';
 import { optimize } from './optimize-glb.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -90,7 +91,8 @@ async function fetchFurniture() {
       rmSync(dir, { recursive: true, force: true });
       const main = resolve(dir, `${src.polyhaven}.gltf`);
       await download(res.url, main);
-      for (const [rel, f] of Object.entries(res.include ?? {})) await download(f.url, resolve(dir, rel));
+      for (const [rel, f] of Object.entries(res.include ?? {})) await download(f.url, resolveInside(dir, rel));
+      checkGltfFiles(JSON.parse(readFileSync(main, 'utf8')), dir);
       const doc = await io.read(main);
       const before = countTriangles(doc);
       const steps = [dedup(), prune(), weld()];
