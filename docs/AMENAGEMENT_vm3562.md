@@ -8,19 +8,20 @@ placards du plan, arbres et haies).
 
 | Lieu | Intention | Ce qui a décidé des places |
 |---|---|---|
-| Séjour | Salon côté jardin, repas côté rue | Option A, détaillée plus bas |
+| Séjour | Salon côté jardin, repas côté rue, une chaise haute au bout de la table | Option A, détaillée plus bas |
 | Entrée | On pose ses clés et ses chaussures | Meuble à chaussures de 22 cm de profondeur, manteaux dans le placard du vestibule |
 | Cuisine | On cuisine à la lumière, on mange un morceau à l'îlot | Évier près de la porte vitrée ; 75 à 80 cm autour de l'îlot |
 | WC | Cuvette, réserve de papier, deux cadres | Au fond de la pièce : la porte s'ouvre sans rien toucher |
-| Garage | Une voiture, l'atelier au fond, le linge | 75 cm devant la porte, 77 cm pour longer la voiture |
+| Garage | Une voiture, un vélo, l'atelier au fond, le linge | 75 cm devant la porte, 77 cm pour longer la voiture |
 | Chambre 1 | Les parents | Lit au centre du mur plein, un chevet de chaque côté |
-| Chambre 2 | Un ado : bureau sous la fenêtre, musique | Placard dans la niche du plan |
+| Chambre 2 | Un ado : bureau sous la fenêtre, guitare, platine, skate | Placard dans la niche du plan |
 | Chambre 3 | Les amis, et le télétravail | Lit banquette contre le mur, bureau à la fenêtre |
-| Chambre 4 | Deux enfants : lits superposés, tipi, circuit | Le milieu reste libre pour jouer |
-| Chambre 5 | Un bébé | Lit loin de la fenêtre et du courant d'air de la porte, table à langer à un pas |
+| Chambre 4 | Deux enfants : lits superposés, tipi, circuit, toise près de la porte | Le milieu reste libre pour jouer |
+| Chambre 5 | Un bébé, un coin lecture sous des étagères nuages | Lit loin de la fenêtre et du courant d'air de la porte, table à langer à un pas |
 | Salles de bains | Douche, lavabo, sèche-serviettes | Équipements vus sur les photos |
-| Terrasse | Repas à la sortie de la cuisine, coin salon à la sortie du séjour | Un mètre libre devant chaque porte ; plancha loin des murs |
-| Jardin | Haies en limite, quatre arbres, potager, coin sieste | Arbres loin des murs ; le milieu reste une pelouse |
+| Terrasse | Repas à la sortie de la cuisine, coin salon à la sortie du séjour, lanterne et guirlande le soir | Un mètre libre devant chaque porte ; plancha loin des murs |
+| Jardin | Haies en limite, quatre arbres, potager, jeux, coin sieste, coin du feu ; abri, compost et linge au fond | Arbres loin des murs ; le milieu reste une pelouse |
+| Devant la maison | Allée bordée de lavande, bornes, banc et lanterne sous l'auvent | Le chemin de la rue à la porte reste libre |
 
 Les places sont vérifiées par `npm test` (`src/layout/house.layout.test.ts`) : aucun meuble dans un mur, dans un autre, ou devant
 une porte, dans chaque style et chaque ambiance.
