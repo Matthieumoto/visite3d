@@ -126,9 +126,10 @@ export class Lighting {
     for (const pane of this.panes) pane.emissiveIntensity = this.walking ? 0 : PANE.power * this.lampLevel;
   }
 
-  /** Cale les ombres sur la maison et son terrain. */
+  /** Cale les ombres sur la maison et son terrain, et la rue le long de la façade d'entrée. */
   frame(site: Box3): void {
     this.site.copy(site);
+    this.sky.setStreet(site.max.z);
     this.placeSun();
   }
 

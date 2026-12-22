@@ -1,5 +1,5 @@
 /**
- * Le dehors vu depuis la maison : ciel, nuages, collines au loin et pré. Illustratif : ce n'est pas la vue réelle du bien.
+ * Le dehors vu depuis la maison : ciel, nuages, collines, champs et rue. Illustratif : ce n'est pas la vue réelle du bien.
  * Affiché seulement pendant la visite à pied ; vue d'en haut, la maison est une maquette sur le fond de la page.
  */
 import { BackSide, CircleGeometry, Color, Group, Mesh, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
@@ -8,6 +8,8 @@ import type { Daylight } from './daylight';
 const RADIUS = 160;
 /** Sous la pelouse de la parcelle (-0,15 m) : jamais de scintillement entre les deux. */
 const MEADOW_Y = -0.24;
+/** Hors de vue. */
+const NO_STREET = 1e4;
 
 const NOISE = /* glsl */ `
 float hash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
@@ -45,7 +47,7 @@ void main() {
 
   // Nuages : une couche plate, étirée vers l'horizon.
   vec2 plane = d.xz / ( up + 0.14 );
-  float puff = smoothstep( 0.52, 0.8, fbm( plane * 1.15 + 3.7 ) ) * smoothstep( 0.03, 0.2, up );
+  float puff = up > 0.03 ? smoothstep( 0.52, 0.8, fbm( plane * 1.15 + 3.7 ) ) * smoothstep( 0.03, 0.2, up ) : 0.0;
   vec3 lit = mix( horizon, vec3( 1.0 ), 0.35 + 0.5 * sunPower );
   col = mix( col, lit, puff * 0.75 );
 
@@ -54,7 +56,10 @@ void main() {
   float far = 0.045 + 0.035 * noise( vec2( a * 2.2 + 9.0, 1.0 ) );
   float near = 0.022 + 0.022 * noise( vec2( a * 6.0 + 2.0, 4.0 ) ) + 0.012 * noise( vec2( a * 60.0, 7.0 ) );
   col = mix( col, mix( land, horizon, 0.62 ), smoothstep( 0.004, -0.004, d.y - far ) );
-  col = mix( col, mix( land * 0.8, horizon, 0.22 ), smoothstep( 0.003, -0.003, d.y - near ) );
+  // Les arbres : des houppiers plus clairs en haut, le pied dans l'ombre.
+  float crowns = d.y < near + 0.003 ? fbm( vec2( a * 70.0, d.y * 240.0 ) ) : 0.0;
+  vec3 trees = land * vec3( 0.86, 0.95, 0.72 ) * ( 0.42 + 0.75 * crowns ) * ( 0.7 + 0.45 * clamp( d.y / near, 0.0, 1.0 ) );
+  col = mix( col, mix( trees, horizon, 0.2 ), smoothstep( 0.003, -0.003, d.y - near ) );
   gl_FragColor = vec4( col, 1.0 );
   #include <colorspace_fragment>
 }
@@ -68,16 +73,47 @@ void main() {
 }
 `;
 
+/** Hauteurs et couleurs de la rue par rapport à l'herbe. Les `if` évitent aux téléphones de calculer ce qui ne se voit pas. */
 const MEADOW_FRAGMENT = /* glsl */ `
 uniform vec3 horizon, land;
+uniform float street;
 varying vec3 vWorld;
 ${NOISE}
+/** 1 entre a et b, avec un bord net à toute distance. */
+float band( float x, float a, float b ) {
+  float w = max( fwidth( x ), 0.004 );
+  return smoothstep( a - w, a + w, x ) * smoothstep( b + w, b - w, x );
+}
 void main() {
-  float d = length( vWorld.xz - cameraPosition.xz );
-  float patches = fbm( vWorld.xz * 0.09 );
-  float blades = noise( vWorld.xz * 9.0 ) * smoothstep( 30.0, 4.0, d );
-  vec3 col = land * ( 0.62 + 0.5 * patches + 0.22 * blades );
-  col = mix( col, mix( land * 0.8, horizon, 0.22 ), smoothstep( 25.0, 130.0, d ) );
+  vec2 p = vWorld.xz;
+  float d = length( p - cameraPosition.xz ), s = p.y - street;
+  float path = band( s, 0.3, 1.75 ), road = band( s, 1.9, 7.42 );
+  float kerb = max( band( s, 1.75, 1.9 ), band( s, 7.42, 7.57 ) );
+  float joint = band( abs( fract( p.x / 1.5 ) - 0.5 ), -1.0, 0.008 );
+  float dash = band( s, 4.6, 4.72 ) * band( mod( p.x, 13.0 ), 0.0, 3.0 );
+
+  // L'herbe d'en face, puis des parcelles : blé mûr, prairie, labour.
+  vec3 col = land * vec3( 0.88, 0.98, 0.56 );
+  float away = smoothstep( 26.0, 34.0, d );
+  if ( max( path, road ) < 0.999 ) {
+    float grain = d < 30.0 ? noise( p * 9.0 ) * smoothstep( 30.0, 4.0, d ) : 0.0;
+    float crop = hash( floor( mat2( 0.94, 0.34, -0.34, 0.94 ) * p / vec2( 58.0, 34.0 ) ) + 3.0 );
+    vec3 grown = crop < 0.42 ? vec3( 1.5, 1.2, 0.62 ) : crop < 0.8 ? vec3( 0.82, 0.98, 0.5 ) : vec3( 1.06, 0.86, 0.62 );
+    float tufts = fbm( p * mix( 0.09, 0.2, step( 30.0, d ) ) );
+    col = mix( col * ( 0.5 + 0.55 * tufts + 0.25 * grain ), land * grown * ( 0.72 + 0.3 * tufts ), away );
+  }
+
+  // La rue passe devant la parcelle : trottoir, bordure, chaussée, bordure.
+  if ( s > 0.0 && s < 8.0 ) {
+    float stone = dot( land, vec3( 0.25, 0.55, 0.2 ) ), sharp = smoothstep( 14.0, 3.0, d );
+    vec3 slabs = vec3( 1.62, 1.55, 1.42 ) * stone * ( 0.9 + 0.2 * noise( p * 23.0 ) * sharp + 0.08 * noise( p * 1.3 ) );
+    vec3 tar = vec3( 0.77, 0.76, 0.76 ) * stone * ( 0.84 + 0.22 * fbm( vec2( p.x * 0.25, p.y * 1.4 ) ) + 0.18 * noise( p * 31.0 ) * sharp );
+    col = mix( col, slabs * ( 1.0 - 0.3 * joint * smoothstep( 22.0, 6.0, d ) ), path );
+    col = mix( col, mix( tar, vec3( 2.5 ) * stone, 0.8 * dash ), road );
+    col = mix( col, vec3( 1.95, 1.9, 1.8 ) * stone, kerb );
+  }
+
+  col = mix( col, mix( land * 0.8, horizon, 0.3 ), 0.72 * smoothstep( 30.0, 150.0, d ) );
   gl_FragColor = vec4( col, 1.0 );
   #include <colorspace_fragment>
 }
@@ -92,6 +128,7 @@ export class Sky {
     sunColor: { value: new Color() },
     sunDir: { value: new Vector3(0, 1, 0) },
     sunPower: { value: 1 },
+    street: { value: NO_STREET },
   };
   private readonly dome: Mesh<SphereGeometry, ShaderMaterial>;
   private readonly meadow: Mesh<CircleGeometry, ShaderMaterial>;
@@ -101,8 +138,9 @@ export class Sky {
     this.dome = new Mesh(new SphereGeometry(RADIUS, 48, 24), new ShaderMaterial({ ...common, vertexShader: DOME_VERTEX, fragmentShader: DOME_FRAGMENT, side: BackSide }));
     this.meadow = new Mesh(new CircleGeometry(RADIUS * 0.98, 48).rotateX(-Math.PI / 2), new ShaderMaterial({ ...common, vertexShader: MEADOW_VERTEX, fragmentShader: MEADOW_FRAGMENT }));
     this.meadow.position.y = MEADOW_Y;
-    this.dome.renderOrder = -3;
-    this.meadow.renderOrder = -2;
+    // Après la maison : ce qu'un mur cache n'est pas calculé. Avant les vitres, qui sont transparentes.
+    this.dome.renderOrder = 10;
+    this.meadow.renderOrder = 11;
     for (const mesh of [this.dome, this.meadow]) {
       mesh.frustumCulled = false;
       mesh.raycast = () => {};                    // jamais cliquable
@@ -119,6 +157,11 @@ export class Sky {
     u.sunColor.value.copy(day.sunColor);
     u.sunDir.value.copy(sunDir).normalize();
     u.sunPower.value = day.sunPower;
+  }
+
+  /** La rue longe la parcelle de ce côté (z de la scène). */
+  setStreet(z: number) {
+    this.uniforms.street.value = z;
   }
 
   /** Le ciel suit le visiteur : on n'en atteint jamais le bord. */
