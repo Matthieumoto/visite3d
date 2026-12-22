@@ -4,9 +4,6 @@ import { Choice } from '../controls';
 import { Icon, type IconName } from '../icons';
 import { HOURS, SEASONS, momentOf, type DayPart, type Moment } from './moment';
 
-/** L'accueil s'éclaire avec les mêmes saisons (`home/Stage.tsx`). */
-export { SEASONS, dateOf } from './moment';
-
 const PARTS: readonly { id: DayPart; label: string; icon: IconName }[] = [
   { id: 'matin', label: 'Matin', icon: 'sunrise' },
   { id: 'midi', label: 'Midi', icon: 'sun' },
