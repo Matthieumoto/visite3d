@@ -7,7 +7,7 @@ import type { LayoutStateV2 } from '../types';
 import { arrange, follow, type Bodies } from './arrangement';
 import { bodyAt, carries, shapeOf, swapPose, type Body, type Pose } from './bodies';
 import type { LevelSpace } from './level';
-import { blockersOf, isFree, settle, touches, type Scene } from './placement';
+import { blockersOf, isFree, settle, shutsDoor, touches, type Scene } from './placement';
 import { nearestWallPose, snapPose } from './snap';
 import { isPlaced, moveItems, removeItems, resolveItems, withEmptied, type LayoutContext, type Move, type ResolvedItem } from './state';
 import { defaultZ, duplicatePose, massive, suggestPose } from './suggest';
@@ -151,15 +151,16 @@ const moveTo = ({ mount, pose: from }: Body, { x, y, rot, z }: Pose): Move =>
   ({ at: [x, y], ...(rot === from.rot ? {} : { rot }), ...(mount === 'wall' || mount === 'surface' ? { z } : {}) });
 
 /**
- * Donne une autre place à ces objets dont la place est prise, l'un après l'autre. Un meuble d'origine se décale un peu ou
- * reste retiré : on peut le remettre. Un ajout retiré serait perdu : il cherche dans toute la pièce.
+ * Donne une autre place à ces objets dont la place est prise, l'un après l'autre. Un meuble d'origine se décale un peu, sans
+ * barrer une porte, ou reste retiré : on peut le remettre. Un ajout retiré serait perdu : il cherche dans toute la pièce.
  */
 function rehoused(ctx: LayoutContext, state: LayoutStateV2, bodies: Bodies, displaced: readonly Body[], hinders: Hinders, spaceOf: SpaceOf): LayoutStateV2 {
   const now = new Map(bodies), moves: Record<string, Move> = {}, gone: string[] = [];
   for (const body of displaced) {
     const scene: Scene = { space: spaceOf(body.level), others: others(now, body) };
     const aside = body.mount === 'floor' ? settle(scene, body, NUDGE) : null;
-    const pose = aside && !hinders(aside) ? aside.pose : ctx.origin.has(body.uid) ? null : duplicatePose(scene, body);
+    const suits = aside && !hinders(aside) && !shutsDoor(scene.space, aside, scene.others);
+    const pose = suits ? aside.pose : ctx.origin.has(body.uid) ? null : duplicatePose(scene, body);
     if (pose) {
       now.set(body.uid, bodyAt(body, pose));
       moves[body.uid] = moveTo(body, pose);

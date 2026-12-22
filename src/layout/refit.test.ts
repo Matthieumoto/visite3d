@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import type { FurnitureDef, Layout, LayoutStateV2 } from '../types';
+import type { FurnitureDef, Layout, LayoutStateV2, Point2 } from '../types';
 import { boxPlan, placed } from './__fixtures__/boxPlan';
 import { fakeDef, realCatalog, realLayout, realPlan, realPresets } from './__fixtures__/realData';
 import { arrange, follow } from './arrangement';
 import { levelSpace } from './level';
-import { blockersOf, isFree, touches } from './placement';
+import { blockersOf, isFree, shutsDoor, touches } from './placement';
 import { ROOTED, swapPose } from './bodies';
 import { supportOf } from './support';
 import { adaptModels, refilled, refit } from './refit';
@@ -343,6 +343,20 @@ describe('remettre les meubles dans une maison vidée', () => {
       blockersOf({ space: null, others: all.filter((o) => o.level === b.level && added.has(o.uid)) }, b).map((x) => `${b.uid} : ${x.name}`));
     expect(clashes).toEqual([]);
     expect(next.added).toEqual(mine.added);
+  });
+
+  test('vrai aménagement : un meuble écarté par celui du visiteur ne va pas barrer une porte, plutôt rester retiré', () => {
+    const taken: readonly (readonly [uid: string, model: string, level: number, at: Point2, rot: number])[] = [
+      ['cuisine_ilot', 'table_basse_ronde', 0, [0.42, 1.71], 0], ['cuisine_tabouret_2', 'canape_2p_tissu', 0, [1.42, 1.71], 0],
+      ['garage_poubelles', 'table_basse_ronde', 0, [3.21, 2.78], 0], ['garage_cartons', 'canape_2p_tissu', 0, [3.21, 0.28], 0],
+      ['sejour_console', 'armoire_2_portes', 0, [-0.85, -0.85], 0], ['palier_sellette', 'canape_2p_tissu', 1, [-0.9, 0.28], 90],
+    ];
+    const shut = taken.filter(([uid, model, level, at, rot]) => {
+      const mine = addItem(real, withEmptied(initialState(real), true), { model, level, at, rot }).state;
+      const back = arrange(resolveItems(real, refilled(real, mine, levels)), levels), body = back.get(uid);
+      return body && shutsDoor(levels(level), body, [...back.values()].filter((b) => b.level === level));
+    });
+    expect(shut.map(([uid]) => uid)).toEqual([]);
   });
 });
 
