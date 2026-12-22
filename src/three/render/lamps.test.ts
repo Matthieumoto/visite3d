@@ -33,6 +33,19 @@ describe('LampPool', () => {
     expect(pool.positions.map((p) => p.x)).toEqual(lights(parent).map((l) => l.position.x));
   });
 
+  it('préfère celles de la pièce du visiteur à une plus proche derrière le mur, sans négliger une pièce voisine grande ouverte', () => {
+    const parent = new Group();
+    const pool = new LampPool(parent, 1);
+    pool.setLamps([lamp(0), lamp(4), lamp(9)]);
+    pool.setLevel(1);
+    const inRoom = (at: Vector3) => at.x > 2;
+    pool.update(new Vector3(1.5, 1, 0), inRoom);
+    expect(lights(parent)[0].position.x).toBe(4);
+    pool.setLamps([lamp(0), lamp(9)]);
+    pool.update(new Vector3(1.5, 1, 0), inRoom);
+    expect(lights(parent)[0].position.x).toBe(0);
+  });
+
   it('éteint tout le jour, sans changer le nombre de lumières', () => {
     const parent = new Group();
     const pool = new LampPool(parent, 2);

@@ -1,11 +1,13 @@
 /**
  * Lampes posées (lampadaires, lampes de chevet, appliques) : la nuit, seules les plus proches du visiteur éclairent
- * vraiment. Leur nombre est fixe, sinon Three.js recompile tous les matériaux. Les plafonniers sont dans le volume.
+ * vraiment, celles de sa pièce d'abord. Leur nombre est fixe, sinon Three.js recompile tous les matériaux. Les plafonniers sont dans le volume.
  */
 import { PointLight, Vector3, type Object3D } from 'three';
 
 /** Lampes allumées en même temps, au plus. */
 export const MAX_LAMPS = 5;
+/** Une lampe d'une autre pièce éclaire derrière un mur : elle compte comme plus loin d'autant (m). */
+const ELSEWHERE = 4;
 
 export interface Lamp {
   /** Meuble qui la porte : elle le suit, même quand son étage s'écarte ou se soulève. */
@@ -50,13 +52,16 @@ export class LampPool {
     if (level <= 0) for (const l of this.lights) l.intensity = 0;
   }
 
-  /** À appeler quand le visiteur ou une lampe a bougé. */
-  update(viewer: Vector3) {
+  /** À appeler quand le visiteur ou une lampe a bougé. `together` : ce point est-il dans la pièce du visiteur ? */
+  update(viewer: Vector3, together: (at: Vector3) => boolean = () => true) {
     if (this.level <= 0) return;
     // Un étage ôté laisse ses places aux autres.
     const nearest = this.lamps.filter(({ node }) => node.parent?.visible !== false)
-      .map((lamp) => ({ ...lamp, position: placeOf(lamp) }))
-      .sort((a, b) => a.position.distanceToSquared(viewer) - b.position.distanceToSquared(viewer));
+      .map((lamp) => {
+        const position = placeOf(lamp);
+        return { ...lamp, position, rank: position.distanceTo(viewer) + (together(position) ? 0 : ELSEWHERE) };
+      })
+      .sort((a, b) => a.rank - b.rank);
     this.lights.forEach((light, i) => {
       const lamp = nearest[i];
       if (!lamp) {

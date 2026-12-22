@@ -362,6 +362,12 @@ export class LightVolume {
     positions.slice(0, lamps.length).forEach(({ x, y, z }, i) => lamps[i].set(x, y, z, roomAt(this.rooms, x, -z, y)));
   }
 
+  /** Les deux points sont-ils dans la même pièce ? Faux dehors et sur le seuil d'une porte. */
+  sameRoom(a: Vector3, b: Vector3): boolean {
+    const room = roomAt(this.rooms, a.x, -a.z, a.y);
+    return room > 0 && room === roomAt(this.rooms, b.x, -b.z, b.y);
+  }
+
   /** Clarté moyenne au point `p` (sert à adapter l'exposition au passage des portes). */
   brightness(p: Vector3): number {
     const day = this.uniforms.lvDay.value as Color, night = this.uniforms.lvNight.value as Color;

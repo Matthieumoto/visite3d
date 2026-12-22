@@ -94,6 +94,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Lumière | Plate, pièces sans ambiance | Lumière calculée pièce par pièce (`npm run light`), coins adoucis, courbe de tons |
 | Vitres | Elles bloquaient le soleil | Elles laissent passer la lumière |
 | Lampes | Elles éclairaient à travers les murs et la façade le soir | Une lampe n'éclaire que sa pièce |
+| Lampes de la pièce éteintes la nuit | Seules les cinq plus proches éclairent (deux sur téléphone), et celles d'à côté, derrière un mur, prenaient la place des chevets | Celles de la pièce du visiteur passent d'abord (`lamps.ts`) |
 | Lampes | Leur couleur comptait deux fois : lumière orange | Une seule fois |
 | Nuit | Fenêtres grises, fond toujours clair | Fenêtres allumées, ciel qui suit l'heure |
 | Miroirs | Gris | Vrais reflets, sans rallonger l'ouverture de la maison |

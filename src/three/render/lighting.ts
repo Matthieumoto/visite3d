@@ -216,8 +216,9 @@ export class Lighting {
   }
 
   private placeLamps(): void {
-    this.lamps.update(this.viewer);
-    if (this.lampLevel > 0) this.volume?.setLamps(this.lamps.positions);
+    const { volume, viewer } = this;
+    this.lamps.update(viewer, this.walking && volume ? (at) => volume.sameRoom(at, viewer) : undefined);
+    if (this.lampLevel > 0) volume?.setLamps(this.lamps.positions);
   }
 
   private placeSun(): void {

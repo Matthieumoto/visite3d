@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ShaderChunk, Vector3 } from 'three';
-import { LAMP_LOOP, decodeLightFile, interleave, sampleFaces, zoneTable, type LightFile } from './lightVolume';
+import { boxPlan } from '../../layout/__fixtures__/boxPlan';
+import { LAMP_LOOP, LightVolume, decodeLightFile, interleave, sampleFaces, zoneTable, type LightFile } from './lightVolume';
 
 type Value = (set: number, channel: number, x: number, y: number, z: number) => number;
 
@@ -100,6 +101,15 @@ describe('zoneTable', () => {
 });
 
 describe('lampes et murs', () => {
+  it('dit si deux points sont dans la même pièce, jamais dehors ni sur un seuil', () => {
+    const volume = new LightVolume(decodeLightFile(makeFile([2, 2, 2], ['jour'], () => 10)), boxPlan());
+    const at = (x: number, y: number) => new Vector3(x, 1.6, -y);
+    expect(volume.sameRoom(at(1, 1), at(3.5, 2.8))).toBe(true);
+    expect(volume.sameRoom(at(3.5, 2), at(5, 2))).toBe(false);
+    expect(volume.sameRoom(at(3, 8), at(4, 9))).toBe(false);
+    expect(volume.sameRoom(at(4.05, 1.5), at(4.05, 1.5))).toBe(false);
+  });
+
   it('trouve dans le nuanceur de Three.js les endroits où se greffer', () => {
     // Si une mise à jour de Three.js change ce morceau, les lampes éclaireraient de nouveau à travers les murs.
     expect(LAMP_LOOP).not.toBe(ShaderChunk.lights_fragment_begin);
