@@ -224,7 +224,7 @@
       "label": "Tableau du salon",
       "level": 0,
       "at": [
-        -1.639,
+        -1.632,
         1.95
       ],
       "rot": -90,
@@ -1222,7 +1222,7 @@
       "level": 1,
       "at": [
         -3.348,
-        3.678
+        3.685
       ],
       "rot": 0,
       "z": 1.42,
@@ -1235,7 +1235,7 @@
       "label": "Rideaux",
       "level": 1,
       "at": [
-        -4.678,
+        -4.684,
         2.525
       ],
       "rot": 90,
@@ -1460,7 +1460,7 @@
       "level": 1,
       "at": [
         0.055,
-        3.629
+        3.635
       ],
       "rot": 0,
       "why": "De part et d'autre de la fenêtre, au-dessus du bureau."
@@ -1829,7 +1829,7 @@
       "level": 1,
       "at": [
         -3.01,
-        -3.679
+        -3.684
       ],
       "rot": 180,
       "why": "De part et d'autre de la fenêtre."
@@ -2029,7 +2029,7 @@
       "level": 1,
       "at": [
         4.565,
-        -5.048
+        -5.054
       ],
       "rot": 180,
       "why": "De part et d'autre de la fenêtre côté rue."
@@ -2403,6 +2403,136 @@
       ],
       "rot": 0,
       "why": "Pièce sans fenêtre."
+    },
+    {
+      "uid": "terrasse_table",
+      "slot": "outdoor_table",
+      "model": "table_jardin_180",
+      "label": "Table de jardin",
+      "level": 0,
+      "at": [
+        0,
+        6.3
+      ],
+      "rot": 0,
+      "why": "À la sortie de la cuisine : on passe les plats par la porte."
+    },
+    {
+      "uid": "terrasse_chaise_1",
+      "slot": "outdoor_seat",
+      "model": "chaise_jardin",
+      "label": "Chaise de jardin 1",
+      "level": 0,
+      "at": [
+        -0.45,
+        5.57
+      ],
+      "rot": 180,
+      "why": "Autour de la table, un mètre libre devant la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_chaise_2",
+      "slot": "outdoor_seat",
+      "model": "chaise_jardin",
+      "label": "Chaise de jardin 2",
+      "level": 0,
+      "at": [
+        0.45,
+        5.57
+      ],
+      "rot": 180,
+      "why": "Autour de la table, un mètre libre devant la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_chaise_3",
+      "slot": "outdoor_seat",
+      "model": "chaise_jardin",
+      "label": "Chaise de jardin 3",
+      "level": 0,
+      "at": [
+        -0.45,
+        7.03
+      ],
+      "rot": 0,
+      "why": "Autour de la table, un mètre libre devant la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_chaise_4",
+      "slot": "outdoor_seat",
+      "model": "chaise_jardin",
+      "label": "Chaise de jardin 4",
+      "level": 0,
+      "at": [
+        0.45,
+        7.03
+      ],
+      "rot": 0,
+      "why": "Autour de la table, un mètre libre devant la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_chaise_5",
+      "slot": "outdoor_seat",
+      "model": "chaise_jardin",
+      "label": "Chaise de jardin 5",
+      "level": 0,
+      "at": [
+        -1.17,
+        6.3
+      ],
+      "rot": 90,
+      "why": "Autour de la table, un mètre libre devant la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_chaise_6",
+      "slot": "outdoor_seat",
+      "model": "chaise_jardin",
+      "label": "Chaise de jardin 6",
+      "level": 0,
+      "at": [
+        1.17,
+        6.3
+      ],
+      "rot": -90,
+      "why": "Autour de la table, un mètre libre devant la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_canape",
+      "slot": "outdoor_seat",
+      "model": "salon_jardin",
+      "label": "Canapé de jardin",
+      "level": 0,
+      "at": [
+        -4.38,
+        6.35
+      ],
+      "rot": 90,
+      "why": "Au bout de la terrasse, tourné vers la table : on se parle."
+    },
+    {
+      "uid": "terrasse_table_basse",
+      "slot": "outdoor_table",
+      "model": "table_basse_jardin",
+      "label": "Table basse de jardin",
+      "level": 0,
+      "at": [
+        -3.38,
+        6.2
+      ],
+      "rot": 90,
+      "why": "À portée de main du canapé."
+    },
+    {
+      "uid": "terrasse_fauteuil",
+      "slot": "outdoor_seat",
+      "model": "fauteuil_jardin",
+      "label": "Fauteuil de jardin",
+      "level": 0,
+      "at": [
+        -3.0,
+        7.05
+      ],
+      "rot": 15,
+      "why": "Dos à la pelouse, il ferme le coin salon et laisse la sortie du séjour libre."
     }
   ]
 }
