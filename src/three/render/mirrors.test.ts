@@ -1,4 +1,4 @@
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, Vector3, type WebGLRenderer } from 'three';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, Vector3, Vector4, type ShaderMaterial, type WebGLRenderer } from 'three';
 import { describe, expect, test, vi } from 'vitest';
 import { Mirrors, facingOf, reflected } from './mirrors';
 
@@ -27,12 +27,16 @@ function eye(x: number, z: number, toX: number, toZ: number): PerspectiveCamera 
   return camera;
 }
 
+/** Écran de 900 × 600 px, sur un appareil qui en met deux par point. */
 function setup(count = 1) {
-  const render = vi.fn();
+  const render = vi.fn(), copy = vi.fn(), screen = { width: 900, height: 600 };
+  let corner = new Vector4(0, 0, 450, 300);
   const renderer = {
-    render, getRenderTarget: () => null, setRenderTarget: vi.fn(), getDrawingBufferSize: (v: { set(x: number, y: number): unknown }) => v.set(900, 600),
+    render, copyFramebufferToTexture: copy, getPixelRatio: () => 2, setScissor: vi.fn(), setScissorTest: vi.fn(),
+    getDrawingBufferSize: (v: { set(x: number, y: number): unknown }) => v.set(screen.width, screen.height),
+    getViewport: (v: Vector4) => v.copy(corner), setViewport: (v: Vector4) => { corner = v.clone(); },
   } as unknown as WebGLRenderer;
-  return { render, mirrors: new Mirrors(renderer, new Scene(), { count, scale: 0.5 }) };
+  return { render, copy, screen, corner: () => corner.toArray(), mirrors: new Mirrors(renderer, new Scene(), { count, scale: 0.5 }) };
 }
 
 const paneOf = (node: Group) => node.children[0] as Mesh;
@@ -125,6 +129,24 @@ describe('miroirs de la maison', () => {
     mirrors.render(camera, true);
     expect(seen).toEqual(Array(8).fill(false));
     expect([isAlive(front), isAlive(side)]).toEqual([true, true]);
+  });
+
+  test('le reflet se dessine dans un coin de l’écran, puis se copie ; l’écran retrouve sa taille', () => {
+    const { mirrors, render, copy, screen, corner } = setup();
+    const node = mirror(0, 0), drawn: number[][] = [];
+    render.mockImplementation(() => { drawn.push(corner()); });
+    mirrors.collect([node]);
+    mirrors.render(eye(0, 2, 0, 0), true);
+    expect([drawn, corner()]).toEqual([[[0, 0, 225, 150]], [0, 0, 450, 300]]);
+    const image = copy.mock.calls[0][0];
+    expect([image.image.width, image.image.height]).toEqual([450, 300]);
+    expect((paneOf(node).material as ShaderMaterial).uniforms.reflection.value).toBe(image);
+
+    mirrors.render(eye(0, 2, 0, 0), true);
+    expect(copy.mock.calls[1][0]).toBe(image);
+    Object.assign(screen, { width: 600, height: 900 });
+    mirrors.render(eye(0, 2, 0, 0), true);
+    expect(copy.mock.calls[2][0].image).toMatchObject({ width: 300, height: 450 });
   });
 
   test('un meuble repeint ou retiré rend sa matière', () => {

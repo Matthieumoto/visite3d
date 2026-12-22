@@ -1,9 +1,12 @@
 /**
  * Miroirs : la pièce s'y reflète vraiment. À chaque image de la visite à pied, on redessine la scène vue par l'œil reflété,
  * pour le miroir le plus grand à l'écran (deux sur un ordinateur). Les autres gardent un reflet uni.
+ *
+ * Le reflet se dessine dans un coin de l'écran, avant l'image, puis se copie. Dans une texture à part, il faudrait à la carte
+ * graphique un second programme par matière : deux fois plus à préparer, et une saccade au premier miroir croisé.
  */
 import {
-  Frustum, HalfFloatType, Matrix4, MeshStandardMaterial, Plane, PerspectiveCamera, ShaderMaterial, Sphere, Vector2, Vector3, Vector4, WebGLRenderTarget,
+  FramebufferTexture, Frustum, LinearFilter, Matrix4, MeshStandardMaterial, Plane, PerspectiveCamera, ShaderMaterial, Sphere, Vector2, Vector3, Vector4,
   type Material, type Mesh, type Object3D, type Scene, type WebGLRenderer,
 } from 'three';
 
@@ -38,7 +41,8 @@ interface Pane extends Facing {
 }
 
 interface Slot {
-  target: WebGLRenderTarget;
+  /** Copie de l'écran, à la taille du reflet. */
+  image: FramebufferTexture | null;
   material: ShaderMaterial;
   eye: PerspectiveCamera;
 }
@@ -52,14 +56,12 @@ void main() {
 }
 `;
 
-/** Une glace renvoie un peu moins de lumière qu'elle n'en reçoit, à peine verdie. */
+/** Une glace renvoie un peu moins de lumière qu'elle n'en reçoit, à peine verdie. La copie de l'écran a déjà ses couleurs finales. */
 const FRAGMENT = /* glsl */ `
 uniform sampler2D reflection;
 varying vec4 vAt;
 void main() {
-  gl_FragColor = vec4( texture2DProj( reflection, vAt ).rgb * vec3( 0.9, 0.93, 0.92 ), 1.0 );
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
+  gl_FragColor = vec4( texture2DProj( reflection, vAt ).rgb * vec3( 0.97, 0.98, 0.977 ), 1.0 );
 }
 `;
 
@@ -131,13 +133,12 @@ export class Mirrors {
   private panes: Pane[] = [];
 
   constructor(private readonly renderer: WebGLRenderer, private readonly scene: Scene, private readonly options: MirrorOptions) {
-    this.slots = Array.from({ length: options.count }, () => {
-      const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 });
-      const material = new ShaderMaterial({
-        name: 'mirror', vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms: { reflection: { value: target.texture }, textureMatrix: { value: new Matrix4() } },
-      });
-      return { target, material, eye: new PerspectiveCamera() };
-    });
+    this.slots = Array.from({ length: options.count }, () => ({
+      image: null, eye: new PerspectiveCamera(),
+      material: new ShaderMaterial({
+        name: 'mirror', vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms: { reflection: { value: null }, textureMatrix: { value: new Matrix4() } },
+      }),
+    }));
   }
 
   /** Suit les glaces de ces meubles. À rappeler dès qu'un meuble change. */
@@ -165,31 +166,15 @@ export class Mirrors {
     for (const pane of this.panes) pane.mesh.material = this.still;
     if (!chosen.length) return;
     const size = this.renderer.getDrawingBufferSize(new Vector2()).multiplyScalar(this.options.scale).ceil();
-    chosen.forEach((pane, i) => this.reflect(pane, this.slots[i]!, camera, size));
+    this.inCorner(size, () => chosen.forEach((pane, i) => this.reflect(pane, this.slots[i]!, camera, size)));
     chosen.forEach((pane, i) => { pane.mesh.material = this.slots[i]!.material; });
-  }
-
-  /**
-   * Prépare des matières (`compile`) comme pour un reflet : la carte graphique n'y utilise pas les mêmes programmes qu'à l'écran, et le
-   * premier miroir croisé ferait saccader la visite. Rien à faire s'il n'y a pas de miroir.
-   */
-  asReflection<T>(compile: () => T): T | undefined {
-    const slot = this.slots[0];
-    if (!slot || !this.panes.length) return undefined;
-    const before = this.renderer.getRenderTarget();
-    this.renderer.setRenderTarget(slot.target);
-    try {
-      return compile();
-    } finally {
-      this.renderer.setRenderTarget(before);
-    }
   }
 
   dispose(): void {
     this.release();
     this.still.dispose();
-    for (const { target, material } of this.slots) {
-      target.dispose();
+    for (const { image, material } of this.slots) {
+      image?.dispose();
       material.dispose();
     }
   }
@@ -213,8 +198,33 @@ export class Mirrors {
     return scored.sort((a, b) => b.size - a.size).slice(0, this.slots.length).map(({ pane }) => pane);
   }
 
-  private reflect(pane: Pane, { target, material, eye }: Slot, camera: PerspectiveCamera, size: Vector2): void {
-    const { renderer, scene } = this;
+  /** Limite ce que dessine `draw` à un coin de l'écran. */
+  private inCorner({ x, y }: Vector2, draw: () => void): void {
+    const { renderer } = this;
+    const whole = renderer.getViewport(new Vector4()), corner = new Vector4(0, 0, x, y).divideScalar(renderer.getPixelRatio());
+    renderer.setViewport(corner);
+    renderer.setScissor(corner);
+    renderer.setScissorTest(true);
+    try {
+      draw();
+    } finally {
+      renderer.setScissorTest(false);
+      renderer.setViewport(whole);
+    }
+  }
+
+  private imageOf(slot: Slot, { x, y }: Vector2): FramebufferTexture {
+    const { image } = slot;
+    if (image && image.image.width === x && image.image.height === y) return image;
+    image?.dispose();
+    const fresh = slot.image = new FramebufferTexture(x, y);
+    fresh.minFilter = fresh.magFilter = LinearFilter;
+    slot.material.uniforms.reflection.value = fresh;
+    return fresh;
+  }
+
+  private reflect(pane: Pane, slot: Slot, camera: PerspectiveCamera, size: Vector2): void {
+    const { material, eye } = slot;
     const { mesh } = pane;
     const { point, normal } = placed(pane);
     reflected(camera, point, normal, eye);
@@ -223,12 +233,9 @@ export class Mirrors {
     clipBehind(eye, point, normal);
     eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();
 
-    if (target.width !== size.x || target.height !== size.y) target.setSize(size.x, size.y);
-    const before = renderer.getRenderTarget();
     mesh.visible = false;
-    renderer.setRenderTarget(target);
-    renderer.render(scene, eye);
-    renderer.setRenderTarget(before);
+    this.renderer.render(this.scene, eye);
+    this.renderer.copyFramebufferToTexture(this.imageOf(slot, size));
     mesh.visible = true;
   }
 }

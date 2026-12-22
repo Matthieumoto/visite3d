@@ -186,11 +186,9 @@ export class HouseViewer {
 
   /** Prépare les matières avant de montrer la maison : la première image ne saccade pas. */
   async warmUp(): Promise<void> {
-    const { renderer, scene, camera, mirrors } = this;
-    const compile = () => renderer.compileAsync(scene, camera);
-    await Promise.all([compile(), mirrors.asReflection(compile)]);
-    if (this.disposed) return;
-    renderer.render(scene, camera);
+    const { renderer, scene, camera } = this;
+    await renderer.compileAsync(scene, camera);
+    if (!this.disposed) renderer.render(scene, camera);
   }
 
   /** Hors de l'écran, rien ne tourne. */
@@ -290,11 +288,7 @@ export class HouseViewer {
     this.showFurniture();
     this.mirrors.collect((this.furnisher?.items() ?? []).map((p) => p.node));
     this.paintHouse();
-    const selected = this.selectedUid ? this.visibleItem(this.selectedUid) : null;
-    if (this.selectedUid && !selected) {
-      this.select(null);
-      this.events.onSelectFurniture?.(null);
-    } else this.selection.show(selected);
+    this.refreshChoice();
     const ground = (this.furnisher?.items() ?? []).filter((p) => this.isShown(p)).map(groundKeyOf).join();
     if (ground !== this.groundKey) this.refreshGround();
     this.groundKey = ground;
@@ -335,9 +329,17 @@ export class HouseViewer {
     this.lighting.requestShadows();
   }
 
+  /** null si le meuble est retiré, caché, ou parti avec son étage. */
   private visibleItem(uid: string): PlacedItem | null {
     const p = this.furnisher?.get(uid);
-    return p && this.isShown(p) ? p : null;
+    return p && this.isShown(p) && this.house?.level(p.item.level)?.lid.wanted ? p : null;
+  }
+
+  /** Ce qu'on ne voit plus n'est plus choisi. */
+  private refreshChoice(): void {
+    const item = this.selectedUid ? this.visibleItem(this.selectedUid) : null;
+    if (this.selectedUid && !item) this.choose(null);
+    else this.selection.show(item);
   }
 
   // ------------------------------------------------------------------ vue
@@ -518,6 +520,7 @@ export class HouseViewer {
     }, this.mode === 'orbit' && !reducedMotion());
     this.lifting = this.mode === 'orbit';
     this.showFurniture();
+    this.refreshChoice();
     this.lighting.requestShadows();
   }
 

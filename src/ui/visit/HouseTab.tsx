@@ -4,6 +4,7 @@ import { formatPrice } from '../../data';
 import { href } from '../../router';
 import type { AppData, AssetSource, Property } from '../../types';
 import { Icon } from '../icons';
+import { frenchSpaces } from '../typography';
 
 interface Props {
   data: AppData;
@@ -30,7 +31,7 @@ export function HouseTab({ data, property, onRoom, children }: Props) {
   return (
     <div className="bien">
       {children}
-      <p>{property.summary}</p>
+      <p>{frenchSpaces(property.summary)}</p>
       <dl className="faits">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       {agent && <p className="discret">{agent.name}, {agent.agency}</p>}
       {property.sourceUrl && <p><a href={property.sourceUrl} target="_blank" rel="noopener noreferrer">Voir l’annonce</a></p>}

@@ -51,6 +51,7 @@ const helpers = () => {
     /** Couleur moyenne de la maison à l'écran. */
     image: () => {
       const v = window.__viewer, small = Object.assign(document.createElement('canvas'), { width: 160, height: 100 }), g = small.getContext('2d');
+      v.mirrors.render(v.camera, v.getMode() === 'walk');
       v.renderer.render(v.scene, v.camera);
       g.drawImage(v.renderer.domElement, 0, 0, 160, 100);
       const d = g.getImageData(0, 0, 160, 100).data, sum = [0, 0, 0];
@@ -295,17 +296,48 @@ async function engine() {
   const desktop = await visit(profile([1440, 900]));
   const { page } = desktop;
   const programs = () => page.evaluate(() => __viewer.renderer.info.programs.length);
-  // Les éclairages du soir se préparent en arrière-plan : on attend qu'il n'y ait plus rien à préparer.
-  for (let last = -1, now = await programs(); last !== now;) { await pause(page, 2000); last = now; now = await programs(); }
   const ready = await programs();
   await page.evaluate(() => __viewer.setLampMode('on'));
   await pause(page, 800);
-  check('allumer les lampes ne prépare plus rien', (await programs()) === ready, [ready, await programs()]);
-  await page.evaluate(() => { __viewer.setLampMode('auto'); __viewer.selectUid(__ui.sofa); __viewer.setFurnished(false); });
-  await pause(page);
-  check('meubles cachés : la barre du meuble se ferme', !(await page.$('.barre-meuble')));
-  await page.evaluate(() => __viewer.setFurnished(true));
-  await pause(page, 600);
+  check('allumer les lampes ne prépare rien de plus', (await programs()) === ready, [ready, await programs()]);
+
+  const chosen = () => page.evaluate(() => [!!document.querySelector('.barre-meuble'), __viewer.getSelectedUid()]);
+  const closes = async (name, uid, hide) => {
+    await page.evaluate((u) => { __viewer.selectUid(u); __viewer.events.onSelectFurniture(u); }, uid);
+    await pause(page);
+    const before = await chosen();
+    await page.evaluate(hide);
+    await pause(page, 900);
+    check(name, before[0] && before[1] && !(await chosen())[0] && !(await chosen())[1], { before, after: await chosen() });
+  };
+  await closes('meubles cachés : la barre du meuble se ferme', await page.evaluate(() => { __viewer.setFocusLevel(0); return __ui.sofa; }), () => __viewer.setFurnished(false));
+  await page.evaluate(() => { __viewer.setFurnished(true); __viewer.setFocusLevel(1); });
+  await pause(page, 900);
+  await closes('étage retiré : la barre de son meuble se ferme', await page.evaluate(() => __viewer.layout.items().find((p) => p.def.slot === 'bed' && p.item.level === 1).uid), () => __viewer.setFocusLevel(0));
+
+  // Étage soulevé, un meuble bouge au rez-de-chaussée, puis on monte à pied.
+  const strays = await page.evaluate(async () => {
+    const v = __viewer, { x, z } = v.layout.get(__ui.sofa).node.position;
+    v.layout.moveTo(__ui.sofa, x + 0.02, z);
+    v.setMode('walk');
+    v.goTo(v.plan.levels.find((l) => l.index === 1).rooms[0].id);
+    await new Promise((go) => { setTimeout(go, 600); });
+    const bulbs = v.layout.items().filter((p) => p.def.light).map((p) => p.node.localToWorld(v.camera.position.clone().set(...p.def.light.at)));
+    v.layout.undo();
+    return v.lighting.lamps.lights.filter((l) => l.intensity > 0).map((l) => Math.min(...bulbs.map((b) => b.distanceTo(l.position)))).map((d) => Math.round(d * 1000) / 1000);
+  });
+  check('à l’étage, chaque lampe éclaire d’où elle est', strays.length > 0 && strays.every((d) => d < 0.001), strays);
+
+  const mirrored = await page.evaluate(async () => {
+    const v = __viewer, { node } = v.mirrors.panes[0], { item } = v.layout.items().find((p) => p.node === node), before = v.renderer.info.programs.length;
+    const front = v.mirrors.panes[0].normal.clone().transformDirection(node.matrixWorld), at = node.getWorldPosition(front.clone());
+    v.teleport(at.x + front.x * 1.3, v.house.floorY(item.level), at.z + front.z * 1.3);
+    v.lookAt(item.uid);
+    await new Promise((go) => { setTimeout(go, 1500); });
+    return { reflected: v.mirrors.panes.some((p) => p.mesh.material.type === 'ShaderMaterial'), more: v.renderer.info.programs.length - before };
+  });
+  // Un seul de plus : celui de la glace.
+  check('devant un miroir : la pièce s’y reflète, sans rien préparer d’autre', mirrored.reflected && mirrored.more <= 1, mirrored);
   const seen = await page.evaluate(() => __ui.image());
   await page.evaluate(async () => {
     const lost = __viewer.renderer.getContext().getExtension('WEBGL_lose_context');
@@ -315,7 +347,7 @@ async function engine() {
     await new Promise((go) => { setTimeout(go, 1800); });
   });
   const again = await page.evaluate(() => __ui.image());
-  check('carte graphique perdue puis rendue : même image', seen.every((v, i) => Math.abs(v - again[i]) < SAME_IMAGE), { seen, again });
+  check('carte graphique perdue puis rendue, devant un miroir : même image', seen.every((v, i) => Math.abs(v - again[i]) < SAME_IMAGE), { seen, again });
   await desktop.context.close();
 
   const phone = await visit(profile([390, 844], true));
