@@ -51,11 +51,28 @@ function wanderer(random: () => number) {
 
 type Visit = ReturnType<typeof enter>;
 
+/** Où l'on s'est arrêté, et vers où l'on poussait. */
+interface Stop {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+}
+
 /** Le même visiteur, qui bute sur les meubles sans jamais les contourner : pour lui, ce sont des portes fermées. */
 function enterStubborn(furniture: readonly Obstacle[]): Visit {
   const { doors } = enter(root);
   const blockers = () => [...furniture, ...doors.blockers()];
   return { doors, walk: new WalkController({ world: collisionWorldFromScene(root), doors: { blockers } }) };
+}
+
+/** Distance faite en une demi-seconde quand on pousse depuis cette place, portes fermées (m). */
+function push({ walk, doors }: Visit, { x, y, z, yaw }: Stop): number {
+  doors.closeAll({ instant: true });
+  walk.teleport(x, y, z);
+  const from = walk.feet.clone();
+  for (let t = 0; t < 0.5; t += FRAME) walk.update(FRAME, { forward: 1, strafe: 0 }, yaw);
+  return walk.feet.distanceTo(from);
 }
 
 /** `minutes` de marche. Toutes les `every` secondes, on repart d'une pièce de `from` tirée au sort. */
@@ -66,7 +83,7 @@ function wander(seed: number, minutes: number, { check = true, from = rooms, eve
   const visited = new Set<string>();
   const stats = {
     closest: 9, closestDoor: 9, stuck: 0, badExits: [] as string[], exits: 0, frames: 0, cost: 0, worst: 0, jump: 0, distance: 0, ungrounded: 0,
-    openings: 0, hiddenOpenings: [] as string[], stops: 0,
+    openings: 0, hiddenOpenings: [] as string[], stops: [] as Stop[],
   };
   let still = { x: 0, z: 0, since: 0 }, outsideSince = -1, clock = 0, leg = -1, isIndoors = false;
   const enterRoom = () => {
@@ -102,7 +119,7 @@ function wander(seed: number, minutes: number, { check = true, from = rooms, eve
     if (!walk.grounded) stats.ungrounded++;
     if (Math.hypot(x - still.x, z - still.z) > 0.05) still = { x, z, since: clock };
     // Un arrêt compte une fois, quand il dépasse 0,3 s.
-    if (clock - still.since > 0.3 && clock - still.since - dt <= 0.3) stats.stops++;
+    if (clock - still.since > 0.3 && clock - still.since - dt <= 0.3) stats.stops.push({ x, y, z, yaw });
     stats.stuck = Math.max(stats.stuck, clock - still.since);
     // Sortie : on était dans une pièce, on est hors du contour. Le renfoncement extérieur d'une fenêtre ne compte pas.
     const isOut = !inside(x, -z, levelAt(y).footprint);
@@ -165,26 +182,29 @@ describe('marche au hasard dans la maison meublée', () => {
   const furniture = realFurniture();
 
   test('10 minutes : contourner les petits meubles ne fait ni passer un mur, ni se coincer', () => {
-    const r = wander(20261221, MINUTES, { visit: enter(root, () => furniture) });
-    const stubborn = wander(20261221, MINUTES, { check: false, visit: enterStubborn(furniture) });
+    const [visit, stubborn] = [enter(root, () => furniture), enterStubborn(furniture)];
+    const r = wander(20261221, MINUTES, { visit });
+    const before = wander(20261221, MINUTES, { check: false, visit: stubborn });
     report('maison meublée 10 min', `${r.distance.toFixed(0)} m, ${r.visited}/${rooms.length} pièces, ${r.exits} sorties, dont ${r.badExits.length} ailleurs que par une porte, mur au plus près ${r.closest.toFixed(3)} m`);
-    report('maison meublée, arrêts', `${r.stops}, le plus long ${r.stuck.toFixed(2)} s ; sans contourner : ${stubborn.stops}, le plus long ${stubborn.stuck.toFixed(2)} s`);
+    report('maison meublée, arrêts', `${r.stops.length}, le plus long ${r.stuck.toFixed(2)} s ; sans contourner : ${before.stops.length}, le plus long ${before.stuck.toFixed(2)} s`);
     expect(r.badExits).toEqual([]);
     expect(r.closest).toBeGreaterThanOrEqual(0.2);
     expect(r.closestDoor).toBeGreaterThanOrEqual(0.2);
     expect(r.jump).toBeLessThanOrEqual(0.03);
     expect(r.ungrounded).toBe(0);
-    // Arrêté, le visiteur essaie un autre cap toutes les 0,3 s : au plus deux essais de plus. Sur 40 marches : un seul.
-    expect(r.stuck).toBeLessThan(stubborn.stuck + 0.6);
-    // Sur 40 marches, de 0,84 à 1,17 fois les arrêts du visiteur qui ne contourne pas.
-    expect(r.stops).toBeLessThan(stubborn.stops * 1.3);
+    // Là où l'on s'arrête, celui qui ne contourne pas, mis à la même place et poussé dans le même sens, n'avance pas non plus.
+    expect(r.stops.filter((stop) => push(visit, stop) < 0.05 && push(stubborn, stop) > 0.05)).toEqual([]);
+    // Arrêté, le visiteur essaie un autre cap toutes les 0,3 s : au plus deux essais de plus. Sur 42 marches : un seul.
+    expect(r.stuck).toBeLessThan(before.stuck + 0.6);
+    // Sur 42 marches, de 0,79 à 1,15 fois les arrêts du visiteur qui ne contourne pas.
+    expect(r.stops.length).toBeLessThan(before.stops.length * 1.3);
   }, 120_000);
 
   test('depuis les pièces qui donnent dehors, on sort toujours, et seulement par la porte', () => {
-    const r = wander(7, 5, { from: roomsWithExit, every: 10, visit: enter(root, () => furniture) });
-    report('maison meublée, près des portes extérieures, 5 min', `${r.exits} sorties, dont ${r.badExits.length} ailleurs que par la porte, mur au plus près ${r.closest.toFixed(3)} m`);
-    // De 6 à 17 selon la graine.
-    expect(r.exits).toBeGreaterThan(1);
+    const r = wander(7, MINUTES, { from: roomsWithExit, every: 10, visit: enter(root, () => furniture) });
+    report('maison meublée, près des portes extérieures, 10 min', `${r.exits} sorties, dont ${r.badExits.length} ailleurs que par la porte, mur au plus près ${r.closest.toFixed(3)} m`);
+    // Sur 60 marches, de 10 à 29.
+    expect(r.exits).toBeGreaterThan(5);
     expect(r.badExits).toEqual([]);
     expect(r.closest).toBeGreaterThanOrEqual(0.2);
   }, 120_000);
