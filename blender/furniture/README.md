@@ -16,6 +16,10 @@ python3 blender/furniture/textures.py      # refaire les textures communes
 2. `npm run furniture -- <id> --size=720`, puis **regarder** la vignette.
 3. La fiche arrive toute seule dans `public/data/furniture.json` (cotes et triangles mesurés).
 
+Un fichier par famille, moins de 800 lignes : au-delà, on coupe (`cuisine.py` et `cuisine_objets.py`, `rangements.py` et `ambiance.py`,
+`textiles.py` et `rideaux.py`). Deux fabrications du même code ne donnent pas toujours le même fichier : Blender range les arêtes adoucies
+dans un ordre variable. Ne livrer que les meubles vraiment changés.
+
 | Réglage | Sens |
 |---|---|
 | `mount` | `floor` (gêne le passage), `rug`, `wall`, `ceiling`, `surface` (posé sur un meuble) |

@@ -8,7 +8,7 @@ import math
 from mathutils import Vector
 
 from kit import at_z, bm_prism, piece, rounded_rect
-from pieces.cuisine import melange
+from pieces.cuisine_objets import melange
 from pieces.exterieur import METAUX, TECK, TECKS, TOILES, claire_voie, nappe, nuance
 from pieces.rangements import buche
 from pieces.repas import tourne

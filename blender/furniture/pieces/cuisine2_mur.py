@@ -6,7 +6,7 @@ couleur quand une ambiance repeint les façades. Le cuivre est du laiton (lib_br
 import math
 
 from kit import at_z, oval, piece, rounded_rect, smooth_path
-from pieces.cuisine import feuille, melange
+from pieces.cuisine_objets import feuille, melange
 from pieces.cuisine2_objets import EMAIL, TOILES, bulbe
 from pieces.luminaires import peau
 from pieces.rangements import BOIS

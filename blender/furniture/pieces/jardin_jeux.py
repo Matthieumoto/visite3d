@@ -6,7 +6,7 @@ import math
 
 from mathutils import Vector, noise
 
-from kit import at_z, linear, oval, piece, rounded_rect, smooth_path
+from kit import linear, oval, piece, rounded_rect, smooth_path
 from pieces.exterieur import nuance, pilule
 from pieces.salon import semis
 from pieces.vegetation import Houppe

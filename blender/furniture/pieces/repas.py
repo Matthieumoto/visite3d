@@ -8,7 +8,8 @@ import math
 from mathutils import Vector
 
 from kit import at_z, bm_lathe, bm_prism, oval, piece, rounded_rect, smooth_path
-from pieces.cuisine import bol, feuille
+from pieces.cuisine import bol
+from pieces.cuisine_objets import feuille
 from pieces.rangements import BOIS, LAQUES, boite, bougie, bouton, cache_pot, dessus, pile, plateau, rangee, roulette, vase
 from pieces.salon import BOUCLES, CUIRS, TISSUS, VELOURS, boudin, doux, galette, patine, pied_galbe, pieds, semis
 

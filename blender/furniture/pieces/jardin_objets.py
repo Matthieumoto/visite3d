@@ -8,7 +8,7 @@ import bmesh
 from mathutils import Vector, noise
 
 from kit import at_z, linear, oval, piece, rounded_rect, smooth_path
-from pieces.exterieur import METAUX, TECK, nuance
+from pieces.exterieur import TECK, nuance
 from pieces.exterieur_decor import PIERRES
 from pieces.repas import tourne
 from pieces.salon import semis

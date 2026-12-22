@@ -8,7 +8,8 @@ import bmesh
 from mathutils import Vector, noise
 
 from kit import piece, rounded_rect, smooth_path
-from pieces.cuisine import assiette, melange
+from pieces.cuisine import assiette
+from pieces.cuisine_objets import melange
 from pieces.luminaires import cercle, eclaircir
 from pieces.plantes import COEUR, GRES, OR, Feuillage, cannelures, couronne, forme, galbe, liane, terreau, tiges
 from pieces.rangements import pile, rangee

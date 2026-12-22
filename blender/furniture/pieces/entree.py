@@ -7,7 +7,7 @@ import math
 
 from mathutils import Vector
 
-from kit import at_z, linear, oval, piece, rounded_rect
+from kit import at_z, linear, piece, rounded_rect
 
 STYLES = ["scandinave", "industriel", "classique"]
 BOIS = [("chene", "Chêne", "#c8a06f"), ("noyer", "Noyer", "#74492d"), ("noir", "Noir", "#322f2d")]

@@ -6,7 +6,8 @@ paraîtraient laiteux.
 import math
 
 from kit import at_z, bm_lathe, linear, oval, piece, rounded_rect
-from pieces.cuisine import APPAREILS, assiette, feuille, galet, melange, tasse
+from pieces.cuisine import assiette, tasse
+from pieces.cuisine_objets import APPAREILS, feuille, galet, melange
 from pieces.luminaires import cercle, eclaircir
 from pieces.rangements import BOIS, plateau
 from pieces.repas import tourne
