@@ -3545,7 +3545,8 @@
         "escabeau",
         "échelle",
         "bricolage",
-        "buanderie"
+        "buanderie",
+        "jardin"
       ],
       "tint": "lacquer"
     },
@@ -8283,7 +8284,8 @@
         "tente",
         "cabane",
         "jeu",
-        "lecture"
+        "lecture",
+        "jardin"
       ],
       "tint": "cotton"
     },
@@ -26190,7 +26192,8 @@
         "sport",
         "détente",
         "chambre",
-        "salon"
+        "salon",
+        "terrasse"
       ],
       "tint": "rubber"
     },
@@ -26423,7 +26426,8 @@
         "sport",
         "garage",
         "entrée",
-        "chambre d'enfant"
+        "chambre d'enfant",
+        "jardin"
       ],
       "tint": "lacquer"
     },
@@ -26481,7 +26485,8 @@
         "ado",
         "chambre",
         "entrée",
-        "garage"
+        "garage",
+        "extérieur"
       ],
       "tint": "lacquer"
     },
@@ -26538,7 +26543,8 @@
         "ado",
         "entrée",
         "garage",
-        "couloir"
+        "couloir",
+        "extérieur"
       ],
       "tint": "lacquer"
     },
@@ -28181,7 +28187,8 @@
         "coloriage",
         "crayons",
         "activités",
-        "salon"
+        "salon",
+        "jardin"
       ],
       "tint": "lacquer",
       "surfaces": [
@@ -31418,7 +31425,8 @@
         "promenade",
         "entrée",
         "garage",
-        "buanderie"
+        "buanderie",
+        "extérieur"
       ],
       "tint": "linen"
     },

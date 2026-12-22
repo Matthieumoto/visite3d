@@ -448,7 +448,7 @@ def roue_poussette(k: Kit, x: float, y: float, r: float, large: float, jours: bo
 
 @piece("poussette", "Poussette à capote", "leisure", "toy", styles=["contemporain", "scandinave"], budget=7000,
        variants=[("sable", "Sable", "#cdbb9f"), ("sauge", "Vert sauge", "#9aa88e"), ("gris", "Gris ardoise", "#6a7076"), ("rose", "Rose poudré", "#d6ab9b")],
-       tags=["enfant", "bébé", "poussette", "landau", "capote", "promenade", "entrée", "garage", "buanderie"])
+       tags=["enfant", "bébé", "poussette", "landau", "capote", "promenade", "entrée", "garage", "buanderie", "extérieur"])
 def poussette(k: Kit) -> None:
     t, noir, cuir, toile, xb = "tint_linen", "lib_metal_black", "lib_leather", "lib_weave", 0.25
 

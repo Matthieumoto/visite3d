@@ -4218,6 +4218,32 @@
       ],
       "rot": -90,
       "why": "Au coin de la maison, tournée vers la terrasse."
+    },
+    {
+      "uid": "sejour_chat",
+      "slot": "decor",
+      "model": "coussin_chat",
+      "label": "Chat sur son coussin",
+      "level": 0,
+      "at": [
+        -4.03,
+        3.27
+      ],
+      "rot": 15,
+      "why": "Au soleil, à côté de la porte-fenêtre sans la gêner."
+    },
+    {
+      "uid": "terrasse_chien",
+      "slot": "decor",
+      "model": "chien_assis",
+      "label": "Chien",
+      "level": 0,
+      "at": [
+        -3.98,
+        5.22
+      ],
+      "rot": 25,
+      "why": "Assis près du canapé, il guette la porte du séjour."
     }
   ]
 }

@@ -419,7 +419,7 @@ def caisse_outils(k):
 
 
 @piece("escabeau", "Escabeau 4 marches", "utility", "utility", variants=[("blanc", "Blanc", "#ecebe6"), ("noir", "Noir", "#2b2d2f"), ("vert", "Vert sauge", "#93a08a")],
-       tags=["garage", "escabeau", "échelle", "bricolage", "buanderie"])
+       tags=["garage", "escabeau", "échelle", "bricolage", "buanderie", "jardin"])
 def escabeau(k):
     pas, zs = 0.235, [0.235, 0.47, 0.705, 0.94]
     bas, haut = Vector((0.235, -0.42, 0.012)), Vector((0.19, 0.045, 0.96))

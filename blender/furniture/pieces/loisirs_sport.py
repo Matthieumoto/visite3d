@@ -155,7 +155,7 @@ def rameur(k):
 # --------------------------------------------------------------------------- tapis de yoga
 
 @piece("tapis_yoga", "Tapis de yoga", "leisure", "decor", mount="rug", variants=[("terracotta", "Terracotta", "#b5694f"), ("canard", "Bleu canard", "#3d6a76"), ("sauge", "Vert sauge", "#8b9c84"), ("prune", "Prune", "#6c4b5f")],
-       styles=["scandinave", "japandi", "contemporain"], tags=["tapis de yoga", "yoga", "pilates", "stretching", "gym", "sport", "détente", "chambre", "salon"])
+       styles=["scandinave", "japandi", "contemporain"], tags=["tapis de yoga", "yoga", "pilates", "stretching", "gym", "sport", "détente", "chambre", "salon", "terrasse"])
 def tapis_yoga(k):
     e, r0, large, x0, x1 = 0.006, 0.043, 0.61, -0.7, 0.66
     trace = [(x0 + 0.02 * q, 0.011 * (1 - q) ** 2) for q in (0, 0.3, 0.7, 1)] + [(x0 + 0.02 + (x1 - x0 - 0.02) * i / 6, 0.0) for i in range(1, 7)]
@@ -300,7 +300,7 @@ def ballon_volley(k, centre, r, rot, tons=("#f1ead8", "#d8ab4a", "#3d5f86")):
 
 
 @piece("ballons", "Panier de ballons", "leisure", "decor", variants=[METAL[1], METAL[0], ("sauge", "Vert sauge", "#7f9078"), ("ocre", "Ocre", "#c08a3c")], styles=["scandinave", "industriel", "contemporain"],
-       tags=["ballons", "ballon", "basket", "football", "volley", "panier", "rangement", "sport", "garage", "entrée", "chambre d'enfant"])
+       tags=["ballons", "ballon", "basket", "football", "volley", "panier", "rangement", "sport", "garage", "entrée", "chambre d'enfant", "jardin"])
 def ballons(k):
     c, haut, r0, r1, n = "tint_lacquer", 0.36, 0.158, 0.2, 20
     for z, e in ((0.006, 0.0045), (0.125, 0.0028), (0.24, 0.0028), (haut, 0.0058)):                   # cercles de fil
@@ -329,7 +329,7 @@ def planche_skate(u: float, v: float, creux=0.0) -> tuple[float, float, float]:
 
 
 @piece("skateboard", "Skateboard appuyé au mur", "leisure", "decor", variants=[("petrole", "Bleu pétrole", "#2f5a66"), ("rouge", "Rouge brique", "#a5402f"), ("ocre", "Ocre", "#d0973a"), ("noir", "Noir", "#2c2d30")],
-       styles=["industriel", "retro", "contemporain"], tags=["skateboard", "skate", "planche à roulettes", "glisse", "sport", "ado", "chambre", "entrée", "garage"])
+       styles=["industriel", "retro", "contemporain"], tags=["skateboard", "skate", "planche à roulettes", "glisse", "sport", "ado", "chambre", "entrée", "garage", "extérieur"])
 def skateboard(k):
     U = [-0.4 * math.cos(math.pi * i / 26) for i in range(27)]
     V = [-1 + i / 3 for i in range(7)]
@@ -371,7 +371,7 @@ def roue_pleine(k, x, z, r=0.1):
 
 
 @piece("trottinette", "Trottinette pliante", "leisure", "decor", variants=[METAL[2], METAL[1], METAL[0], METAL[3]], styles=["contemporain", "industriel"],
-       tags=["trottinette", "trot", "glisse", "déplacement", "sport", "ado", "entrée", "garage", "couloir"])
+       tags=["trottinette", "trot", "glisse", "déplacement", "sport", "ado", "entrée", "garage", "couloir", "extérieur"])
 def trottinette(k):
     c, noir, chrome = "tint_lacquer", "lib_plastic_dark", "lib_chrome"
     roue_pleine(k, 0.43, 0.1)

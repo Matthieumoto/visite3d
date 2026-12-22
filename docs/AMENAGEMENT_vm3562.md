@@ -8,7 +8,7 @@ placards du plan, arbres et haies).
 
 | Lieu | Intention | Ce qui a décidé des places |
 |---|---|---|
-| Séjour | Salon côté jardin, repas côté rue, une chaise haute au bout de la table | Option A, détaillée plus bas |
+| Séjour | Salon côté jardin, repas côté rue, une chaise haute au bout de la table ; le chat dort près de la porte-fenêtre | Option A, détaillée plus bas |
 | Entrée | On pose ses clés et ses chaussures | Meuble à chaussures de 22 cm de profondeur, manteaux dans le placard du vestibule |
 | Cuisine | On cuisine à la lumière, on mange un morceau à l'îlot | Évier près de la porte vitrée ; 75 à 80 cm autour de l'îlot |
 | WC | Cuvette, réserve de papier, deux cadres | Au fond de la pièce : la porte s'ouvre sans rien toucher |
@@ -19,7 +19,7 @@ placards du plan, arbres et haies).
 | Chambre 4 | Deux enfants : lits superposés, tipi, circuit, toise près de la porte | Le milieu reste libre pour jouer |
 | Chambre 5 | Un bébé, son tapis d'éveil, un coin lecture sous des étagères nuages | Lit loin de la fenêtre et du courant d'air de la porte, table à langer à un pas |
 | Salles de bains | Douche, lavabo, sèche-serviettes | Équipements vus sur les photos |
-| Terrasse | Repas à la sortie de la cuisine, coin salon à la sortie du séjour, lanterne et guirlande le soir | Un mètre libre devant chaque porte ; plancha loin des murs |
+| Terrasse | Repas à la sortie de la cuisine, coin salon à la sortie du séjour, lanterne et guirlande le soir ; le chien assis près du canapé | Un mètre libre devant chaque porte ; plancha loin des murs |
 | Jardin | Haies en limite, quatre arbres, potager, jeux, coin sieste, coin du feu, niche ; poulailler, abri, compost et linge au fond | Arbres loin des murs ; le milieu reste une pelouse |
 | Devant la maison | Allée bordée de lavande, bornes, banc et lanterne sous l'auvent | Le chemin de la rue à la porte reste libre |
 

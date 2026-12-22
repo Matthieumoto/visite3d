@@ -49,6 +49,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | 22/12 | Le jardin est planté : haies de 4 m, quatre arbres, massifs, potager, terrasse meublée. C'est une proposition, les photos de l'annonce ne montrent rien. | Claude, à valider |
 | 22/12 | Arbres et haies restent quand on vide la maison ou qu'on cache les meubles : ils font partie du terrain. | Claude |
 | 22/12 | Un arbre, une haie ou un meuble plus haut que le plafond ne se pose que dehors. | Claude |
+| 22/12 | Un meuble de la maison peut sortir si le catalogue porte le mot « extérieur », « jardin » ou « terrasse » (vélo, voiture, chien, trottinette, tipi). Les autres restent dedans. | Claude |
 | 22/12 | L'aménagement d'une maison se fait sur le site, puis `npm run layout -- "<lien partagé>"`. Le lien ne porte que des identifiants connus du catalogue. | Claude |
 | 22/12 | Un aménagement publié n'impose le modèle d'un meuble que s'il a été choisi à la main. Les autres suivent toujours le style. | Claude |
 | 22/12 | Un lien reçu devient la maison du visiteur seulement s'il n'avait rien changé. Sinon un bandeau lui demande de choisir, et reste jusqu'à la réponse. | Claude |

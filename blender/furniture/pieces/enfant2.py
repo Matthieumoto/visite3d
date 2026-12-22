@@ -229,7 +229,7 @@ def chaise_animal(k: Kit, m: str, bois: str, at: tuple, cap: float, lapin: bool)
 
 
 @piece("table_enfant", "Table ronde et deux chaises", "leisure", "toy", variants=DOUCEURS, styles=STYLES,
-       tags=["enfant", "chambre d'enfant", "table", "chaise", "petite table", "dessin", "coloriage", "crayons", "activités", "salon"])
+       tags=["enfant", "chambre d'enfant", "table", "chaise", "petite table", "dessin", "coloriage", "crayons", "activités", "salon", "jardin"])
 def table_enfant(k: Kit) -> None:
     m, bois, h, r = "tint_lacquer", "lib_pine", 0.48, 0.35
     rond(k, r, h - 0.018, 0.018, m, n=48, biseau=0.006)

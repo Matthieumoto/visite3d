@@ -266,7 +266,7 @@ def etagere_livres_enfant(k):
 # --------------------------------------------------------------------------- tipi
 
 @piece("tipi", "Tipi d'enfant", "leisure", "toy", variants=[("ecru", "Écru", "#ebe2d0"), ("sauge", "Vert sauge", "#aab69d"), ("rose", "Rose poudré", "#dcb7a9"), ("moutarde", "Moutarde", "#d3a653")], styles=STYLES,
-       tags=["enfant", "chambre d'enfant", "tipi", "tente", "cabane", "jeu", "lecture"])
+       tags=["enfant", "chambre d'enfant", "tipi", "tente", "cabane", "jeu", "lecture", "jardin"])
 def tipi(k):
     m, bois, b, zc = "tint_cotton", "lib_pine", 0.56, 1.36       # demi-côté au sol, hauteur du croisement
     coins = [Vector((sx * b, sy * b, 0)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
