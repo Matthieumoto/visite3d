@@ -3,7 +3,7 @@
  * derrière la maison pour le reste. Une piscine ne va que derrière ; un pot peut aller devant s'il n'y a plus que ça. Rien
  * sur l'allée du garage, ni sur le chemin de l'entrée.
  */
-import type { FurnitureDef, FurnitureSlot, Point2, YardArea } from '../types';
+import type { FurnitureDef, FurnitureSlot, PlanYard, Point2, YardArea } from '../types';
 import type { Body, Shape } from './bodies';
 import { boundsOf, corners, coverPolygon, extentAlong, penetration, pointInPolygon, toBox, type Bounds, type Obb } from './geometry';
 import { onFloor, type LevelSpace } from './level';
@@ -25,6 +25,9 @@ const TERRACE_TAGS: ReadonlySet<string> = new Set(['parasol', 'barbecue', 'planc
 const STEP = 0.5;
 
 type Rule = (body: Body) => boolean;
+
+/** La terrasse, si le plan en donne une. */
+export const terraceOf = (yard: PlanYard | undefined): YardArea | undefined => yard?.areas.find((area) => area.name === TERRACE);
 
 const isForTerrace = ({ slot, tags }: FurnitureDef): boolean => TERRACE_SLOTS.has(slot) || !!tags?.some((tag) => TERRACE_TAGS.has(tag));
 
@@ -68,7 +71,7 @@ export function yardNooks(scene: Scene, def: FurnitureDef, shape: Shape, at?: Po
   // Une voiture garde le droit d'être dans l'allée, là où est le visiteur.
   const here: Nook[] = outside && (!large || !garden || outside[1] > space.bounds.maxY) ? [{ at: outside, within: large ? (garden ? back : undefined) : clear }] : [];
   if (!garden && (large || !shape.outside)) return here;
-  const terrace = isForTerrace(def) ? space.yard?.areas.find((a) => a.name === TERRACE) : undefined;
+  const terrace = isForTerrace(def) ? terraceOf(space.yard) : undefined;
   const lawn: Bounds = { ...space.garden, minY: space.bounds.maxY };
   const open = openSpot(lawn, bodiesIn(scene, null));
   return [
