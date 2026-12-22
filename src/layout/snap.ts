@@ -6,7 +6,7 @@ import type { Point2 } from '../types';
 import { isDeck, isParasolTable, KITCHEN, type Body, type Pose, type Shape } from './bodies';
 import { angleBetween, extentAlong, normalizeDeg, pointInPolygon, toBox } from './geometry';
 import { faceRotation, onFloor, type LevelSpace, type WallFace } from './level';
-import type { Scene } from './placement';
+import { CONTACT, sharesWall, type Scene } from './placement';
 
 /** Un meuble dont le dos est plus près que ça d'un mur s'y colle (m). */
 export const SNAP_DISTANCE = 0.25;
@@ -25,8 +25,6 @@ export const TURN_STEP = 15;
 const BACK_ANGLE = 46;
 /** Hauteur du centre d'un cadre quand le catalogue ne dit rien (m). */
 const EYE_LINE = 1.5;
-/** Deux objets accrochés plus près que ça se touchent sans se recouvrir (m). */
-const CONTACT = 0.005;
 /** Un rideau vise la fenêtre la plus proche dans ce rayon (m). */
 const CURTAIN_REACH = 1.5;
 
@@ -127,7 +125,7 @@ interface Taken {
 
 /** Ce que les objets accrochés occupent de cette face, à la profondeur de `shape` : ses voisins, et ce qui dépasse du mur d'à côté. */
 function hungOn(face: WallFace, shape: Shape, others: readonly Body[]): Taken[] {
-  return others.filter((o) => o.mount === 'wall' && o.uid !== shape.uid).flatMap((o) => {
+  return others.filter((o) => sharesWall(shape, o) && o.uid !== shape.uid).flatMap((o) => {
     const { along, away } = onFace(face, [o.box.x, o.box.y]);
     const deep = extentAlong(o.box, face.normal[0], face.normal[1]), wide = extentAlong(o.box, face.dir[0], face.dir[1]);
     const inFront = away + deep > HANG_GAP + CONTACT && away - deep < shape.size[2] - CONTACT;

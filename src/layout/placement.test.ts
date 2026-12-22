@@ -52,6 +52,34 @@ describe('objets accrochés au même mur', () => {
     expect(isFree(scene(frame('un', 3, 0.2)), frame('deux', 3, 1.2))).toBe(true);
   });
 
+  test('des cadres minces non plus : l’épaisseur ne décide pas', () => {
+    const thin = (uid: string, x: number) => placed(uid, [0.6, 0.8, 0.015], [x, 2.98], { mount: 'wall', slot: 'wall_art' }, { z: 1.1 });
+    expect(kinds(scene(thin('un', 3)), thin('deux', 3.4))).toEqual(['furniture']);
+    expect(isFree(scene(thin('un', 3)), thin('deux', 3.6))).toBe(true);
+  });
+
+  test('deux meubles hauts se serrent d’un centimètre, pas plus', () => {
+    const cupboard = (uid: string, x: number) => placed(uid, [0.6, 0.7, 0.35], [x, 2.8], { mount: 'wall', slot: 'kitchen_wall' }, { z: 1.45 });
+    expect(isFree(scene(cupboard('un', 3)), cupboard('deux', 3.59))).toBe(true);
+    expect(kinds(scene(cupboard('un', 3)), cupboard('deux', 3.55))).toEqual(['furniture']);
+  });
+
+  test('dans un angle, le cadre d’un mur n’entre pas dans le meuble de l’autre', () => {
+    const cupboard = placed('haut', [0.8, 0.7, 0.35], [0.18, 2.595], { mount: 'wall', slot: 'kitchen_wall' }, { rot: 90, z: 1.2 });
+    const thin = placed('cadre', [0.6, 0.8, 0.015], [0.4, 2.98], { mount: 'wall', slot: 'wall_art' }, { z: 1.1 });
+    expect(kinds(scene(cupboard), thin)).toEqual(['furniture']);
+    expect(kinds(scene(thin), cupboard)).toEqual(['furniture']);
+  });
+
+  test('une crédence habille le mur : on accroche par-dessus, mais pas une autre crédence', () => {
+    const tiles = (uid: string, x: number) => placed(uid, [1.2, 0.55, 0.018], [x, 2.98], { mount: 'wall', slot: 'kitchen_wall' }, { z: 0.9 });
+    const shelf = placed('étagère', [0.9, 0.44, 0.22], [3, 2.88], { mount: 'wall', slot: 'kitchen_wall' }, { z: 1.2 });
+    const rail = placed('torchons', [0.6, 0.4, 0.09], [3, 2.95], { mount: 'wall', slot: 'decor' }, { z: 1 });
+    expect(isFree(scene(tiles('un', 3)), shelf)).toBe(true);
+    expect(isFree(scene(shelf, rail), tiles('un', 3))).toBe(true);
+    expect(kinds(scene(tiles('un', 3)), tiles('deux', 3.3))).toEqual(['furniture']);
+  });
+
   test('un cadre n’est pas gêné par un meuble bas ni par un plafonnier', () => {
     const low = placed('buffet', [1.2, 0.9, 0.4], [3, 2.79]);
     const lamp = placed('lampe', [0.4, 0.5, 0.4], [3, 2.5], { mount: 'ceiling', slot: 'lamp_ceiling' }, { z: 2 });

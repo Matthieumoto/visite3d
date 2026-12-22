@@ -11,7 +11,7 @@ import { SEATS, TABLES, type Body } from './bodies';
 import { angleBetween, obb, penetration, pointInPolygon } from './geometry';
 import { faceRotation, levelSpace, type LevelSpace } from './level';
 import { issuesOf } from './messages';
-import { sameHeights, TOLERANCE } from './placement';
+import { touches } from './placement';
 import { roomAt } from './rooms';
 import { freeAlong, onFace } from './snap';
 import { initialState, layoutContext, missingItems, resolveItems } from './state';
@@ -107,7 +107,7 @@ describe.each(looks)('$name', (look) => {
     const hung = all.filter((b) => b.mount === 'wall' || b.mount === 'ceiling');
     const flaws = hung.flatMap((b) =>
       others(all, b)
-        .filter((o) => o.mount !== 'rug' && o.mount !== 'surface' && sameHeights(b, o) && (penetration(b.box, o.box)?.depth ?? 0) > TOLERANCE + 1e-6)
+        .filter((o) => o.mount !== 'rug' && o.mount !== 'surface' && touches(b, o))
         .map((o) => `${b.uid} ↔ ${o.uid}`));
     expect(flaws).toEqual([]);
   });

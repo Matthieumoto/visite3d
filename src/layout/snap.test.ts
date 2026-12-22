@@ -125,6 +125,14 @@ describe('objets accrochés au mur', () => {
     expect(nearestWallPose(null, art(), [1, 1])).toBeNull();
   });
 
+  test('se met à côté de ce qui est déjà accroché, mais par-dessus une crédence', () => {
+    const tiles = placed('crédence', [1.2, 0.55, 0.018], [3.2, 2.987], { mount: 'wall', slot: 'kitchen_wall' }, { z: 0.9 });
+    const other = placed('voisin', [0.6, 0.6, 0.04], [3.2, 2.976], { mount: 'wall', slot: 'wall_art' }, { z: 1.2 });
+    const near = (hung: Body) => nearestWallPose(space, art({}, [0.4, 0.6, 0.04]), [3.2, 2.9], 1.2, [hung])!.x;
+    expect(near(tiles)).toBeCloseTo(3.2, 6);
+    expect(Math.abs(near(other) - 3.2)).toBeCloseTo(0.5, 6);
+  });
+
   test('dehors, une applique va sur la façade', () => {
     const pose = nearestWallPose(space, art({ slot: 'lamp_wall', category: 'outdoor' }, [0.2, 0.3, 0.1]), [-1, 1])!;
     expect(pose.x).toBeLessThan(-0.2);

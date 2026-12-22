@@ -4,11 +4,13 @@
  */
 import type { Point2 } from '../types';
 import { bodyAt, isParasolTable, ROOTED, shifted, tucksUnder, type Body, type Shape } from './bodies';
-import { containsPoint, insideBounds, penetration, segmentHitsObb, type Obb, type Push } from './geometry';
+import { containsPoint, extentAlong, insideBounds, penetration, segmentHitsObb, toBox, type Obb, type Push } from './geometry';
 import { onFloor, type LevelSpace } from './level';
 
 /** Recouvrement toléré entre deux objets, ou avec un mur (m). */
 export const TOLERANCE = 0.02;
+/** Entre deux objets accrochés, plus minces que ça ne se voit : un cadre fait parfois 15 mm (m). */
+export const CONTACT = 0.005;
 /** Une chaise peut entrer sous une table jusqu'à cette profondeur (m). */
 export const SEAT_DEPTH = 0.35;
 /** À partir de cette hauteur, un meuble bouche vraiment une porte (m). */
@@ -63,8 +65,20 @@ export const sameHeights = (a: Body, b: Body): boolean => Math.min(a.z1, b.z1) -
 /** De combien deux objets se traversent (m). */
 const crossing = (a: Body, b: Body): number => (sameHeights(a, b) ? penetration(a.box, b.box)?.depth ?? 0 : 0);
 
-/** Les deux objets se traversent-ils pour de bon ? */
-export const touches = (a: Body, b: Body): boolean => crossing(a, b) > TOLERANCE + 1e-6;
+/** Une crédence habille le mur : on accroche par-dessus. */
+const isTiling = (shape: Shape): boolean => shape.slot === 'kitchen_wall' && shape.size[2] <= TOLERANCE;
+
+/** Un objet accroché peut-il en gêner un autre ? */
+export const sharesWall = (a: Shape, b: Shape): boolean => a.mount === 'wall' && b.mount === 'wall' && isTiling(a) === isTiling(b);
+
+/** Longueur que `b` partage avec le mur de `a` (m). */
+const shared = ({ box }: Body, b: Body): number => box.hw + extentAlong(b.box, box.c, box.s) - Math.abs(toBox(box, b.box.x, b.box.y)[0]);
+
+/** Les deux objets se traversent-ils pour de bon ? Entre objets accrochés, la largeur en commun compte plus que l'épaisseur. */
+export function touches(a: Body, b: Body): boolean {
+  if (a.mount !== 'wall' || b.mount !== 'wall') return crossing(a, b) > TOLERANCE + 1e-6;
+  return sharesWall(a, b) && crossing(a, b) > CONTACT + 1e-6 && Math.max(shared(a, b), shared(b, a)) > TOLERANCE + 1e-6;
+}
 
 /** Objet qui a sa place dans le jardin. */
 export const isOutdoor = (shape: Shape): boolean => shape.mount !== 'ceiling' && (shape.category === 'outdoor' || shape.category === 'plant');
