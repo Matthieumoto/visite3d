@@ -50,6 +50,7 @@ export function useLiveHouse(mount: RefObject<HTMLElement | null>, data: AppData
       await viewer.warmUp();
       if (closed) return;
       watcher.observe(box);
+      Object.assign(window, { __viewer: viewer });   // prises de vues et tests, comme sur la page de visite
       setReady(viewer);
     };
     const cancel = whenIdle(() => {
@@ -61,6 +62,7 @@ export function useLiveHouse(mount: RefObject<HTMLElement | null>, data: AppData
       cancel();
       watcher.disconnect();
       viewer?.dispose();
+      Object.assign(window, { __viewer: null });
       setReady(null);
     };
   }, [mount, data, property]);

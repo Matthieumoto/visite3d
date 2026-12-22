@@ -568,6 +568,14 @@ class Kit:
         me.update()
         return obj
 
+    def halo(self, obj, normals):
+        """Normales imposées, une par sommet (repère de la pièce), gardées telles quelles à l'assemblage, et pas d'ombre cuite.
+        Pour un feuillage : chaque feuille s'éclaire comme la touffe qui la porte au lieu de scintiller, et porte ses propres ombres
+        (une ombre par coin de feuille doublerait le poids du fichier)."""
+        obj.data.normals_split_custom_set_from_vertices([Vector(n).normalized() for n in normals])
+        obj.vertex_groups.new(name="fixe").add(range(len(obj.data.vertices)), 1.0, "REPLACE")
+        return obj
+
     # ---- formes libres
     def loft(self, rings, mat, at=(0, 0, 0), caps=(True, True), closed=True, flip=False, rot=(0, 0, 0), color=None, soft=False, grain=None):
         """Peau tendue entre des contours (voir bm_loft). grain = axe du fil : bois sculpté, texture projetée au lieu d'enroulée."""
@@ -976,7 +984,7 @@ def _smooth_groups(me, groups, keys, values, passes=2):
     of_loop = {li: index[key] for key, loops in groups.items() for li, _ in loops}
     near: list[set[int]] = [set() for _ in keys]
     for p in me.polygons:
-        ids = [of_loop[li] for li in p.loop_indices]
+        ids = [of_loop[li] for li in p.loop_indices if li in of_loop]
         for a in ids:
             near[a].update(i for i in ids if i != a)
     for _ in range(passes):
@@ -995,7 +1003,11 @@ def bake_shade(obj, sheer, near=0.07, far=0.42, strength=0.85):
     tone = me.attributes["tone"].data
     col = me.attributes.new("Color", "FLOAT_COLOR", "CORNER")
     groups: dict[tuple, list[int]] = {}
+    fixe = obj.vertex_groups.get("fixe")                     # feuillages de k.halo : ils portent déjà leurs ombres
+    faits = {v.index for v in me.vertices if any(g.group == fixe.index for g in v.groups)} if fixe else ()
     for p in me.polygons:
+        if p.vertices[0] in faits:
+            continue
         n = p.normal
         for li, vi in zip(p.loop_indices, p.vertices):
             groups.setdefault((vi, round(n.x * 2), round(n.y * 2), round(n.z * 2), p.material_index), []).append((li, p.index))
@@ -1053,9 +1065,13 @@ def assemble(kit: Kit, pid: str):
     shift = Vector((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z))
     obj.data.transform(Matrix.Translation(shift))
     obj.name = obj.data.name = pid
+    fixe = "fixe" in obj.vertex_groups                       # normales imposées par k.halo : ni pondérées, ni refaites
     md = obj.modifiers.new("wn", "WEIGHTED_NORMAL")
     md.keep_sharp = True
+    if fixe:
+        md.vertex_group, md.invert_vertex_group = "fixe", True
     md = obj.modifiers.new("tri", "TRIANGULATE")
+    md.keep_custom_normals = fixe
     dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(obj.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
     obj.modifiers.clear()
@@ -1075,8 +1091,8 @@ def export(obj, pid):
     return path
 
 
-def thumbnail(obj, pid, mount, size=240, samples=40, path=None):
-    """Vignette PNG sur fond transparent, même éclairage pour tous."""
+def studio(obj, samples=40):
+    """Fond transparent et lampes placées selon la taille de l'objet : même éclairage pour tous. Rend son centre et son rayon."""
     sc = bpy.context.scene
     prefs = bpy.context.preferences.addons["cycles"].preferences
     for backend in ("METAL", "OPTIX", "CUDA", "HIP"):
@@ -1090,7 +1106,6 @@ def thumbnail(obj, pid, mount, size=240, samples=40, path=None):
     sc.render.engine = "CYCLES"
     sc.cycles.samples, sc.cycles.use_denoising = samples, True
     sc.render.film_transparent = True
-    sc.render.resolution_x = sc.render.resolution_y = size
     sc.view_settings.view_transform = "Standard"
     sc.render.image_settings.file_format, sc.render.image_settings.color_mode = "PNG", "RGBA"
     world = bpy.data.worlds.new("w")
@@ -1109,6 +1124,14 @@ def thumbnail(obj, pid, mount, size=240, samples=40, path=None):
         lo.rotation_euler = (center - lo.location).to_track_quat("-Z", "Y").to_euler()
         lo.visible_glossy = not obj.get("sans_reflet")     # miroir : pas de lampe blanche dans la vignette (k.parts[0]["sans_reflet"] = True)
         sc.collection.objects.link(lo)
+    return center, radius
+
+
+def thumbnail(obj, pid, mount, size=240, samples=40, path=None):
+    """Vignette PNG sur fond transparent."""
+    sc = bpy.context.scene
+    center, radius = studio(obj, samples)
+    sc.render.resolution_x = sc.render.resolution_y = size
     view = {"rug": Vector((-0.45, -0.9, 1.25)), "wall": Vector((-0.42, -1, 0.12)), "ceiling": Vector((-0.5, -1, -0.12))}.get(mount, Vector((-0.62, -1, 0.42)))
     cam = bpy.data.cameras.new("c")
     cam.type, cam.lens = "PERSP", 85
