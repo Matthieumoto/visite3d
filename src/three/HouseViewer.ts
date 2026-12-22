@@ -264,6 +264,7 @@ export class HouseViewer {
       decorate: (placed) => placed.materials.forEach(this.lighting.patch),
       onChange: () => this.refreshLayout(),
       onArrival: (arrival) => this.events.onArrival?.(arrival),
+      shutDoors: () => this.doors?.shut,
     }, this.plan, keep ? {} : { storage: null });
     f.favour(this.standpoint);
     this.furnisher = f;
@@ -708,8 +709,7 @@ export class HouseViewer {
   }
 
   setDoorsOpen(open: boolean): void {
-    if (open) this.doors?.openAll();
-    else this.doors?.closeAll();
+    this.doors?.[open ? 'openAll' : 'closeAll']();
   }
 
   private look(yaw: number, pitch: number): void {

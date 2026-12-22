@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import type { Point2 } from '../types';
 import { realPlan } from './__fixtures__/realData';
 import { containsPoint, pointInPolygon, segmentHitsObb } from './geometry';
-import { faceRotation, levelSpace, onFloor } from './level';
+import { faceRotation, levelSpace, onFloor, withShutDoors } from './level';
 
 const plan = realPlan();
 const ground = levelSpace(plan, 0)!;
@@ -31,6 +31,20 @@ describe('levelSpace : ce qui est plein', () => {
     const crosses = (a: Point2, b: Point2) => ground.pierced.some((box) => segmentHitsObb(a, b, box));
     expect(crosses([-1.5, -2.07], [0.1, -2.07])).toBe(false);
     expect(crosses([-1.5, -0.8], [0.1, -0.8])).toBe(true);
+  });
+});
+
+describe('portes fermées', () => {
+  test('on ne vise plus à travers celles-là, et toujours à travers les autres', () => {
+    const passable = (space: typeof ground, name: string) => new Set(space.faces.flatMap((f) => f.openings).filter((o) => o.name === name).map((o) => o.passage));
+    const shut = withShutDoors(ground, new Set(['cuisine']));
+    expect([passable(ground, 'cuisine'), passable(ground, 'sejour')]).toEqual([new Set([true]), new Set([true])]);
+    expect([passable(shut, 'cuisine'), passable(shut, 'sejour')]).toEqual([new Set([false]), new Set([true])]);
+    expect(shut.passages).toBe(ground.passages);
+  });
+
+  test('toutes ouvertes, l’étage est le même', () => {
+    expect(withShutDoors(ground, new Set())).toBe(ground);
   });
 });
 

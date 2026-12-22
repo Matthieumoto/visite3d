@@ -43,6 +43,8 @@ export interface FurnitureHost {
   onArrival?(arrival: Arrival | null): void;
   /** Appelé chaque fois qu'un meuble visible vient d'être posé, y compris pendant un glisser. */
   decorate?(placed: PlacedItem): void;
+  /** Portes fermées : un objet tiré à la main ne passe pas au travers. */
+  shutDoors?(): ReadonlySet<string> | undefined;
   /** Hauteur sous plafond (m). Absente : celle du plan. */
   ceilingHeight?(index: number): number;
 }

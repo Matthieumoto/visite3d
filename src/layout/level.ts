@@ -190,6 +190,13 @@ export function levelSpace(plan: PlanData | null | undefined, index: number): Le
   };
 }
 
+/** Le même étage, ces portes fermées : le regard s'y arrête comme sur un mur. */
+export function withShutDoors(space: LevelSpace, shut: ReadonlySet<string>): LevelSpace {
+  if (!shut.size) return space;
+  const faces = space.faces.map((face) => ({ ...face, openings: face.openings.map((o) => (shut.has(o.name) ? { ...o, passage: false } : o)) }));
+  return { ...space, faces };
+}
+
 /** Le point est-il au-dessus du plancher du niveau ? (la trémie est un plein, pas un trou du plancher) */
 export function onFloor(space: LevelSpace, x: number, y: number): boolean {
   return space.floors.some((f) => pointInPolygon([x, y], f));
