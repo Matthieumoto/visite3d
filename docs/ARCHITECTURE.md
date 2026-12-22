@@ -22,17 +22,26 @@ Vite, React 19, TypeScript, three. Le viewer est une classe sans React : l'inter
 
 ### `src/layout/`
 - `state.ts` : l'aménagement en cours (`LayoutState` : ambiance, meubles déplacés, ajoutés, couleurs). Tout est immuable ;
-  `history.ts` en garde les versions, `storage.ts` les enregistre dans le navigateur.
+  `history.ts` en garde les versions, `storage.ts` les enregistre dans le navigateur, `session.ts` réunit les trois : une maison
+  reçue par un lien y reste « à l'essai » (`draft`) tant que le visiteur ne l'a pas gardée.
 - `share.ts` : état ⇄ lien (compressé). `sanitize.ts` : tout ce qui vient d'un lien ou du navigateur passe par là.
 - `level.ts` : murs, portes et pièces d'un étage, d'après `data/plans/<id>.json`.
 - `placement.ts` : ce qui gêne un meuble. `snap.ts` : aimantation. `suggest.ts` : où proposer un nouveau meuble. `drag.ts` : glisser.
+- `refit.ts` : retrouver une place à chacun après un changement de style ou une maison remeublée. `publish.ts` : ce qui s'écrit dans `layouts/`.
 - `bodies.ts` : la boîte de chaque meuble ; `feet` = pieds d'un parasol ou d'un arbre, bras d'un canapé d'angle.
 
 ### `src/three/`
 - `conventions.ts` : le seul endroit qui connaît les noms d'objets du `.glb` (miroir de [CONVENTIONS.md](CONVENTIONS.md)).
 - `HouseViewer.ts` : assemble le tout. `house/` : surfaces et matières de la maison. `furniture/` et `FurnitureManager.ts` : meubles.
 - `walk/` : marche. Les collisions se calculent sur les triangles de la maison découpés en tranches ; `doors.ts` ouvre et referme.
-- `render/` : lumière intérieure précalculée (`lightVolume.ts`), lampes par pièce, soleil, ciel, miroirs, ombres de contact.
+- `render/` : lumière intérieure précalculée (`lightVolume.ts`), lampes par pièce, soleil, ciel, miroirs, ombres de contact ;
+  `prepareQuietly.ts` prépare l'éclairage du soir sans figer l'image.
+
+### `src/ui/visit/` et `src/pages/Visit.tsx`
+- La scène occupe tout l'écran. Par-dessus, `.dessus` est une grille à zones nommées (`visit.css`) : ajouter un élément, c'est lui
+  donner une zone, jamais une position libre. À droite (ou en bas) : `Rail.tsx`, ses onglets et son volet.
+- Un message qui passe : `say()` (`Message.tsx`). Une question ou un problème qui dure : `LayoutNotice.tsx`.
+- Clavier : `useShortcuts.ts` d'en haut, `three/WalkKeys.ts` à pied. `focus.ts` dit où va le clavier quand un élément disparaît.
 
 ## Repères
 

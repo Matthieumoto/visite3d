@@ -18,7 +18,7 @@ la maison en 3D aux vraies dimensions, on la meuble, et chacun s'y promène dans
 Dans la visite :
 
 1. **Se promener** : flèches ou ZQSD et souris ; manette tactile sur téléphone. Les portes s'ouvrent seules.
-2. **Meubler** : catalogue de meubles à la vraie taille, à poser, glisser, tourner, dupliquer, retirer.
+2. **Meubler** : catalogue de meubles à la vraie taille, à poser, glisser, tourner, dupliquer, retirer. Tout se fait aussi au clavier.
 3. **Choisir une ambiance** (neuf), puis changer chaque couleur : pièce par pièce, meuble par meuble.
 4. **Changer l'heure et la saison** : le soleil suit la position réelle de la maison.
 5. **Partager** : un lien contient tout l'aménagement. Rien n'est envoyé à un serveur.
@@ -40,6 +40,7 @@ Node 22 ou plus. Blender 4.2 ou plus, seulement pour fabriquer une maison ou un 
 | `npm run dev` · `npm run build` | Site en local · version à publier dans `dist/` |
 | `npm test` | Tests automatiques : pose des meubles, collisions, partage, aménagement de la maison |
 | `npm run smoke -- --gpu` · `npm run smoke:walk` | Visite dans un vrai navigateur · toutes les portes et l'escalier à pied (après `npm run build`) |
+| `npm run smoke:ui -- --gpu` | Petits écrans, clavier, liens reçus et pannes, dans un vrai navigateur (après `npm run build`) |
 | `npm run house -- blender/plans/<id>.json` | Fiche plan → maison 3D, plan léger et lumière intérieure |
 | `npm run plan:check -- blender/plans/<id>.json` | Vérifie la fiche plan et la dessine |
 | `npm run light -- <id>` | Recalcule la lumière intérieure seule |

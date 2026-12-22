@@ -50,6 +50,11 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | 22/12 | Arbres et haies restent quand on vide la maison ou qu'on cache les meubles : ils font partie du terrain. | Claude |
 | 22/12 | Un arbre, une haie ou un meuble plus haut que le plafond ne se pose que dehors. | Claude |
 | 22/12 | L'aménagement d'une maison se fait sur le site, puis `npm run layout -- "<lien partagé>"`. Le lien ne porte que des identifiants connus du catalogue. | Claude |
+| 22/12 | Un aménagement publié n'impose le modèle d'un meuble que s'il a été choisi à la main. Les autres suivent toujours le style. | Claude |
+| 22/12 | Un lien reçu devient la maison du visiteur seulement s'il n'avait rien changé. Sinon un bandeau lui demande de choisir, et reste jusqu'à la réponse. | Claude |
+| 22/12 | À pied, les flèches gauche et droite tournent la tête. Pour marcher de côté : Q et D. | Claude |
+| 22/12 | Une crédence compte comme le revêtement du mur : on accroche par-dessus. Un luminaire ne traverse ni un autre luminaire ni un meuble haut. | Claude |
+| 22/12 | Jeux d'enfants, vélo, potager équipé, boîte aux lettres au jardin : pour que la maison ait l'air habitée. C'est une proposition. | Claude, à valider |
 
 ## 3. Déjà corrigé (ne pas refaire)
 
@@ -117,6 +122,23 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Publication | Toute la chaîne avait le droit de publier | Seul le job `deploy` |
 | Chaises de jardin | Un siège entrait sous une table basse | Refusé, et proposé avec 35 cm pour les jambes |
 | Page des maisons | Ancien rendu gris, titre coupé dans les guillemets | Photo de la maison plantée, titre sans guillemets |
+| Zoom à deux doigts | Il déplaçait le meuble choisi | Deux doigts bougent la maison, jamais un meuble |
+| Premier passage au soir | Image figée 3 à 5 secondes | Les éclairages se préparent petit à petit après l'arrivée |
+| Téléphone qui reprend la carte graphique | La maison revenait avec des couleurs fausses | Lumières et reflets redonnés au retour |
+| Vue éclatée | Les lampes restaient en bas | Elles suivent leur étage |
+| Lien ou sauvegarde d'avant une publication | Refusé, ou meubles en double | S'ouvre encore ; ce qui n'existe plus est compté et dit |
+| Lien reçu | La question « garder ou revenir » disparaissait au premier geste, et tout était perdu en rechargeant | Bandeau jusqu'à la réponse ; l'adresse garde le lien jusque-là |
+| Maison reçue gardée, puis « Annuler » | Plus rien ne s'enregistrait | Tout l'historique devient le sien |
+| Enregistrement refusé, meuble introuvable, sauvegarde abîmée | Rien n'était dit | Bandeau avec le lien de partage, ou message |
+| Remeubler une maison vidée | Les meubles revenaient dans ceux du visiteur | Décalés de 60 cm au plus, sinon ils restent dans « Meubles retirés » |
+| Murs | Deux cadres minces se superposaient, un plafonnier se posait au jardin | Refusé |
+| Changement de style | La couleur choisie se perdait | Gardée si le meuble reste le même |
+| Clavier | On ne pouvait ni tourner la maison, ni choisir ou pousser un meuble | Flèches, + et -, liste des meubles de la pièce, boutons « Déplacer » |
+| Échap | Fermait deux choses à la fois | Une seule |
+| Écrans moyens et tablettes | Barres posées sur le mini-plan et sur le choix d'étage | Des zones qui ne se croisent pas, vérifiées à 60 tailles d'écran |
+| Téléphone couché | Le volet ne laissait que 100 px à la maison | Colonne étroite à droite |
+| Encoche des téléphones | Des boutons passaient dessous | Marges de sécurité partout |
+| Accueil sur écran bas ou petit téléphone | Bouton et teintes hors de l'écran, maison invisible | Tout tient dès 320 × 568 |
 
 ## 4. Erreurs retenues (pièges)
 
@@ -140,6 +162,12 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Mesurer « dedans » avec le rectangle de la maison | La maison a un creux : ce qui y est planté comptait comme à l'intérieur | Toujours le contour des murs |
 | Corriger d'après un chiffre sans regarder | Les faces planes des meubles avaient 5° d'erreur de lumière. Corrigées sur 17 meubles : aucune différence visible dans le site | Comparer avant et après au même endroit, puis garder l'ancien si rien ne change |
 | Un identifiant inconnu dans `npm run furniture` | Toute la fabrication s'arrête, rien n'est refait | Lire la dernière ligne avant de juger le résultat |
+| Regarder seulement 1440 px et 375 px | Entre les deux, des centaines de recouvrements | `npm run smoke:ui` essaie 15 tailles ; ajouter la sienne si besoin |
+| Deux écouteurs du clavier | Le même appui faisait deux choses | Le premier appelle `preventDefault()`, le second regarde `defaultPrevented` |
+| Préparer toutes les matières du soir d'un coup | Image figée | `prepareQuietly` : une par une, quand le navigateur a le temps |
+| `Inventory.tsx` à côté de `inventory.ts` | macOS ne distingue pas les majuscules, TypeScript mélange les deux | Deux noms vraiment différents |
+| Deux `vite preview` en même temps | Vite 8 refuse le second | Lancer `smoke`, `smoke:ui`, `smoke:walk` et `photos` l'un après l'autre |
+| Un message qui passe pour une vraie question | Le message suivant l'efface | Ce qui demande une réponse reste à l'écran (`LayoutNotice.tsx`) |
 
 ## 5. Questions déjà posées, réponses
 

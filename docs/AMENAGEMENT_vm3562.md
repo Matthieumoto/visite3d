@@ -68,7 +68,7 @@ la porte-fenêtre rue côté est.
 
 ## Vérification
 
-`npm test` pour les places, `npm run build && npm run smoke -- --gpu` pour la visite dans un vrai navigateur.
+`npm test` pour les places, `npm run build && npm run smoke -- --gpu` pour la visite dans un vrai navigateur, `npm run smoke:walk` pour les passages.
 Captures du 20/12/2026, avant la refonte :
 
 ![Avant / après](captures/vm3562/avant-apres-visite.jpg)
