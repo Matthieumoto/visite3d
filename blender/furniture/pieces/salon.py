@@ -637,6 +637,7 @@ def fauteuil_club(k):
     for x in (-0.33, 0.33):
         for y in (-0.31, 0.28):
             k.cyl(0.021, 0.029, 0.078, (x, y, 0), "lib_walnut", seg=16)
+    k.group(0, scale=0.99)                                   # 0,85 m de large, pas un centimètre de plus
 
 
 def assise_moulee(k, profil, largeur, coussins, cuir, bois, y0=0.0, ep=0.06):
@@ -658,13 +659,12 @@ def assise_moulee(k, profil, largeur, coussins, cuir, bois, y0=0.0, ep=0.06):
     ts = coins + [(r / long + (1 - 2 * r / long) * i / pas, 0.0) for i in range(1, pas)] + [(1 - t, e) for t, e in reversed(coins)]
     k.sheet([[surface(t, u) - Vector((u * e, 0, 0)) for t, e in ts] for u in (1, 0.8, 0.55, 0.28, 0, -0.28, -0.55, -0.8, -1)], bois, thick=0.013)
     for t0, t1, plis in coussins:
-        ni, nj = 12, 6 * plis
+        us, vs = ([0, 0.3 / q, *[i / q for i in range(1, q)], 1 - 0.3 / q, 1] for q in (12, 6 * plis))      # bords resserrés : les coins restent pleins
         rangs = []
-        for j in range(nj + 1):
-            v = j / nj
+        for v in vs:
             pli = 1 - 0.3 * math.exp(-((v * plis - round(v * plis)) / 0.13) ** 2) if 0.5 / plis < v < 1 - 0.5 / plis else 1
             fv = (1 - abs(2 * v - 1) ** 9) ** 0.5
-            rangs.append([surface(t0 + (t1 - t0) * v, 0.9 * (2 * i / ni - 1), 0.0015 + ep * fv * (1 - abs(2 * i / ni - 1) ** 8) ** 0.5 * pli) for i in range(ni + 1)])
+            rangs.append([surface(t0 + (t1 - t0) * v, 0.9 * (2 * u - 1), 0.004 + ep * fv * (1 - abs(2 * u - 1) ** 8) ** 0.5 * pli) for u in us])
         patine(k, k.sheet(rangs, cuir, soft=True), 0.12)
         tour = [surface(t0 + (t1 - t0) * v, u, 0.006) for u, v in rounded_rect_uv()]
         k.tube(tour, 0.0055, cuir, seg=5, closed=True)

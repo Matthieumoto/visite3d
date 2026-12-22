@@ -92,14 +92,25 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 
 | Demande de Matt | État |
 |---|---|
-| Accueil refait : beau, explicite, avec exemples, sans la maison de test | À faire |
-| Portes : passage fluide partout (« l'un des plus gros problèmes ») | À faire |
-| Escalier : collisions correctes | À faire |
-| Maison vivante : chambres habillées, salon, cuisine, toilettes, tapis | À faire |
-| Catalogue de meubles sur le côté, pose libre, partage | À faire |
-| Ambiances (presets) réussies, avec de vrais meubles, et toutes les couleurs modifiables ensuite | À faire |
-| Beaucoup plus de meubles : plusieurs modèles, tailles et styles par famille, un vrai choix (visé : plus de 200) | À faire |
+| Accueil refait : beau, explicite, avec exemples, sans la maison de test | Page écrite ; **photos à prendre** (`npm run photos`), puis regarder la page finie sur ordinateur et téléphone |
+| Portes : passage fluide partout (« l'un des plus gros problèmes ») | Fait, testé (`npm run smoke:walk`) |
+| Escalier : collisions correctes | Fait, testé |
+| Maison vivante : chambres habillées, salon, cuisine, toilettes, tapis | Fait dedans (184 objets) ; **jardin encore vide** |
+| Catalogue de meubles sur le côté, pose libre, partage | Fait ; relecture du code et de la sécurité du partage à faire |
+| Ambiances (presets) réussies, avec de vrais meubles, et toutes les couleurs modifiables ensuite | Neuf ambiances faites, un tableau propre à chacune ; vignettes à photographier |
+| Beaucoup plus de meubles : plusieurs modèles, tailles et styles par famille, un vrai choix (visé : plus de 200) | 329 au catalogue ; jardin, variantes de cuisine et de salle de bains pas encore fabriqués |
 | Tenir cette trame | En place |
+
+### Où reprendre (22/12/2026)
+
+1. Meubles : reprendre les lots salon, jardin, puis cuisine et bains (`blender/furniture/pieces/`). `vegetation.py` est commencé (un érable). Relire ce qui a été livré par les lots chambres et salon.
+2. Matières : adoucir la brique rouge (`brick_red`) et le veinage du parquet (`blender/surface_textures.py`) ; mur du séjour « bord de mer » en `wall-panelling` plutôt qu'en planches trop veinées.
+3. Façade : une lumière chaude fuit le soir dans l'angle rentrant au-dessus de l'auvent.
+4. Jardin : arbres, haie et salon de terrasse dans l'aménagement, puis `npm run shades`.
+5. `npm run photos` (images de `public/accueil/` et `public/ambiances/`, absentes pour l'instant), `partage.jpg` à ajouter au script, puis regarder l'accueil.
+6. Fin : `npm run smoke -- --gpu`, `npm run smoke:walk`, relectures, code de démonstration à retirer, docs à remettre à jour, sections 3 à 6 de cette trame à compléter.
+
+Corrigé le 22/12 : essayer plusieurs ambiances à la suite tournait le lit et déplaçait les chevets (un meuble que le visiteur n'a pas touché garde la place prévue par le style) ; miroirs avec de vrais reflets ; cheminée et consoles de l'auvent suivent le toit.
 
 ## 8. Pistes abandonnées
 

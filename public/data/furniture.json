@@ -5755,9 +5755,9 @@
       "file": "fauteuil_club.glb",
       "thumb": "fauteuil_club.webp",
       "dimensions": [
-        0.858,
-        0.75,
-        0.767
+        0.849,
+        0.743,
+        0.759
       ],
       "triangles": 5178,
       "variants": [
@@ -5814,7 +5814,7 @@
         1.014,
         1.401
       ],
-      "triangles": 7880,
+      "triangles": 8320,
       "variants": [
         {
           "id": "noir",
@@ -11691,7 +11691,7 @@
         0.96,
         0.35
       ],
-      "triangles": 3502,
+      "triangles": 4322,
       "variants": [
         {
           "id": "noyer",
@@ -11745,7 +11745,7 @@
         2.45,
         0.72
       ],
-      "triangles": 5612,
+      "triangles": 5852,
       "variants": [
         {
           "id": "noir",
@@ -11810,7 +11810,7 @@
         0.463,
         0.428
       ],
-      "triangles": 3184,
+      "triangles": 5368,
       "variants": [
         {
           "id": "cognac",
@@ -11865,7 +11865,7 @@
         1.73,
         0.225
       ],
-      "triangles": 2820,
+      "triangles": 3420,
       "variants": [
         {
           "id": "chene",
@@ -14480,7 +14480,7 @@
         0.75,
         0.96
       ],
-      "triangles": 2376,
+      "triangles": 3840,
       "variants": [
         {
           "id": "blanc",
@@ -14490,7 +14490,7 @@
         {
           "id": "vert",
           "name": "Marbre vert",
-          "color": "#7f9688"
+          "color": "#5c7860"
         },
         {
           "id": "rose",
@@ -14610,7 +14610,7 @@
         {
           "id": "vert",
           "name": "Marbre vert",
-          "color": "#7f9688"
+          "color": "#5c7860"
         },
         {
           "id": "rose",
@@ -14769,7 +14769,7 @@
         0.831,
         0.492
       ],
-      "triangles": 3112,
+      "triangles": 3872,
       "variants": [
         {
           "id": "blanc",
@@ -16871,6 +16871,410 @@
         "petit salon"
       ],
       "tint": "cord"
+    },
+    {
+      "id": "arbre_erable",
+      "name": "Érable",
+      "category": "outdoor",
+      "slot": "tree",
+      "mount": "floor",
+      "file": "arbre_erable.glb",
+      "thumb": "arbre_erable.webp",
+      "dimensions": [
+        4.864,
+        6.054,
+        4.672
+      ],
+      "triangles": 9084,
+      "variants": [
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#6f9a4a"
+        },
+        {
+          "id": "dore",
+          "name": "Doré d'automne",
+          "color": "#d9a43a"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge d'automne",
+          "color": "#bb5030"
+        },
+        {
+          "id": "pourpre",
+          "name": "Pourpre",
+          "color": "#7a3b42"
+        }
+      ],
+      "defaultVariant": "vert",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "jardin",
+        "arbre",
+        "feuillu",
+        "ombre",
+        "automne",
+        "grand"
+      ],
+      "tint": "leaf"
+    },
+    {
+      "id": "trio_herbier",
+      "name": "Trio d’herbiers",
+      "category": "decor",
+      "slot": "wall_art",
+      "mount": "wall",
+      "file": "trio_herbier.glb",
+      "thumb": "trio_herbier.webp",
+      "dimensions": [
+        1.3,
+        0.55,
+        0.022
+      ],
+      "triangles": 198,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "jardin",
+        "classique"
+      ],
+      "tags": [
+        "cadre",
+        "trio",
+        "herbier",
+        "botanique",
+        "fougère",
+        "fleurs séchées",
+        "canapé",
+        "tête de lit",
+        "salon",
+        "chambre"
+      ],
+      "tint": "oak",
+      "mountHeight": 1.2
+    },
+    {
+      "id": "panorama_brume",
+      "name": "Panorama montagnes dans la brume",
+      "category": "decor",
+      "slot": "wall_art",
+      "mount": "wall",
+      "file": "panorama_brume.glb",
+      "thumb": "panorama_brume.webp",
+      "dimensions": [
+        1.4,
+        0.58,
+        0.015
+      ],
+      "triangles": 42,
+      "variants": [
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "noyer",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "contemporain"
+      ],
+      "tags": [
+        "tableau",
+        "panorama",
+        "encre",
+        "montagnes",
+        "brume",
+        "zen",
+        "japonais",
+        "canapé",
+        "tête de lit",
+        "salon",
+        "chambre"
+      ],
+      "tint": "oak",
+      "mountHeight": 1.25
+    },
+    {
+      "id": "plan_velo",
+      "name": "Plan bleu d’un vélo",
+      "category": "decor",
+      "slot": "wall_art",
+      "mount": "wall",
+      "file": "plan_velo.glb",
+      "thumb": "plan_velo.webp",
+      "dimensions": [
+        1.1,
+        0.76,
+        0.02
+      ],
+      "triangles": 58,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "industriel",
+        "retro"
+      ],
+      "tags": [
+        "affiche",
+        "plan",
+        "blueprint",
+        "vélo",
+        "dessin technique",
+        "bleu",
+        "bureau",
+        "salon",
+        "garage"
+      ],
+      "tint": "oak",
+      "mountHeight": 1.1
+    },
+    {
+      "id": "tableau_regate",
+      "name": "Tableau jour de régate",
+      "category": "decor",
+      "slot": "wall_art",
+      "mount": "wall",
+      "file": "tableau_regate.glb",
+      "thumb": "tableau_regate.webp",
+      "dimensions": [
+        1.1,
+        0.78,
+        0.028
+      ],
+      "triangles": 74,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        },
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "bord-de-mer",
+        "scandinave"
+      ],
+      "tags": [
+        "tableau",
+        "voiliers",
+        "mer",
+        "phare",
+        "bateaux",
+        "vacances",
+        "salon",
+        "chambre",
+        "chambre d’enfant"
+      ],
+      "tint": "oak",
+      "mountHeight": 1.1
+    },
+    {
+      "id": "affiche_ondes",
+      "name": "Affiche ondes années 70",
+      "category": "decor",
+      "slot": "wall_art",
+      "mount": "wall",
+      "file": "affiche_ondes.glb",
+      "thumb": "affiche_ondes.webp",
+      "dimensions": [
+        1.15,
+        0.78,
+        0.022
+      ],
+      "triangles": 42,
+      "variants": [
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "noyer",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro"
+      ],
+      "tags": [
+        "affiche",
+        "années 70",
+        "vintage",
+        "rayures",
+        "soleil",
+        "orange",
+        "salon",
+        "chambre",
+        "bureau"
+      ],
+      "tint": "oak",
+      "style": "retro",
+      "mountHeight": 1.1
+    },
+    {
+      "id": "toile_jungle",
+      "name": "Grande toile jungle au toucan",
+      "category": "decor",
+      "slot": "wall_art",
+      "mount": "wall",
+      "file": "toile_jungle.glb",
+      "thumb": "toile_jungle.webp",
+      "dimensions": [
+        1.234,
+        0.834,
+        0.046
+      ],
+      "triangles": 66,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "mediterraneen"
+      ],
+      "tags": [
+        "tableau",
+        "toile",
+        "jungle",
+        "toucan",
+        "feuilles",
+        "tropical",
+        "plantes",
+        "salon",
+        "chambre",
+        "chambre d’enfant"
+      ],
+      "tint": "oak",
+      "mountHeight": 1.05
     }
   ]
 }

@@ -394,7 +394,7 @@ def table_a_langer(k):
         dessus = [(-1, 0.03), (-0.965, 0.062), (-0.87, 0.078), (-0.76, 0.07), (-0.62, 0.046), (-0.4, 0.036), (0, 0.033), (0.4, 0.036), (0.62, 0.046), (0.76, 0.07), (0.87, 0.078), (0.965, 0.062), (1, 0.03)]
         tours.append([(x, v * demi * (0.94 + 0.06 * q), 0.018 + (zz - 0.018) * q) for v, zz in dessus] + [(x, v * demi * 0.94, 0.018 * (1 - q)) for v in (0.96, 0, -0.96)])
     k.rumple(k.loft(tours, "lib_weave", (0, -0.012, zt + 0.001), soft=True, color="#fbf6ec"), 0.004, 0.12)
-    zz = linge_plie(k, 0.19, -0.02, zt + 0.0365, 0.2, 0.19, ("#e9d9c3", "#cfd8cd"), ep=0.02, cap=8)
+    linge_plie(k, 0.19, -0.02, zt + 0.0365, 0.2, 0.19, ("#e9d9c3", "#cfd8cd"), ep=0.02, cap=8)
     zn = z + 0.485 + 0.0165                                    # niche : couches, linge et panier
     for i in range(5):
         k.box((0.125, 0.23, 0.024), (-0.31 + 0.001 * (i % 2), -0.06 + 0.004 * (i % 3), zn + 0.0232 * i), "lib_weave", r=0.0105, seg=2, color="#fdfbf5")

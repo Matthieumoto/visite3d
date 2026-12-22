@@ -131,7 +131,18 @@ def travertine() -> None:
     save("travertine_normal", normal_map(-2.4 * creux, 1.0), 78)
 
 
-IMAGES = {f.__name__: f for f in (cane, quilt, stripe, stars, cord, curl, marble, travertine)}
+def birch() -> None:
+    """Écorce de bouleau, le tronc le long de U : peau blanche, traits sombres en travers, quelques cicatrices noires."""
+    n = 512
+    peau = 0.93 + 0.022 * noise(n, n, 3, 3, 181) + 0.014 * noise(n, n, 90, 12, 182)
+    traits = smooth(1.55, 2.0, noise(n, n, 62, 6, 183) + 0.55 * noise(n, n, 7, 4, 184))
+    cicatrices = smooth(2.05, 2.35, noise(n, n, 11, 4.5, 185))
+    sombre = np.clip(0.7 * traits + cicatrices, 0, 1)
+    out = peau * (1 - sombre) + 0.17 * sombre
+    save("birch_color", np.dstack([out, out * 0.985, out * (0.955 - 0.03 * sombre)]), 80)
+
+
+IMAGES = {f.__name__: f for f in (cane, quilt, stripe, stars, cord, curl, marble, travertine, birch)}
 
 # --------------------------------------------------------------------------- dessins entiers : tapis et affiches
 # Une image par pièce (matière « unit », v = 0 en haut), dessinée quatre fois plus grande puis réduite.

@@ -13,7 +13,7 @@ from pieces.rangements import BOIS, LAQUES, boite, bougie, bouton, cache_pot, de
 from pieces.salon import BOUCLES, CUIRS, TISSUS, VELOURS, boudin, doux, galette, patine, pied_galbe, pieds, semis
 
 NOYER = [BOIS[1], BOIS[0], BOIS[2], BOIS[3]]
-MARBRES = [("blanc", "Marbre blanc", "#f1efeb"), ("vert", "Marbre vert", "#7f9688"), ("rose", "Marbre rosé", "#dcbcae"), ("sable", "Marbre sable", "#e2d2b8")]
+MARBRES = [("blanc", "Marbre blanc", "#f1efeb"), ("vert", "Marbre vert", "#5c7860"), ("rose", "Marbre rosé", "#dcbcae"), ("sable", "Marbre sable", "#e2d2b8")]
 PIERRES = [("travertin", "Travertin", "#eadcc4"), ("ivoire", "Ivoire", "#f4eee2"), ("gris", "Gris pierre", "#bdb8b0"), ("terre", "Terre rosée", "#cfa38c")]
 
 
@@ -321,7 +321,7 @@ def table_ronde_110(k):
 def table_tulipe_ovale(k):
     rond(k, 0.8, 0.728, 0.022, "tint_marble", n=76, biseau=0.05, ovale=0.6, p=2.2)
     pied = ((0.285, 0), (0.29, 0.005), (0.287, 0.011), (0.25, 0.018), (0.17, 0.034), (0.105, 0.068), (0.068, 0.13), (0.052, 0.23), (0.047, 0.36), (0.052, 0.48), (0.07, 0.58), (0.105, 0.655), (0.16, 0.702), (0.2, 0.7175), (0.205, 0.7275))
-    k.loft([at_z(oval(2.5 * r, 1.8 * r, 44), z) for r, z in pied], "lib_lacquer", soft=True)
+    k.loft([at_z(oval(2.5 * p.x, 1.8 * p.x, 48), p.y) for p in smooth_path([(r, z, 0) for r, z in pied], 0.032)], "lib_lacquer", soft=True)
     k.surface(0.75)
 
 
@@ -469,9 +469,9 @@ def chaise_cannage(k):
 def chaise_coque(k):
     m, b, f = "tint_plastic", "lib_oak", "lib_metal_black"
     # une ligne par étape, du bord avant au haut du dossier : (y, z, demi-largeur, relevé des bords)
-    axe = [(-0.224, 0.427, 0.15, 0.0), (-0.2205, 0.4365, 0.176, 0.001), (-0.211, 0.4485, 0.2, 0.002), (-0.189, 0.4555, 0.217, 0.006), (-0.12, 0.452, 0.23, 0.016)]
+    axe = lisse(((-0.224, 0.427, 0.15, 0.0), (-0.2205, 0.4365, 0.176, 0.001), (-0.211, 0.4485, 0.2, 0.002), (-0.189, 0.4555, 0.217, 0.006), (-0.12, 0.452, 0.23, 0.016)), 2)
     axe += lisse(((-0.12, 0.452, 0.23, 0.016), (-0.03, 0.441, 0.235, 0.032), (0.06, 0.438, 0.234, 0.046), (0.125, 0.45, 0.23, 0.058), (0.168, 0.485, 0.224, 0.066), (0.192, 0.54, 0.217, 0.066), (0.21, 0.61, 0.211, 0.06), (0.226, 0.68, 0.205, 0.05)), 2)[1:]
-    axe += [(0.2385, 0.735, 0.196, 0.04), (0.2465, 0.77, 0.181, 0.031), (0.252, 0.795, 0.158, 0.021), (0.2555, 0.811, 0.128, 0.012), (0.2575, 0.8205, 0.09, 0.006), (0.258, 0.824, 0.045, 0.002)]
+    axe += lisse((axe[-1], (0.2385, 0.735, 0.196, 0.04), (0.2465, 0.77, 0.181, 0.031), (0.252, 0.795, 0.158, 0.021), (0.2555, 0.811, 0.128, 0.012), (0.2575, 0.8205, 0.09, 0.006), (0.258, 0.824, 0.045, 0.002)), 2)[1:]
     rangs = []
     for i, (y, z, w, e) in enumerate(axe):
         (y0, z0, *_), (y1, z1, *_) = axe[max(0, i - 1)], axe[min(len(axe) - 1, i + 1)]

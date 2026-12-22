@@ -11,7 +11,7 @@
         "sofa": "canape_3p_tissu", "armchair": "fauteuil_bois_scandi", "coffee_table": "table_basse_chene", "side_table": "bout_canape_rond",
         "media": "meuble_tv_lattes_160", "dining_table": "table_chene_160", "chair": "chaise_bois_courbe", "plant": "plante_monstera",
         "shelf": "etagere_echelle", "mirror": "miroir_rond_60", "lamp_floor": "lampadaire_trepied", "lamp_table": "lampe_ceramique",
-        "lamp_ceiling": "suspension_dome", "wall_art": "tableau_100x70", "rug": "tapis_berbere_200", "curtain": "rideaux_lin_150",
+        "lamp_ceiling": "suspension_dome", "wall_art": "trio_herbier", "rug": "tapis_berbere_200", "curtain": "rideaux_lin_150",
         "bed": "lit_double_tete_lin", "nightstand": "chevet_tiroir", "wardrobe": "armoire_coulissante_150", "dresser": "commode_3_tiroirs",
         "console": "console_entree"
       }
@@ -25,7 +25,7 @@
         "sofa": "canape_boucle_arrondi", "armchair": "fauteuil_boucle_rond", "coffee_table": "table_basse_galet", "side_table": "bout_canape_rond",
         "media": "meuble_tv_lattes_160", "dining_table": "table_ronde_110", "chair": "chaise_accoudoirs", "plant": "plante_ficus_lyre",
         "shelf": "bibliotheque_basse_120", "mirror": "miroir_rond_60", "lamp_floor": "lampadaire_papier", "lamp_table": "lampe_bois",
-        "lamp_ceiling": "suspension_papier", "wall_art": "tableau_abstrait_120x80", "rug": "tapis_boucle_200", "curtain": "rideaux_lin_150",
+        "lamp_ceiling": "suspension_papier", "wall_art": "panorama_brume", "rug": "tapis_boucle_200", "curtain": "rideaux_lin_150",
         "bed": "futon_140", "nightstand": "chevet_rond", "wardrobe": "armoire_coulissante_200", "dresser": "commode_3_tiroirs",
         "console": "console_entree"
       }
@@ -39,7 +39,7 @@
         "sofa": "canape_cuir_indus", "armchair": "fauteuil_club", "coffee_table": "table_basse_roulettes", "side_table": "bout_canape_c",
         "media": "meuble_tv_indus_160", "dining_table": "table_metal_180", "chair": "chaise_metal", "plant": "plante_caoutchouc",
         "shelf": "etagere_indus_tubes", "mirror": "miroir_rond_60", "lamp_floor": "liseuse", "lamp_table": "lampe_globe",
-        "lamp_ceiling": "suspension_dome", "wall_art": "trio_cadres", "rug": "tapis_boucle_200", "curtain": "rideaux_lin_150",
+        "lamp_ceiling": "suspension_dome", "wall_art": "plan_velo", "rug": "tapis_boucle_200", "curtain": "rideaux_lin_150",
         "bed": "lit_160_metal", "nightstand": "chevet_suspendu", "wardrobe": "dressing_ouvert_200", "dresser": "commode_haute_5_tiroirs",
         "console": "console_entree"
       }
@@ -67,7 +67,7 @@
         "sofa": "canape_rotin", "armchair": "fauteuil_bascule", "coffee_table": "table_basse_ronde", "side_table": "bout_canape_rond",
         "media": "meuble_tv_lattes_160", "dining_table": "table_chene_160", "chair": "chaise_bistrot", "plant": "plante_monstera",
         "shelf": "etagere_echelle", "mirror": "miroir_soleil", "lamp_floor": "lampadaire_trepied", "lamp_table": "lampe_bois",
-        "lamp_ceiling": "suspension_rotin", "wall_art": "trio_cadres", "rug": "tapis_jute_rond_160", "curtain": "voilage_150",
+        "lamp_ceiling": "suspension_rotin", "wall_art": "toile_jungle", "rug": "tapis_jute_rond_160", "curtain": "voilage_150",
         "bed": "lit_140_cannage", "nightstand": "chevet_cannage", "wardrobe": "armoire_cannage", "dresser": "commode_3_tiroirs",
         "console": "console_entree"
       }
@@ -95,7 +95,7 @@
         "sofa": "canape_2p_tissu", "armchair": "fauteuil_rotin", "coffee_table": "table_basse_coffre", "side_table": "bout_canape_rond",
         "media": "meuble_tv_laque_140", "dining_table": "table_ronde_110", "chair": "chaise_bois_courbe", "plant": "plante_caoutchouc",
         "shelf": "etagere_echelle", "mirror": "miroir_rond_60", "lamp_floor": "lampadaire_papier", "lamp_table": "lampe_ceramique",
-        "lamp_ceiling": "suspension_rotin", "wall_art": "trio_cadres", "rug": "tapis_raye_160", "curtain": "voilage_150",
+        "lamp_ceiling": "suspension_rotin", "wall_art": "tableau_regate", "rug": "tapis_raye_160", "curtain": "voilage_150",
         "bed": "lit_140_lattes", "nightstand": "chevet_tiroir", "wardrobe": "armoire_2_portes", "dresser": "commode_3_tiroirs",
         "console": "console_entree"
       }
@@ -123,7 +123,7 @@
         "sofa": "canape_modulable_2p", "armchair": "fauteuil_coquille", "coffee_table": "table_basse_gigogne", "side_table": "bout_canape_rond",
         "media": "meuble_tv_laque_140", "dining_table": "table_tulipe_ovale", "chair": "chaise_coque", "plant": "plante_monstera",
         "shelf": "bibliotheque_basse_120", "mirror": "miroir_soleil", "lamp_floor": "lampadaire_trepied", "lamp_table": "lampe_champignon",
-        "lamp_ceiling": "suspension_dome", "wall_art": "tableau_abstrait_120x80", "rug": "tapis_organique_200", "curtain": "rideaux_lin_150",
+        "lamp_ceiling": "suspension_dome", "wall_art": "affiche_ondes", "rug": "tapis_organique_200", "curtain": "rideaux_lin_150",
         "bed": "lit_140_lattes", "nightstand": "chevet_rond", "wardrobe": "armoire_2_portes", "dresser": "commode_3_tiroirs",
         "console": "console_entree"
       }

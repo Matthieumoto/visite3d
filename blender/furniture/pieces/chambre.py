@@ -658,15 +658,11 @@ def vetement(k, x, y, z, forme, color, ep=0.038, mat="lib_weave", n=10, devant=0
         t = (d - d0) / (d1 - d0)
         demi, part = a0 + (a1 - a0) * t, q0 + (q1 - q0) * t
         return (x + devant * (ep / 2 * part * (1 - min(0.98, abs(py / demi)) ** 2) ** 0.35 + e) + flotte(py, d), y + py, z - d)
-    tours = []
-    for d, demi, part in coupe[::-1]:
-        tour = []
-        for i in range(n):
-            a = math.tau * i / n
-            py = demi * math.cos(a)
-            tour.append((x - ep / 2 * part * math.copysign(abs(math.sin(a)) ** 0.7, math.sin(a)) + flotte(py, d), y + py, z - d - 0.006 * math.sin(8 * py + ph[2]) * (d > 0.7)))
-        tours.append(tour)
-    k.loft(tours, mat, color=color, soft=True)
+
+    def tour(d, demi, part):
+        cercle = [(demi * math.cos(math.tau * i / n), math.sin(math.tau * i / n)) for i in range(n)]
+        return [(x - ep / 2 * part * math.copysign(abs(s) ** 0.7, s) + flotte(py, d), y + py, z - d - 0.006 * math.sin(8 * py + ph[2]) * (d > 0.7)) for py, s in cercle]
+    k.loft([tour(*c) for c in coupe[::-1]], mat, color=color, soft=True)
     if forme in MANCHES:
         bas = MANCHES[forme]
         for s in ((-1, 1) if devant else (-1,)):
@@ -730,35 +726,29 @@ def corbeille(k, x, y, z, w, d, h, mat="lib_jute", color=None):
 @piece("dressing_ouvert_200", "Dressing ouvert garni", "storage", "wardrobe", variants=BOIS, styles=["scandinave", "industriel"],
        tags=["chambre", "dressing", "penderie", "armoire", "ouvert", "vêtements", "chaussures", "tiroirs", "grand rangement"])
 def dressing_ouvert_200(k):
-    m, noir, w, d, h, e, y0 = "tint_oak", "lib_metal_black", 2.0, 0.5, 2.1, 0.02, 0.065
-    ht, zs, yr = h - 0.29, y0 + e, 0.0                        # dessous de la grande tablette, dessus du bas, tringles au milieu
+    m, noir, w, d, h, e, y0, hd = "tint_oak", "lib_metal_black", 2.0, 0.5, 2.1, 0.02, 0.065, 0.215
+    ht, zs = h - 0.29, y0 + e                                 # dessous de la grande tablette, dessus du bas
     xs = (-w / 2 + e / 2, -0.262, 0.262, w / 2 - e / 2)       # quatre montants, trois modules
-    def tablette(x, lw, z):
-        k.box((lw, d - 0.018, e), (x, -0.006, z), m, r=0.002, seg=1)
+    (xa, la), (xb, lb), (xc, lc) = modules = [((a + b) / 2, b - a - e) for a, b in zip(xs, xs[1:])]
+    zt = [zs + 3 * hd + 0.002 + 0.35 * i for i in range(3)]   # tablettes du milieu, au-dessus des tiroirs
     k.box((w, d, e), (0, 0, h - e), m, r=0.0025, seg=1)
     for x in xs:
         k.box((e, d - 0.002, h - e - 0.0002), (x, 0, 0), m, r=0.0025, seg=1, grain=2)
     k.sheet([[(w * (i / 8 - 0.5) * 0.985, d / 2 - 0.014, y0 + (h - y0 - 0.01) * j / 5) for j in range(6)] for i in range(9)], m, flip=True)
-    modules = [((a + b) / 2, b - a - e) for a, b in zip(xs, xs[1:])]
     for x, lw in modules:
-        tablette(x, lw, y0)
-        tablette(x, lw, ht)
         k.box((lw, 0.016, y0 - 0.001), (x, -d / 2 + 0.05, 0), m, r=0)
-    (xa, la), (xb, lb), (xc, lc) = modules
+    for (x, lw), z in [(q, z) for q in modules for z in (y0, ht)] + [((xb, lb), z) for z in zt] + [((xc, lc), z) for z in (0.36, 0.64)]:
+        k.box((lw, d - 0.018, e), (x, -0.006, z), m, r=0.002, seg=1)
     # à gauche, les longs : manteaux et robes, paires de chaussures dessous
     longs = [("manteau", "#c2a075"), ("manteau", "#3c4654"), ("robe", "#b9674c"), ("robe", "#e9dfcb"), ("manteau", "#7f8b78"), ("robe", "#56687a"), ("robe", "#d8b9a4"), ("manteau", "#4a443e")]
-    penderie(k, xa - la / 2, xa + la / 2, yr, ht - 0.075, longs, tringle=noir)
+    penderie(k, xa - la / 2, xa + la / 2, 0, ht - 0.075, longs, tringle=noir)
     souliers(k, xa - 0.2, -0.05, zs, "#8a5a3c", semelle="#3f342b")
     souliers(k, xa + 0.02, -0.06, zs, "#efeae0", cap=3)
     corbeille(k, xa + 0.235, -0.03, zs, 0.2, 0.3, 0.17)
     # au milieu, trois tiroirs puis le linge plié
-    hd = 0.215
     for i in range(3):
         facade(k, lb - 0.006, hd - 0.004, (xb, -d / 2 + 0.003, zs + 0.002 + i * hd), m, creux=(0.11, 0.03), nx=2, nz=1, nc=3)
         k.box((0.15, 0.003, 0.09), (xb, -d / 2 + 0.05, zs + (i + 1) * hd - 0.1), m, r=0, color="#8b8073")
-    zt = [zs + 3 * hd + 0.002 + 0.35 * i for i in range(3)]
-    for z in zt:
-        tablette(xb, lb, z)
     linge_plie(k, xb - 0.115, -0.05, zt[0] + e, 0.225, 0.3, ("#f3ecdf", "#aeb8a4", "#d3a988"), 0.045)
     linge_plie(k, xb + 0.12, -0.045, zt[0] + e, 0.22, 0.3, ("#8b9bab", "#ece2cf"), 0.052)
     corbeille(k, xb - 0.115, -0.03, zt[1] + e, 0.21, 0.3, 0.15)
@@ -767,9 +757,7 @@ def dressing_ouvert_200(k):
     corbeille(k, xb, -0.03, ht + e, 0.38, 0.34, 0.17)
     # à droite, chemises et vestes au-dessus des chaussures
     courts = [("chemise", "#f2eee4"), ("chemise", "#a9b9c6"), ("veste", "#39424d"), ("chemise", "#ddd3bf"), ("veste", "#a97f58"), ("chemise", "#8f9d8b"), ("chemise", "#f0ebe1"), ("pantalon", "#59636e"), ("pantalon", "#b8a68b")]
-    penderie(k, xc - lc / 2, xc + lc / 2, yr, ht - 0.075, courts, tringle=noir)
-    for z in (0.36, 0.64):
-        tablette(xc, lc, z)
+    penderie(k, xc - lc / 2, xc + lc / 2, 0, ht - 0.075, courts, tringle=noir)
     souliers(k, xc - 0.17, -0.05, 0.64 + e, "#2f3236", cap=2, semelle="#e6dccb")
     souliers(k, xc + 0.1, -0.05, 0.36 + e, "#b98a5f", semelle="#4a3a2d")
     boite(k, xc - 0.17, -0.03, 0.36 + e, 0.24, 0.32, 0.13, "#a5b09a")

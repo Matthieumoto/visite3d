@@ -165,8 +165,8 @@ def retombante(k, at, tiges=6, long=0.34, mat="lib_leaf", r=0.05, bord=None, tai
     k.strands(lignes, 0.0016, tige, 3)
 
 
-def buche(k, a, b, r, fendue=0):
-    """Bûche de a à b : écorce autour, bois clair aux bouts. fendue = 1 ou -1 : quartier, faces de fente claires."""
+def buche(k, a, b, r, fendue=0, n=10):
+    """Bûche de a à b : écorce autour, bois de bout au cœur plus sombre. fendue = 1 ou -1 : quartier, faces de fente claires."""
     a, b = Vector(a), Vector(b)
     axe, tour = (b - a).normalized(), k.rng.uniform(0, math.tau)
     if fendue:
@@ -176,10 +176,11 @@ def buche(k, a, b, r, fendue=0):
         k.sweep([a, b], contour, "lib_paper", up=(0.05, 0.03, 1), tip=0, color="#d8b888")
         k.sweep([a + axe * 0.002, b - axe * 0.002], [(q * r * math.cos(t), q * r * math.sin(t)) for q, l in ((1.045, arc), (0.96, arc[::-1])) for t in l], "lib_bark", up=(0.05, 0.03, 1), tip=0)
         return
-    contour = [(r * (1 + 0.07 * math.sin(3 * t + tour)) * math.cos(t), r * (1 + 0.05 * math.cos(2 * t + tour)) * math.sin(t)) for t in [math.tau * i / 10 for i in range(10)]]
+    contour = [(r * (1 + 0.07 * math.sin(3 * t + tour)) * math.cos(t), r * (1 + 0.05 * math.cos(2 * t + tour)) * math.sin(t)) for t in [math.tau * i / n for i in range(n)]]
     k.sweep([a, b], contour, "lib_bark", up=(0.05, 0.03, 1), tip=0)
     for p, s in ((a, -1), (b, 1)):
-        k.sweep([p - axe * 0.004 * s, p + axe * 0.0012 * s], [(u * 0.9, v * 0.9) for u, v in contour], "lib_paper", up=(0.05, 0.03, 1), tip=0, color="#dcc094")
+        bout = k.sweep([p + axe * s * e for e in (-0.004, 0.0012, 0.0015, 0.0017)], [(u * s * 0.9, v * 0.9) for u, v in contour], "lib_paper", up=(0.05, 0.03, 1), scale=[(1, 1), (1, 1), (0.64, 0.64), (0.2, 0.2)], tip=0)
+        k.paint(bout, lambda x, y, z: melange("#a97a4b", "#e6d0a4", (Vector((x, y, z)) - p).cross(axe).length / (0.85 * r)))
 
 
 # --------------------------------------------------------------------------- éléments de meubles
@@ -834,9 +835,9 @@ def platine_vinyle(k):
 
 def haut_parleur(k, z, r, y):
     """Membrane en creux, anneau vissé, cache central : à poser devant un trou de rayon r."""
-    k.lathe([(r * 1.1, 0), (r * 1.1, 0.003), (r * 1.02, 0.0048), (r * 0.97, 0.002)], (0, y, z), "lib_steel", 28, rot=(90, 0, 0))
-    k.lathe([(r * 0.98, 0.001), (r * 0.9, 0.0055), (r * 0.8, -0.002)], (0, y, z), "lib_plastic_dark", 28, rot=(90, 0, 0))
-    k.lathe([(r * 0.8, -0.002), (r * 0.3, -0.018), (r * 0.27, -0.012), (r * 0.15, -0.006), (0, -0.004)], (0, y, z), "lib_paper", 24, rot=(90, 0, 0), color="#4b4a48")
+    k.lathe([(r * 1.1, 0), (r * 1.1, 0.003), (r * 1.02, 0.0048), (r * 0.97, 0.002)], (0, y, z), "lib_steel", 44, rot=(90, 0, 0))
+    k.lathe([(r * 0.98, 0.001), (r * 0.9, 0.0055), (r * 0.8, -0.002)], (0, y, z), "lib_plastic_dark", 44, rot=(90, 0, 0))
+    k.lathe([(r * 0.8, -0.002), (r * 0.3, -0.018), (r * 0.27, -0.012), (r * 0.15, -0.006), (0, -0.004)], (0, y, z), "lib_paper", 28, rot=(90, 0, 0), color="#4b4a48")
 
 
 @piece("enceinte", "Enceinte colonne", "decor", "decor", variants=[BOIS[1], BOIS[0], BOIS[2], BOIS[3]], tags=["salon", "enceinte", "haut-parleur", "musique", "hi-fi", "son"])
@@ -845,7 +846,7 @@ def enceinte(k):
     demi = [(0.1, -0.14), (0.105, -0.09), (0.106, -0.03), (0.102, 0.03), (0.092, 0.085), (0.077, 0.13), (0.06, 0.15)]
     contour = demi + [(-x, y) for x, y in demi[::-1]]
     k.loft([at_z(contour, z, k=q) for q, z in ((0.985, 0.035), (1, 0.038), (1, 0.957), (0.985, 0.96), (0.94, 0.96))], "tint_oak", grain=2)
-    cx = [math.tau * i / 28 for i in range(28)]
+    cx = [math.tau * i / 36 for i in range(36)]
     hps = [(0.845, 0.028), (0.725, 0.066), (0.55, 0.074), (0.37, 0.074)]
 
     def bord(dx, z0, z1):
@@ -929,7 +930,7 @@ def poele_bois(k):
 def panier_buches(k):
     f, m = "lib_metal_black", "tint_leather"
     for x in (-0.225, 0.225):                                # deux arceaux fermés, réunis par les tringles
-        k.tube([(x, y, 0.23 + z) for y, z in rounded_rect(0.4, 0.45, 0.05, 4)], 0.0065, f, seg=8, closed=True)
+        k.tube([(x, y, 0.23 + z) for y, z in rounded_rect(0.4, 0.45, 0.05, 7)], 0.0065, f, seg=8, closed=True)
     for y in (-0.2, 0.2):
         k.tube([(-0.225, y, 0.4), (0.225, y, 0.4)], 0.0065, f, seg=8)
         k.tube([(-0.225, y * 0.6, 0.012), (0.225, y * 0.6, 0.012)], 0.005, f, seg=7)
@@ -942,14 +943,14 @@ def panier_buches(k):
     pos = [(-0.085, 0.112, 0.05, 0), (0.02, 0.108, 0.048, 1), (0.105, 0.128, 0.044, 0), (-0.125, 0.2, 0.043, 0), (-0.03, 0.202, 0.05, 0), (0.068, 0.208, 0.046, 1), (0.142, 0.222, 0.036, 0), (-0.125, 0.288, 0.045, 1), (-0.03, 0.298, 0.045, 0), (0.06, 0.302, 0.046, 0), (0.138, 0.31, 0.034, 0), (-0.075, 0.378, 0.041, 0), (0.02, 0.386, 0.042, 1), (0.105, 0.378, 0.036, 0)]
     for y, z, r, q in pos:
         d = k.rng.uniform(-0.02, 0.02)
-        buche(k, (-0.21 + d, y, z), (0.21 + d, y + k.rng.uniform(-0.006, 0.006), z), r, fendue=q)
+        buche(k, (-0.21 + d, y, z), (0.21 + d, y + k.rng.uniform(-0.006, 0.006), z), r, fendue=q, n=15)
 
 
 @piece("paravent", "Paravent en cannage", "decor", "decor", variants=BOIS, styles=["scandinave", "classique"], tags=["salon", "chambre", "paravent", "cannage", "séparation", "trois panneaux", "arche"])
 def paravent(k):
     b, w, h, haut = "tint_oak", 0.46, 1.52, 0.2
 
-    def arche(a, bb, n=14):
+    def arche(a, bb, n=24):
         return [(a * math.cos(math.pi * i / n), h + bb * math.sin(math.pi * i / n)) for i in range(n + 1)]
     for i, (x, cap) in enumerate(((-0.415, 27), (0, -27), (0.415, 27))):
         debut, a = len(k.parts), w / 2 - 0.012
