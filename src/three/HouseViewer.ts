@@ -252,7 +252,7 @@ export class HouseViewer {
     this.surfaces.attach(root);
     this.paintHouse();
     this.scene.add(root);
-    this.walker = new WalkController({ world, doors: this.doors, obstacles: () => this.furnisher?.obstacles() ?? [] });
+    this.walker = new WalkController({ world, doors: this.doors, obstacles: () => this.furnisher?.obstacles({ fixedOnly: !this.furnished }) ?? [] });
     this.lighting.frame(this.house.site);
     this.refreshView();
     this.frame(false);

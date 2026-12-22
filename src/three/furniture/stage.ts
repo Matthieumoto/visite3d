@@ -9,7 +9,7 @@ import type { Ray } from '../../layout/drag';
 import type { ResolvedItem } from '../../layout/state';
 import type { FurnitureDef, Point2 } from '../../types';
 import type { FurnitureModels, ModelCopy } from './models';
-import type { FurnitureHost, FurnitureObstacle, PlacedItem } from './types';
+import type { FurnitureHost, FurnitureObstacle, ObstacleOptions, PlacedItem } from './types';
 
 /** Un meuble plus bas que ça ne gêne pas la marche (m). */
 const STEP_OVER = 0.15;
@@ -32,6 +32,7 @@ export interface SyncResult {
 /** Obstacles déjà calculés, avec la place des étages à ce moment-là. */
 interface Blocking {
   readonly bodies: Bodies;
+  readonly fixedOnly: boolean;
   readonly levels: ReadonlyMap<Object3D, Matrix4>;
   readonly list: FurnitureObstacle[];
 }
@@ -112,14 +113,14 @@ export class FurnitureStage {
   }
 
   /** Boîtes à contourner pendant la marche, dans le repère du monde. Lues à chaque pas : recalculées seulement si quelque chose bouge. */
-  obstacles(bodies: Bodies): FurnitureObstacle[] {
+  obstacles(bodies: Bodies, { fixedOnly = false }: ObstacleOptions = {}): FurnitureObstacle[] {
     const known = this.blocking;
-    if (known?.bodies === bodies && [...known.levels].every(([level, at]) => worldOf(level).equals(at))) return known.list;
+    if (known?.bodies === bodies && known.fixedOnly === fixedOnly && [...known.levels].every(([level, at]) => worldOf(level).equals(at))) return known.list;
     const levels = new Map<Object3D, Matrix4>();
     const list: FurnitureObstacle[] = [];
     for (const { uid, level, mount, pose, feet, size: [, h] } of bodies.values()) {
-      const group = this.host.levelGroup(level);
-      if (mount !== 'floor' || h <= STEP_OVER || !group || !this.entries.has(uid)) continue;
+      const group = this.host.levelGroup(level), placed = this.get(uid);
+      if (mount !== 'floor' || h <= STEP_OVER || !group || !placed || (fixedOnly && !placed.item.fixed)) continue;
       const world = levels.get(group) ?? worldOf(group).clone();
       levels.set(group, world);
       for (const foot of feet) {
@@ -128,7 +129,7 @@ export class FurnitureStage {
         list.push({ x: at.x, z: at.z, halfX: foot.hw, halfZ: foot.hd, rot: MathUtils.degToRad(pose.rot), minY: at.y, maxY: at.y + h });
       }
     }
-    this.blocking = { bodies, levels, list };
+    this.blocking = { bodies, fixedOnly, levels, list };
     return list;
   }
 

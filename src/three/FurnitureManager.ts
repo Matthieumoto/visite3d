@@ -34,7 +34,7 @@ import { FurnitureDisplay } from './furniture/display';
 import { FurnitureHandling } from './furniture/handling';
 import { loadFurniture } from './furniture/loaders';
 import { FurnitureModels } from './furniture/models';
-import type { FurnitureHost, FurnitureObstacle, FurnitureOptions, FurnitureWarning, PlacedItem, Spot, Wish } from './furniture/types';
+import type { FurnitureHost, FurnitureObstacle, FurnitureOptions, FurnitureWarning, ObstacleOptions, PlacedItem, Spot, Wish } from './furniture/types';
 import { collectWarnings } from './furniture/warnings';
 
 export { disposeSharedLoaders, sharedLoaders } from './furniture/loaders';
@@ -175,8 +175,8 @@ export class FurnitureManager {
   }
 
   /** Meubles au sol à contourner pendant la marche, dans le monde. Même tableau tant que rien ne bouge : ne pas le modifier. */
-  obstacles(): FurnitureObstacle[] {
-    return this.display.stage.obstacles(this.display.view.bodies);
+  obstacles(options?: ObstacleOptions): FurnitureObstacle[] {
+    return this.display.stage.obstacles(this.display.view.bodies, options);
   }
 
   /** Tout ce que le visiteur a changé. À lire seulement ; `exportState` en donne une copie. */

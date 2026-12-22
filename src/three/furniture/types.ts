@@ -54,6 +54,11 @@ export interface FurnitureWarning {
   message: string;
 }
 
+export interface ObstacleOptions {
+  /** Seulement ce qui reste quand les meubles sont cachés : équipements, placards, arbres et haies. */
+  fixedOnly?: boolean;
+}
+
 /** Boîte orientée dans le monde (mètres, radians), pour la visite à pied (voir walk/types.ts). */
 export interface FurnitureObstacle {
   x: number;

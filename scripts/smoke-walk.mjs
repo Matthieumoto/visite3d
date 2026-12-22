@@ -53,9 +53,20 @@ const result = await page.evaluate((levels) => {
     return { ok: depth() <= beyond, seconds: +(frames * FRAME).toFixed(2), left: +depth().toFixed(2) };
   }
 
-  const doors = levels.flatMap((level) => level.walls.flatMap((w) => w.openings).filter((o) => o.type === 'door').map((door) => {
+  const inside = (polygon, [x, y]) => polygon.reduce((odd, [ax, ay], i) => {
+    const [bx, by] = polygon[(i + 1) % polygon.length];
+    return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd;
+  }, false);
+  /** Une porte entre une pièce et rien du tout : un placard. Plein de manteaux, on n'y entre pas ; on l'essaie donc vidé. */
+  const isCloset = (level, wall, { at: [x, y], dir: [dx, dy] }) =>
+    !wall.exterior && [0.4, -0.4].filter((d) => level.rooms.some((r) => inside(r.polygon, [x - dy * d, y + dx * d]))).length === 1;
+
+  const doors = levels.flatMap((level) => level.walls.flatMap((wall) => wall.openings.filter((o) => o.type === 'door').map((door) => ({ wall, door }))).map(({ wall, door }) => {
+    const closet = isCloset(level, wall, door);
+    v.setFurnished(!closet);
     const tries = [1, -1].flatMap((side) => [-0.1, 0, 0.1].flatMap((aside) => [-10, 0, 10].map((slant) => ({ side, aside, slant, ...cross(level, door, side, aside, slant) }))));
-    return { name: door.name, level: level.index, tries };
+    v.setFurnished(true);
+    return { name: door.name, level: level.index, closet, tries };
   }));
 
   /** Suit une ligne brisée en visant un point un peu plus loin, comme on le fait à la souris. */
@@ -105,10 +116,10 @@ const result = await page.evaluate((levels) => {
 
 const failures = [];
 console.log(`Portes de ${id} (essais réussis / total)`);
-for (const { name, tries } of result.doors) {
+for (const { name, tries, closet } of result.doors) {
   const missed = tries.filter((t) => !t.ok);
   if (missed.length) failures.push(name);
-  console.log(`  ${missed.length ? '✘' : '✔'} ${name.padEnd(20)} ${tries.length - missed.length}/${tries.length}${missed.length ? `  ${JSON.stringify(missed.slice(0, 3))}` : ''}`);
+  console.log(`  ${missed.length ? '✘' : '✔'} ${name.padEnd(20)} ${tries.length - missed.length}/${tries.length}${closet ? ' (placard, vidé)' : ''}${missed.length ? `  ${JSON.stringify(missed.slice(0, 3))}` : ''}`);
 }
 console.log('Escalier');
 for (const s of result.stairs) {

@@ -213,6 +213,16 @@ describe('obstacles de la marche', () => {
     expect(manager.obstacles()).toHaveLength(1);
   });
 
+  test('meubles cachés : seul ce qui reste à l’écran arrête le visiteur', async () => {
+    const items = layout.items.map((item) => (item.uid === 'bloc' ? { ...item, fixed: true } : item));
+    const { manager } = await ready({ layout: { ...layout, items } });
+    expect(manager.obstacles()).toHaveLength(2);
+    const left = manager.obstacles({ fixedOnly: true });
+    expect(left.map(({ x, z }) => [x, z])).toEqual([[3.4, -1.2]]);
+    expect(manager.obstacles({ fixedOnly: true })).toBe(left);
+    expect(manager.obstacles()).toHaveLength(2);
+  });
+
   test('la vue éclatée soulève aussi les obstacles, même si aucun meuble ne bouge', async () => {
     const { manager, groups } = await ready();
     const before = manager.obstacles();
