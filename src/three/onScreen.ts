@@ -3,10 +3,11 @@
  * se placer devant lui. Vu de l'autre côté, le mur où il s'adosse le cacherait ; et une terrasse, le toit.
  */
 import { MathUtils, Vector3 } from 'three';
+import type { Point2 } from '../types';
 import type { PlacedItem } from './furniture/types';
 import type { HouseViewer } from './HouseViewer';
 
-export type Viewer = Pick<HouseViewer, 'camera' | 'renderer' | 'orbit' | 'getMode' | 'lookAt' | 'planPointAt'>;
+export type Viewer = Pick<HouseViewer, 'camera' | 'renderer' | 'orbit' | 'getMode' | 'lookAt' | 'planPointAt' | 'teleport' | 'feet'>;
 
 /** Dehors, ce n'est plus un mur mais la maison entière qui cache : `behind`, côté jardin. */
 export interface Setting {
@@ -61,9 +62,10 @@ function standBefore(viewer: Viewer, placed: PlacedItem, facing: number): void {
   viewer.orbit.go(centre.clone().addScaledVector(from, distance), centre, true);
 }
 
-/** Montre un objet s'il ne se voit pas. Vrai si la vue a dû bouger. */
-export function reveal(viewer: Viewer, placed: PlacedItem, { outside, behind }: Setting): boolean {
-  if (isInSight(viewer, placed)) return false;
+/** Montre un objet s'il ne se voit pas. `stance` : où reculer quand il est aux pieds du visiteur. Vrai si la vue a dû bouger. */
+export function reveal(viewer: Viewer, placed: PlacedItem, { outside, behind }: Setting, stance: Point2 | null = null): boolean {
+  if (stance) viewer.teleport(stance[0], viewer.feet.y, -stance[1]);
+  else if (isInSight(viewer, placed)) return false;
   if (viewer.getMode() === 'walk') viewer.lookAt(placed.uid);
   else standBefore(viewer, placed, outside ? (behind ? Math.PI : 0) : placed.node.rotation.y);
   return true;

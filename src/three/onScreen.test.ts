@@ -14,10 +14,10 @@ function look(from: Vector3, target: Vector3, { mode = 'orbit', hit = null }: { 
   const camera = new PerspectiveCamera(42, SCREEN.width / SCREEN.height, 0.05, 400);
   camera.position.copy(from);
   camera.lookAt(target);
-  const go = vi.fn<(position: Vector3, target: Vector3, animate: boolean) => void>(), lookAt = vi.fn();
+  const go = vi.fn<(position: Vector3, target: Vector3, animate: boolean) => void>(), lookAt = vi.fn(), teleport = vi.fn();
   const planPointAt = vi.fn((_x: number, _y: number) => hit && { level: 0, at: hit });
-  const viewer = { camera, renderer: { domElement: { getBoundingClientRect: () => SCREEN } }, orbit: { go }, getMode: () => mode, lookAt, planPointAt } as unknown as Viewer;
-  return { viewer, camera, go, lookAt, planPointAt };
+  const viewer = { camera, renderer: { domElement: { getBoundingClientRect: () => SCREEN } }, orbit: { go }, getMode: () => mode, lookAt, planPointAt, teleport, feet: new Vector3(1, 2.7, 1) } as unknown as Viewer;
+  return { viewer, camera, go, lookAt, planPointAt, teleport };
 }
 
 /** Un objet posé en (x, y) du plan, tourné de `rot` degrés. `item` ne dit que sa place d'origine : il a bougé depuis. */
@@ -86,6 +86,14 @@ describe('l’amener sous les yeux', () => {
     expect(reveal(viewer, item(40, 0), terrace)).toBe(true);
     expect(lookAt).toHaveBeenCalledWith('objet');
     expect(go).not.toHaveBeenCalled();
+  });
+
+  test('posé à ses pieds, même à moitié visible : on recule au même étage, puis on le regarde', () => {
+    const { viewer, lookAt, teleport } = look(above, middle, { mode: 'walk' });
+    expect(isInSight(viewer, item(0, 0))).toBe(true);
+    expect(reveal(viewer, item(0, 0), inside, [3, 2])).toBe(true);
+    expect(teleport).toHaveBeenCalledWith(3, 2.7, -2);
+    expect(lookAt).toHaveBeenCalledWith('objet');
   });
 
   /** Ce que la vue est allée regarder, et d'où : le regard va de `eye` à `target`. */

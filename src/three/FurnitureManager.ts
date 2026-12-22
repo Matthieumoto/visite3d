@@ -17,6 +17,7 @@ import { adaptModels, refilled, refit } from '../layout/refit';
 import { MAX_ITEMS } from '../layout/sanitize';
 import { LayoutSession } from '../layout/session';
 import { rivalFor, spotFor } from '../layout/spot';
+import { stanceFor } from '../layout/stance';
 import {
   addItem, duplicateItem, finishesOf, houseFinishesOf, initialState, isPlaced, isUsable, layoutContext, moveItems, recolorItem, refurnished, removeItems,
   replaceItem, resetItem, resolveItems, restoreItem, setHouseFinish, setRoomFinishes, withAmbiance, withEmptied, withStyle,
@@ -182,6 +183,12 @@ export class FurnitureManager {
   issues(uid: string): PlacementIssue[] {
     const body = this.bodyOf(uid);
     return body ? issuesOf(this.display.sceneAt(body.level), body, this.display.labelOf) : [];
+  }
+
+  /** Où reculer pour bien voir un grand meuble posé aux pieds du visiteur (`from`, sur le plan) ; null s'il est bien où il est. */
+  stance(uid: string, from: Point2): Point2 | null {
+    const body = this.bodyOf(uid);
+    return body ? stanceFor(this.display.sceneSeen(body.level), body, from) : null;
   }
 
   /** Raison du dernier refus, à montrer telle quelle ; null si la dernière action a réussi. */

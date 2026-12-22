@@ -257,7 +257,8 @@ export function Visit({ data, property, params }: Props) {
       choose(uid);
       setEditing(false);
       if (matches(SHEET)) setTab(null);
-      if (!target && (!here || sameSide(here, there)) && reveal(viewer, placed, there) && there.outside) setViewedRoom(null);
+      const stance = here && !target ? layout.stance(uid, viewer.place.at) : null;
+      if (!target && (!here || sameSide(here, there)) && reveal(viewer, placed, there, stance) && there.outside) setViewedRoom(null);
       say({ text: `${def.name} : c’est posé${there.name ? ` (${inText(there.name)})` : ''}.`, actions: [undo] });
     };
     const swap = async (old: string) => ((await layout.replace(old, def.id, wish.variant)) ? show(old) : refused());
