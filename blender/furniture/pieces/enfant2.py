@@ -1,4 +1,4 @@
-"""Chambre d'enfant, suite : petits sièges et table, chaise haute, commode, étagères nuages, veilleuse, toise.
+"""Chambre d'enfant, suite : petits sièges et table, chaise haute, commode, étagères nuages, veilleuse, toise, lit au sol et lit mezzanine.
 
 Formes découpées (`silhouette` : réunion d'ovales) et formes rembourrées fondues en une seule peau (`fondre`) ; les jouets sont dans enfant3.py.
 """
@@ -6,11 +6,12 @@ import math
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Vector, noise
 from mathutils.bvhtree import BVHTree
 
 from kit import Kit, at_z, piece, rounded_rect
-from pieces.chambre import BOIS, panneau, rangee_livres
+from pieces.beds import Couchage, couette, matelas, oreiller
+from pieces.chambre import BOIS, caisse, panneau, pile_livres, rangee_livres
 from pieces.enfant import DOUCEURS, STYLES, VIVES, boudin, boule, crayons, cube, dessin, etoile
 from pieces.loisirs import adoucir, aplats, pave, rond as pastille
 from pieces.repas import cintre, rond
@@ -18,6 +19,7 @@ from pieces.salon import chemin_u, coussin, doux
 
 Contour = list[tuple[float, float]]
 ENCRE, CREME = "#3b332d", "#f6efe0"
+PEINTS = [("blanc", "Blanc", "#f0ede6"), ("sauge", "Vert sauge", "#a7b49a"), ("bleu", "Bleu gris", "#93a8b8"), ("rose", "Rose poudré", "#dcb6a8")]
 TENDRES = [("sauge", "Vert sauge", "#a5b197"), ("rose", "Rose poudré", "#dcb3a5"), ("moutarde", "Moutarde", "#d3a95c"), ("bleu", "Bleu gris", "#93a9b8")]
 
 
@@ -115,6 +117,20 @@ def couture(k: Kit, o: object, points: list[tuple], mat: str, r: float = 0.0026,
     return k.tube([p for p in ligne if p], r, mat, seg=5, color=color)
 
 
+def froisser(k: Kit, o: object, demi: tuple[float, float], amp: float = 0.02, pas: float = 0.17, cap: float = 28) -> None:
+    """Plis vifs d'une toile froissée : crêtes sinueuses en deux sens, effacées par endroits, nulles sur l'ourlet. demi = demi-dimensions du tissu à plat (UV)."""
+    me, graines = o.data, [Vector([k.rng.uniform(-50, 50) for _ in range(3)]) for _ in range(4)]
+    plat = {lo.vertex_index: me.uv_layers[0].data[lo.index].uv.copy() for lo in me.loops}
+    for v, n in [(v, v.normal.copy()) for v in me.vertices]:
+        q, haut = Vector((*plat[v.index], 0)), 0.0
+        bord = min(1.0, max(0.0, min(demi[0] - abs(q.x), demi[1] - abs(q.y))) / 0.09)
+        for i, (a, part) in enumerate(((cap, 1.0), (cap + 63, 0.75))):
+            t = (q.x * math.cos(math.radians(a)) + q.y * math.sin(math.radians(a))) / pas + 1.5 * noise.noise(q / 0.36 + graines[i])
+            haut += part * (1 - abs(2 * (t % 1) - 1)) ** 1.6 * max(0.0, 0.45 + 1.3 * noise.noise(q / 0.42 + graines[i + 2]))
+        v.co += n * amp * bord * haut
+    me.update()
+
+
 def doudou(k: Kit, at: tuple, genre: str = "ours", echelle: float = 1.0, cap: float = 0.0, mat: str = "lib_fiber", color: str | None = "#c69a63", clair: str = "#f3e9d6",
            noeud: str | None = None, penche: tuple[float, float] = (0, 0), budget: int = 1050) -> None:
     """Peluche assise d'une seule peau, face à -Y, 26 cm (ours, lapin, éléphant ou renard) : deux fois plus légère que `ours`. penche = degrés autour de x puis y."""
@@ -140,17 +156,17 @@ def doudou(k: Kit, at: tuple, genre: str = "ours", echelle: float = 1.0, cap: fl
         boudin(k, [(0.03, 0.04, 0.03), (0.095, 0.035, 0.035), (0.118, -0.02, 0.045)], 0.022, 0.028, mat)
     fondre(k, debut, mat, 0.0056, 6, budget, color)
     for s in (-1, 1):
-        boule(k, 0.0056, (s * 0.0225, -0.0605, 0.196), "lib_accent", 1, 0.75, 1.1, 8, 5, ENCRE)
-        boule(k, 1, (s * 0.0635, -0.1405, 0.034), mat, 0.0155, 0.004, 0.022, 10, 5, clair)
+        boule(k, 0.0056, (s * 0.0225, -0.0605, 0.196), "lib_accent", 1, 0.75, 1.1, 7, 4, ENCRE)
+        boule(k, 1, (s * 0.0635, -0.1405, 0.034), mat, 0.0155, 0.004, 0.022, 9, 4, clair)
     if genre in ("ours", "lapin"):
-        boule(k, 1, (0, -0.0575, 0.172), mat, 0.026, 0.0185, 0.0195, 14, 7, clair)
-        boule(k, 0.0068, (0, -0.0755, 0.179), "lib_accent", 1.3, 0.75, 0.9, 8, 5, "#c98a7c" if genre == "lapin" else ENCRE)
+        boule(k, 1, (0, -0.0575, 0.172), mat, 0.026, 0.0185, 0.0195, 12, 6, clair)
+        boule(k, 0.0068, (0, -0.0755, 0.179), "lib_accent", 1.3, 0.75, 0.9, 7, 4, "#c98a7c" if genre == "lapin" else ENCRE)
     elif genre == "renard":
         boule(k, 0.0085, (0, -0.0885, 0.1725), "lib_accent", 1, 0.9, 0.95, 8, 5, ENCRE)
     if noeud:                                                # nœud papillon
         for s in (-1, 1):
-            boule(k, 1, (s * 0.0175, -0.0555, 0.138), "lib_accent", 0.0165, 0.0065, 0.0125, 10, 5, noeud, rot=(0, -12 * s, 0))
-        boule(k, 0.0062, (0, -0.0605, 0.138), "lib_accent", seg=8, n=5, color=noeud)
+            boule(k, 1, (s * 0.0175, -0.0555, 0.138), "lib_accent", 0.0165, 0.0065, 0.0125, 8, 4, noeud, rot=(0, -12 * s, 0))
+        boule(k, 0.0062, (0, -0.0605, 0.138), "lib_accent", seg=7, n=4, color=noeud)
     k.group(debut, (0, 0, 0), (penche[0], penche[1], 0))
     k.group(debut, at, (0, 0, cap), echelle)
 
@@ -479,3 +495,165 @@ def toise_murale(k: Kit) -> None:
     aplats(k, formes + face, (0, -0.0221, 0), (90, 0, 0))
     k.box((2 * a + 0.022, 0.011, 0.024), (0, -0.0285, 0.69), bois, r=0.0045)                          # curseur de bois
     boule(k, 0.012, (0, -0.0385, 0.702), bois, 1, 0.8, 1, 14, 8)
+
+
+# --------------------------------------------------------------------------- lits (long côté contre le mur, tête à gauche : construits le long de Y puis tournés)
+
+@piece("lit_cabane_sol_90", "Lit au sol maison", "bed", "bed", variants=PEINTS, styles=["scandinave", "contemporain"],
+       tags=["chambre", "chambre d'enfant", "enfant", "bébé", "lit simple", "90", "lit au sol", "montessori", "cabane", "maison", "barrière"], budget=9000)
+def lit_cabane_sol_90(k: Kit) -> None:
+    w, l, m, bois, s = 0.9, 1.9, "tint_wood_painted", "lib_pine", 0.045
+    X, Y, zr, pente, long = w / 2 + 0.008 + s / 2, l / 2 + 0.008 + s / 2, 1.5, 0.95, l + 0.016
+    q = math.hypot(1, pente)
+
+    def toit(x: float) -> float:
+        return zr - pente * x
+
+    def piquet(at: tuple, h: float, rot: tuple) -> None:
+        """Lisse à bout rond, vissée devant sa traverse."""
+        k.holes(panneau(0.068, h, (0, 0.0335, 0.0335, 0), 3), [], 0.018, at, m, r=0.003, seg=1, rot=rot)
+    bords = [k.box((0.022, long, 0.075), (c * X, 0, 0.03), m, r=0.004, seg=1) for c in (-1, 1)]
+    for y in (-Y, Y):                                        # pignons : poteaux coupés sous les chevrons, lisses entre eux
+        for c in (-1, 1):
+            poteau = [(X - s / 2, 0), (X + s / 2, 0), (X + s / 2, toit(X + s / 2) - s * q), (X - s / 2, toit(X - s / 2) - s * q)]
+            chevron = [(0, zr - s * q), (X + 0.07, toit(X + 0.07) - s * q), (X + 0.07, toit(X + 0.07)), (0, zr)]
+            for pts in (poteau, chevron):
+                k.prism([(c * a, b) for a, b in pts][::c], s, (0, y + s / 2, 0), m, r=0.0035, rot=(90, 0, 0))
+        for z, h in ((0.03, 0.075), (0.31, 0.05)):
+            bords.append(k.box((2 * X - s, 0.022, h), (0, y, z), m, r=0.004, seg=1))
+        for i in range(6):
+            piquet((-0.35 + 0.14 * i, y + (0.029 if y > 0 else -0.011), 0.035), 0.46 if y > 0 else 0.38, (90, 0, 0))
+    k.box((s, long, s), (0, 0, zr - 0.034 - s), m, r=0.0035, seg=1)
+    for c in (-1, 1):
+        k.box((s, long, s), (c * X, 0, 0.908), m, r=0.0035, seg=1)
+    bords += [k.box((0.022, long, 0.06), (X, 0, z), m, r=0.004, seg=1) for z in (0.2, 0.36)]                 # côté mur : deux lisses
+    ya, yb = 0.35, l / 2 + 0.008                                                                     # devant : barrière à la tête seulement
+    bords += [k.box((0.022, yb - ya, 0.05), (-X, (ya + yb) / 2, 0.31), m, r=0.004, seg=1), k.box((s, s, 0.46), (-X, ya, 0), m, r=0.008, seg=3)]
+    for i in range(4):
+        piquet((-X - 0.029, ya + 0.09 + 0.1435 * i, 0.035), 0.38, (90, 0, 90))
+    vis = [(pastille(-(ya + 0.09 + 0.1435 * i), z, 0.0045, 8), "#9b958a") for i in range(4) for z in (0.065, 0.335)]
+    aplats(k, vis, (-X - 0.0294, 0, 0), (90, 0, -90))
+    # pignon plein percé d'un cœur, toit de planches qui se recouvrent, cheminée
+    zp = 1.04
+    k.box((2 * X - s, 0.03, s), (0, Y, zp - s), m, r=0.0035, seg=1)
+    demi = (zr - s * q - zp) / pente + 0.004
+    k.holes([(-demi, zp - 0.002), (demi, zp - 0.002), (0, zp + demi * pente)], [coeur(0, zp + 0.155, 0.058, 20)], 0.012, (0, Y + 0.006, 0), m, r=0.0025, rot=(90, 0, 0))
+    for x in (-0.3, -0.2, -0.1, 0.1, 0.2, 0.3):
+        for y in (Y + 0.0062, Y - 0.0062):
+            k.box((0.0024, 0.0008, (demi - abs(x)) * pente - 0.004), (x, y, zp), m, r=0, color="#8f897e")
+    for c in (-1, 1):
+        for i in range(4):
+            coins = [(0.004 + 0.092 * i, 0.0004), (0.108 + 0.092 * i, 0.0125), (0.108 + 0.092 * i, 0.0235), (0.004 + 0.092 * i, 0.0114)]
+            k.prism([(c * (d + e * pente) / q, zr + (e - d * pente) / q) for d, e in coins], 0.72, (0, Y + 0.06, 0), bois, r=0.0025, rot=(90, 0, 0))
+    k.tube([(0, Y + 0.064, zr + 0.016), (0, Y - 0.664, zr + 0.016)], 0.0125, bois, seg=10)
+    k.prism([(-0.27, toit(0.27) + 0.012), (-0.17, toit(0.17) + 0.012), (-0.17, 1.6), (-0.27, 1.6)], 0.1, (0, Y - 0.2, 0), m, r=0.003, rot=(90, 0, 0))
+    k.box((0.126, 0.126, 0.02), (-0.22, Y - 0.25, 1.6), m, r=0.004)
+    # la literie : couette de gaze froissée qui glisse au sol, un coin rabattu
+    k.box((w, l, 0.014), (0, 0, 0.05), bois, r=0, grain=0)
+    sol = k.box((3, 3, 0.05), (0, 0, -0.051), m, r=0)
+    c = matelas(k, w, l, 0.066, l / 2, ep=0.13, durs=(*bords, sol))
+    co = couette(k, c, "lib_weave", recul=0.64, retombe=0.12, pied=-0.03, ep=0.03, bosse=0.7, taille=0.11, coin=0.03, res=0.043, raide=4.5, color="#ecd2a6", pli=(131, 0.6), envers_color="#fbf5e8", dx=-0.14)
+    froisser(k, co, (0.57, 0.63))
+    k.parts.remove(sol)
+    bpy.data.objects.remove(sol)
+    oreiller(k, 0.03, c.tete - 0.02, c.haut, 0.6, 0.4, 27, cap=-6, budget=560)
+    debut = len(k.parts)                                     # coussin nuage contre le mur, lapin réveillé
+    matelassee(k, silhouette([(-0.095, -0.02, 0.07, 0.066), (0.0, 0.025, 0.09, 0.09), (0.095, -0.015, 0.075, 0.07), (0, -0.045, 0.14, 0.045)], 0.03), 0.05, "lib_weave", "#c5d1d6", n=3)
+    k.group(debut, (0.3, 0.42, c.haut + 0.105), (68, 0, -72))
+    doudou(k, (0.02, 0.4, c.haut - 0.004), "lapin", 1.0, -62, color="#cdb79d", noeud="#c07f68", budget=900)
+    for y, long_fil, couleur in ((-0.2, 0.2, "#dcb263"), (-0.44, 0.31, "#f4ecdc"), (-0.68, 0.24, "#d3a596")):          # étoiles de feutrine sous la faîtière
+        k.strands([[(0, y, zr - 0.08), (0, y, zr - 0.08 - long_fil)]], 0.0011, "lib_accent", seg=3, color="#d9cfbe")
+        k.holes(etoile(0.044, 0.52), [], 0.009, (-0.0045, y, zr - 0.118 - long_fil), "lib_fiber", r=0.0025, seg=1, rot=(90, 0, 90), color=couleur)
+    k.group(0, rot=(0, 0, 90))
+
+
+@piece("lit_mezzanine_90", "Lit mezzanine et bureau", "bed", "bed", variants=PEINTS, styles=["scandinave", "contemporain"],
+       tags=["chambre", "chambre d'enfant", "chambre d'ado", "enfant", "ado", "lit simple", "90", "mezzanine", "lit haut", "bureau", "échelle", "étagère", "gain de place"], budget=10000)
+def lit_mezzanine_90(k: Kit) -> None:
+    w, l, m, bois, s, h, zl = 0.9, 1.9, "tint_wood_painted", "lib_pine", 0.07, 1.86, 1.36
+    X, Y = w / 2 + 0.01 + s / 2, l / 2 + 0.01 + s / 2
+    for x in (-X, X):
+        for y in (-Y, Y):
+            k.box((s, s, h), (x, y, 0), m, r=0.006, seg=1, grain=2)
+    bords = [k.box((0.026, 2 * Y - s, 0.14), (c * (X + s / 2 - 0.014), 0, zl), m, r=0.004, seg=1) for c in (-1, 1)]
+    bords += [k.box((2 * X - s, 0.026, 0.14), (0, c * (Y + s / 2 - 0.014), zl), m, r=0.004, seg=1) for c in (-1, 1)]
+    for i in range(11):
+        k.box((2 * X + s - 0.056, 0.08, 0.018), (0, 0.173 * (i - 5), zl + 0.029), bois, r=0, grain=0)
+    ye = -0.505                                              # le garde-corps s'arrête où commence l'échelle
+    for z in (1.6, 1.735):
+        bords.append(k.box((0.022, 2 * Y - s, 0.085), (X + 0.012, 0, z), m, r=0.004, seg=1))
+        bords.append(k.box((0.022, Y - s / 2 - ye, 0.085), (-X - 0.012, (Y - s / 2 + ye) / 2, z), m, r=0.004, seg=1))
+        bords += [k.box((2 * X - s, 0.022, 0.085), (0, c * (Y + 0.012), z), m, r=0.004, seg=1) for c in (-1, 1)]
+    k.box((0.024, 0.058, 0.33), (-X + 0.0115, ye + 0.029, zl + 0.139), m, r=0.004, seg=1, grain=2)
+    z = zl + 0.048
+    c = Couchage(w, l, l / 2, z + 0.13, (k.cushion(w, l, 0.13, (0, 0, z), "lib_cotton", r=0.045, crown=0.004, res=0.9), *bords))
+    froisser(k, couette(k, c, "lib_cotton", recul=0.5, retombe=-0.01, pied=-0.04, ep=0.036, bosse=0.6, taille=0.12, coin=0.05, res=0.068, color="#b9c6cb", revers=0.24, envers_color="#fdfaf3"),
+             (0.44, 0.83), 0.016, 0.22)
+    oreiller(k, 0, c.tete + 0.005, c.haut, 0.62, 0.44, 48, cap=3, budget=440)
+    k.group(0, rot=(0, 0, 90))
+    # échelle inclinée à marches plates : elle s'appuie sur le haut du longeron
+    xe, demi, pente = 0.73, 0.2, 0.12
+
+    def axe(z: float) -> float:
+        return -X - s / 2 - 0.0365 - pente * (zl + 0.14 - z)
+    for c in (-1, 1):
+        longeron(k, (axe(0), 0.0), (axe(1.84), 1.84), 0.07, 0.026, xe + c * demi, m)
+    for i in range(5):
+        k.box((2 * demi - 0.0265, 0.088, 0.022), (xe, axe(0.24 + 0.25 * i) - 0.003, 0.229 + 0.25 * i), bois, r=0.005, seg=1)
+    # bibliothèque derrière l'échelle
+    xb, wb, yb, db = 0.72, 0.47, 0.375, 0.3
+    caisse(k, wb, db, 1.28, (xb, yb, 0), m, dos=m)
+    niveaux = (0.019, 0.36, 0.68, 0.99)
+    for z in niveaux[1:]:
+        k.box((wb - 0.0365, db - 0.02, 0.018), (xb, yb - 0.004, z - 0.018), m, r=0.002, seg=1)
+    for c, couleur in ((-1, "#d9c7a6"), (1, "#a9b8ae")):      # deux bacs de toile
+        k.boxed(0.2, 0.25, 0.22, (xb + c * 0.106, yb - 0.008, niveaux[0]), "lib_cotton", soft=0.12, res=0.11, bow=0.02, piping=0.003, both=False, color=couleur)
+        k.strands([[(xb + c * 0.106 + 0.028 * math.cos(a), yb - 0.137 - 0.009 * abs(math.sin(a)), niveaux[0] + 0.15 + 0.02 * math.sin(a)) for a in (math.pi * j / 6 for j in range(7))]], 0.0035, "lib_cotton", seg=5, color="#8c6a48")
+    rangee_livres(k, xb - wb / 2 + 0.022, yb - 0.11, niveaux[1], 8, 0.24, 0.17, decalage=2)
+    fin = rangee_livres(k, xb + wb / 2 - 0.022, yb - 0.11, niveaux[2], 4, 0.21, 0.16, sens=-1, decalage=5)
+    cube(k, min(fin - 0.06, xb - 0.12), yb - 0.05, niveaux[2], 0.07, VIVES[1], 14, motif=lambda r: etoile(r * 1.2))
+    doudou(k, (xb - 0.06, yb - 0.02, niveaux[3]), "ours", 0.92, 12, "lib_cotton", "#c79f74", budget=600)
+    # bureau : plateau de pin, caisson à trois tiroirs, panneau perforé
+    xg, xd, zb, yp = -Y + s / 2 + 0.002, xb - wb / 2 - 0.001, 0.74, X + s / 2
+    k.box((xd - xg, 0.56, 0.022), ((xg + xd) / 2, yp - 0.28, zb - 0.022), bois, r=0.004, seg=1, grain=0)
+    k.box((xd - xg - 0.36, 0.018, 0.09), ((xg + 0.36 + xd) / 2, yp - 0.07, zb - 0.1125), m, r=0.002, seg=1)
+    xc = xg + 0.182
+    k.box((0.36, 0.47, zb - 0.0225), (xc, yp - 0.255, 0), m, r=0.0025, seg=1)
+    k.box((0.354, 0.004, zb - 0.045), (xc, yp - 0.491, 0.016), m, r=0, color="#8d8980")
+    for i in range(3):
+        z = 0.022 + i * 0.2315
+        k.box((0.354, 0.018, 0.2285), (xc, yp - 0.503, z), m, r=0.0025, seg=1, grain=0)
+        k.lathe([(0.006, 0), (0.006, 0.01), (0.0155, 0.017), (0.0155, 0.022), (0, 0.027)], (xc, yp - 0.512, z + 0.15), bois, 12, rot=(90, 0, 0))
+    xp, wp, hp, z0 = (xg + xd) / 2, xd - xg - 0.02, 0.46, zb + 0.06
+    k.box((wp, 0.012, hp), (xp, yp - 0.012, z0), m, r=0.002, seg=1, grain=0)
+    trous = [(pastille(xp - wp / 2 + 0.066 + 0.1 * i, z0 + 0.055 + 0.117 * j, 0.007, 6), "#6f6a62") for i in range(14) for j in range(4)]
+    aplats(k, trous, (0, yp - 0.0183, 0), (90, 0, 0))
+    k.box((0.36, 0.1, 0.016), (xp - 0.18, yp - 0.068, z0 + 0.22), bois, r=0.004, seg=1)                      # tablette et chevilles
+    for x, z in ((xp - 0.32, z0 + 0.211), (xp - 0.04, z0 + 0.211), (xp + 0.27, z0 + 0.415), (xp + 0.42, z0 + 0.415)):
+        k.tube([(x, yp - 0.017, z), (x, yp - 0.092, z)], 0.0075, bois, seg=8)
+    rangee_livres(k, xp - 0.345, yp - 0.112, z0 + 0.236, 3, 0.15, 0.09, decalage=1)
+    k.lathe([(0, 0), (0.028, 0), (0.033, 0.05), (0.0305, 0.05), (0.028, 0.042), (0, 0.042)], (xp - 0.07, yp - 0.066, z0 + 0.236), "lib_accent", 16, color="#c98a72")
+    for i in range(7):                                       # petite plante grasse
+        a, q = 2.4 * i, 0.35 + 0.095 * i
+        k.taper([(xp - 0.07, yp - 0.066, z0 + 0.275), (xp - 0.07 + 0.022 * q * math.cos(a), yp - 0.066 + 0.022 * q * math.sin(a), z0 + 0.3), (xp - 0.07 + 0.045 * q * math.cos(a), yp - 0.066 + 0.045 * q * math.sin(a), z0 + 0.325 - 0.016 * q)], 0.0085, 0.0015, "lib_accent", step=0.05, seg=5, color="#7f9a72")
+    debut = len(k.parts)                                     # dessin pendu à deux chevilles
+    papier(k, 0, 0, 0, corne=0)
+    dessin(k, 0, 0, 0.0018)
+    k.group(debut, (xp + 0.345, yp - 0.03, z0 + 0.3), (90, 0, 0))
+    debut = len(k.parts)                                     # sur le plateau : dessin en cours, crayons, livres, lampe
+    papier(k, 0, 0, 0, color="#f4ecd9")
+    arc_en_ciel(k, 0, -0.004, 0.0018)
+    k.group(debut, (-0.12, yp - 0.33, zb), (0, 0, 7))
+    crayons(k, (0.17, yp - 0.2, zb))
+    for x, y, cap, i in ((0.09, 0.32, 78, 0), (0.125, 0.36, 55, 3), (-0.31, 0.38, 101, 2)):
+        crayon(k, x, yp - y, zb, cap, VIVES[i])
+    pile_livres(k, 0.36, yp - 0.2, zb, 2, 0.2, 0.145, cap=-12, decalage=1)
+    xl, yl, vert = -0.72, yp - 0.2, "#8fa58d"
+    k.lathe([(0, 0), (0.066, 0), (0.068, 0.004), (0.066, 0.013), (0.055, 0.017), (0, 0.018)], (xl, yl, zb), "lib_accent", 18, color=vert)
+    k.tube([(xl, yl, zb + 0.015), (xl - 0.02, yl + 0.01, zb + 0.2), (xl + 0.09, yl - 0.01, zb + 0.36)], 0.0055, "lib_accent", seg=7, smooth=0.05, color=vert)
+    debut = len(k.parts)
+    k.lathe([(0, 0.084), (0.026, 0.075), (0.043, 0.049), (0.0605, 0), (0.0625, 0), (0.0605, 0.012), (0.0455, 0.05), (0.0285, 0.078), (0.014, 0.0865), (0, 0.087)], (0, 0, 0), "lib_accent", 16, color=vert)
+    boule(k, 0.024, (0, 0, 0.034), "lib_bulb", seg=10, n=6)
+    k.group(debut, (xl + 0.125, yl - 0.02, zb + 0.292), (0, -28, 0))
+    k.light((xl + 0.12, yl - 0.03, zb + 0.27), "#ffd8a8", 1.6, 2.4)
+    k.surface(zb)
