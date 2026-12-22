@@ -157,6 +157,8 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Encoche des téléphones | Des boutons passaient dessous | Marges de sécurité partout |
 | Première visite sur un réseau lent | Dix secondes de porte qui s'ouvre, puis une maison au sol noir, sans meubles ni jardin | La maison et ses images d'abord, puis les arbres et les haies, puis le reste par paquets, avec une barre « On emménage… » ; la pièce où l'on entre passe devant |
 | Accueil sur écran bas ou petit téléphone | Bouton et teintes hors de l'écran, maison invisible | Tout tient dès 320 × 568 |
+| Pont de baignoire remplacé par des bougies | Elles restaient sur le bord, au-dessus de l'eau | Elles se posent à côté ; le pont tient aussi sur la baignoire arrondie |
+| Commencer la visite le soir | Une seconde de lumière fausse : l'œil était encore compté là-haut | Juste dès la première image |
 | Ombres au sol | Taches sombres sur le mur près d'un tapis d'éveil : l'ombre des meubles voisins montait à la hauteur de ses arches | Ce qui dépasse 5 cm ne compte plus comme un tapis où l'ombre se pose |
 
 ## 4. Erreurs retenues (pièges)

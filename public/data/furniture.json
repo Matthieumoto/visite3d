@@ -2119,6 +2119,9 @@
         "bain",
         "mitigeur",
         "douchette"
+      ],
+      "surfaces": [
+        0.58
       ]
     },
     {
