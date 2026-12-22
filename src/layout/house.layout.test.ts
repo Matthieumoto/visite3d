@@ -32,8 +32,8 @@ const PLAYER = 0.25;
 const COMFORT = 0.3;
 /** On doit pouvoir s'approcher à cette distance d'un meuble pour s'en servir (m). */
 const ARM = 0.45;
-/** On ne s'en approche pas à pied : la chaise se tire depuis la table, le chevet s'atteint du lit, la brosse depuis la cuvette. */
-const BEHIND: ReadonlySet<FurnitureSlot | undefined> = new Set<FurnitureSlot | undefined>(['chair', 'nightstand', 'lamp_floor', 'plant', 'bath_accessory']);
+/** On ne s'en approche pas à pied : la chaise se tire depuis la table, le chevet s'atteint du lit, la brosse depuis la cuvette, la haie est derrière l'abri. */
+const BEHIND: ReadonlySet<FurnitureSlot | undefined> = new Set<FurnitureSlot | undefined>(['chair', 'nightstand', 'lamp_floor', 'plant', 'bath_accessory', 'hedge']);
 /** Un siège est à une table s'il est à moins de ça (m). */
 const SEAT_GAP = 0.1;
 /** Jeu maximal entre le dos d'un objet mural et son mur (m). */

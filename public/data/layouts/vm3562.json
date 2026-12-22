@@ -3942,6 +3942,58 @@
       "rot": -90,
       "z": 1.35,
       "why": "Au-dessus du vélo, évidemment."
+    },
+    {
+      "uid": "ch2_guitare",
+      "slot": "decor",
+      "model": "guitare_murale",
+      "label": "Guitare",
+      "level": 1,
+      "at": [
+        0.85,
+        0.798
+      ],
+      "rot": 180,
+      "why": "Au mur, au-dessus du skate : on la décroche depuis le lit."
+    },
+    {
+      "uid": "abri_jardin",
+      "slot": "outdoor_decor",
+      "model": "abri_jardin_200",
+      "label": "Abri de jardin",
+      "level": 0,
+      "at": [
+        8.1,
+        16.5
+      ],
+      "rot": 0,
+      "why": "Au fond à droite, la porte vers la maison : la tondeuse et les outils ne traversent plus le garage."
+    },
+    {
+      "uid": "composteur",
+      "slot": "outdoor_decor",
+      "model": "composteur",
+      "label": "Composteur",
+      "level": 0,
+      "at": [
+        5.85,
+        16.9
+      ],
+      "rot": 0,
+      "why": "Derrière le potager, loin de la terrasse."
+    },
+    {
+      "uid": "recuperateur_eau",
+      "slot": "outdoor_decor",
+      "model": "recuperateur_eau",
+      "label": "Récupérateur d'eau",
+      "level": 0,
+      "at": [
+        6.68,
+        16.85
+      ],
+      "rot": 0,
+      "why": "Contre l'abri, à dix pas du potager qu'il arrose."
     }
   ]
 }
