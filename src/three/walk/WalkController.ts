@@ -13,6 +13,7 @@ import type { CollisionWorld } from './CollisionWorld';
 import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from './constants';
 import { DiscSolver, type DiscPosition } from './discSolver';
 import { groundAt, nearestFloor } from './ground';
+import { sidestep } from './sidestep';
 import { isInSight, isInsideWall } from './sight';
 import type { DoorPlayer, Obstacle, WalkInput } from './types';
 
@@ -68,6 +69,8 @@ export class WalkController {
 
   private readonly world: CollisionWorld;
   private readonly solver: DiscSolver;
+  /** Regarde par où contourner un meuble, sans déranger `solver`. */
+  private readonly scout: DiscSolver;
   private readonly furniture: () => readonly Obstacle[];
   private readonly doors: { blockers(): readonly Obstacle[] } | null;
   private readonly floor = (x: number, z: number, feetY: number) => groundAt(this.world, x, z, feetY);
@@ -87,6 +90,7 @@ export class WalkController {
     this.world = world;
     this.worldVersion = world.version;
     this.solver = new DiscSolver(world);
+    this.scout = new DiscSolver(world);
     this.furniture = obstacles;
     this.doors = doors ?? null;
   }
@@ -156,9 +160,12 @@ export class WalkController {
     const from = this.now;
     const gain = 1 - Math.exp(-STEP / INERTIA);
     const slow = this.stairPace();
-    const vx = this.velocity.x + (this.wish.x * slow - this.velocity.x) * gain;
-    const vz = this.velocity.z + (this.wish.z * slow - this.velocity.z) * gain;
-    const obstacles = this.obstacles();
+    const furniture = this.furniture();
+    const obstacles = this.obstacles(furniture);
+    // `wish` ne change pas : les portes y lisent où l'on veut aller, pas le détour.
+    const aim = this.onGround ? sidestep(this.wish, from, { scout: this.scout, floor: this.floor, furniture, solids: obstacles }) : this.wish;
+    const vx = this.velocity.x + (aim.x * slow - this.velocity.x) * gain;
+    const vz = this.velocity.z + (aim.z * slow - this.velocity.z) * gain;
     const at = this.onGround
       ? this.solver.move(from, vx * STEP, vz * STEP, { obstacles, floor: this.floor })
       : this.touchDown(this.solver.move(from, vx * STEP, vz * STEP, { obstacles }));
@@ -202,9 +209,8 @@ export class WalkController {
     return next;
   }
 
-  private obstacles(): readonly Obstacle[] {
+  private obstacles(furniture = this.furniture()): readonly Obstacle[] {
     const closed = this.doors?.blockers() ?? [];
-    const furniture = this.furniture();
     return furniture.length ? [...furniture, ...closed] : closed;
   }
 

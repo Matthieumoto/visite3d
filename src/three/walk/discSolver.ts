@@ -51,7 +51,7 @@ function detours(dx: number, dz: number): [number, number][] {
 }
 
 /** Distance signée du point (x, z) à la boîte (négative dedans) et direction pour s'en éloigner. */
-function boxGap(o: Obstacle, x: number, z: number, out: Contact): number {
+export function boxGap(o: Obstacle, x: number, z: number, out: Contact): number {
   const [cos, sin] = [Math.cos(o.rot), Math.sin(o.rot)];
   const [dx, dz] = [x - o.x, z - o.z];
   const lx = dx * cos - dz * sin;
