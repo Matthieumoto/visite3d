@@ -1,5 +1,5 @@
 /** Un gestionnaire de meubles complet, sans WebGL, réseau ni navigateur (jamais importé par le site). */
-import { Group, Raycaster, Vector3, type WebGLRenderer } from 'three';
+import { Group, Raycaster, Vector3 } from 'three';
 import { vi } from 'vitest';
 import { realCatalog, realLayout, realMaterials, realPlan, realPresets } from '../../../layout/__fixtures__/realData';
 import type { StorageLike } from '../../../layout/storage';
@@ -51,9 +51,9 @@ export function setup(options: SetupOptions = {}) {
     onChange, decorate, ...options.host,
   };
   const data: AppData = { materials: realMaterials(), furniture: catalog, presets, properties: { version: 1, agents: [], properties: [] } };
-  const manager = new FurnitureManager({} as WebGLRenderer, data, layout, host, plan, { loadModel: loader.load, storage });
+  const manager = new FurnitureManager(data, layout, host, plan, { loadModel: loader.load, storage });
   /** Un autre visiteur (ou la même page rechargée) avec le même stockage. */
-  const reopen = () => new FurnitureManager({} as WebGLRenderer, data, layout, { ...host, onChange: () => {} }, plan, { loadModel: fakeLoader().load, storage });
+  const reopen = () => new FurnitureManager(data, layout, { ...host, onChange: () => {} }, plan, { loadModel: fakeLoader().load, storage });
   return { manager, root, groups, onChange, decorate, loader, storage, data, layout, plan, reopen };
 }
 

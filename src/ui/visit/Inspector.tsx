@@ -27,7 +27,6 @@ export function Inspector({ def, color, strips, alternatives, notes, onColor, on
       <h3 className="nom">{def.name}</h3>
       <p className="discret">
         {sizeOf(def)} au sol, {Math.round(def.dimensions[1] * 100)} cm de haut
-        {def.refUrl && <> · cotes d’après <a href={def.refUrl} target="_blank" rel="noopener noreferrer">{def.refName}</a></>}
       </p>
       {notes.length > 0 && <ul className="remarques">{notes.map((n) => <li key={n}><Icon name="info" size={20} />{n}</li>)}</ul>}
       {def.affiliateUrl && (

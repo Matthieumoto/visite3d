@@ -2,379 +2,10 @@
   "version": 2,
   "items": [
     {
-      "id": "sofa_01",
-      "name": "Canapé d'angle Nordik",
-      "category": "seating",
-      "file": null,
-      "dimensions": [
-        2.6,
-        0.8,
-        1.6
-      ],
-      "variants": [
-        {
-          "id": "anthracite",
-          "name": "Anthracite",
-          "color": "#44474c"
-        },
-        {
-          "id": "sable",
-          "name": "Sable",
-          "color": "#c9b79c"
-        },
-        {
-          "id": "bleu",
-          "name": "Bleu pétrole",
-          "color": "#2f5a6b"
-        },
-        {
-          "id": "terracotta",
-          "name": "Terracotta",
-          "color": "#b4694a"
-        }
-      ],
-      "defaultVariant": "anthracite",
-      "brand": "Exemple Déco",
-      "price": 899,
-      "currency": "EUR",
-      "affiliateUrl": "https://example.com/affilie/canape-nordik?ref=visite3d",
-      "affiliateProgram": "exemple-partenaire",
-      "styles": [
-        "moderne",
-        "minimaliste",
-        "scandinave"
-      ]
-    },
-    {
-      "id": "coffee_table_01",
-      "name": "Table basse ronde Loop",
-      "category": "table",
-      "file": null,
-      "dimensions": [
-        0.9,
-        0.38,
-        0.9
-      ],
-      "variants": [
-        {
-          "id": "chene",
-          "name": "Chêne naturel",
-          "color": "#c49a6c"
-        },
-        {
-          "id": "noir",
-          "name": "Noir mat",
-          "color": "#232527"
-        },
-        {
-          "id": "blanc",
-          "name": "Blanc",
-          "color": "#eeeeea"
-        }
-      ],
-      "defaultVariant": "chene",
-      "brand": "Exemple Déco",
-      "price": 149,
-      "currency": "EUR",
-      "affiliateUrl": "https://example.com/affilie/table-basse-loop?ref=visite3d",
-      "affiliateProgram": "exemple-partenaire",
-      "styles": [
-        "moderne",
-        "scandinave",
-        "chaleureux"
-      ]
-    },
-    {
-      "id": "dining_table_01",
-      "name": "Table à manger Atelier 180",
-      "category": "table",
-      "file": null,
-      "dimensions": [
-        1.8,
-        0.75,
-        0.9
-      ],
-      "variants": [
-        {
-          "id": "chene",
-          "name": "Chêne naturel",
-          "color": "#b98e5f"
-        },
-        {
-          "id": "noyer",
-          "name": "Noyer",
-          "color": "#6a4630"
-        },
-        {
-          "id": "blanc",
-          "name": "Blanc",
-          "color": "#ecebe6"
-        }
-      ],
-      "defaultVariant": "chene",
-      "brand": "Exemple Maison",
-      "price": 429,
-      "currency": "EUR",
-      "affiliateUrl": "https://example.com/affilie/table-atelier-180?ref=visite3d",
-      "affiliateProgram": "exemple-partenaire",
-      "styles": [
-        "moderne",
-        "minimaliste",
-        "chaleureux"
-      ]
-    },
-    {
-      "id": "bed_01",
-      "name": "Lit 160 Cocon",
-      "category": "bed",
-      "file": null,
-      "dimensions": [
-        1.7,
-        0.9,
-        2.1
-      ],
-      "variants": [
-        {
-          "id": "ecru",
-          "name": "Écru",
-          "color": "#e5ddcd"
-        },
-        {
-          "id": "gris",
-          "name": "Gris souris",
-          "color": "#8d9096"
-        },
-        {
-          "id": "vert",
-          "name": "Vert sauge",
-          "color": "#8fa088"
-        }
-      ],
-      "defaultVariant": "ecru",
-      "brand": "Exemple Literie",
-      "price": 599,
-      "currency": "EUR",
-      "affiliateUrl": "https://example.com/affilie/lit-cocon-160?ref=visite3d",
-      "affiliateProgram": "exemple-partenaire",
-      "styles": [
-        "moderne",
-        "minimaliste",
-        "scandinave",
-        "chaleureux"
-      ]
-    },
-    {
-      "id": "tv_unit_01",
-      "name": "Meuble TV Linéa",
-      "category": "storage",
-      "file": null,
-      "dimensions": [
-        1.8,
-        0.5,
-        0.4
-      ],
-      "variants": [
-        {
-          "id": "chene",
-          "name": "Chêne",
-          "color": "#b98e5f"
-        },
-        {
-          "id": "noir",
-          "name": "Noir",
-          "color": "#2a2c2e"
-        }
-      ],
-      "defaultVariant": "chene",
-      "brand": "Exemple Maison",
-      "price": 279,
-      "currency": "EUR",
-      "affiliateUrl": "https://example.com/affilie/meuble-tv-linea?ref=visite3d",
-      "affiliateProgram": "exemple-partenaire",
-      "styles": [
-        "moderne",
-        "scandinave"
-      ]
-    },
-    {
-      "id": "plant_01",
-      "name": "Ficus Lyrata 140 cm",
-      "category": "plant",
-      "file": null,
-      "dimensions": [
-        0.7,
-        1.4,
-        0.7
-      ],
-      "variants": [
-        {
-          "id": "vert",
-          "name": "Vert",
-          "color": "#4f7a46"
-        }
-      ],
-      "defaultVariant": "vert",
-      "brand": "Exemple Jardin",
-      "price": 59,
-      "currency": "EUR",
-      "affiliateUrl": "https://example.com/affilie/ficus-lyrata?ref=visite3d",
-      "affiliateProgram": "exemple-partenaire",
-      "styles": [
-        "vegetalise",
-        "scandinave",
-        "chaleureux"
-      ]
-    },
-    {
-      "id": "plant_02",
-      "name": "Monstera Deliciosa 90 cm",
-      "category": "plant",
-      "file": null,
-      "dimensions": [
-        0.6,
-        0.9,
-        0.6
-      ],
-      "variants": [
-        {
-          "id": "vert",
-          "name": "Vert",
-          "color": "#3f6e3e"
-        }
-      ],
-      "defaultVariant": "vert",
-      "brand": "Exemple Jardin",
-      "price": 39,
-      "currency": "EUR",
-      "affiliateUrl": "https://example.com/affilie/monstera?ref=visite3d",
-      "affiliateProgram": "exemple-partenaire",
-      "styles": [
-        "vegetalise",
-        "scandinave"
-      ]
-    },
-    {
-      "id": "armchair_01",
-      "name": "Fauteuil Lounge",
-      "category": "seating",
-      "file": null,
-      "dimensions": [
-        0.8,
-        0.8,
-        0.8
-      ],
-      "variants": [
-        {
-          "id": "sable",
-          "name": "Sable",
-          "color": "#c9b79c"
-        },
-        {
-          "id": "vert",
-          "name": "Vert sauge",
-          "color": "#8e9c84"
-        },
-        {
-          "id": "anthracite",
-          "name": "Anthracite",
-          "color": "#44474c"
-        }
-      ],
-      "defaultVariant": "sable",
-      "brand": "Exemple Déco",
-      "price": 299,
-      "currency": "EUR",
-      "affiliateUrl": "https://example.com/affilie/armchair_01?ref=visite3d",
-      "affiliateProgram": "exemple-partenaire",
-      "styles": [
-        "moderne",
-        "chaleureux"
-      ]
-    },
-    {
-      "id": "chair_01",
-      "name": "Chaise Atelier",
-      "category": "seating",
-      "file": null,
-      "dimensions": [
-        0.45,
-        0.9,
-        0.45
-      ],
-      "variants": [
-        {
-          "id": "chene",
-          "name": "Chêne",
-          "color": "#c49a6c"
-        },
-        {
-          "id": "noir",
-          "name": "Noir",
-          "color": "#232527"
-        }
-      ],
-      "defaultVariant": "chene",
-      "brand": "Exemple Déco",
-      "price": 79,
-      "currency": "EUR",
-      "affiliateUrl": "https://example.com/affilie/chair_01?ref=visite3d",
-      "affiliateProgram": "exemple-partenaire",
-      "styles": [
-        "moderne",
-        "scandinave"
-      ]
-    },
-    {
-      "id": "sofa_scandi",
-      "name": "Canapé 3 places tissu clair",
-      "category": "seating",
-      "slot": "sofa",
-      "style": "scandinave",
-      "file": null,
-      "dimensions": [
-        2.1,
-        0.8,
-        0.9
-      ],
-      "variants": [
-        {
-          "id": "gris",
-          "name": "Gris perle",
-          "color": "#c9c7c2"
-        },
-        {
-          "id": "sable",
-          "name": "Sable",
-          "color": "#d8c8ae"
-        },
-        {
-          "id": "vert",
-          "name": "Vert sauge",
-          "color": "#9fae95"
-        }
-      ],
-      "defaultVariant": "gris",
-      "brand": "Modèle maison",
-      "price": null,
-      "currency": "EUR",
-      "refName": "KIVIK canapé 3 places",
-      "refUrl": "https://www.ikea.com/fr/fr/p/kivik-canape-3-places-kelinge-rouille-s79634966/",
-      "styles": [
-        "scandinave"
-      ],
-      "procedural": {
-        "kind": "sofa",
-        "width": 2.1,
-        "depth": 0.9,
-        "height": 0.8
-      }
-    },
-    {
       "id": "armchair_scandi",
       "name": "Fauteuil bois et cuir",
       "category": "seating",
       "slot": "armchair",
-      "style": "scandinave",
       "file": "armchair_scandi.glb",
       "dimensions": [
         0.82,
@@ -386,10 +17,10 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "STRANDMON fauteuil",
-      "refUrl": "https://www.ikea.com/fr/fr/p/strandmon-fauteuil-a-oreilles-tibbleby-beige-fonce-60646592/",
       "styles": [
-        "scandinave"
+        "scandinave",
+        "retro",
+        "japandi"
       ],
       "thumb": "armchair_scandi.webp",
       "triangles": 8916,
@@ -406,7 +37,6 @@
       "name": "Table basse béton et chêne",
       "category": "table",
       "slot": "coffee_table",
-      "style": "scandinave",
       "file": "coffee_scandi.glb",
       "dimensions": [
         0.6,
@@ -418,10 +48,10 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "LACK table basse 90 × 55",
-      "refUrl": "https://www.ikea.com/fr/fr/p/lack-table-basse-effet-chene-blanchi-50319029/",
       "styles": [
-        "scandinave"
+        "scandinave",
+        "contemporain",
+        "industriel"
       ],
       "thumb": "coffee_scandi.webp",
       "triangles": 4504,
@@ -438,7 +68,6 @@
       "name": "Meuble bas à lattes",
       "category": "storage",
       "slot": "media",
-      "style": "scandinave",
       "file": "media_scandi.glb",
       "dimensions": [
         2.44,
@@ -450,13 +79,13 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "BESTÅ banc TV 180 cm",
-      "refUrl": "https://www.ikea.com/fr/fr/p/besta-banc-tv-avec-portes-blanc-lappviken-blanc-s89330691/",
       "styles": [
-        "scandinave"
+        "retro",
+        "scandinave",
+        "japandi"
       ],
       "thumb": "media_scandi.webp",
-      "triangles": 17538,
+      "triangles": 12117,
       "source": {
         "provider": "Poly Haven",
         "id": "modern_wooden_cabinet",
@@ -470,7 +99,6 @@
       "name": "Table en bois 4 personnes",
       "category": "table",
       "slot": "dining_table",
-      "style": "scandinave",
       "file": "table_scandi.glb",
       "dimensions": [
         1.13,
@@ -482,10 +110,10 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "LISABO table 140 × 78",
-      "refUrl": "https://www.ikea.com/fr/fr/p/lisabo-table-plaque-frene-70294339/",
       "styles": [
-        "scandinave"
+        "scandinave",
+        "retro",
+        "jardin"
       ],
       "thumb": "table_scandi.webp",
       "triangles": 196,
@@ -502,7 +130,6 @@
       "name": "Chaise en bois peint blanc",
       "category": "seating",
       "slot": "chair",
-      "style": "scandinave",
       "file": "chair_scandi.glb",
       "dimensions": [
         0.43,
@@ -514,10 +141,10 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "LISABO chaise",
-      "refUrl": "https://www.ikea.com/fr/fr/p/lisabo-chaise-frene-00457235/",
       "styles": [
-        "scandinave"
+        "scandinave",
+        "bord-de-mer",
+        "jardin"
       ],
       "thumb": "chair_scandi.webp",
       "triangles": 724,
@@ -530,43 +157,10 @@
       }
     },
     {
-      "id": "plant_monstera",
-      "name": "Plante en pot (feuilles larges)",
-      "category": "plant",
-      "slot": "plant",
-      "style": "scandinave",
-      "file": "plant_monstera.glb",
-      "dimensions": [
-        0.7,
-        0.84,
-        0.66
-      ],
-      "variants": [],
-      "defaultVariant": "",
-      "brand": "Poly Haven",
-      "price": null,
-      "currency": "EUR",
-      "refName": "FEJKA plante artificielle",
-      "refUrl": "https://www.ikea.com/fr/fr/p/fejka-plante-artificielle-interieur-exterieur-monstera-60615232/",
-      "styles": [
-        "scandinave"
-      ],
-      "thumb": "plant_monstera.webp",
-      "triangles": 44738,
-      "source": {
-        "provider": "Poly Haven",
-        "id": "potted_plant_02",
-        "license": "CC0-1.0",
-        "author": "Rico Cilliers",
-        "url": "https://polyhaven.com/a/potted_plant_02"
-      }
-    },
-    {
       "id": "sofa_indus",
       "name": "Canapé cuir noir capitonné",
       "category": "seating",
       "slot": "sofa",
-      "style": "industriel",
       "file": "sofa_indus.glb",
       "dimensions": [
         1.81,
@@ -578,10 +172,9 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "KIVIK canapé 3 places",
-      "refUrl": "https://www.ikea.com/fr/fr/p/kivik-canape-3-places-kelinge-rouille-s79634966/",
       "styles": [
-        "industriel"
+        "industriel",
+        "classique"
       ],
       "thumb": "sofa_indus.webp",
       "triangles": 2728,
@@ -598,7 +191,6 @@
       "name": "Fauteuil lounge cuir",
       "category": "seating",
       "slot": "armchair",
-      "style": "industriel",
       "file": "armchair_indus.glb",
       "dimensions": [
         1.01,
@@ -610,9 +202,9 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "STRANDMON fauteuil",
-      "refUrl": "https://www.ikea.com/fr/fr/p/strandmon-fauteuil-a-oreilles-tibbleby-beige-fonce-60646592/",
       "styles": [
+        "retro",
+        "contemporain",
         "industriel"
       ],
       "thumb": "armchair_indus.webp",
@@ -630,7 +222,6 @@
       "name": "Table basse bois et acier",
       "category": "table",
       "slot": "coffee_table",
-      "style": "industriel",
       "file": "coffee_indus.glb",
       "dimensions": [
         0.78,
@@ -642,13 +233,11 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "LACK table basse 90 × 55",
-      "refUrl": "https://www.ikea.com/fr/fr/p/lack-table-basse-effet-chene-blanchi-50319029/",
       "styles": [
         "industriel"
       ],
       "thumb": "coffee_indus.webp",
-      "triangles": 14906,
+      "triangles": 13420,
       "source": {
         "provider": "Poly Haven",
         "id": "industrial_coffee_table",
@@ -658,46 +247,10 @@
       }
     },
     {
-      "id": "media_indus_bas",
-      "name": "Banc TV chêne et acier",
-      "category": "storage",
-      "slot": "media",
-      "style": "industriel",
-      "file": null,
-      "dimensions": [
-        1.6,
-        0.5,
-        0.42
-      ],
-      "variants": [
-        {
-          "id": "chene",
-          "name": "Chêne",
-          "color": "#8d6a48"
-        }
-      ],
-      "defaultVariant": "chene",
-      "brand": "Modèle maison",
-      "price": null,
-      "currency": "EUR",
-      "refName": "BESTÅ banc TV 180 cm",
-      "refUrl": "https://www.ikea.com/fr/fr/p/besta-banc-tv-avec-portes-blanc-lappviken-blanc-s89330691/",
-      "styles": [
-        "industriel"
-      ],
-      "procedural": {
-        "kind": "media",
-        "width": 1.6,
-        "depth": 0.42,
-        "height": 0.5
-      }
-    },
-    {
       "id": "media_indus",
-      "name": "Commode haute à tiroirs métal",
+      "name": "Étagère à tiroirs, bois et acier",
       "category": "storage",
-      "slot": "media",
-      "style": "industriel",
+      "slot": "shelf",
       "file": "media_indus.glb",
       "dimensions": [
         1.14,
@@ -709,13 +262,12 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "BESTÅ banc TV 180 cm",
-      "refUrl": "https://www.ikea.com/fr/fr/p/besta-banc-tv-avec-portes-blanc-lappviken-blanc-s89330691/",
       "styles": [
-        "industriel"
+        "industriel",
+        "scandinave"
       ],
       "thumb": "media_indus.webp",
-      "triangles": 11996,
+      "triangles": 7991,
       "source": {
         "provider": "Poly Haven",
         "id": "drawer_cabinet",
@@ -725,47 +277,10 @@
       }
     },
     {
-      "id": "table_indus",
-      "name": "Table chêne et acier noir",
-      "category": "table",
-      "slot": "dining_table",
-      "style": "industriel",
-      "file": null,
-      "dimensions": [
-        1.6,
-        0.75,
-        0.9
-      ],
-      "variants": [
-        {
-          "id": "chene",
-          "name": "Chêne",
-          "color": "#9a7350"
-        }
-      ],
-      "defaultVariant": "chene",
-      "brand": "Modèle maison",
-      "price": null,
-      "currency": "EUR",
-      "refName": "LISABO table 140 × 78",
-      "refUrl": "https://www.ikea.com/fr/fr/p/lisabo-table-plaque-frene-70294339/",
-      "styles": [
-        "industriel"
-      ],
-      "procedural": {
-        "kind": "table",
-        "width": 1.6,
-        "depth": 0.9,
-        "height": 0.75,
-        "legs": "steel"
-      }
-    },
-    {
       "id": "chair_indus",
       "name": "Chaise cuir capitonnée",
       "category": "seating",
       "slot": "chair",
-      "style": "industriel",
       "file": "chair_indus.glb",
       "dimensions": [
         0.43,
@@ -777,10 +292,9 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "LISABO chaise",
-      "refUrl": "https://www.ikea.com/fr/fr/p/lisabo-chaise-frene-00457235/",
       "styles": [
-        "industriel"
+        "industriel",
+        "classique"
       ],
       "thumb": "chair_indus.webp",
       "triangles": 5999,
@@ -793,43 +307,10 @@
       }
     },
     {
-      "id": "plant_ficus",
-      "name": "Plante en pot (ficus)",
-      "category": "plant",
-      "slot": "plant",
-      "style": "industriel",
-      "file": "plant_ficus.glb",
-      "dimensions": [
-        0.59,
-        1.34,
-        0.63
-      ],
-      "variants": [],
-      "defaultVariant": "",
-      "brand": "Poly Haven",
-      "price": null,
-      "currency": "EUR",
-      "refName": "FEJKA plante artificielle",
-      "refUrl": "https://www.ikea.com/fr/fr/p/fejka-plante-artificielle-interieur-exterieur-monstera-60615232/",
-      "styles": [
-        "industriel"
-      ],
-      "thumb": "plant_ficus.webp",
-      "triangles": 53520,
-      "source": {
-        "provider": "Poly Haven",
-        "id": "potted_plant_01",
-        "license": "CC0-1.0",
-        "author": "Rico Cilliers",
-        "url": "https://polyhaven.com/a/potted_plant_01"
-      }
-    },
-    {
       "id": "sofa_classique",
       "name": "Canapé de style Louis XV",
       "category": "seating",
       "slot": "sofa",
-      "style": "classique",
       "file": "sofa_classique.glb",
       "dimensions": [
         1.57,
@@ -841,8 +322,6 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "KIVIK canapé 3 places",
-      "refUrl": "https://www.ikea.com/fr/fr/p/kivik-canape-3-places-kelinge-rouille-s79634966/",
       "styles": [
         "classique"
       ],
@@ -861,7 +340,6 @@
       "name": "Bergère",
       "category": "seating",
       "slot": "armchair",
-      "style": "classique",
       "file": "armchair_classique.glb",
       "dimensions": [
         0.85,
@@ -873,8 +351,6 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "STRANDMON fauteuil",
-      "refUrl": "https://www.ikea.com/fr/fr/p/strandmon-fauteuil-a-oreilles-tibbleby-beige-fonce-60646592/",
       "styles": [
         "classique"
       ],
@@ -889,52 +365,10 @@
       }
     },
     {
-      "id": "coffee_classique",
-      "name": "Table basse noyer, pieds tournés",
-      "category": "table",
-      "slot": "coffee_table",
-      "style": "classique",
-      "dimensions": [
-        0.6,
-        0.45,
-        1.1
-      ],
-      "variants": [
-        {
-          "id": "noyer",
-          "name": "Noyer",
-          "color": "#5a3b27"
-        },
-        {
-          "id": "merisier",
-          "name": "Merisier",
-          "color": "#7a3f2a"
-        }
-      ],
-      "defaultVariant": "noyer",
-      "brand": "Modèle maison",
-      "price": null,
-      "currency": "EUR",
-      "refName": "LACK table basse 90 × 55",
-      "refUrl": "https://www.ikea.com/fr/fr/p/lack-table-basse-effet-chene-blanchi-50319029/",
-      "styles": [
-        "classique"
-      ],
-      "file": null,
-      "procedural": {
-        "kind": "table",
-        "width": 0.6,
-        "depth": 1.1,
-        "height": 0.45,
-        "legs": "turned"
-      }
-    },
-    {
       "id": "media_classique",
-      "name": "Console classique",
+      "name": "Console classique sculptée",
       "category": "storage",
-      "slot": "media",
-      "style": "classique",
+      "slot": "console",
       "file": "media_classique.glb",
       "dimensions": [
         1.54,
@@ -946,8 +380,6 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "BESTÅ banc TV 180 cm",
-      "refUrl": "https://www.ikea.com/fr/fr/p/besta-banc-tv-avec-portes-blanc-lappviken-blanc-s89330691/",
       "styles": [
         "classique"
       ],
@@ -962,47 +394,10 @@
       }
     },
     {
-      "id": "table_classique",
-      "name": "Table en noyer 4 personnes",
-      "category": "table",
-      "slot": "dining_table",
-      "style": "classique",
-      "file": null,
-      "dimensions": [
-        1.4,
-        0.76,
-        0.85
-      ],
-      "variants": [
-        {
-          "id": "noyer",
-          "name": "Noyer",
-          "color": "#5a3b27"
-        }
-      ],
-      "defaultVariant": "noyer",
-      "brand": "Modèle maison",
-      "price": null,
-      "currency": "EUR",
-      "refName": "LISABO table 140 × 78",
-      "refUrl": "https://www.ikea.com/fr/fr/p/lisabo-table-plaque-frene-70294339/",
-      "styles": [
-        "classique"
-      ],
-      "procedural": {
-        "kind": "table",
-        "width": 1.4,
-        "depth": 0.85,
-        "height": 0.76,
-        "legs": "turned"
-      }
-    },
-    {
       "id": "chair_classique",
       "name": "Chaise sculptée bois foncé",
       "category": "seating",
       "slot": "chair",
-      "style": "classique",
       "file": "chair_classique.glb",
       "dimensions": [
         0.58,
@@ -1014,8 +409,6 @@
       "brand": "Poly Haven",
       "price": null,
       "currency": "EUR",
-      "refName": "LISABO chaise",
-      "refUrl": "https://www.ikea.com/fr/fr/p/lisabo-chaise-frene-00457235/",
       "styles": [
         "classique"
       ],
@@ -1039,13 +432,11 @@
       "id": "nightstand_scandi",
       "name": "Chevet bois peint",
       "slot": "nightstand",
-      "style": "scandinave",
       "styles": [
-        "scandinave",
-        "industriel"
+        "bord-de-mer",
+        "jardin",
+        "scandinave"
       ],
-      "refName": "HEMNES chevet",
-      "refUrl": "https://www.ikea.com/fr/fr/p/hemnes-chevet-blanc-60200453/",
       "file": "nightstand_scandi.glb",
       "thumb": "nightstand_scandi.webp",
       "dimensions": [
@@ -1072,12 +463,9 @@
       "id": "nightstand_classique",
       "name": "Chevet classique",
       "slot": "nightstand",
-      "style": "classique",
       "styles": [
         "classique"
       ],
-      "refName": "HEMNES chevet",
-      "refUrl": "https://www.ikea.com/fr/fr/p/hemnes-chevet-blanc-60200453/",
       "file": "nightstand_classique.glb",
       "thumb": "nightstand_classique.webp",
       "dimensions": [
@@ -16883,11 +16271,11 @@
       "file": "arbre_erable.glb",
       "thumb": "arbre_erable.webp",
       "dimensions": [
-        4.864,
-        6.054,
-        4.672
+        4.808,
+        5.99,
+        4.632
       ],
-      "triangles": 9084,
+      "triangles": 8964,
       "variants": [
         {
           "id": "vert",
@@ -16923,7 +16311,15 @@
         "automne",
         "grand"
       ],
-      "tint": "leaf"
+      "tint": "leaf",
+      "feet": [
+        [
+          0.49,
+          0.2,
+          1.2,
+          0.62
+        ]
+      ]
     },
     {
       "id": "trio_herbier",
@@ -17511,6 +16907,1394 @@
       ],
       "tint": "oak",
       "mountHeight": 1.45
+    },
+    {
+      "id": "lisse_evier_120",
+      "name": "Meuble évier lisse 120",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "lisse_evier_120.glb",
+      "thumb": "lisse_evier_120.webp",
+      "dimensions": [
+        1.2,
+        1.265,
+        0.6
+      ],
+      "triangles": 2750,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc mat",
+          "color": "#efeee9"
+        },
+        {
+          "id": "cachemire",
+          "name": "Cachemire",
+          "color": "#cdbfab"
+        },
+        {
+          "id": "foret",
+          "name": "Vert forêt",
+          "color": "#44574a"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "color": "#3c3f43"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "évier",
+        "sans poignée",
+        "meuble bas",
+        "robinet",
+        "quartz",
+        "plan de travail"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "lisse_60_tiroirs",
+      "name": "Meuble bas lisse 3 tiroirs 60",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "lisse_60_tiroirs.glb",
+      "thumb": "lisse_60_tiroirs.webp",
+      "dimensions": [
+        0.6,
+        0.91,
+        0.6
+      ],
+      "triangles": 312,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc mat",
+          "color": "#efeee9"
+        },
+        {
+          "id": "cachemire",
+          "name": "Cachemire",
+          "color": "#cdbfab"
+        },
+        {
+          "id": "foret",
+          "name": "Vert forêt",
+          "color": "#44574a"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "color": "#3c3f43"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "meuble bas",
+        "tiroirs",
+        "casserolier",
+        "sans poignée",
+        "quartz",
+        "plan de travail"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "lisse_80_portes",
+      "name": "Meuble bas lisse 2 portes 80",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "lisse_80_portes.glb",
+      "thumb": "lisse_80_portes.webp",
+      "dimensions": [
+        0.8,
+        0.91,
+        0.6
+      ],
+      "triangles": 188,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc mat",
+          "color": "#efeee9"
+        },
+        {
+          "id": "cachemire",
+          "name": "Cachemire",
+          "color": "#cdbfab"
+        },
+        {
+          "id": "foret",
+          "name": "Vert forêt",
+          "color": "#44574a"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "color": "#3c3f43"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "meuble bas",
+        "portes",
+        "sans poignée",
+        "quartz",
+        "plan de travail"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "lisse_four_60",
+      "name": "Meuble four lisse et plaque 60",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "lisse_four_60.glb",
+      "thumb": "lisse_four_60.webp",
+      "dimensions": [
+        0.6,
+        0.912,
+        0.6
+      ],
+      "triangles": 2302,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc mat",
+          "color": "#efeee9"
+        },
+        {
+          "id": "cachemire",
+          "name": "Cachemire",
+          "color": "#cdbfab"
+        },
+        {
+          "id": "foret",
+          "name": "Vert forêt",
+          "color": "#44574a"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "color": "#3c3f43"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "four",
+        "plaque",
+        "induction",
+        "cuisson",
+        "sans poignée",
+        "électroménager"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.911
+      ]
+    },
+    {
+      "id": "lisse_angle_90",
+      "name": "Meuble d'angle lisse 90",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "lisse_angle_90.glb",
+      "thumb": "lisse_angle_90.webp",
+      "dimensions": [
+        0.9,
+        0.91,
+        0.9
+      ],
+      "triangles": 264,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc mat",
+          "color": "#efeee9"
+        },
+        {
+          "id": "cachemire",
+          "name": "Cachemire",
+          "color": "#cdbfab"
+        },
+        {
+          "id": "foret",
+          "name": "Vert forêt",
+          "color": "#44574a"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "color": "#3c3f43"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "meuble bas",
+        "angle",
+        "coin",
+        "sans poignée",
+        "quartz",
+        "plan de travail"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "lisse_haut_80",
+      "name": "Meuble haut relevable 80",
+      "category": "kitchen",
+      "slot": "kitchen_wall",
+      "mount": "wall",
+      "file": "lisse_haut_80.glb",
+      "thumb": "lisse_haut_80.webp",
+      "dimensions": [
+        0.8,
+        0.699,
+        0.315
+      ],
+      "triangles": 212,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc mat",
+          "color": "#efeee9"
+        },
+        {
+          "id": "cachemire",
+          "name": "Cachemire",
+          "color": "#cdbfab"
+        },
+        {
+          "id": "foret",
+          "name": "Vert forêt",
+          "color": "#44574a"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "color": "#3c3f43"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "meuble haut",
+        "placard",
+        "porte relevable",
+        "sans poignée"
+      ],
+      "tint": "lacquer",
+      "mountHeight": 1.46
+    },
+    {
+      "id": "lisse_haut_60",
+      "name": "Meuble haut lisse à niche 60",
+      "category": "kitchen",
+      "slot": "kitchen_wall",
+      "mount": "wall",
+      "file": "lisse_haut_60.glb",
+      "thumb": "lisse_haut_60.webp",
+      "dimensions": [
+        0.6,
+        0.699,
+        0.315
+      ],
+      "triangles": 3496,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc mat",
+          "color": "#efeee9"
+        },
+        {
+          "id": "cachemire",
+          "name": "Cachemire",
+          "color": "#cdbfab"
+        },
+        {
+          "id": "foret",
+          "name": "Vert forêt",
+          "color": "#44574a"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "color": "#3c3f43"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "meuble haut",
+        "placard",
+        "niche",
+        "étagère",
+        "tasses",
+        "bols",
+        "livres"
+      ],
+      "tint": "lacquer",
+      "mountHeight": 1.46
+    },
+    {
+      "id": "lisse_colonne_four_60",
+      "name": "Colonne four et micro-ondes 60",
+      "category": "kitchen",
+      "slot": "kitchen_tall",
+      "mount": "floor",
+      "file": "lisse_colonne_four_60.glb",
+      "thumb": "lisse_colonne_four_60.webp",
+      "dimensions": [
+        0.6,
+        2.15,
+        0.599
+      ],
+      "triangles": 2182,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc mat",
+          "color": "#efeee9"
+        },
+        {
+          "id": "cachemire",
+          "name": "Cachemire",
+          "color": "#cdbfab"
+        },
+        {
+          "id": "foret",
+          "name": "Vert forêt",
+          "color": "#44574a"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "color": "#3c3f43"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "colonne",
+        "four",
+        "micro-ondes",
+        "encastré",
+        "sans poignée",
+        "électroménager"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "lisse_colonne_80",
+      "name": "Colonne garde-manger 80",
+      "category": "kitchen",
+      "slot": "kitchen_tall",
+      "mount": "floor",
+      "file": "lisse_colonne_80.glb",
+      "thumb": "lisse_colonne_80.webp",
+      "dimensions": [
+        0.8,
+        2.15,
+        0.565
+      ],
+      "triangles": 6784,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc mat",
+          "color": "#efeee9"
+        },
+        {
+          "id": "cachemire",
+          "name": "Cachemire",
+          "color": "#cdbfab"
+        },
+        {
+          "id": "foret",
+          "name": "Vert forêt",
+          "color": "#44574a"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "color": "#3c3f43"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "colonne",
+        "garde-manger",
+        "placard",
+        "niche",
+        "bocaux",
+        "rangement",
+        "sans poignée"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "ilot_180_bar",
+      "name": "Îlot bar à lattes 180",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "ilot_180_bar.glb",
+      "thumb": "ilot_180_bar.webp",
+      "dimensions": [
+        1.8,
+        0.91,
+        0.95
+      ],
+      "triangles": 6036,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc mat",
+          "color": "#efeee9"
+        },
+        {
+          "id": "cachemire",
+          "name": "Cachemire",
+          "color": "#cdbfab"
+        },
+        {
+          "id": "foret",
+          "name": "Vert forêt",
+          "color": "#44574a"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "color": "#3c3f43"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "îlot",
+        "bar",
+        "snack",
+        "plan de travail",
+        "quartz",
+        "lattes",
+        "tiroirs"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "ilot_billot_90",
+      "name": "Billot de boucher sur roulettes",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "ilot_billot_90.glb",
+      "thumb": "ilot_billot_90.webp",
+      "dimensions": [
+        0.9,
+        0.9,
+        0.56
+      ],
+      "triangles": 6532,
+      "variants": [
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#ebe4d3"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9f86"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#3f5063"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2d2e30"
+        }
+      ],
+      "defaultVariant": "creme",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "industriel",
+        "classique",
+        "mediterraneen"
+      ],
+      "tags": [
+        "cuisine",
+        "îlot",
+        "billot",
+        "desserte",
+        "roulettes",
+        "bois de bout",
+        "plan de travail"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.9
+      ]
+    },
+    {
+      "id": "kitchenette_120",
+      "name": "Kitchenette 120",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "kitchenette_120.glb",
+      "thumb": "kitchenette_120.webp",
+      "dimensions": [
+        1.2,
+        1.206,
+        0.6
+      ],
+      "triangles": 5900,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f0eee8"
+        },
+        {
+          "id": "menthe",
+          "name": "Vert menthe",
+          "color": "#a9c1ae"
+        },
+        {
+          "id": "jaune",
+          "name": "Jaune paille",
+          "color": "#dfc070"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#6f8699"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "retro",
+        "contemporain"
+      ],
+      "tags": [
+        "cuisine",
+        "kitchenette",
+        "studio",
+        "évier",
+        "plaque",
+        "frigo",
+        "petit espace"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "table_jardin_180",
+      "name": "Table de jardin en teck",
+      "category": "outdoor",
+      "slot": "outdoor_table",
+      "mount": "floor",
+      "file": "table_jardin_180.glb",
+      "thumb": "table_jardin_180.webp",
+      "dimensions": [
+        1.8,
+        0.752,
+        0.9
+      ],
+      "triangles": 2568,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "grise",
+          "name": "Teck grisé",
+          "color": "#a79f92"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "scandinave",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "table",
+        "repas",
+        "teck",
+        "bois",
+        "lattes",
+        "rectangulaire"
+      ],
+      "tint": "oak",
+      "surfaces": [
+        0.75
+      ]
+    },
+    {
+      "id": "table_ronde_jardin_120",
+      "name": "Table ronde de jardin",
+      "category": "outdoor",
+      "slot": "outdoor_table",
+      "mount": "floor",
+      "file": "table_ronde_jardin_120.glb",
+      "thumb": "table_ronde_jardin_120.webp",
+      "dimensions": [
+        1.2,
+        0.75,
+        1.2
+      ],
+      "triangles": 4784,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "grise",
+          "name": "Teck grisé",
+          "color": "#a79f92"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "classique",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "table",
+        "repas",
+        "teck",
+        "bois",
+        "ronde",
+        "pied central"
+      ],
+      "tint": "oak",
+      "surfaces": [
+        0.75
+      ]
+    },
+    {
+      "id": "table_bistrot_jardin",
+      "name": "Table bistrot pliante",
+      "category": "outdoor",
+      "slot": "outdoor_table",
+      "mount": "floor",
+      "file": "table_bistrot_jardin.glb",
+      "thumb": "table_bistrot_jardin.webp",
+      "dimensions": [
+        0.6,
+        0.708,
+        0.6
+      ],
+      "triangles": 2848,
+      "variants": [
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8fa189"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b1603f"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#41698a"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2c2e"
+        }
+      ],
+      "defaultVariant": "sauge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "mediterraneen",
+        "retro"
+      ],
+      "tags": [
+        "terrasse",
+        "balcon",
+        "jardin",
+        "table",
+        "bistrot",
+        "métal",
+        "ronde",
+        "pliante",
+        "petite"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.708
+      ]
+    },
+    {
+      "id": "table_basse_jardin",
+      "name": "Table basse à claire-voie",
+      "category": "outdoor",
+      "slot": "outdoor_table",
+      "mount": "floor",
+      "file": "table_basse_jardin.glb",
+      "thumb": "table_basse_jardin.webp",
+      "dimensions": [
+        1.1,
+        0.35,
+        0.56
+      ],
+      "triangles": 5480,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "grise",
+          "name": "Teck grisé",
+          "color": "#a79f92"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "contemporain",
+        "jardin"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "table basse",
+        "teck",
+        "bois",
+        "lattes",
+        "ovale",
+        "salon de jardin"
+      ],
+      "tint": "oak",
+      "surfaces": [
+        0.35
+      ]
+    },
+    {
+      "id": "chaise_jardin",
+      "name": "Fauteuil pliant teck et toile",
+      "category": "outdoor",
+      "slot": "outdoor_seat",
+      "mount": "floor",
+      "file": "chaise_jardin.glb",
+      "thumb": "chaise_jardin.webp",
+      "dimensions": [
+        0.601,
+        0.874,
+        0.495
+      ],
+      "triangles": 3196,
+      "variants": [
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e8dfcc"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b96f50"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9c"
+        }
+      ],
+      "defaultVariant": "ecru",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "bord-de-mer",
+        "scandinave"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "chaise",
+        "fauteuil",
+        "metteur en scène",
+        "teck",
+        "toile",
+        "pliant",
+        "repas"
+      ],
+      "tint": "linen"
+    },
+    {
+      "id": "chaise_bistrot_jardin",
+      "name": "Chaise bistrot pliante",
+      "category": "outdoor",
+      "slot": "outdoor_seat",
+      "mount": "floor",
+      "file": "chaise_bistrot_jardin.glb",
+      "thumb": "chaise_bistrot_jardin.webp",
+      "dimensions": [
+        0.413,
+        0.823,
+        0.465
+      ],
+      "triangles": 2100,
+      "variants": [
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8fa189"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b1603f"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#41698a"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2c2e"
+        }
+      ],
+      "defaultVariant": "sauge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "mediterraneen",
+        "retro"
+      ],
+      "tags": [
+        "terrasse",
+        "balcon",
+        "jardin",
+        "chaise",
+        "bistrot",
+        "métal",
+        "pliante",
+        "lattes",
+        "repas"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "fauteuil_jardin",
+      "name": "Fauteuil en cordage",
+      "category": "outdoor",
+      "slot": "outdoor_seat",
+      "mount": "floor",
+      "file": "fauteuil_jardin.glb",
+      "thumb": "fauteuil_jardin.webp",
+      "dimensions": [
+        0.751,
+        0.794,
+        0.685
+      ],
+      "triangles": 5924,
+      "variants": [
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e8dfcc"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b96f50"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9c"
+        }
+      ],
+      "defaultVariant": "ecru",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "mediterraneen",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "fauteuil",
+        "cordage",
+        "corde",
+        "tressé",
+        "métal",
+        "teck",
+        "coussin",
+        "salon de jardin"
+      ],
+      "tint": "linen"
+    },
+    {
+      "id": "salon_jardin",
+      "name": "Canapé de jardin 2 places",
+      "category": "outdoor",
+      "slot": "outdoor_seat",
+      "mount": "floor",
+      "file": "salon_jardin.glb",
+      "thumb": "salon_jardin.webp",
+      "dimensions": [
+        1.59,
+        0.812,
+        0.821
+      ],
+      "triangles": 5912,
+      "variants": [
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e8dfcc"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b96f50"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9c"
+        }
+      ],
+      "defaultVariant": "ecru",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "scandinave",
+        "japandi",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "canapé",
+        "salon de jardin",
+        "teck",
+        "lattes",
+        "coussins",
+        "2 places",
+        "bas"
+      ],
+      "tint": "linen"
+    },
+    {
+      "id": "banc_jardin",
+      "name": "Banc de jardin en teck",
+      "category": "outdoor",
+      "slot": "outdoor_seat",
+      "mount": "floor",
+      "file": "banc_jardin.glb",
+      "thumb": "banc_jardin.webp",
+      "dimensions": [
+        1.477,
+        0.924,
+        0.613
+      ],
+      "triangles": 4444,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "grise",
+          "name": "Teck grisé",
+          "color": "#a79f92"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "classique"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "banc",
+        "teck",
+        "bois",
+        "lattes",
+        "accoudoirs",
+        "3 places"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "transat",
+      "name": "Chilienne en toile rayée",
+      "category": "outdoor",
+      "slot": "outdoor_seat",
+      "mount": "floor",
+      "file": "transat.glb",
+      "thumb": "transat.webp",
+      "dimensions": [
+        0.624,
+        0.948,
+        1.021
+      ],
+      "triangles": 3352,
+      "variants": [
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9c"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b96f50"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#4d5154"
+        }
+      ],
+      "defaultVariant": "bleu",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "bord-de-mer",
+        "jardin",
+        "retro"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "plage",
+        "transat",
+        "chilienne",
+        "chaise longue",
+        "toile rayée",
+        "teck",
+        "pliant",
+        "rayures"
+      ],
+      "tint": "linen"
+    },
+    {
+      "id": "chaise_longue",
+      "name": "Bain de soleil en teck",
+      "category": "outdoor",
+      "slot": "outdoor_seat",
+      "mount": "floor",
+      "file": "chaise_longue.glb",
+      "thumb": "chaise_longue.webp",
+      "dimensions": [
+        0.708,
+        0.847,
+        1.96
+      ],
+      "triangles": 6896,
+      "variants": [
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e8dfcc"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b96f50"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9c"
+        }
+      ],
+      "defaultVariant": "ecru",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "contemporain",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "piscine",
+        "bain de soleil",
+        "chaise longue",
+        "transat",
+        "teck",
+        "matelas",
+        "roulettes"
+      ],
+      "tint": "linen"
+    },
+    {
+      "id": "hamac",
+      "name": "Hamac sur pied en bois",
+      "category": "outdoor",
+      "slot": "outdoor_seat",
+      "mount": "floor",
+      "file": "hamac.glb",
+      "thumb": "hamac.webp",
+      "dimensions": [
+        3.244,
+        1.243,
+        1.165
+      ],
+      "triangles": 5568,
+      "variants": [
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b96f50"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9c"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#cdb58f"
+        }
+      ],
+      "defaultVariant": "terracotta",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "bord-de-mer",
+        "mediterraneen"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "hamac",
+        "sieste",
+        "toile",
+        "rayures",
+        "bois cintré",
+        "sur pied"
+      ],
+      "tint": "linen"
     }
   ]
 }

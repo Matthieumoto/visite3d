@@ -249,7 +249,7 @@ describe('250 objets', () => {
     const context = setup({ layout: realLayout(), catalog: realCatalog(), plan: realPlan() });
     const { manager } = context;
     await manager.init();
-    const models = realCatalog().items.filter((d) => (d.file || d.procedural) && !d.hidden);
+    const models = realCatalog().items.filter((d) => d.file && !d.hidden);
     const rooms = realPlan().levels.flatMap((l) => l.rooms.map((r) => ({ level: l.index, at: r.polygon[0] })));
     for (let i = 0; manager.items().length < CROWD && i < 3000; i++) await manager.add(models[i % models.length].id, rooms[(i * 7) % rooms.length]);
     return context;

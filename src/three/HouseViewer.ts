@@ -195,7 +195,7 @@ export class HouseViewer {
   async load(property: Property, data: AppData, plan: PlanData | null = null): Promise<void> {
     if (!property.model) throw new Error(`Le bien ${property.id} n’a pas encore de modèle 3D.`);
     const [gltf, volume, libFile] = await Promise.all([
-      sharedLoaders(this.renderer).gltf.loadAsync(`${BASE}models/${property.model}`),
+      sharedLoaders().gltf.loadAsync(`${BASE}models/${property.model}`),
       LightVolume.load(`${BASE}data/light/${property.id}.bin`, plan),
       fetch(`${BASE}data/lib-materials.json`).then((r) => (r.ok ? (r.json() as Promise<LibMaterialFile>) : null)).catch(() => null),
       this.contact.load(BASE),
@@ -228,7 +228,7 @@ export class HouseViewer {
     const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     this.lib = libFile && new LibMaterials(libFile, { base: BASE, patch: this.lighting.patch, anisotropy });
     this.surfaces = new Surfaces(this.data?.materials.materials ?? [], {
-      lib: this.lib, patch: this.lighting.patch, anisotropy, loadTexture: (path) => this.loadTexture(path),
+      lib: this.lib, patch: this.lighting.patch, anisotropy, loadTexture: (path) => this.textureLoader.loadAsync(`${BASE}textures/${path}`),
     });
 
     // Collisions et portes se lisent sur la maison d'origine, avant la fusion des maillages.
@@ -279,18 +279,13 @@ export class HouseViewer {
     this.stairs.copy(count ? sum.divideScalar(count) : new Vector3(Infinity, 0, Infinity));
   }
 
-  private loadTexture(path: string) {
-    const url = `${BASE}textures/${path}`;
-    return /\.ktx2$/i.test(path) ? sharedLoaders(this.renderer).ktx2.loadAsync(url) : this.textureLoader.loadAsync(url);
-  }
-
   // ------------------------------------------------------------------ aménagement
 
   /** Pose l'aménagement du bien, avec les modifications enregistrées. `keep: false` : rien n'est lu ni enregistré. */
   async loadLayout(layout: Layout, { keep = true }: { keep?: boolean } = {}): Promise<void> {
     const { data, house } = this;
     if (!data || !house) return;
-    const f = new FurnitureManager(this.renderer, data, layout, {
+    const f = new FurnitureManager(data, layout, {
       levelGroup: (i) => house.level(i)?.group ?? null,
       floorLocalY: (i) => house.floorY(i) - (house.level(i)?.baseY ?? 0),
       libMaterial: (name, color) => this.lib?.get(name, { color }) ?? null,

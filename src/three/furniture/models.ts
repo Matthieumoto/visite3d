@@ -7,7 +7,6 @@ import {
   type BufferGeometry, type Material, type Mesh, type MeshStandardMaterial, type Object3D,
 } from 'three';
 import type { FurnitureDef } from '../../types';
-import { buildProceduralFurniture } from '../proceduralFurniture';
 import { blocksSun } from '../render/blocksSun';
 import { parseLibName } from '../render/libMaterials';
 import { isTint, Palette, type LibMaterial } from './palette';
@@ -27,8 +26,6 @@ export interface ModelOptions {
 export interface ModelCopy {
   readonly node: Group;
   readonly parts: readonly { readonly mesh: Mesh; readonly source: Material }[];
-  /** Vrai : ses matières « lib_ » et « tint_ » viennent du site. Faux pour un meuble construit dans le code. */
-  readonly common: boolean;
 }
 
 /** Matières d'un exemplaire qui n'appartiennent qu'aux meubles (les matières communes du site n'y sont pas). */
@@ -37,7 +34,6 @@ export interface Dressing {
   readonly tintMaterials: MeshStandardMaterial[];
 }
 
-const DEFAULT_COLOR = '#c9c7c2';
 /** En dessous, une dimension du fichier est nulle : on ne peut pas la mettre à l'échelle (m). */
 const FLAT = 1e-4;
 
@@ -70,13 +66,13 @@ function fitted(model: Object3D, def: FurnitureDef): Group {
 }
 
 /** Modèle prêt à être copié. Les noms du fichier (« door », « drawer »…) sont effacés : ils imiteraient ceux de la maison. */
-function prototypeOf(model: Object3D, def: FurnitureDef, common: boolean): Group {
+function prototypeOf(model: Object3D, def: FurnitureDef, library: boolean): Group {
   const root = new Group();
   root.add(fitted(model, def));
   root.traverse((o) => { o.name = ''; });
   for (const mesh of meshesOf(root)) {
     mesh.castShadow = mesh.receiveShadow = true;
-    if (common && parseLibName((mesh.material as Material).name)) whiten(mesh.geometry);
+    if (library && parseLibName((mesh.material as Material).name)) whiten(mesh.geometry);
   }
   return root;
 }
@@ -104,7 +100,7 @@ export class FurnitureModels {
 
   /** Le modèle peut-il être copié tout de suite ? */
   isReady(def: FurnitureDef): boolean {
-    return !!def.procedural || (!!def.file && this.scenes.has(def.file));
+    return !!def.file && this.scenes.has(def.file);
   }
 
   isLoading(def: FurnitureDef): boolean {
@@ -112,7 +108,7 @@ export class FurnitureModels {
   }
 
   hasFailed(def: FurnitureDef): boolean {
-    return !def.procedural && (!def.file || this.failed.has(def.file));
+    return !def.file || this.failed.has(def.file);
   }
 
   /** Meubles dont le modèle n'a pas pu être chargé. */
@@ -122,7 +118,7 @@ export class FurnitureModels {
 
   /** Charge le modèle si besoin (`again` : même s'il a déjà échoué). Rend false s'il est introuvable ; ne lève jamais d'erreur. */
   prepare(def: FurnitureDef, again = false): Promise<boolean> {
-    if (def.procedural || !def.file) return Promise.resolve(!!def.procedural);
+    if (!def.file) return Promise.resolve(false);
     if (again && this.failed.delete(def.file)) this.files.delete(def.file);
     const known = this.files.get(def.file);
     if (known) return known;
@@ -142,14 +138,14 @@ export class FurnitureModels {
     const prototype = this.disposed ? null : this.prototypeFor(def);
     if (!prototype) return null;
     const node = prototype.clone(true);
-    return { node, common: !def.procedural, parts: meshesOf(node).map((mesh) => ({ mesh, source: mesh.material as Material })) };
+    return { node, parts: meshesOf(node).map((mesh) => ({ mesh, source: mesh.material as Material })) };
   }
 
   /** Habille un exemplaire dans la couleur donnée. Les matières changent de référence, elles ne sont jamais modifiées. */
   paint(copy: ModelCopy, color?: string): Dressing {
     const materials = new Set<Material>(), tints = new Set<Material>();
     for (const { mesh, source } of copy.parts) {
-      const { material, own } = this.palette.pick(source, color, copy.common);
+      const { material, own } = this.palette.pick(source, color);
       mesh.material = material;
       mesh.castShadow = blocksSun(material);
       if (!own) continue;
@@ -188,9 +184,8 @@ export class FurnitureModels {
     const known = this.prototypes.get(def.id);
     if (known) return known;
     const scene = def.file ? this.scenes.get(def.file) : undefined;
-    const model = def.procedural ? buildProceduralFurniture(def.procedural, def.variants[0]?.color ?? DEFAULT_COLOR) : scene?.clone(true);
-    if (!model) return null;
-    const prototype = prototypeOf(model, def, !!this.options.library && !def.procedural);
+    if (!scene) return null;
+    const prototype = prototypeOf(scene.clone(true), def, !!this.options.library);
     this.prototypes.set(def.id, prototype);
     return prototype;
   }

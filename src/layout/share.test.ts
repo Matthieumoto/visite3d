@@ -126,7 +126,6 @@ const HOSTILE: Record<string, unknown> = {
   'emplacement en double': pack([start.style, 0, [[firstUid, 1], [firstUid, 1]], [], []]),
   'modèle inconnu': withAdded([1, MARK, 0, 0, 0, 0]),
   'modèle __proto__': withAdded([1, '__proto__', 0, 0, 0, 0]),
-  'modèle sans fichier': withAdded([1, catalog.items.find((d) => !d.file && !d.procedural)?.id ?? MARK, 0, 0, 0, 0]),
   'coloris inconnu': withAdded([1, chair, 0, 0, 0, 0, null, MARK]),
   'niveau inconnu': withAdded([1, chair, 7, 0, 0, 0]),
   'niveau texte': withAdded([1, chair, '0', 0, 0, 0]),

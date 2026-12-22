@@ -6,7 +6,7 @@
  *   npm run assets -- --ids a,b,c           # seulement ces ids (meubles) / materialId (textures)
  *   npm run assets -- --force               # retélécharge même si le fichier existe
  *
- * Meubles  -> public/models/furniture/<id>.glb : soudure + simplification (maxTris), textures ≤ 1024 px en KTX2,
+ * Meubles  -> public/models/furniture/<id>.glb : soudure + simplification (maxTris), images ≤ 1024 px en WebP,
  *             géométrie Draco ; vignette public/models/furniture/thumbs/<id>.webp ;
  *             furniture.json : file, dimensions réelles, source (fournisseur, licence, auteur, URL).
  *             Le viewer charge ces fichiers à la volée (src/three/FurnitureManager.ts).

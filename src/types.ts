@@ -6,19 +6,6 @@ export type SurfaceTarget = 'wall' | 'facade' | 'floor' | 'roof';
 export type WoodworkTarget = 'door' | 'front_door' | 'garage_door' | 'shutter' | 'frame' | 'stairs';
 export type MaterialTarget = SurfaceTarget | WoodworkTarget;
 
-export type ProceduralKind =
-  | 'plain'
-  | 'roughcast'
-  | 'parquet'
-  | 'tiles'
-  | 'granite'
-  | 'roof-tiles'
-  | 'metal'
-  | 'concrete'
-  | 'brick'
-  | 'stone'
-  | 'cladding';
-
 export interface MaterialDef {
   id: string;
   name: string;
@@ -29,8 +16,6 @@ export interface MaterialDef {
   color: string;
   roughness: number;
   metalness: number;
-  /** Motif généré sans fichier (démo). Ignoré si `maps` est renseigné. */
-  procedural?: ProceduralKind;
   /** Textures PBR réelles, chemins relatifs à public/textures/. */
   maps?: {
     map?: string;
@@ -102,15 +87,6 @@ export interface FurnitureLight {
   distance: number;
 }
 
-/** Meuble généré dans le code (src/three/proceduralFurniture.ts), sans fichier ni licence tierce. */
-export interface ProceduralFurniture {
-  kind: 'sofa' | 'table' | 'media';
-  width: number;
-  depth: number;
-  height: number;
-  legs?: 'steel' | 'turned' | 'wood';
-}
-
 export interface FurnitureDef {
   id: string;
   name: string;
@@ -132,17 +108,13 @@ export interface FurnitureDef {
   hidden?: boolean;
   /** Style principal (id d'un style de presets.json → furnitureStyles). */
   style?: string;
-  procedural?: ProceduralFurniture;
   /** Vignette (public/models/furniture/thumbs/). */
   thumb?: string;
   triangles?: number;
   /** Rotation (degrés) à appliquer si le modèle ne regarde pas vers +Z (Three.js). */
   fileRotation?: number;
   source?: AssetSource;
-  /** Produit réel servant de référence de cotes et de style (ex. IKEA). Ce n'est pas le modèle 3D. */
-  refName?: string;
-  refUrl?: string;
-  /** Nom du fichier .glb (public/models/furniture/) — null tant que le modèle est factice. */
+  /** Nom du fichier .glb (public/models/furniture/) ; null = modèle pas encore fait, il n'est pas proposé. */
   file: string | null;
   /** Dimensions en mètres [largeur, hauteur, profondeur]. */
   dimensions: [number, number, number];
@@ -418,8 +390,8 @@ export interface Agent {
 
 export interface Property {
   id: string;
-  /** 'demo' = maison témoin procédurale ; 'ready' = vrai .glb ; 'soon' = à modéliser. */
-  status: 'demo' | 'ready' | 'soon';
+  /** 'ready' = visitable ; 'soon' = à modéliser. */
+  status: 'ready' | 'soon';
   title: string;
   reference: string;
   city: string;
@@ -437,7 +409,7 @@ export interface Property {
   energyClass?: string;
   sourceUrl?: string;
   summary: string;
-  /** Chemin du .glb relatif à public/models/ — null = maison témoin procédurale. */
+  /** Chemin du .glb relatif à public/models/ ; null = pas encore modélisée. */
   model: string | null;
   /** Aspect réel du bien (ids de public/data/materials.json), appliqué au chargement. */
   look?: {

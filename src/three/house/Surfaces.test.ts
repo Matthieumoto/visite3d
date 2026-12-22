@@ -8,7 +8,7 @@ const def = (id: string, target: MaterialDef['target'], extra: Partial<MaterialD
 
 const BANK = [
   def('wall-plain-white', 'wall'),
-  def('wall-plaster', 'wall', { maps: { normalMap: 'w/n.ktx2' } }),
+  def('wall-plaster', 'wall', { maps: { normalMap: 'w/n.webp' } }),
   def('floor-oak', 'floor', { color: '#cfae82', maps: { map: 'f/c.webp', normalMap: 'f/n.webp' }, tileSizeM: [2, 4] }),
   def('floor-tiles', 'floor'),
   def('facade-beige', 'facade'),

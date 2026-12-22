@@ -107,17 +107,6 @@ describe('mettre en forme', () => {
     copy.node.traverse((o) => expect(o.name).toBe(''));
     for (const m of meshes(copy.node)) expect([m.castShadow, m.receiveShadow]).toEqual([true, true]);
   });
-
-  test('un meuble construit dans le code n’a pas de fichier à charger', async () => {
-    const loader = fakeLoader();
-    const sofa = fakeDef('canape', { file: null, dimensions: [2, 0.8, 0.9], procedural: { kind: 'sofa', width: 2, depth: 0.9, height: 0.8 } });
-    const models = new FurnitureModels(loader.load);
-    expect(models.isReady(sofa)).toBe(true);
-    const { copy, tintMaterials } = await copyOf(models, sofa, '#336699');
-    expect(rounded(boxOf(copy.node).getSize(new Vector3()))).toEqual([2, 0.8, 0.9]);
-    expect(tintMaterials.map((m) => `#${m.color.getHexString()}`)).toEqual(['#336699']);
-    expect(loader.asked).toEqual([]);
-  });
 });
 
 describe('matières', () => {
@@ -161,15 +150,6 @@ describe('matières', () => {
     const { copy } = await copyOf(new FurnitureModels(loader.load, { library }));
     const color = meshes(copy.node)[0].geometry.getAttribute('color');
     expect([color.getX(0), color.getY(3), color.getZ(5)]).toEqual([1, 1, 1]);
-  });
-
-  test('un meuble construit dans le code garde ses matières, même si le site en a une du même nom', async () => {
-    const table = fakeDef('table', { file: null, dimensions: [1.4, 0.75, 0.8], procedural: { kind: 'table', width: 1.4, depth: 0.8, height: 0.75, legs: 'wood' } });
-    const { copy, tintMaterials } = await copyOf(new FurnitureModels(fakeLoader().load, { library: common().library }), table, '#334455');
-    expect(materialsOf(copy.node).some((m) => m.name.includes('|'))).toBe(false);
-    expect(tintMaterials.length).toBeGreaterThan(0);
-    for (const m of tintMaterials) expect(`#${m.color.getHexString()}`).toBe('#334455');
-    expect(meshes(copy.node)[0].geometry.getAttribute('color')).toBeUndefined();
   });
 
   test('sans matière commune, on teinte une copie, une seule par couleur', async () => {

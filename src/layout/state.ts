@@ -80,8 +80,8 @@ type Edit = { [K in keyof ItemOverride]?: ItemOverride[K] | undefined };
 const millimetres = (v: number) => Math.round(v * 1000) / 1000 || 0;
 const point = ([x, y]: Point2): Point2 => [millimetres(x), millimetres(y)];
 
-/** Un meuble s'affiche s'il a un modèle : fichier ou construction dans le code. */
-export const isUsable = (def: FurnitureDef | undefined): def is FurnitureDef => !!def && (!!def.file || !!def.procedural);
+/** Un meuble s'affiche s'il a un modèle. */
+export const isUsable = (def: FurnitureDef | undefined): def is FurnitureDef => !!def?.file;
 
 /** Un meuble accroché ou poussé contre un mur tombe parfois juste hors de sa pièce (m). */
 const WALL_REACH = 0.6;

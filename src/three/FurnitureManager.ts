@@ -7,7 +7,7 @@
  *
  * Repère : l'aménagement est en coordonnées du plan (X droite, Y vers le fond, degrés). Three.js : x = x, z = -y.
  */
-import { MathUtils, type Raycaster, type WebGLRenderer } from 'three';
+import { MathUtils, type Raycaster } from 'three';
 import { follow } from '../layout/arrangement';
 import { bodyAt, shapeOf, type Body } from '../layout/bodies';
 import { normalizeDeg } from '../layout/geometry';
@@ -32,7 +32,7 @@ import type {
 } from '../types';
 import { FurnitureDisplay } from './furniture/display';
 import { FurnitureHandling } from './furniture/handling';
-import { furnitureLoader } from './furniture/loaders';
+import { loadFurniture } from './furniture/loaders';
 import { FurnitureModels } from './furniture/models';
 import type { FurnitureHost, FurnitureObstacle, FurnitureOptions, FurnitureWarning, PlacedItem, Spot, Wish } from './furniture/types';
 import { collectWarnings } from './furniture/warnings';
@@ -72,12 +72,11 @@ export class FurnitureManager {
   private closed = false;
 
   constructor(
-    renderer: WebGLRenderer,
     private readonly data: AppData,
     readonly layout: Layout,
     private readonly host: FurnitureHost,
     private readonly plan: PlanData | null = null,
-    { loadModel = furnitureLoader(renderer), storage = browserStorage() }: FurnitureOptions = {},
+    { loadModel = loadFurniture, storage = browserStorage() }: FurnitureOptions = {},
   ) {
     this.ctx = layoutContext(layout, data.furniture, this.styles(), { ambiances: this.ambiances(), plan });
     this.session = new LayoutSession({ ctx: this.ctx, plan, materials: data.materials.materials }, storage);

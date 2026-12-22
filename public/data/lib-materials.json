@@ -90,6 +90,8 @@
     "grass": { "color": "#ffffff", "roughness": 1, "map": "grass_color.webp", "normalMap": "grass_normal.webp", "normalScale": 0.8, "tileM": [2.2, 2.2] },
     "pavers": { "color": "#cfc6b6", "roughness": 0.88, "map": "pavers_color.webp", "normalMap": "pavers_normal.webp", "normalScale": 0.7, "tileM": [1.2, 1.2] },
     "gravel": { "color": "#cbbfa9", "roughness": 0.96, "map": "gravel_color.webp", "normalMap": "gravel_normal.webp", "normalScale": 0.9, "tileM": [0.8, 0.8] },
-    "accent": { "color": "#ffffff", "roughness": 0.75 }
+    "accent": { "color": "#ffffff", "roughness": 0.75 },
+    "leaves": { "color": "#ffffff", "roughness": 0.62, "map": "leaves_color.webp", "normalMap": "leaves_normal.webp", "normalScale": 0.9, "tileM": [0.25, 0.25], "doubleSide": true },
+    "needles": { "color": "#ffffff", "roughness": 0.7, "map": "needles_color.webp", "normalMap": "needles_normal.webp", "normalScale": 0.9, "tileM": [0.5, 0.5], "doubleSide": true }
   }
 }

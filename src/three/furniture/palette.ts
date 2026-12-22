@@ -24,9 +24,9 @@ export class Palette {
 
   constructor(private readonly library?: LibMaterial) {}
 
-  /** Matière à montrer à la place de `source` (celle du fichier) pour un coloris donné. `common` : chercher d'abord chez le site. */
-  pick(source: Material, color?: string, common = true): Paint {
-    const lib = common ? parseLibName(source.name) : null;
+  /** Matière à montrer à la place de `source` (celle du fichier) pour un coloris donné. On cherche d'abord chez le site. */
+  pick(source: Material, color?: string): Paint {
+    const lib = parseLibName(source.name);
     const shared = lib && this.library?.(lib.name, lib.tint ? color : undefined);
     if (shared) return { material: shared, own: false };
     if (!color || !isTint(source) || colorOf(source) === color.toLowerCase()) return { material: source, own: true };
