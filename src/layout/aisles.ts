@@ -94,6 +94,7 @@ const AISLES: Partial<Record<FurnitureCategory, readonly Aisle[]>> = {
     { name: 'Animaux', tags: ['animal', 'chien', 'chat'] },
     { name: 'Musique', tags: ['musique'] },
     { name: 'Sport', tags: ['sport'] },
+    { name: 'Création', tags: ['loisirs créatifs'] },
     { name: 'Jeux', slots: ['toy'] },
   ],
   utility: [

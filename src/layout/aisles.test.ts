@@ -46,8 +46,8 @@ describe('rayons d’une famille', () => {
   });
 
   test('vrai catalogue : quelques meubles faciles à mal ranger', () => {
-    expect(['lit_cabane_90', 'lit_simple_90', 'lit_140_lattes', 'ilot_120', 'frigo_60', 'porte_manteau', 'dressing_ouvert_200', 'haie_200', 'parasol', 'brouette'].map(aisleOf)).toEqual([
-      'Enfants', 'Lits simples', 'Lits doubles', 'Îlots', 'Électroménager', 'Entrée', 'Armoires', 'Haies et fleurs', 'Parasols et barbecues', 'Pots et potager',
+    expect(['lit_cabane_90', 'lit_simple_90', 'lit_140_lattes', 'ilot_120', 'frigo_60', 'porte_manteau', 'dressing_ouvert_200', 'haie_200', 'parasol', 'brouette', 'chevalet', 'machine_coudre'].map(aisleOf)).toEqual([
+      'Enfants', 'Lits simples', 'Lits doubles', 'Îlots', 'Électroménager', 'Entrée', 'Armoires', 'Haies et fleurs', 'Parasols et barbecues', 'Pots et potager', 'Création', 'Création',
     ]);
   });
 });
