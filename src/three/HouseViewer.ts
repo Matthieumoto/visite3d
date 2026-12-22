@@ -413,8 +413,8 @@ export class HouseViewer {
     this.refreshView();
     this.doors?.closeAll({ instant: true });
     this.doors?.setAuto(true);
-    this.lighting.setWalking(true);
     this.teleport(house!.spawn.x, house!.spawn.y, house!.spawn.z, house!.spawnYaw);
+    this.lighting.setWalking(true, this.camera.position);
   }
 
   getMode(): NavMode {
@@ -481,7 +481,7 @@ export class HouseViewer {
     this.announceDoor(null);
     this.doors?.setAuto(false);
     this.doors?.openAll();
-    this.lighting.setWalking(false);
+    this.lighting.setWalking(false, this.camera.position);
     this.refreshView();
     this.orbit.back();
     this.frame(true);

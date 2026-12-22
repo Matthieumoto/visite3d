@@ -157,13 +157,15 @@ export class Lighting {
     this.placeSun();
   }
 
-  setWalking(walking: boolean): void {
+  /** `eye` : où est l'œil à cet instant, car `update` ne l'a pas encore vu. */
+  setWalking(walking: boolean, eye: Vector3): void {
     this.walking = walking;
+    this.viewer.copy(eye);
     this.sky.group.visible = walking;
     this.outside = Number(!walking || (this.volume?.isOutside(this.viewer) ?? false));
-    if (!walking) this.renderer.toneMappingExposure = EXPOSURE.orbit;
-    else this.renderer.toneMappingExposure = this.wantedExposure();
     this.apply();
+    // Après la lumière des pièces : l'exposition s'y règle.
+    this.renderer.toneMappingExposure = walking ? this.wantedExposure() : EXPOSURE.orbit;
   }
 
   /** Heure et date réelles au lieu du bien. */
