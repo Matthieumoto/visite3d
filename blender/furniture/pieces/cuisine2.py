@@ -60,6 +60,7 @@ def caisse(k, x0, x1, gorges=(ZF,), z0=Z0, z1=ZQ, vide=None, sombre=None, socle=
     """Caisse entaillée d'une gorge au-dessus de chaque cote de `gorges`, fond sombre dans les jeux, plinthe en retrait.
     vide = hauteur au-dessus de laquelle il ne reste que les parois (cuve, four) ; sombre = haut du fond sombre."""
     w, xc, bas = x1 - x0, (x0 + x1) / 2, z0
+    k.net = True                                          # une façade laquée reste plane à la lumière
     profil = [(DOS, z0), (CORPS, z0)]
 
     def ombre(za, zb):
@@ -248,7 +249,7 @@ def lisse_angle_90(k):
 
 def coffre_haut(k, w, z0, z1):
     """Caisse d'un meuble haut et fond sombre dans les jeux."""
-    y0 = HAV + 0.0245
+    y0, k.net = HAV + 0.0245, True
     k.box((w, HDOS - y0, z1 - z0), (0, (HDOS + y0) / 2, z0), "tint_lacquer", r=0.001, seg=1)
     k.box((w - 0.003, 0.0025, z1 - z0 - 0.004), (0, y0 - 0.002, z0 + 0.002), "lib_plastic_dark", r=0)
 
@@ -482,7 +483,7 @@ def porte_trouee(k, x0, x1, z0, z1, trou):
        tags=["cuisine", "kitchenette", "studio", "évier", "plaque", "frigo", "petit espace"], budget=7000)
 def kitchenette_120(k):
     t, zi, xa, xb = "tint_lacquer", PLAN - 0.03, -0.1, 0.25     # frigo | niche | porte, tiroir au-dessus des deux derniers
-    haut, zt = zi - 0.004, 0.7
+    haut, zt, k.net = zi - 0.004, 0.7, True
     y0, ys = CORPS, AVANT + 0.055
     k.box((1.2, DOS - ys, Z0 + 0.001), (0, (DOS + ys) / 2, 0), t, r=0)
     for i in range(9):                                    # grille d'aération du frigo dans la plinthe

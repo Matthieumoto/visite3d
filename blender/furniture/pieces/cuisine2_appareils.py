@@ -67,7 +67,7 @@ def grille_fonte(k, xc, z, w=0.262, d=0.46):
 @piece("cuisiniere_piano_90", "Piano de cuisson émaillé 90", "kitchen", "appliance", variants=EMAUX, styles=["classique", "retro", "mediterraneen"],
        tags=["cuisine", "cuisinière", "piano de cuisson", "four", "gaz", "laiton", "émail", "électroménager"], budget=8000)
 def cuisiniere_piano_90(k):
-    m, y, z0, z1 = "tint_lacquer", -0.276, 0.222, 0.755
+    m, y, z0, z1, k.net = "tint_lacquer", -0.276, 0.222, 0.755, True
     k.box((0.82, 0.46, 0.09), (0, 0.03, 0.01), "lib_metal_black", r=0)
     for sx in (-1, 1):
         for sy in (-0.2, 0.25):
@@ -127,7 +127,7 @@ def porte_niche(k, w, h, ep, at, mat, nw, nh, zc, coin=0.014, r=0.008):
 @piece("frigo_americain_90", "Réfrigérateur américain 90", "kitchen", "appliance", variants=INOX, styles=["contemporain", "industriel"],
        tags=["cuisine", "frigo", "réfrigérateur", "congélateur", "deux portes", "distributeur d'eau", "électroménager"])
 def frigo_americain_90(k):
-    av, ep, h = -0.335, 0.072, 1.72
+    av, ep, h, k.net = -0.335, 0.072, 1.72, True          # net : les portes restent planes à la lumière
     k.box((0.908, 0.6, 1.74), (0, 0.055, 0.035), "tint_appliance", r=0.004)
     k.box((0.892, 0.016, 1.7), (0, -0.253, 0.052), "lib_plastic_dark", r=0)
     k.box((0.87, 0.02, 0.05), (0, -0.25, 0.004), "lib_plastic_dark", r=0.002, seg=1)
@@ -199,7 +199,7 @@ def bouteille_couchee(k, x, y, z, capsule, verre_noir="#1c2a1c"):
 @piece("cave_a_vin_60", "Cave à vin garnie 60", "kitchen", "appliance", styles=["contemporain", "industriel", "classique"], variants=[INOX[1], INOX[0], INOX[2]],
        tags=["cuisine", "cave à vin", "bouteilles", "vin", "salle à manger", "électroménager"], budget=7000)
 def cave_a_vin_60(k):
-    l, h, av, m, n = 0.595, 1.27, -0.285, "tint_appliance", "lib_plastic_dark"
+    l, h, av, m, n, k.net = 0.595, 1.27, -0.285, "tint_appliance", "lib_plastic_dark", True
     k.holes(rect(-l / 2, l / 2, 0.03, h), [rect(-l / 2 + 0.03, l / 2 - 0.03, 0.11, h - 0.05)], 0.52, (0, 0.285, 0), m, r=0.003, rot=(90, 0, 0))
     fond = [[(a * (l / 2 - 0.0295), y, z) for a, z in ((-1, 0.1095), (1, 0.1095), (1, h - 0.0495), (-1, h - 0.0495))] for y in (-0.236, 0.27)]
     eclaircir(k.loft([fond[1], fond[0]], "lib_ceramic", caps=(True, False), flip=True, color="#9b9a95"), 1.9)
@@ -252,7 +252,7 @@ def lave_vaisselle_lisse_60(k):
        variants=[("noir", "Verre noir", "#17181a"), ("blanc", "Verre blanc", "#f1f1ee"), ("gris", "Verre gris", "#7f868a"), ("foret", "Verre vert forêt", "#34463b")],
        tags=["cuisine", "hotte", "aspiration", "verre", "inclinée", "électroménager"])
 def hotte_inclinee(k):
-    dos, by, cy, cz = 0.2, 0.075, -0.175, 0.4
+    dos, by, cy, cz, k.net = 0.2, 0.075, -0.175, 0.4, True
     k.extrude([(dos, 0), (by, 0), (cy, cz), (cy, cz + 0.03), (cy + 0.09, cz + 0.06), (dos, cz + 0.06)], 0.598, (0, 0, 0), "lib_metal_black")
     k.box((0.27, 0.235, 0.89 - cz - 0.055), (0, dos - 0.1175, cz + 0.055), "lib_metal_black", r=0.0025, seg=1)
     long, pente = math.hypot(cy - by, cz), math.degrees(math.atan2(by - cy, cz))
