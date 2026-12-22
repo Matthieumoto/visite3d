@@ -407,7 +407,7 @@ async function engine() {
     await new Promise((go) => { setTimeout(go, 600); });
     const bulbs = v.layout.items().filter((p) => p.def.light).map((p) => p.node.localToWorld(v.camera.position.clone().set(...p.def.light.at)));
     v.layout.undo();
-    return v.lighting.lamps.lights.filter((l) => l.intensity > 0).map((l) => Math.min(...bulbs.map((b) => b.distanceTo(l.position)))).map((d) => Math.round(d * 1000) / 1000);
+    return v.lighting.lamps.slots.map(({ light }) => light).filter((l) => l.intensity > 0).map((l) => Math.min(...bulbs.map((b) => b.distanceTo(l.position)))).map((d) => Math.round(d * 1000) / 1000);
   });
   check('à l’étage, chaque lampe éclaire d’où elle est', strays.length > 0 && strays.every((d) => d < 0.001), strays);
 
