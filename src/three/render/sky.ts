@@ -45,10 +45,19 @@ void main() {
   float toSun = max( dot( d, sunDir ), 0.0 );
   col += sunColor * sunPower * ( 0.22 * pow( toSun, 8.0 ) + 0.5 * pow( toSun, 90.0 ) + 2.0 * smoothstep( 0.9994, 0.9998, toSun ) );
 
+  // La nuit : des étoiles, serrées vers l'horizon comme les nuages, et des nuages à peine visibles.
+  float day = clamp( dot( horizon, vec3( 0.53 ) ), 0.06, 1.0 );
+  if ( day < 0.25 ) {
+    vec2 q = d.xz / ( up + 0.35 ) * 42.0, cell = floor( q );
+    vec2 at = 0.2 + 0.6 * vec2( hash( cell + 7.0 ), hash( cell + 13.0 ) );
+    float star = step( 0.94, hash( cell ) ) * smoothstep( mix( 0.12, 0.045, up ), 0.01, length( fract( q ) - at ) );
+    col += star * ( 0.25 + 0.75 * hash( cell + 21.0 ) ) * smoothstep( 0.25, 0.08, day ) * smoothstep( 0.04, 0.2, up );
+  }
+
   // Nuages : une couche plate, étirée vers l'horizon.
   vec2 plane = d.xz / ( up + 0.14 );
   float puff = up > 0.03 ? smoothstep( 0.52, 0.8, fbm( plane * 1.15 + 3.7 ) ) * smoothstep( 0.03, 0.2, up ) : 0.0;
-  vec3 lit = mix( horizon, vec3( 1.0 ), 0.35 + 0.5 * sunPower );
+  vec3 lit = mix( horizon, vec3( 1.0 ), ( 0.35 + 0.5 * sunPower ) * day );
   col = mix( col, lit, puff * 0.75 );
 
   // Deux rangs de collines, puis la haie d'arbres la plus proche.
