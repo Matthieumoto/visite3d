@@ -72,13 +72,15 @@ def penture(k, x, y, z, long, s=1, haut=0.034):
     semis(k, [(Vector((x + s * u, y - 0.004, z)), AVANT) for u in (0.12 * long, 0.55 * long, long)], 0.0062, 0.003, FER, 7)
 
 
-def loquet(k, x, y, z, s=1):
-    """Loquet de portillon sur une face avant : platine, poignée cintrée, poucier, clenche reçue par un mentonnet au-delà du battant (côté s)."""
+def loquet(k, x, y, z, s=1, clenche=True):
+    """Loquet de portillon sur une face avant : platine, poignée cintrée, poucier, clenche reçue par un mentonnet au-delà du battant (côté s).
+    clenche = False : la poignée seule."""
     k.add(bm_prism(rounded_rect(0.04, 0.175, 0.012, 3), 0.003, 0.0008, 1), FER, (x, y, z), (90, 0, 0))
     k.tube([(x, y, z + 0.05), (x, y - 0.024, z + 0.046), (x, y - 0.037, z + 0.02), (x, y - 0.037, z - 0.03), (x, y - 0.024, z - 0.056), (x, y, z - 0.06)], 0.0052, FER, seg=7, smooth=0.018)
     k.plate(0.024, 0.03, 0.004, (x, y - 0.017, z + 0.066), FER, corner=0.009, r=0.001, n=2, rot=(-14, 0, 0))
-    lame(k, (x - s * 0.03, y - 0.0075, z + 0.074), (x + s * 0.115, y - 0.0075, z + 0.074), 0.017, 0.006, FER, coin=0.0015)
-    for u in (-0.012, 0.035, 0.1):                            # guide, piton et mentonnet
+    if clenche:
+        lame(k, (x - s * 0.03, y - 0.0075, z + 0.074), (x + s * 0.115, y - 0.0075, z + 0.074), 0.017, 0.006, FER, coin=0.0015)
+    for u in (-0.012, 0.035, 0.1) if clenche else ():         # guide, piton et mentonnet
         k.box((0.012, 0.015, 0.03), (x + s * u, y - 0.0075, z + 0.059), FER, r=0.0015, seg=1)
     semis(k, [(Vector((x, y - 0.003, z - 0.076)), AVANT)], 0.005, 0.0025, FER, 7)
 
@@ -483,14 +485,13 @@ def composteur(k):
     z = 0.6                                                   # compost mûr dessous, déchets frais dessus
     k.box((0.67, 0.67, z - 0.03), (0, 0, 0.01), "lib_soil", r=0)
     terre(k, 0.67, 0.67, z, 0.05, 0.08)
-    h_, peaux = Houppe(k), k.rng
-    for i in range(120):
-        p = Vector((peaux.uniform(-0.3, 0.3), -0.02 - 0.29 * peaux.random() ** 0.8, z + 0.035 + peaux.uniform(0, 0.03)))
-        teinte = peaux.choice(("#8fb055", "#a9bd63", "#7a9a4a", "#c7b45c", "#a87843", "#8c5f38"))
-        n0 = (HAUT + hasard(rng) * 0.6).normalized()
-        long = peaux.uniform(0.05, 0.1)
-        h_.ecaille(p, n0, long, 0.62 * long, tuple(peaux.uniform(0.75, 1) * v for v in linear(teinte)), TRILOBEE if i % 3 else AMANDE, ouvre=(50, 95), pend=0.1, vent=1.2, eclat=0.3)
-    h_.poser("lib_leaves", 0.001)
+    feuilles = Houppe(k)
+    for i in range(130):
+        p = Vector((rng.uniform(-0.3, 0.3), -0.02 - 0.29 * rng.random() ** 0.8, z + 0.04 + rng.uniform(0, 0.03)))
+        teinte, long, q = rng.choice(("#8fb055", "#a9bd63", "#7a9a4a", "#c7b45c", "#a87843", "#8c5f38")), rng.uniform(0.05, 0.1), rng.uniform(0.75, 1)
+        feuilles.ecaille(p, (HAUT + hasard(rng) * 0.5).normalized(), long, 0.62 * long, tuple(q * v for v in linear(teinte)), TRILOBEE if i % 3 else AMANDE,
+                         ouvre=(-2, 38), pend=0.1, vent=1.6, eclat=0.3)
+    feuilles.poser("lib_leaves", 0.001)
     for i, (teinte, long) in enumerate((("#e0883a", 0.12), ("#e0883a", 0.09), ("#d9b24c", 0.13), ("#d9b24c", 0.11), ("#c9583c", 0.1), ("#e39a48", 0.1), ("#b9c06a", 0.12))):
         debut, tour = len(k.parts), rng.uniform(0.5, 1.4)        # pelures enroulées
         k.sheet([[(0.4 * long * math.sin(3 * tour * t) + 0.013 * q, long * (t - 0.5), 0.018 + 0.012 * math.cos(5 * tour * t) - 0.004 * q * q + 0.006 * q * math.sin(4 * t)) for q in (-1, 0, 1)]

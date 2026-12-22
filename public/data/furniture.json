@@ -26792,7 +26792,7 @@
         0.843,
         0.802
       ],
-      "triangles": 3512,
+      "triangles": 3552,
       "variants": [
         {
           "id": "miel",
@@ -26895,6 +26895,1234 @@
         "bois"
       ],
       "tint": "oak"
+    },
+    {
+      "id": "guitare_folk",
+      "name": "Guitare folk sur stand",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "guitare_folk.glb",
+      "thumb": "guitare_folk.webp",
+      "dimensions": [
+        0.398,
+        1.118,
+        0.497
+      ],
+      "triangles": 4719,
+      "variants": [
+        {
+          "id": "naturel",
+          "name": "Naturel",
+          "color": "#d0a468"
+        },
+        {
+          "id": "acajou",
+          "name": "Acajou",
+          "color": "#7d452b"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2a2b"
+        },
+        {
+          "id": "nuit",
+          "name": "Bleu nuit",
+          "color": "#2f4562"
+        }
+      ],
+      "defaultVariant": "naturel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique",
+        "retro",
+        "contemporain"
+      ],
+      "tags": [
+        "guitare",
+        "guitare folk",
+        "guitare acoustique",
+        "musique",
+        "instrument",
+        "stand",
+        "salon",
+        "chambre",
+        "bureau"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "guitare_murale",
+      "name": "Guitare classique au mur",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "wall",
+      "file": "guitare_murale.glb",
+      "thumb": "guitare_murale.webp",
+      "dimensions": [
+        0.372,
+        0.996,
+        0.128
+      ],
+      "triangles": 4456,
+      "variants": [
+        {
+          "id": "epicea",
+          "name": "Épicéa",
+          "color": "#dcb878"
+        },
+        {
+          "id": "cedre",
+          "name": "Cèdre",
+          "color": "#a8693f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#6d452b"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2a2b"
+        }
+      ],
+      "defaultVariant": "epicea",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "mediterraneen",
+        "scandinave",
+        "retro"
+      ],
+      "tags": [
+        "guitare",
+        "guitare classique",
+        "guitare murale",
+        "support mural",
+        "musique",
+        "instrument",
+        "décoration murale",
+        "salon",
+        "chambre",
+        "bureau"
+      ],
+      "tint": "oak",
+      "mountHeight": 0.95
+    },
+    {
+      "id": "ukulele_mural",
+      "name": "Ukulélé à sa patère",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "wall",
+      "file": "ukulele_mural.glb",
+      "thumb": "ukulele_mural.webp",
+      "dimensions": [
+        0.202,
+        0.676,
+        0.085
+      ],
+      "triangles": 3730,
+      "variants": [
+        {
+          "id": "naturel",
+          "name": "Naturel",
+          "color": "#cc9c5e"
+        },
+        {
+          "id": "lagon",
+          "name": "Lagon",
+          "color": "#5d9aa0"
+        },
+        {
+          "id": "corail",
+          "name": "Corail",
+          "color": "#c86f54"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2c2b2c"
+        }
+      ],
+      "defaultVariant": "naturel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "bord-de-mer",
+        "scandinave",
+        "retro"
+      ],
+      "tags": [
+        "ukulélé",
+        "ukulele",
+        "guitare",
+        "musique",
+        "instrument",
+        "décoration murale",
+        "enfant",
+        "chambre",
+        "salon"
+      ],
+      "tint": "oak",
+      "mountHeight": 1.25
+    },
+    {
+      "id": "guitare_electrique_ampli",
+      "name": "Guitare électrique et ampli",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "guitare_electrique_ampli.glb",
+      "thumb": "guitare_electrique_ampli.webp",
+      "dimensions": [
+        0.836,
+        1.041,
+        0.592
+      ],
+      "triangles": 5908,
+      "variants": [
+        {
+          "id": "lagon",
+          "name": "Bleu lagon",
+          "color": "#4f8390"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge cerise",
+          "color": "#8f2f2a"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#e6dabb"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#26272a"
+        }
+      ],
+      "defaultVariant": "lagon",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "industriel",
+        "contemporain"
+      ],
+      "tags": [
+        "guitare électrique",
+        "guitare",
+        "ampli",
+        "amplificateur",
+        "rock",
+        "musique",
+        "instrument",
+        "stand",
+        "chambre",
+        "salon",
+        "garage"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "batterie",
+      "name": "Batterie cinq fûts",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "batterie.glb",
+      "thumb": "batterie.webp",
+      "dimensions": [
+        1.556,
+        1.204,
+        1.587
+      ],
+      "triangles": 8432,
+      "variants": [
+        {
+          "id": "bordeaux",
+          "name": "Bordeaux",
+          "color": "#7c2a30"
+        },
+        {
+          "id": "nuit",
+          "name": "Bleu nuit",
+          "color": "#2c4566"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#232427"
+        },
+        {
+          "id": "nacre",
+          "name": "Blanc nacré",
+          "color": "#e8e4da"
+        }
+      ],
+      "defaultVariant": "bordeaux",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "industriel",
+        "retro",
+        "contemporain"
+      ],
+      "tags": [
+        "batterie",
+        "tambour",
+        "percussions",
+        "cymbales",
+        "rock",
+        "musique",
+        "instrument",
+        "garage",
+        "sous-sol",
+        "chambre",
+        "salon"
+      ],
+      "tint": "lacquer",
+      "feet": [
+        [
+          0,
+          -0.3,
+          1.56,
+          0.98
+        ],
+        [
+          0.3,
+          0.49,
+          0.95,
+          0.6
+        ]
+      ]
+    },
+    {
+      "id": "clavier_stand",
+      "name": "Clavier sur pied",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "clavier_stand.glb",
+      "thumb": "clavier_stand.webp",
+      "dimensions": [
+        0.978,
+        0.752,
+        0.414
+      ],
+      "triangles": 5430,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2c2f"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#eceae4"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge",
+          "color": "#94352e"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#84947f"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "retro",
+        "industriel"
+      ],
+      "tags": [
+        "clavier",
+        "synthétiseur",
+        "synthé",
+        "piano",
+        "piano numérique",
+        "musique",
+        "instrument",
+        "home studio",
+        "chambre",
+        "salon",
+        "bureau"
+      ],
+      "tint": "plastic"
+    },
+    {
+      "id": "pupitre",
+      "name": "Pupitre et partition",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "pupitre.glb",
+      "thumb": "pupitre.webp",
+      "dimensions": [
+        0.5,
+        1.205,
+        0.421
+      ],
+      "triangles": 2687,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2c2d30"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#e9e7e1"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#7f9078"
+        },
+        {
+          "id": "bordeaux",
+          "name": "Bordeaux",
+          "color": "#74333a"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "contemporain",
+        "industriel"
+      ],
+      "tags": [
+        "pupitre",
+        "partition",
+        "lutrin",
+        "musique",
+        "solfège",
+        "instrument",
+        "salon",
+        "bureau",
+        "chambre"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "chevalet",
+      "name": "Chevalet et toile commencée",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "chevalet.glb",
+      "thumb": "chevalet.webp",
+      "dimensions": [
+        0.58,
+        1.774,
+        0.6
+      ],
+      "triangles": 3745,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "scandinave",
+        "mediterraneen",
+        "retro"
+      ],
+      "tags": [
+        "chevalet",
+        "peinture",
+        "toile",
+        "peintre",
+        "palette",
+        "pinceaux",
+        "atelier",
+        "dessin",
+        "loisirs créatifs",
+        "salon",
+        "bureau",
+        "chambre"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "machine_coudre",
+      "name": "Machine à coudre rétro",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "surface",
+      "file": "machine_coudre.glb",
+      "thumb": "machine_coudre.webp",
+      "dimensions": [
+        0.444,
+        0.344,
+        0.365
+      ],
+      "triangles": 5868,
+      "variants": [
+        {
+          "id": "eau",
+          "name": "Vert d'eau",
+          "color": "#9dbcb0"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#e8dfc9"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#d0a397"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2a2b2e"
+        }
+      ],
+      "defaultVariant": "eau",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "classique",
+        "scandinave"
+      ],
+      "tags": [
+        "machine à coudre",
+        "couture",
+        "couturière",
+        "tissu",
+        "fil",
+        "atelier",
+        "loisirs créatifs",
+        "bureau",
+        "chambre"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "abri_jardin_200",
+      "name": "Cabanon de jardin",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "abri_jardin_200.glb",
+      "thumb": "abri_jardin_200.webp",
+      "dimensions": [
+        2.004,
+        2.168,
+        1.606
+      ],
+      "triangles": 5209,
+      "variants": [
+        {
+          "id": "miel",
+          "name": "Pin miel",
+          "color": "#cf9f63"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#93a58a"
+        },
+        {
+          "id": "gris",
+          "name": "Gris argenté",
+          "color": "#a8a296"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35322f"
+        }
+      ],
+      "defaultVariant": "miel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "cabanon",
+        "abri de jardin",
+        "cabane",
+        "remise",
+        "chalet",
+        "outils",
+        "rangement",
+        "bois",
+        "porte",
+        "fenêtre"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "serre_jardin_200",
+      "name": "Serre de jardin",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "serre_jardin_200.glb",
+      "thumb": "serre_jardin_200.webp",
+      "dimensions": [
+        2.015,
+        2.172,
+        1.904
+      ],
+      "triangles": 7820,
+      "variants": [
+        {
+          "id": "vert",
+          "name": "Vert anglais",
+          "color": "#3f5c4b"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f0ede4"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2f3133"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#93a58a"
+        }
+      ],
+      "defaultVariant": "vert",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "classique",
+        "contemporain"
+      ],
+      "tags": [
+        "jardin",
+        "potager",
+        "serre",
+        "verre",
+        "vitrée",
+        "tomates",
+        "semis",
+        "terrines",
+        "plantes",
+        "métal"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "seche_linge_60",
+      "name": "Sèche-linge hublot 60",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "seche_linge_60.glb",
+      "thumb": "seche_linge_60.webp",
+      "dimensions": [
+        0.598,
+        0.85,
+        0.622
+      ],
+      "triangles": 5194,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f4f5f4"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#4a4d51"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2d30"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "sèche-linge",
+        "séchage",
+        "linge",
+        "électroménager",
+        "buanderie",
+        "salle de bain",
+        "garage"
+      ],
+      "tint": "appliance",
+      "surfaces": [
+        0.85
+      ]
+    },
+    {
+      "id": "colonne_lavage_60",
+      "name": "Colonne lave-linge et sèche-linge",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "colonne_lavage_60.glb",
+      "thumb": "colonne_lavage_60.webp",
+      "dimensions": [
+        0.598,
+        1.72,
+        0.622
+      ],
+      "triangles": 5986,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f4f5f4"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#4a4d51"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2d30"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "lave-linge",
+        "sèche-linge",
+        "machine à laver",
+        "colonne",
+        "superposés",
+        "linge",
+        "électroménager",
+        "buanderie",
+        "salle de bain"
+      ],
+      "tint": "appliance",
+      "surfaces": [
+        1.72
+      ]
+    },
+    {
+      "id": "panier_double",
+      "name": "Bac à linge à deux sacs",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "panier_double.glb",
+      "thumb": "panier_double.webp",
+      "dimensions": [
+        0.71,
+        0.791,
+        0.406
+      ],
+      "triangles": 5304,
+      "variants": [
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e8dfcc"
+        },
+        {
+          "id": "gris",
+          "name": "Gris chiné",
+          "color": "#a6a6a0"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a5b098"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#56667b"
+        }
+      ],
+      "defaultVariant": "ecru",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "industriel",
+        "scandinave",
+        "contemporain"
+      ],
+      "tags": [
+        "panier à linge",
+        "bac à linge",
+        "linge sale",
+        "tri du linge",
+        "roulettes",
+        "buanderie",
+        "salle de bain"
+      ],
+      "tint": "linen"
+    },
+    {
+      "id": "etagere_buanderie",
+      "name": "Étagère de buanderie garnie",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "wall",
+      "file": "etagere_buanderie.glb",
+      "thumb": "etagere_buanderie.webp",
+      "dimensions": [
+        0.8,
+        0.915,
+        0.245
+      ],
+      "triangles": 5992,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "étagère",
+        "lessive",
+        "pinces à linge",
+        "corbeille",
+        "rangement",
+        "mur",
+        "buanderie",
+        "linge"
+      ],
+      "tint": "oak",
+      "mountHeight": 0.98,
+      "surfaces": [
+        0.316,
+        0.666
+      ]
+    },
+    {
+      "id": "bac_buanderie_60",
+      "name": "Bac à laver sur meuble",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "bac_buanderie_60.glb",
+      "thumb": "bac_buanderie_60.webp",
+      "dimensions": [
+        0.6,
+        1.18,
+        0.512
+      ],
+      "triangles": 3624,
+      "variants": [
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d2c3a9"
+        }
+      ],
+      "defaultVariant": "sauge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "scandinave",
+        "contemporain"
+      ],
+      "tags": [
+        "évier",
+        "bac à laver",
+        "timbre d'office",
+        "lavoir",
+        "robinet",
+        "meuble évier",
+        "buanderie",
+        "garage"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.87
+      ]
+    },
+    {
+      "id": "planche_repasser",
+      "name": "Planche à repasser et fer",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "planche_repasser.glb",
+      "thumb": "planche_repasser.webp",
+      "dimensions": [
+        1.575,
+        1.02,
+        0.424
+      ],
+      "triangles": 4636,
+      "variants": [
+        {
+          "id": "bleu",
+          "name": "Bleu ciel",
+          "color": "#9db4c6"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a9b79b"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#cf9579"
+        },
+        {
+          "id": "gris",
+          "name": "Gris perle",
+          "color": "#b9b9b4"
+        }
+      ],
+      "defaultVariant": "bleu",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "planche à repasser",
+        "table à repasser",
+        "repassage",
+        "fer à repasser",
+        "linge",
+        "buanderie",
+        "chambre"
+      ],
+      "tint": "stripe",
+      "surfaces": [
+        0.9
+      ]
+    },
+    {
+      "id": "etendoir",
+      "name": "Étendoir et son linge",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "etendoir.glb",
+      "thumb": "etendoir.webp",
+      "dimensions": [
+        1.727,
+        1.004,
+        0.557
+      ],
+      "triangles": 5552,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f3f2ee"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2d2e31"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#93a28b"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu ardoise",
+          "color": "#5f7688"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "étendoir",
+        "séchoir à linge",
+        "tancarville",
+        "séchage",
+        "linge",
+        "pliant",
+        "buanderie",
+        "salle de bain",
+        "terrasse"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "aspirateur_balai",
+      "name": "Aspirateur balai mural",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "wall",
+      "file": "aspirateur_balai.glb",
+      "thumb": "aspirateur_balai.webp",
+      "dimensions": [
+        0.253,
+        1.145,
+        0.215
+      ],
+      "triangles": 4226,
+      "variants": [
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#41688f"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge",
+          "color": "#b03a2e"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efeeea"
+        },
+        {
+          "id": "cuivre",
+          "name": "Cuivre",
+          "color": "#b0714a"
+        }
+      ],
+      "defaultVariant": "bleu",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "aspirateur",
+        "aspirateur balai",
+        "sans fil",
+        "ménage",
+        "support mural",
+        "buanderie",
+        "entrée",
+        "cuisine",
+        "placard"
+      ],
+      "tint": "lacquer",
+      "mountHeight": 0.06
+    },
+    {
+      "id": "seau_serpillere",
+      "name": "Seau, essoreur et serpillère",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "floor",
+      "file": "seau_serpillere.glb",
+      "thumb": "seau_serpillere.webp",
+      "dimensions": [
+        0.405,
+        1.371,
+        0.304
+      ],
+      "triangles": 5800,
+      "variants": [
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5b86a5"
+        },
+        {
+          "id": "vert",
+          "name": "Vert sauge",
+          "color": "#8ea38a"
+        },
+        {
+          "id": "gris",
+          "name": "Gris",
+          "color": "#8d9093"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge brique",
+          "color": "#b5543f"
+        }
+      ],
+      "defaultVariant": "bleu",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "seau",
+        "serpillère",
+        "balai",
+        "ménage",
+        "nettoyage",
+        "essoreur",
+        "buanderie",
+        "garage",
+        "cuisine"
+      ],
+      "tint": "plastic"
+    },
+    {
+      "id": "porte_balais",
+      "name": "Porte-balais mural",
+      "category": "utility",
+      "slot": "utility",
+      "mount": "wall",
+      "file": "porte_balais.glb",
+      "thumb": "porte_balais.webp",
+      "dimensions": [
+        0.574,
+        1.361,
+        0.091
+      ],
+      "triangles": 2828,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique",
+        "industriel"
+      ],
+      "tags": [
+        "porte-balais",
+        "balai",
+        "pelle",
+        "balayette",
+        "ménage",
+        "rangement",
+        "mur",
+        "buanderie",
+        "garage",
+        "placard"
+      ],
+      "tint": "oak",
+      "mountHeight": 0.12
     }
   ]
 }
