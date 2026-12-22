@@ -1,0 +1,332 @@
+#!/usr/bin/env node
+/**
+ * Ce que `smoke` ne regarde pas : petits écrans, clavier, lien reçu, pannes, gestes à deux doigts, carte graphique perdue.
+ *   npm run build && npm run smoke:ui -- [vm3562] [--out dossier] [--gpu] [--only souris|tactile|accueil|clavier|liens|pannes|moteur]
+ * Sort en code 1 si une vérification échoue. Les captures montrent chaque écran où quelque chose se recouvre.
+ */
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { houseReady, launch, openPage, serveSite } from './lib/browser.mjs';
+
+const args = process.argv.slice(2);
+const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined);
+const [out, only] = [valueOf('--out') ?? 'blender/exports/smoke-ui', valueOf('--only')];
+const id = args.find((a) => !a.startsWith('--') && a !== out && a !== only) ?? 'vm3562';
+mkdirSync(out, { recursive: true });
+
+const MOUSE = [[1920, 1080], [1366, 650], [1024, 768], [961, 700], [900, 620], [821, 600], [640, 360]];
+const TOUCH = [[1024, 768], [768, 1024], [390, 844], [360, 640], [320, 568], [844, 390], [667, 375], [568, 320]];
+const HOME = [[1440, 900], [1280, 559], [768, 1024], [390, 844], [375, 553], [320, 568], [844, 390], [568, 320]];
+/** Combien de pixels deux éléments peuvent se toucher sans que cela se voie. */
+const TOUCHING = 2;
+/** Écart de couleur moyenne toléré après la perte de la carte graphique (sur 255). */
+const SAME_IMAGE = 4;
+const UNDO = process.platform === 'darwin' ? 'Meta+z' : 'Control+z';
+
+const site = await serveSite(4179);
+const browser = await launch(args.includes('--gpu'));
+const results = [];
+const check = (name, ok, info) => results.push({ name, ok: !!ok, info });
+const visitUrl = `${site.url}#/bien/${id}`;
+const profile = ([width, height], touch = false) => ({ viewport: { width, height }, deviceScaleFactor: 1, ...(touch && { isMobile: true, hasTouch: true }) });
+const pause = (page, ms = 300) => page.waitForTimeout(ms);
+const textOf = (page, selector) => page.evaluate((s) => document.querySelector(s)?.textContent ?? '', selector);
+const focused = (page) => page.evaluate(() => (document.activeElement === document.body ? null : document.activeElement.matches('.volet h2') ? 'titre du volet' : document.activeElement.className || document.activeElement.textContent.trim()));
+
+/** Le canapé de la maison, ses déplacements et l'état de l'aménagement, lus dans la page. */
+const helpers = () => {
+  const L = window.__viewer.layout;
+  window.__ui = {
+    // Retiré, il n'est pas chargé.
+    sofa: L.items().find((p) => p.def.slot === 'sofa')?.uid,
+    spot: (uid) => { const { x, z } = L.get(uid).node.position; return [x, z].map((v) => Math.round(v * 1000) / 1000); },
+    screenOf: (uid) => {
+      const v = window.__viewer, node = L.get(uid).node, p = node.getWorldPosition(node.position.clone());
+      p.y += 0.4;
+      p.project(v.camera);
+      const r = v.renderer.domElement.getBoundingClientRect();
+      return [r.left + ((p.x + 1) / 2) * r.width, r.top + ((1 - p.y) / 2) * r.height];
+    },
+    distance: () => window.__viewer.camera.position.distanceTo(window.__viewer.orbit.controls.target),
+    /** Couleur moyenne de la maison à l'écran. */
+    image: () => {
+      const v = window.__viewer, small = Object.assign(document.createElement('canvas'), { width: 160, height: 100 }), g = small.getContext('2d');
+      v.renderer.render(v.scene, v.camera);
+      g.drawImage(v.renderer.domElement, 0, 0, 160, 100);
+      const d = g.getImageData(0, 0, 160, 100).data, sum = [0, 0, 0];
+      for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k] / (d.length / 4);
+      return sum;
+    },
+  };
+};
+
+async function visit(options, url = visitUrl) {
+  const opened = await openPage(browser, options);
+  await opened.page.goto(url);
+  await houseReady(opened.page);
+  await opened.page.evaluate(helpers);
+  await pause(opened.page, 600);
+  return opened;
+}
+/** Même onglet, autre adresse : la page repart de zéro, la mémoire du navigateur reste. */
+async function reopen(page, url) {
+  await page.goto('about:blank');
+  await page.goto(url);
+  await houseReady(page);
+  await page.evaluate(helpers);
+  await pause(page, 700);
+}
+async function openTab(page, name) {
+  const open = await page.evaluate(() => document.querySelector('.rail [aria-expanded="true"]')?.dataset.onglet ?? null);
+  if (open !== name) await page.locator(`.rail [data-onglet="${name ?? open}"]`).click();
+  await pause(page, 400);
+}
+async function pickSofa(page) {
+  if (!(await page.evaluate(() => document.querySelector('.inventaire').open))) await page.locator('.inventaire summary').click();
+  const label = await page.evaluate(() => __viewer.layout.get(__ui.sofa).item.label);
+  await page.locator('.inventaire').getByRole('button', { name: label, exact: true }).first().click();
+  await pause(page, 1000);
+}
+
+/** Ce qui se recouvre, sort de l'écran ou déborde de sa barre. */
+const flaws = (touching) => {
+  const names = ['.entete', '.gestes', '.bandeau', '.message', '.miniature', '.mini-plan', '.barre-meuble', '.quai', '.ouvrir-porte', '.manette', '.touches', '.outils'];
+  const boxes = names.flatMap((name) => [...document.querySelectorAll(name)].map((el) => ({ name, el, r: el.getBoundingClientRect() }))).filter(({ r }) => r.width && r.height);
+  const outside = boxes.filter(({ r }) => r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1).map(({ name }) => `${name} sort de l’écran`);
+  const crossed = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > touching && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > touching).map((b) => `${a.name} sur ${b.name}`));
+  const spilled = boxes.filter(({ name }) => name !== '.outils').flatMap(({ name, el, r }) => [...el.querySelectorAll('button')].filter((b) => { const q = b.getBoundingClientRect(); return q.width && (q.right > r.right + 1 || q.left < r.left - 1); }).map(() => `un bouton dépasse de ${name}`));
+  return [...outside, ...crossed, ...spilled, ...(document.documentElement.scrollWidth > innerWidth ? ['la page défile de côté'] : [])];
+};
+
+// ------------------------------------------------------------------ petits et grands écrans
+async function screens(kind, sizes, touch) {
+  const { context, page } = await visit(profile(sizes[0], touch));
+  for (const size of sizes) {
+    const name = `${kind} ${size.join('×')}`;
+    const found = [];
+    const look = async (state) => {
+      const bad = await page.evaluate(flaws, TOUCHING);
+      if (!bad.length) return;
+      found.push(`${state} : ${bad.join(', ')}`);
+      await page.screenshot({ path: join(out, `${kind}-${size.join('x')}-${found.length}.png`) });
+    };
+    const mode = async (m) => { await openTab(page, null); await page.evaluate((x) => __viewer.setMode(x), m); await pause(page, 500); };
+    await page.setViewportSize({ width: size[0], height: size[1] });
+    await pause(page, 500);
+    await mode('orbit');
+    await look('dehors');
+    await openTab(page, 'meubles');
+    await look('volet');
+    await pickSofa(page);
+    await look('fiche');
+    await openTab(page, null);
+    await look('meuble choisi');
+    await page.locator('.barre-meuble button').last().click();
+    // Une maison reçue, alors que la sienne est différente : la question reste affichée.
+    await page.evaluate(() => __viewer.layout.importState({ ...__viewer.layout.state, emptied: true }, { persist: false }));
+    await pause(page, 500);
+    await look('maison reçue');
+    await mode('walk');
+    await look('maison reçue, à pied');
+    await page.locator('.bandeau button').nth(1).click();
+    await pause(page, 400);
+    await look('message, à pied');
+    await openTab(page, 'meubles');
+    await look('volet, à pied');
+    check(`${name} : rien ne se recouvre`, !found.length, found);
+  }
+  await context.close();
+}
+
+async function home() {
+  for (const size of HOME) {
+    const { context, page } = await openPage(browser, profile(size, size[0] < 1000));
+    await page.goto(site.url);
+    await page.locator('.ouverture .btn').waitFor();
+    await pause(page, 900);
+    const bad = await page.evaluate(() => {
+      const parts = ['.entete-site .plaque', '.ouverture h1', '.ouverture p', '.ouverture .btn', '.ouverture .pots'].map((s) => [s, document.querySelector(s).getBoundingClientRect()]).filter(([, r]) => r.height);
+      const cut = parts.filter(([, r]) => r.bottom > innerHeight || r.right > innerWidth + 200).map(([s]) => `${s} coupé`);
+      const crossed = parts.slice(1).filter(([, r], i) => r.top < parts[i][1].bottom - 1).map(([s]) => `${s} remonte sur le précédent`);
+      return [...cut, ...crossed, ...(document.documentElement.scrollWidth > innerWidth ? ['défile de côté'] : [])];
+    });
+    if (bad.length) await page.screenshot({ path: join(out, `accueil-${size.join('x')}.png`) });
+    check(`accueil ${size.join('×')} : titre, bouton et teintes visibles d’entrée`, !bad.length, bad);
+    await context.close();
+  }
+}
+
+// ------------------------------------------------------------------ clavier
+async function keyboard() {
+  const { context, page, messages } = await visit(profile([1440, 900]));
+  await openTab(page, null);
+  const camera = () => page.evaluate(() => ({ azimuth: __viewer.azimuth, distance: __ui.distance() }));
+  await page.focus('.scene');
+  const before = await camera();
+  for (const key of ['ArrowLeft', 'ArrowLeft', '+', '+']) await page.keyboard.press(key);
+  await pause(page, 500);
+  const after = await camera();
+  check('flèches et + : la maison tourne et se rapproche', Math.abs(after.azimuth - before.azimuth) > 0.2 && after.distance < before.distance * 0.9, { before, after });
+  await page.focus('.rail [data-onglet="meubles"]');
+  await page.keyboard.press('Enter');
+  await pause(page);
+  check('ouvrir un volet y amène le clavier', (await focused(page)) === 'titre du volet', await focused(page));
+  await page.focus('.catalogue input');
+  await page.keyboard.type('lampe');
+  await page.keyboard.press('Escape');
+  await pause(page);
+  check('Échap efface la recherche, puis ferme le volet', (await page.inputValue('.catalogue input')) === '');
+  await page.keyboard.press('Escape');
+  await pause(page);
+  check('le clavier revient à l’onglet', !(await page.$('.volet')) && (await focused(page)) === 'Meubles', await focused(page));
+  await page.keyboard.press('Enter');
+  await pause(page);
+  await pickSofa(page);
+  check('choisir dans la liste ouvre la fiche', (await focused(page)) === 'nom', await focused(page));
+  const spot = () => page.evaluate(() => __ui.spot(__ui.sofa).join());
+  const steps = [];
+  for (const label of ['Pousser vers la gauche', 'Pousser vers la droite', 'Pousser vers le fond', 'Ramener vers soi']) {
+    const from = await page.evaluate(() => __ui.spot(__ui.sofa));
+    await page.getByRole('button', { name: label }).click();
+    await pause(page, 600);
+    const to = await page.evaluate(() => __ui.spot(__ui.sofa));
+    steps.push(Math.hypot(to[0] - from[0], to[1] - from[1]));
+  }
+  check('« Déplacer » pousse de 10 cm', steps.some((s) => Math.abs(s - 0.1) < 0.011), steps);
+  await page.focus('.scene');
+  const start = await spot();
+  const free = steps[0] > 0.05 ? 'ArrowLeft' : steps[2] > 0.05 ? 'ArrowUp' : 'ArrowDown';
+  for (let i = 0; i < 3; i++) await page.keyboard.press(free);
+  await pause(page, 700);
+  const moved = await spot();
+  await page.keyboard.press(UNDO);
+  await pause(page, 500);
+  check('trois appuis, un seul « Annuler »', moved !== start && (await spot()) === start, { start, moved, end: await spot() });
+  await page.focus('.barre-meuble [aria-label="Retirer"]');
+  await page.keyboard.press('Enter');
+  await pause(page, 500);
+  check('après « Retirer », le clavier n’est pas perdu', (await focused(page)) !== null);
+  await page.keyboard.press(UNDO);
+  await page.evaluate(() => __viewer.setMode('walk'));
+  await page.focus('.scene');
+  await pause(page, 500);
+  const straight = (await camera()).azimuth;
+  await page.keyboard.down('ArrowLeft');
+  await pause(page, 500);
+  await page.keyboard.up('ArrowLeft');
+  check('à pied, la flèche tourne la tête', (await camera()).azimuth - straight > 0.2);
+  check('clavier : aucune erreur en console', !messages.some((m) => !m.startsWith('warning')), messages);
+  await context.close();
+}
+
+// ------------------------------------------------------------------ lien reçu
+async function links() {
+  const { context, page, messages } = await visit(profile([1440, 900]));
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(site.url).origin });
+  const sofa = await page.evaluate(() => { __viewer.layout.remove(__ui.sofa); return __ui.sofa; });
+  await page.getByRole('button', { name: 'Partager' }).click();
+  await pause(page, 600);
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  const gone = (uid) => page.evaluate((u) => __viewer.layout.isHidden(u), uid);
+  await page.evaluate(() => localStorage.clear());
+  await reopen(page, link);
+  check('lien reçu, rien changé avant : la maison est adoptée', (await gone(sofa)) && !(await page.$('.bandeau')) && /envoyée/.test(await textOf(page, '.message')), await textOf(page, '.message'));
+  await reopen(page, visitUrl);
+  check('et retrouvée en revenant', await gone(sofa));
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await houseReady(page);
+  const mine = await page.evaluate(() => { const uid = __viewer.layout.items().find((p) => p.def.slot === 'chair').uid; __viewer.layout.remove(uid); return uid; });
+  await reopen(page, link);
+  await pause(page, 6000);
+  check('lien reçu avec des changements à soi : la question reste jusqu’à la réponse', /envoyée/.test(await textOf(page, '.bandeau')), await textOf(page, '.bandeau'));
+  await page.getByRole('button', { name: 'Revenir à la mienne' }).click();
+  await pause(page, 400);
+  check('« Revenir à la mienne »', !(await gone(sofa)) && (await gone(mine)) && !(await page.$('.bandeau')));
+  await reopen(page, link);
+  await page.getByRole('button', { name: 'Garder celle-ci' }).click();
+  await pause(page, 400);
+  await reopen(page, visitUrl);
+  check('« Garder celle-ci »', (await gone(sofa)) && !(await gone(mine)));
+  await reopen(page, link.slice(0, -14));
+  check('lien coupé : on le dit', /lisible/.test(await textOf(page, '.message')), await textOf(page, '.message'));
+  check('liens : aucune erreur en console', !messages.some((m) => !m.startsWith('warning')), messages);
+  await context.close();
+}
+
+// ------------------------------------------------------------------ pannes
+async function failures() {
+  const { context, page } = await openPage(browser, profile([1024, 768]));
+  await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('refusé', 'SecurityError'); }; });
+  await page.route(/furniture\/(canape|tapis)[^/]*\.glb/, (route) => route.abort());
+  await page.goto(visitUrl);
+  await houseReady(page);
+  await pause(page, 900);
+  check('meubles introuvables : on le dit', /pu être chargé/.test(await textOf(page, '.message')), await textOf(page, '.message'));
+  check('rien changé : pas d’alerte d’enregistrement', !(await page.$('.bandeau')));
+  await page.evaluate(() => { const L = __viewer.layout; L.remove(L.items().find((p) => p.def.slot === 'chair').uid); });
+  await pause(page, 500);
+  check('enregistrement refusé : on le dit, et le lien est proposé', /enregistre/.test(await textOf(page, '.bandeau')), await textOf(page, '.bandeau'));
+  await context.close();
+}
+
+// ------------------------------------------------------------------ moteur
+async function engine() {
+  const desktop = await visit(profile([1440, 900]));
+  const { page } = desktop;
+  const programs = () => page.evaluate(() => __viewer.renderer.info.programs.length);
+  // Les éclairages du soir se préparent en arrière-plan : on attend qu'il n'y ait plus rien à préparer.
+  for (let last = -1, now = await programs(); last !== now;) { await pause(page, 2000); last = now; now = await programs(); }
+  const ready = await programs();
+  await page.evaluate(() => __viewer.setLampMode('on'));
+  await pause(page, 800);
+  check('allumer les lampes ne prépare plus rien', (await programs()) === ready, [ready, await programs()]);
+  await page.evaluate(() => { __viewer.setLampMode('auto'); __viewer.selectUid(__ui.sofa); __viewer.setFurnished(false); });
+  await pause(page);
+  check('meubles cachés : la barre du meuble se ferme', !(await page.$('.barre-meuble')));
+  await page.evaluate(() => __viewer.setFurnished(true));
+  await pause(page, 600);
+  const seen = await page.evaluate(() => __ui.image());
+  await page.evaluate(async () => {
+    const lost = __viewer.renderer.getContext().getExtension('WEBGL_lose_context');
+    lost.loseContext();
+    await new Promise((go) => { setTimeout(go, 400); });
+    lost.restoreContext();
+    await new Promise((go) => { setTimeout(go, 1800); });
+  });
+  const again = await page.evaluate(() => __ui.image());
+  check('carte graphique perdue puis rendue : même image', seen.every((v, i) => Math.abs(v - again[i]) < SAME_IMAGE), { seen, again });
+  await desktop.context.close();
+
+  const phone = await visit(profile([390, 844], true));
+  const cdp = await phone.context.newCDPSession(phone.page);
+  await phone.page.evaluate(() => { __viewer.lookAt(__ui.sofa); __viewer.selectUid(__ui.sofa); });
+  await pause(phone.page, 1500);
+  const where = () => phone.page.evaluate(() => ({ spot: __ui.spot(__ui.sofa).join(), distance: __ui.distance() }));
+  const from = await where();
+  const [x, y] = await phone.page.evaluate(() => __ui.screenOf(__ui.sofa));
+  const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([px, py], finger) => ({ x: px, y: py, id: finger })) });
+  await touch('touchStart', [[x, y]]);
+  await touch('touchStart', [[x, y], [x + 40, y + 40]]);
+  for (let i = 1; i <= 10; i++) { await touch('touchMove', [[x - i * 6, y - i * 6], [x + 40 + i * 6, y + 40 + i * 6]]); await pause(phone.page, 30); }
+  await touch('touchEnd', []);
+  await pause(phone.page, 600);
+  const to = await where();
+  check('pincer sur un meuble approche la maison sans le déplacer', to.spot === from.spot && to.distance < from.distance * 0.9, { from, to });
+  await phone.context.close();
+}
+
+const parts = { souris: () => screens('souris', MOUSE, false), tactile: () => screens('tactile', TOUCH, true), accueil: home, clavier: keyboard, liens: links, pannes: failures, moteur: engine };
+for (const [name, run] of Object.entries(parts).filter(([part]) => !only || part === only)) {
+  try {
+    await run();
+  } catch (error) {
+    check(`${name} : interrompu`, false, String(error.message).split('\n')[0]);
+  }
+}
+await browser.close();
+site.stop();
+for (const { name, ok, info } of results) console.log(`${ok ? '✔' : '✘'} ${name}${ok || info === undefined ? '' : ` ${JSON.stringify(info)}`}`);
+const failed = results.filter((r) => !r.ok).length;
+console.log(failed ? `\n${failed} échec(s). Captures : ${out}/` : `\n${results.length} vérifications, aucun échec.`);
+process.exit(failed ? 1 : 0);

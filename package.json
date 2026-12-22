@@ -20,6 +20,7 @@
     "assets": "node scripts/fetch-assets.mjs",
     "listing": "node scripts/fetch-listing.mjs",
     "smoke": "node scripts/smoke-viewer.mjs",
+    "smoke:ui": "node scripts/smoke-interface.mjs",
     "smoke:walk": "node scripts/smoke-walk.mjs",
     "furniture": "node scripts/make-furniture.mjs",
     "shades": "node scripts/bake-shades.mjs",
