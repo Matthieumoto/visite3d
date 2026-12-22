@@ -96,7 +96,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Lampes | Elles éclairaient à travers les murs et la façade le soir | Une lampe n'éclaire que sa pièce |
 | Lampes | Leur couleur comptait deux fois : lumière orange | Une seule fois |
 | Nuit | Fenêtres grises, fond toujours clair | Fenêtres allumées, ciel qui suit l'heure |
-| Miroirs | Gris | Vrais reflets |
+| Miroirs | Gris | Vrais reflets, sans rallonger l'ouverture de la maison |
 | Ombres sous les meubles | Carrées, et par-dessus les tapis | Vraie forme de chaque modèle (`npm run shades`) |
 | Télévision | Deux télés superposées | Une seule |
 | Rideaux | Froncés, trop chargés | Droits, courts ou longs, et stores |
@@ -123,10 +123,12 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Chaises de jardin | Un siège entrait sous une table basse | Refusé, et proposé avec 35 cm pour les jambes |
 | Page des maisons | Ancien rendu gris, titre coupé dans les guillemets | Photo de la maison plantée, titre sans guillemets |
 | Zoom à deux doigts | Il déplaçait le meuble choisi | Deux doigts bougent la maison, jamais un meuble |
-| Premier passage au soir | Image figée 3 à 5 secondes | Les éclairages se préparent petit à petit après l'arrivée |
+| Premier passage au soir | Image figée 3 à 5 secondes | Instantané : le jour, les lampes restent dans la scène, éteintes |
 | Téléphone qui reprend la carte graphique | La maison revenait avec des couleurs fausses | Lumières et reflets redonnés au retour |
-| Vue éclatée | Les lampes restaient en bas | Elles suivent leur étage |
+| Vue éclatée, étage retiré | Les lampes restaient en bas ou en l'air | Chaque lampe suit son meuble |
+| Étage retiré | La barre du meuble choisi à cet étage restait ouverte | Elle se ferme |
 | Lien ou sauvegarde d'avant une publication | Refusé, ou meubles en double | S'ouvre encore ; ce qui n'existe plus est compté et dit |
+| Sauvegarde illisible | Un lien reçu prenait sa place sans demander | Il reste à l'essai |
 | Lien reçu | La question « garder ou revenir » disparaissait au premier geste, et tout était perdu en rechargeant | Bandeau jusqu'à la réponse ; l'adresse garde le lien jusque-là |
 | Maison reçue gardée, puis « Annuler » | Plus rien ne s'enregistrait | Tout l'historique devient le sien |
 | Enregistrement refusé, meuble introuvable, sauvegarde abîmée | Rien n'était dit | Bandeau avec le lien de partage, ou message |
@@ -164,7 +166,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Un identifiant inconnu dans `npm run furniture` | Toute la fabrication s'arrête, rien n'est refait | Lire la dernière ligne avant de juger le résultat |
 | Regarder seulement 1440 px et 375 px | Entre les deux, des centaines de recouvrements | `npm run smoke:ui` essaie 15 tailles ; ajouter la sienne si besoin |
 | Deux écouteurs du clavier | Le même appui faisait deux choses | Le premier appelle `preventDefault()`, le second regarde `defaultPrevented` |
-| Préparer toutes les matières du soir d'un coup | Image figée | `prepareQuietly` : une par une, quand le navigateur a le temps |
+| Changer le nombre de lumières ou d'ombres, ou dessiner la scène dans une texture à part | three.js refait un programme par matière : image figée, ouverture plus longue | Éteindre une lampe sans la retirer (`lamps.ts`) ; dessiner le reflet à l'écran puis le copier (`mirrors.ts`). `__viewer.renderer.info.programs.length` ne doit pas bouger |
 | `Inventory.tsx` à côté de `inventory.ts` | macOS ne distingue pas les majuscules, TypeScript mélange les deux | Deux noms vraiment différents |
 | Deux `vite preview` en même temps | Vite 8 refuse le second | Lancer `smoke`, `smoke:ui`, `smoke:walk` et `photos` l'un après l'autre |
 | Un message qui passe pour une vraie question | Le message suivant l'efface | Ce qui demande une réponse reste à l'écran (`LayoutNotice.tsx`) |
