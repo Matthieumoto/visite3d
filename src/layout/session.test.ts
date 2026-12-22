@@ -204,6 +204,45 @@ describe('ouvrir un aménagement partagé', () => {
     expect(saved(store)?.overrides.canape?.at).toEqual([3.4, 1]);
   });
 
+  test('revenir au sien se fait d’un coup, même après des retouches ; « Rétablir » y retourne', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    session.update(moved(session.state, 3));
+    session.open(shared(), false);
+    session.update(removeItems(ctx, session.state, ['canape']));
+    session.update(moved(session.state, 3.5));
+    expect(session.leave()).toBe(true);
+    expect([session.draft, placeOf(session), session.state.added.length]).toEqual([false, 3, 0]);
+    expect(saved(store)).toEqual(session.state);
+    expect([session.leave(), session.canRedo]).toEqual([false, true]);
+  });
+
+  test('revenir au sien marche aussi après plus de retouches que l’histoire n’en garde, et d’un lien à l’autre', () => {
+    const session = new LayoutSession(rules, null);
+    session.update(moved(session.state, 3));
+    session.open(shared(), false);
+    session.open(moved(shared(), 5), false);
+    for (let i = 0; i < 80; i++) session.update(moved(session.state, 4 + i / 100));
+    session.begin();
+    session.update(moved(session.state, 1));
+    expect(session.leave()).toBe(true);
+    expect([session.draft, session.busy, placeOf(session), session.state.added.length]).toEqual([false, false, 3, 0]);
+  });
+
+  test('gardé puis annulé, l’aménagement reçu reste enregistré ; tout annuler rend le sien', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    session.update(moved(session.state, 3));
+    session.open(shared(), false);
+    session.update(moved(session.state, 3.5));
+    session.keep();
+    session.undo();
+    expect([session.draft, session.state.added.length]).toEqual([false, 1]);
+    expect(saved(store)).toEqual(session.state);
+    session.undo();
+    expect([placeOf(session), saved(store)?.added.length]).toEqual([3, 0]);
+  });
+
   test('ouvert pour être gardé, il est enregistré tout de suite', () => {
     const store = browser();
     const session = new LayoutSession(rules, store);

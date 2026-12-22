@@ -25,6 +25,8 @@ export class LayoutSession {
   private history: History<Snapshot>;
   private loadNotice: string | null;
   private saveNotice: string | null = null;
+  /** Ce que le visiteur avait avant d'ouvrir un aménagement partagé. */
+  private own: LayoutStateV2 | null = null;
   /** Réglage continu en cours : ce qu'on règle, et quand il a bougé pour la dernière fois. */
   private tuning: { readonly key: string; readonly at: number } | null = null;
 
@@ -82,14 +84,26 @@ export class LayoutSession {
    */
   open(raw: LayoutStateV2, persist: boolean): number {
     const { state, dropped } = readState(raw, this.rules, 'lenient');
+    if (!this.draft) this.own = this.state;
     this.become(record(this.history, { state, draft: !persist }));
     return dropped;
   }
 
-  /** Garde l'aménagement affiché et l'enregistre. Ce n'est pas une étape à annuler. */
+  /** Garde l'aménagement affiché et l'enregistre, avec les étapes qui y ont mené. Ce n'est pas une étape à annuler. */
   keep(): void {
-    this.history = { ...this.history, present: { state: this.state, draft: false } };
+    const kept = ({ state }: Snapshot): Snapshot => ({ state, draft: false });
+    const { past, present, future } = this.history;
+    this.history = { ...this.history, past: past.map(kept), present: kept(present), future: future.map(kept) };
     this.save();
+  }
+
+  /** Quitte l'aménagement partagé : celui du visiteur revient d'un coup, quoi qu'il ait changé depuis. Faux s'il est déjà chez lui. */
+  leave(): boolean {
+    if (!this.draft || !this.own) return false;
+    let next = undo(this.history);
+    while (next.present.draft && canUndo(next)) next = undo(next);
+    // Trop d'étapes pour l'histoire : on repart de ce qui avait été mis de côté.
+    return this.become(next.present.draft ? record(end(this.history), { state: this.own, draft: false }) : next);
   }
 
   begin(): void {
