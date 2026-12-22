@@ -100,10 +100,11 @@ describe('zoneTable', () => {
 });
 
 describe('lampes et murs', () => {
-  it('trouve dans le nuanceur de Three.js les deux endroits où se greffer', () => {
+  it('trouve dans le nuanceur de Three.js les endroits où se greffer', () => {
     // Si une mise à jour de Three.js change ce morceau, les lampes éclaireraient de nouveau à travers les murs.
     expect(LAMP_LOOP).not.toBe(ShaderChunk.lights_fragment_begin);
     expect(LAMP_LOOP).toContain('int lvZone =');
     expect(LAMP_LOOP).toContain('lvSeen( lvLamps[ i ]');
+    expect(LAMP_LOOP.match(/if \( directLight\.visible \) RE_Direct\(/g)).toHaveLength(1);
   });
 });

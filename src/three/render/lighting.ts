@@ -178,19 +178,6 @@ export class Lighting {
     if (this.sun.intensity > 0) this.renderer.shadowMap.needsUpdate = true;
   }
 
-  /**
-   * Fait `run` comme si les lampes étaient dans l'autre état, éteintes ou allumées : c'est le nombre de lumières qui décide des
-   * programmes de la carte graphique.
-   */
-  withLampsSwitched<T>(run: () => T): T {
-    this.lamps.setLevel(this.lampLevel > 0 ? 0 : 1);
-    try {
-      return run();
-    } finally {
-      this.lamps.setLevel(this.lampLevel);
-    }
-  }
-
   /** À chaque image. `eye` : position de la caméra. */
   update(dt: number, eye: Vector3): void {
     this.viewer.copy(eye);
@@ -268,13 +255,7 @@ export class Lighting {
   }
 }
 
-/** Lampes d'un ensemble de meubles posés, dans le repère de la scène. */
-export function lampsOf(placed: Iterable<{ node: Object3D; def: { light?: { at: [number, number, number]; color: string; intensity: number; distance: number } } }>): Lamp[] {
-  const lamps: Lamp[] = [];
-  for (const { node, def } of placed) {
-    if (!def.light) continue;
-    node.updateWorldMatrix(true, false);
-    lamps.push({ ...def.light, position: node.localToWorld(new Vector3(...def.light.at)) });
-  }
-  return lamps;
+/** Lampes d'un ensemble de meubles posés. */
+export function lampsOf(placed: Iterable<{ node: Object3D; def: { light?: Omit<Lamp, 'node'> } }>): Lamp[] {
+  return [...placed].flatMap(({ node, def }) => (def.light ? [{ ...def.light, node }] : []));
 }

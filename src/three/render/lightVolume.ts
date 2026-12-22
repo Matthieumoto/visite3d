@@ -237,11 +237,14 @@ vec4 lvEnds = texelFetch( lvZones, ivec2( lvZone, 2 ), 0 );
 float lvGlow = lvZone == ${OUTSIDE} ? lvG.y * lvG.y * step( lvP.y, ${DOORSTEP} ) : 1.0;
 `;
 
-/** Boucle des lumières de Three.js, où une lampe posée n'éclaire plus à travers les murs. */
+/**
+ * Boucle des lumières de Three.js, où une lampe posée n'éclaire plus à travers les murs. Une lampe éteinte ou trop loin ne coûte
+ * rien : on peut donc les garder toutes, jour et nuit, sans jamais changer de programme.
+ */
 export const LAMP_LOOP = ShaderChunk.lights_fragment_begin
   .replace('IncidentLight directLight;', (found) => `${found}\n${PLACE}`)
-  .replace('getPointLightInfo( pointLight, geometryPosition, directLight );', (found) => `${found}
-		if ( directLight.visible ) directLight.color *= lvSeen( lvLamps[ i ], lvP, lvEnds, lvGlow );`);
+  .replace(/(getPointLightInfo\( pointLight[^;]*;)([^]*?)(RE_Direct\([^;]*;)/, (_, info: string, shadow: string, direct: string) => `${info}
+		if ( directLight.visible ) directLight.color *= lvSeen( lvLamps[ i ], lvP, lvEnds, lvGlow );${shadow}if ( directLight.visible ) ${direct}`);
 
 /** Remplace la lumière ambiante, l'hémisphère et la part diffuse de l'environnement ; les reflets suivent la clarté du lieu. */
 const APPLY = /* glsl */ `
