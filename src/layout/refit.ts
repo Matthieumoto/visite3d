@@ -10,7 +10,7 @@ import type { LevelSpace } from './level';
 import { blockersOf, isFree, settle, touches, type Scene } from './placement';
 import { nearestWallPose, snapPose } from './snap';
 import { isPlaced, moveItems, removeItems, resolveItems, withEmptied, type LayoutContext, type Move, type ResolvedItem } from './state';
-import { defaultZ, massive, suggestPose } from './suggest';
+import { defaultZ, duplicatePose, massive, suggestPose } from './suggest';
 import { supportOf } from './support';
 
 /** Un meuble qui ne tient plus est décalé de ça au plus ; au-delà, on cherche une autre place dans la pièce (m). */
@@ -63,74 +63,141 @@ function movedBy(was: ResolvedItem, now: ResolvedItem, scene: Scene, body: Body 
   return Math.hypot(x - now.at[0], y - now.at[1]) > SAME ? { at: [x, y] } : null;
 }
 
+/** Un meuble dont le modèle change, avant et après. */
+interface Swap { was: ResolvedItem; now: ResolvedItem }
+
+function swapsOf(ctx: LayoutContext, before: LayoutStateV2, after: LayoutStateV2): Swap[] {
+  const old = new Map(resolveItems(ctx, before).map((r) => [r.uid, r]));
+  return resolveItems(ctx, after).flatMap((now) => {
+    const was = old.get(now.uid);
+    return was && was.def !== now.def ? [{ was, now }] : [];
+  });
+}
+
 /**
  * Des meubles ont changé de modèle entre deux états. Un meuble placé par l'utilisateur garde son dos au mur ; un objet qui
  * tient autrement (étagère murale remplacée par une bibliothèque) cherche une nouvelle place ; puis on dégage ce qui gêne.
+ * Maison vide : ce qu'on voit s'adapte à ce qu'on voit, sinon un lavabo changerait de mur à cause d'un meuble masqué.
  */
 export function adaptModels(ctx: LayoutContext, before: LayoutStateV2, after: LayoutStateV2, spaceOf: SpaceOf): LayoutStateV2 {
-  const old = new Map(resolveItems(ctx, before).map((r) => [r.uid, r]));
-  const changed = resolveItems(ctx, after).filter((r) => old.has(r.uid) && old.get(r.uid)!.def !== r.def);
-  let next = after;
-  for (const now of changed) {
-    if (!isPlaced(ctx, after, now.uid)) continue;   // sa place dans ce style est déjà la bonne
+  const swaps = swapsOf(ctx, before, after);
+  if (!swaps.length) return after;
+  if (!after.emptied) return adapted(ctx, after, swaps, spaceOf);
+  const shown = adapted(ctx, after, swaps.filter(({ now }) => !now.hidden), spaceOf);
+  return adaptAside(ctx, before, shown, swaps.filter(({ now }) => now.hidden), spaceOf);
+}
+
+/** Donne leur place à ces meubles remplacés, parmi tout ce que montre cet état. */
+function adapted(ctx: LayoutContext, state: LayoutStateV2, swaps: readonly Swap[], spaceOf: SpaceOf): LayoutStateV2 {
+  let next = state;
+  for (const { was, now } of swaps) {
+    if (!isPlaced(ctx, state, now.uid)) continue;   // sa place dans ce style est déjà la bonne
     const bodies = arrange(resolveItems(ctx, next), spaceOf);
-    const move = movedBy(old.get(now.uid)!, now, sceneAround(bodies, now.uid, now.level, spaceOf), bodies.get(now.uid));
+    const move = movedBy(was, now, sceneAround(bodies, now.uid, now.level, spaceOf), bodies.get(now.uid));
     if (move) next = moveItems(ctx, next, { [now.uid]: move });
   }
-  return changed.length ? refit(ctx, next, changed.map((r) => r.uid), spaceOf) : after;
+  return refit(ctx, next, swaps.map(({ now }) => now.uid), spaceOf);
+}
+
+/**
+ * Ce qui est mis de côté change de modèle comme s'il était encore là, et ce qu'il porte le suit. Sinon, un bouquet
+ * reviendrait en l'air, à côté d'une table devenue plus petite.
+ */
+function adaptAside(ctx: LayoutContext, before: LayoutStateV2, after: LayoutStateV2, swaps: readonly Swap[], spaceOf: SpaceOf): LayoutStateV2 {
+  /** La maison meublée, sans ce qui a été ajouté depuis ; les marques y restent, elles serviront au retour. */
+  const house = (s: LayoutStateV2): LayoutStateV2 => ({ ...s, emptied: false, added: s.added.filter((a) => a.away) });
+  const seen = (s: LayoutStateV2) => arrange(resolveItems(ctx, s), spaceOf);
+  const was = house(before), now = adapted(ctx, house(after), swaps, spaceOf);
+  const moves = follow(seen(was), seen(now), undefined, (uid) => isPlaced(ctx, was, uid) || isPlaced(ctx, now, uid));
+  const { overrides, added } = moveItems(ctx, now, moves), aside = new Map(added.map((a) => [a.uid, a]));
+  return { ...after, overrides, added: after.added.map((a) => aside.get(a.uid) ?? a) };
 }
 
 // ------------------------------------------------------------------ remeubler une maison vidée
 
 /** Un objet posé change de meuble si le nouveau plateau n'est pas plus haut ou plus bas que ça ; sinon il reste retiré (m). */
 const SAME_SHELF = 0.35;
+/** Un objet plus bas que prévu de plus que ça est tombé de son meuble ; une dalle de terrasse n'en fait que 4 cm (m). */
+const FALL = 0.1;
 
 const others = (bodies: Bodies, { level, uid }: Body): Body[] => [...bodies.values()].filter((b) => b.level === level && b.uid !== uid);
 
-/** Cet objet gêne-t-il ceux du visiteur ? Au sol, les règles de pose (une chaise va sous une table) ; ailleurs, il ne doit rien traverser. */
-function clashes(body: Body, own: readonly Body[], support: Body | null = null): boolean {
-  const near = own.filter((o) => o.level === body.level && o.mount !== 'rug' && o.uid !== support?.uid);
-  if (body.mount === 'rug') return false;
-  if (body.mount === 'floor' && !isFree({ space: null, others: near }, body)) return true;
-  return near.some((o) => (o.mount !== 'floor' || body.mount !== 'floor') && touches(massive(body), massive(o)));
-}
+/** Ce que l'objet occupe vraiment, morceau par morceau : à l'ombre d'un arbre, seul son tronc gêne. */
+const parts = (body: Body): Body[] => body.feet.map((box) => ({ ...massive(body), box }));
+
+const crosses = (a: Body, b: Body): boolean => parts(a).some((part) => parts(b).some((other) => touches(part, other)));
+
+/** Ce que le visiteur a posé, déplacé ou remplacé depuis que la maison est vide. Le reste vivait déjà avec ses voisins. */
+const recentIn = ({ overrides, added }: LayoutStateV2): ReadonlySet<string> =>
+  new Set([...added.filter((a) => !a.away).map((a) => a.uid), ...Object.keys(overrides).filter((uid) => overrides[uid].recent)]);
+
+/** Ce qui revient gêne-t-il ce que le visiteur a placé depuis ? `support` : le meuble qui le porte. */
+type Hinders = (body: Body, support?: Body | null) => boolean;
 
 /**
- * Remet les meubles d'origine dans une maison vidée. Ceux que le visiteur y a posés gardent leur place : un meuble d'origine
- * qui les gêne se décale un peu ; s'il n'y tient plus, il reste retiré, comme ce qu'il portait.
+ * Au sol, les règles de pose : une chaise va sous une table, et ce qui est posé sur la table ne la regarde pas. Ailleurs, ce
+ * qui revient ne doit rien traverser.
  */
-export function refilled(ctx: LayoutContext, state: LayoutStateV2, spaceOf: SpaceOf): LayoutStateV2 {
-  const full = withEmptied(state, false);
-  if (full === state) return state;
-  const kept = arrange(resolveItems(ctx, state), spaceOf);
-  const own = [...kept.values()].filter((b) => isPlaced(ctx, state, b.uid));
-  if (!own.length) return full;
+const hindersOf = (own: readonly Body[]): Hinders => (body, support) => {
+  if (body.mount === 'rug') return false;
+  const near = own.filter((o) => o.level === body.level && o.mount !== 'rug' && o.uid !== support?.uid);
+  if (body.mount !== 'floor') return near.some((o) => crosses(body, o));
+  const inWay = ({ mount, z0 }: Body) => mount !== 'floor' && (mount !== 'surface' || z0 < FALL);
+  return !isFree({ space: null, others: near }, body) || near.some((o) => inWay(o) && crosses(body, o));
+};
 
-  // Les meubles d'abord, du plus grand au plus petit : les petits s'arrangent autour.
-  const planned = arrange(resolveItems(ctx, full), spaceOf), now = new Map(planned);
-  const isBack = ({ uid }: Body) => !kept.has(uid);
-  const pieces = [...planned.values()].filter((b) => isBack(b) && b.mount !== 'surface').sort((a, b) => footprint(b) - footprint(a));
-  const moves: Record<string, Move> = {}, gone: string[] = [];
-  for (const body of pieces) {
-    if (!clashes(body, own)) continue;
-    const aside = body.mount === 'floor' ? settle({ space: spaceOf(body.level), others: others(now, body) }, body, NUDGE) : null;
-    if (aside && !clashes(aside, own)) {
-      now.set(body.uid, aside);
-      moves[body.uid] = { at: [aside.pose.x, aside.pose.y] };
+/** Ce qui change de place, écrit au plus court : la hauteur seulement pour ce qui est accroché ou posé. */
+const moveTo = ({ mount, pose: from }: Body, { x, y, rot, z }: Pose): Move =>
+  ({ at: [x, y], ...(rot === from.rot ? {} : { rot }), ...(mount === 'wall' || mount === 'surface' ? { z } : {}) });
+
+/**
+ * Donne une autre place à ces objets dont la place est prise, l'un après l'autre. Un meuble d'origine se décale un peu ou
+ * reste retiré : on peut le remettre. Un ajout retiré serait perdu : il cherche dans toute la pièce.
+ */
+function rehoused(ctx: LayoutContext, state: LayoutStateV2, bodies: Bodies, displaced: readonly Body[], hinders: Hinders, spaceOf: SpaceOf): LayoutStateV2 {
+  const now = new Map(bodies), moves: Record<string, Move> = {}, gone: string[] = [];
+  for (const body of displaced) {
+    const scene: Scene = { space: spaceOf(body.level), others: others(now, body) };
+    const aside = body.mount === 'floor' ? settle(scene, body, NUDGE) : null;
+    const pose = aside && !hinders(aside) ? aside.pose : ctx.origin.has(body.uid) ? null : duplicatePose(scene, body);
+    if (pose) {
+      now.set(body.uid, bodyAt(body, pose));
+      moves[body.uid] = moveTo(body, pose);
     } else {
       now.delete(body.uid);
       gone.push(body.uid);
     }
   }
-  let next = moveItems(ctx, removeItems(ctx, full, gone), moves);
-  next = moveItems(ctx, next, follow(planned, arrange(resolveItems(ctx, next), spaceOf)));
+  return moveItems(ctx, removeItems(ctx, state, gone), moves);
+}
 
-  // Puis ce qui est posé dessus : sur son meuble, sur celui du visiteur s'il est à la même hauteur, ou nulle part.
-  const settled = arrange(resolveItems(ctx, next), spaceOf);
-  const homeless = [...settled.values()].filter((b) => b.mount === 'surface' && isBack(b)).filter((b) => {
+/**
+ * Remet dans une maison vidée ce qui était mis de côté : meubles d'origine et ajouts du visiteur. Ce qu'il a posé ou touché
+ * depuis garde sa place : ce qui revient s'écarte, ou reste retiré avec ce qu'il portait.
+ */
+export function refilled(ctx: LayoutContext, state: LayoutStateV2, spaceOf: SpaceOf): LayoutStateV2 {
+  const full = withEmptied(state, false);
+  if (full === state) return state;
+  const seen = (s: LayoutStateV2): Bodies => arrange(resolveItems(ctx, s), spaceOf);
+  const kept = seen(state), planned = seen(full), recent = recentIn(state);
+  // Avant la marque `away`, les ajouts restaient : posé sur un meuble masqué, un vase est tombé par terre. Il revient avec son meuble.
+  const fell = (b: Body) => b.mount === 'surface' && b.z0 - kept.get(b.uid)!.z0 > FALL;
+  const back = new Set([...planned.values()].filter((b) => !kept.has(b.uid) || fell(b)).map((b) => b.uid));
+  const own = [...kept.values()].filter((b) => recent.has(b.uid) && !back.has(b.uid));
+  if (!own.length) return full;   // rien de nouveau : chacun revient exactement où il était
+  const hinders = hindersOf(own);
+
+  // Les meubles d'abord, du plus grand au plus petit : les petits s'arrangent autour. Ce qu'ils portent les suit.
+  const pieces = [...planned.values()].filter((b) => back.has(b.uid) && b.mount !== 'surface' && hinders(b)).sort((a, b) => footprint(b) - footprint(a));
+  const arranged = rehoused(ctx, full, planned, pieces, hinders, spaceOf);
+  const next = moveItems(ctx, arranged, follow(planned, seen(arranged)));
+
+  // Puis ce qui est posé dessus : sur son meuble, sur celui du visiteur s'il est à la même hauteur, ou ailleurs.
+  const settled = seen(next);
+  const homeless = [...settled.values()].filter((b) => b.mount === 'surface' && back.has(b.uid)).filter((b) => {
     const was = planned.get(b.uid)!, support = supportOf(others(settled, b), b);
     const fallen = supportOf(others(planned, was), was) !== null && (!support || Math.abs(b.z0 - was.z0) > SAME_SHELF);
-    return fallen || clashes(b, own, support);
+    return fallen || hinders(b, support);
   });
-  return removeItems(ctx, next, homeless.map((b) => b.uid));
+  return rehoused(ctx, next, settled, homeless, hinders, spaceOf);
 }

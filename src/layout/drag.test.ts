@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { boxPlan, placed } from './__fixtures__/boxPlan';
+import { realCatalog, realLayout, realPlan, realPresets } from './__fixtures__/realData';
+import { arrange } from './arrangement';
 import type { Body } from './bodies';
 import { dragged, grabAt, type Ray } from './drag';
-import { penetration, pointInPolygon } from './geometry';
+import { containsPoint, penetration, pointInPolygon } from './geometry';
 import { levelSpace } from './level';
 import { isFree, type Scene } from './placement';
+import { initialState, layoutContext, resolveItems } from './state';
 
 type P3 = [number, number, number];
 
@@ -222,5 +225,126 @@ describe('plafond et dessus de meubles', () => {
     const onFloor = drag(where, vase, ABOVE, [1, 1.8, 1.05], [2.6, 1, 0.3]).body;
     expect(onFloor.pose).toMatchObject({ z: 0 });
     expect(onFloor.pose.x).toBeCloseTo(2.6, 2);
+  });
+});
+
+/** Tiré vers soi, un objet passe devant la façade de son meuble : le sol visé est alors derrière elle, hors de vue. */
+describe('objet tiré au-delà du bord de son meuble', () => {
+  const desk = placed('console', [1.2, 0.8, 0.35], [2, 2.81], { slot: 'console' });
+  const lamp = placed('lampe', [0.3, 0.4, 0.3], [2, 2.81], { mount: 'surface', slot: 'lamp_table' }, { z: 0.8 });
+  const eye: P3 = [2, 0.4, 1.6], grip: P3 = [2, 2.66, 1];
+  const pull = (...targets: P3[]) => drag(scene(desk), lamp, eye, grip, ...targets);
+
+  test('le sol visé est caché par la console : il s’arrête au bord, et on voit que ça bloque', () => {
+    for (const height of [1.2, 0.7, 0.4]) {
+      const { body, reached } = pull([2, height > 1 ? 3 : 2.63, height]);
+      expect([body.pose.z, reached], `visé à ${height} m`).toEqual([0.8, false]);
+      expect(containsPoint(desk.box, body.pose.x, body.pose.y)).toBe(true);
+    }
+  });
+
+  test('visé plus loin sur le côté : il va jusqu’au bout du plateau', () => {
+    const { pose } = pull([2.6, 3, 1.1]).body;
+    expect([pose.x, pose.z]).toEqual([expect.closeTo(2.45, 6), 0.8]);
+  });
+
+  test('à peine à côté du plateau, il se range au bord ; plus loin, il tombe à côté, bien en vue', () => {
+    const vase = placed('vase', [0.1, 0.2, 0.1], [2.4, 2.8], { mount: 'surface', slot: 'decor' }, { z: 0.8 });
+    const aside = (x: number) => drag(scene(desk), vase, ABOVE, [2.4, 2.8, 1], [x, 2.8, 1]);
+    expect(aside(2.65)).toMatchObject({ reached: true, body: { pose: { x: expect.closeTo(2.55, 6), z: 0.8 } } });
+    expect(aside(2.85).body.pose.z).toBe(0);
+  });
+
+  test('visé par terre devant la console, il y tombe', () => {
+    const { body, reached } = pull([2, 1.5, 0]);
+    expect([body.pose.z, reached]).toEqual([0, true]);
+    expect(body.pose.y).toBeLessThan(2);
+  });
+
+  test('visé au-dessus de l’horizon : il ne bouge pas, même vers un mur dégagé', () => {
+    for (const target of [[2, 3, 1.9], [0, 1.5, 1.9]] as P3[]) expect(pull(target)).toMatchObject({ body: lamp, reached: false });
+  });
+
+  test('tombé devant, puis ramené vers le haut : il attend devant la façade, et remonte sur le plateau', () => {
+    const down: P3 = [2, 2.2, 0], front: P3 = [2, 2.63, 0.4];
+    const waiting = pull(down, front);
+    expect([waiting.body.pose.z, waiting.reached]).toEqual([0, false]);
+    expect(waiting.body.pose.y).toBeLessThan(2.63);
+    expect(pull(down, front, [2, 2.7, 1]).body.pose.z).toBe(0.8);
+  });
+
+  test('vu de haut, il ne tombe pas sous la table qu’on lui fait quitter', () => {
+    const table = placed('table', [1.4, 0.75, 0.8], [2, 1.8], { slot: 'dining_table' });
+    const vase = placed('vase', [0.2, 0.3, 0.2], [2, 1.6], { mount: 'surface', slot: 'decor' }, { z: 0.75 });
+    const under = drag(scene(table), vase, ABOVE, [2, 1.6, 1.05], [2, 1.42, 0.3]);
+    expect([under.body.pose.z, under.body.pose.y, under.reached]).toEqual([0.75, expect.closeTo(1.5, 6), false]);
+    expect(drag(scene(table), vase, ABOVE, [2, 1.6, 1.05], [2, 0.8, 0.3]).body.pose.z).toBe(0);
+  });
+
+  test('une suspension cache le sol visé : il attend au bord ; un tapis ou un jouet ne cachent rien', () => {
+    const table = placed('table', [1, 0.75, 0.8], [1, 1.8], { slot: 'dining_table' });
+    const vase = placed('vase', [0.2, 0.3, 0.2], [1, 1.8], { mount: 'surface', slot: 'decor' }, { z: 0.75 });
+    const rug = placed('tapis', [2, 0.01, 1.6], [2.4, 2], { mount: 'rug', slot: 'rug' });
+    const toy = placed('jouet', [0.3, 0.3, 0.3], [2, 2.2], { mount: 'surface', slot: 'decor' });
+    const hanging = placed('suspension', [0.6, 0.6, 0.6], [2.2, 1.32], { mount: 'ceiling', slot: 'lamp_ceiling' }, { z: 1.9 });
+    const land = (...others: Body[]) => drag(scene(table, vase, ...others), vase, ABOVE, [1, 1.8, 1.05], [2, 2.4, 0.3]);
+    expect(land(rug, toy)).toMatchObject({ reached: true, body: { pose: { x: expect.closeTo(2, 1), z: 0 } } });
+    expect(land(hanging)).toMatchObject({ reached: false, body: { pose: { z: 0.75 } } });
+  });
+
+  test('le nez dans une étagère murale, on peut encore poser par terre', () => {
+    const shelf = placed('etagere', [0.8, 0.6, 0.4], [2, 0.3], { mount: 'wall', slot: 'shelf' }, { rot: 180, z: 1.4 });
+    expect(drag(scene(desk, shelf), lamp, eye, grip, [2, 1.5, 0]).body.pose.z).toBe(0);
+  });
+
+  test('une bougie déjà sur le bord d’une baignoire ne glisse pas au-dessus de l’eau', () => {
+    const bath = placed('bain', [1.7, 1, 0.86], [2, 1.5], { slot: 'bathtub', category: 'bathroom', surfaces: [0.58] });
+    const candle = placed('bougie', [0.1, 0.1, 0.1], [1.2, 1.5], { mount: 'surface', slot: 'decor' }, { z: 0.58 });
+    expect(drag(scene(bath), candle, ABOVE, [1.2, 1.5, 0.63], [2, 1.5, 0.63])).toMatchObject({ body: candle, reached: false });
+    expect(drag(scene(bath), candle, ABOVE, [1.2, 1.5, 0.63], [2, 0.5, 0]).body.pose.z).toBe(0);
+  });
+
+  test('sur une tablette plus haute que les yeux, il suit le pointeur le long de la tablette', () => {
+    const shelf = placed('tablette', [1.2, 0.04, 0.3], [2, 2.84], { mount: 'wall', slot: 'shelf', surfaces: [0.04] }, { z: 1.8 });
+    const book = placed('livre', [0.1, 0.2, 0.1], [2, 2.84], { mount: 'surface', slot: 'decor' }, { z: 1.84 });
+    const { body, reached } = drag(scene(shelf), book, eye, [2, 2.79, 1.94], [2.3, 2.79, 1.94]);
+    expect([body.pose.z, reached]).toEqual([1.84, true]);
+    expect(body.pose.x).toBeCloseTo(2.3, 1);
+  });
+
+  test('un jouet déjà par terre passe toujours sous une table', () => {
+    const toy = placed('ours', [0.3, 0.3, 0.3], [2, 0.8], { mount: 'surface', slot: 'decor' });
+    const { body } = drag(scene(desk), toy, eye, [2, 0.7, 0.1], [2, 2.9, 0.1]);
+    expect([body.pose.z, containsPoint(desk.box, body.pose.x, body.pose.y)]).toEqual([0, true]);
+  });
+});
+
+describe('vraie maison : la lampe de la console du séjour, tirée vers soi', () => {
+  const plan = realPlan(), space = levelSpace(plan, 0)!;
+  const ctx = layoutContext(realLayout(), realCatalog(), realPresets().furnitureStyles ?? [], { plan });
+  const others = [...arrange(resolveItems(ctx, initialState(ctx)), (level) => levelSpace(plan, level)).values()].filter((b) => b.level === 0);
+  const desk = others.find((b) => b.uid === 'sejour_console')!, lamp = others.find((b) => b.uid === 'sejour_console_lampe')!;
+  const room = plan.levels[0].rooms.find((r) => r.id === 'sejour')!.polygon;
+  const grip: P3 = [lamp.box.x - lamp.box.hd, lamp.box.y, lamp.z0 + 0.25];
+
+  /** Tous les demi-mètres, les endroits du séjour où l'on tient debout. */
+  const eyes = Array.from({ length: 9 * 16 }, (_, i): P3 => [-4.75 + (i % 9) / 2, -3.75 + Math.floor(i / 9) / 2, 1.6])
+    .filter(([x, y]) => pointInPolygon([x, y], room) && isFree({ space, others }, placed('visiteur', [0.5, 1.7, 0.5], [x, y], { slot: 'plant' })));
+
+  test('d’où que l’on soit, elle reste sur la console ou tombe dans le séjour, jamais derrière ni dessous', () => {
+    expect(eyes.length).toBeGreaterThan(10);
+    const ends = eyes.map((eye) => {
+      const hold = grabAt(lamp, look(eye, grip));
+      let current = lamp;
+      for (let step = 1; step <= 40; step++) {
+        const target = grip.map((v, i) => v + (([eye[0], eye[1], 0][i] - v) * step) / 41) as P3;
+        current = dragged({ space, others }, current, look(eye, target), hold)?.body ?? current;
+        const { x, y, z } = current.pose;
+        const fine = z > 0.1 || (pointInPolygon([x, y], room) && !containsPoint(desk.box, x, y));
+        expect(fine, `depuis ${eye[0]} ; ${eye[1]} : posée en ${x} ; ${y} ; ${z}`).toBe(true);
+      }
+      return current.pose.z;
+    });
+    expect(ends.filter((z) => z === 0).length).toBeGreaterThan(eyes.length / 2);
   });
 });

@@ -10,7 +10,7 @@ import type {
   SurfaceFinish,
 } from '../types';
 import { angleBetween, normalizeDeg, type Bounds } from './geometry';
-import { initialState, isUsable, tidyAdded, tidyFinish, tidyOverride, tidyState, type LayoutContext } from './state';
+import { initialState, isUsable, staysPut, tidyAdded, tidyFinish, tidyOverride, tidyState, type LayoutContext } from './state';
 import { variantFor } from './variants';
 import { gardenOf } from './yard';
 
@@ -72,6 +72,8 @@ const matching = (value: unknown, pattern: RegExp, reason: Reason): string =>
   typeof value === 'string' && pattern.test(value) ? value : fail(reason);
 
 const angle = (value: unknown): number => normalizeDeg(number(value, -360, 360));
+/** Marque d'une maison vide (`away`, `recent`) : écrite seulement si elle est vraie. */
+const yes = (value: unknown): true => (value === true ? true : fail('format'));
 
 function position(value: unknown, box: Bounds): Point2 {
   const [x, y, ...rest] = Array.isArray(value) ? (value as unknown[]) : [];
@@ -123,10 +125,11 @@ function surface(value: unknown, target: MaterialDef['target'], rules: StateRule
 /** `attempt` applique le mode : en strict l'erreur remonte, en souple la valeur est écartée et comptée. */
 type Attempt = <T>(check: () => T) => T | undefined;
 
-function readOverride(value: unknown, item: LayoutItem, rules: StateRules, box: Bounds, attempt: Attempt): ItemOverride {
+/** `emptied` : la maison est vide. Meublée, les marques n'y veulent rien dire. */
+function readOverride(value: unknown, item: LayoutItem, rules: StateRules, box: Bounds, attempt: Attempt, emptied: boolean): ItemOverride {
   const o = record(value);
   const read = <T>(key: string, check: (v: unknown) => T) => (o[key] === undefined ? undefined : attempt(() => check(o[key])));
-  const def = read('model', (v) => model(v, rules.ctx));
+  const def = read('model', (v) => model(v, rules.ctx)), recent = read('recent', yes);
   return tidyOverride({
     removed: read('removed', (v) => (v === true || v === false ? v : fail('format'))) || undefined,
     model: def?.id,
@@ -134,28 +137,30 @@ function readOverride(value: unknown, item: LayoutItem, rules: StateRules, box: 
     at: read('at', (v) => position(v, box)),
     rot: read('rot', angle),
     z: read('z', (v) => number(v, 0, roomHeight(rules.plan, item.level))),
+    recent: emptied ? recent : undefined,
   });
 }
 
-function readAdded(value: unknown, taken: ReadonlySet<string>, rules: StateRules, box: Bounds, attempt: Attempt): AddedItem {
+function readAdded(value: unknown, taken: ReadonlySet<string>, rules: StateRules, box: Bounds, attempt: Attempt, emptied: boolean): AddedItem {
   const a = record(value);
   const uid = matching(a.uid, ADDED_UID, 'emplacement');
   if (taken.has(uid) || rules.ctx.origin.has(uid)) return fail('emplacement');
   const def = model(a.model, rules.ctx);
   const index = level(a.level, rules);
+  const away = a.away === undefined ? undefined : attempt(() => yes(a.away));
   return tidyAdded({
-    uid, model: def.id, level: index, at: position(a.at, box), rot: angle(a.rot),
+    uid, model: def.id, level: index, at: position(a.at, box), rot: angle(a.rot), away: emptied ? away : undefined,
     z: a.z === undefined ? undefined : attempt(() => number(a.z, 0, roomHeight(rules.plan, index))),
     variant: a.variant === undefined ? undefined : attempt(() => variant(a.variant, [def])),
   });
 }
 
-/** Cet ajout est-il déjà dans l'aménagement d'origine, affiché au même endroit ? */
+/** Cet ajout est-il déjà dans l'aménagement d'origine, affiché au même endroit ? `emptied` : seul compte ce qui reste dans une maison vide. */
 function isPublished({ layout }: LayoutContext, { model: id, level: floor, at: [x, y], rot, z }: AddedItem, overrides: LayoutStateV2['overrides'], emptied: boolean): boolean {
   return layout.items.some((i) => {
     const { removed, model: other, at, rot: turn, z: height } = overrides[i.uid] ?? {};
     const moved = [removed, other, at, turn, height].some((v) => v !== undefined);
-    return i.model === id && i.level === floor && !moved && (!emptied || i.fixed)
+    return i.model === id && i.level === floor && !moved && (!emptied || staysPut(i))
       && Math.hypot(i.at[0] - x, i.at[1] - y) < SAME_PLACE && angleBetween(i.rot, rot) < SAME_ANGLE
       && (i.z === undefined ? z === undefined : z !== undefined && Math.abs(i.z - z) < SAME_PLACE);
   });
@@ -192,8 +197,8 @@ function readHouse(value: unknown, rules: StateRules, attempt: Attempt): HouseFi
  */
 export function readState(raw: unknown, rules: StateRules, mode: 'strict' | 'lenient'): { state: LayoutStateV2; dropped: number } {
   const { ctx, plan } = rules;
-  const source = record(raw);
-  if (source.version !== 2 || typeof source.emptied !== 'boolean') return fail('format');
+  const source = record(raw), { emptied } = source;
+  if (source.version !== 2 || typeof emptied !== 'boolean') return fail('format');
   let dropped = 0;
   const attempt: Attempt = (check) => {
     try {
@@ -218,7 +223,7 @@ export function readState(raw: unknown, rules: StateRules, mode: 'strict' | 'len
       if (!wasRemoved(value)) dropped += 1;   // un meuble qu'on avait retiré n'est plus là : c'est ce qu'on voulait
       continue;
     }
-    const read = attempt(() => readOverride(value, item, rules, box, attempt));
+    const read = attempt(() => readOverride(value, item, rules, box, attempt, emptied));
     if (read && Object.keys(read).length) overrides[uid] = read;
   }
 
@@ -226,10 +231,11 @@ export function readState(raw: unknown, rules: StateRules, mode: 'strict' | 'len
   if (listed.length > (mode === 'strict' ? MAX_ITEMS : MAX_STORED)) return fail('nombre');
   const added: AddedItem[] = [], taken = new Set<string>();
   for (const value of listed) {
-    const read = attempt(() => readAdded(value, taken, rules, box, attempt));
+    const read = attempt(() => readAdded(value, taken, rules, box, attempt, emptied));
     if (!read) continue;
     taken.add(read.uid);
-    if (!isPublished(ctx, read, overrides, source.emptied)) added.push(read);
+    // Mis de côté, il l'est avec son double d'origine : l'un des deux suffit, au retour aussi.
+    if (!isPublished(ctx, read, overrides, emptied && !read.away)) added.push(read);
   }
 
   const finishes: Record<string, RoomFinish> = {};
@@ -240,5 +246,5 @@ export function readState(raw: unknown, rules: StateRules, mode: 'strict' | 'len
     if (read && Object.keys(read).length) finishes[room] = read;
   }
   const house = source.house === undefined ? undefined : attempt(() => readHouse(source.house, rules, attempt));
-  return { state: tidyState({ version: 2, style, ambiance, emptied: source.emptied, overrides, added, finishes, house }), dropped };
+  return { state: tidyState({ version: 2, style, ambiance, emptied, overrides, added, finishes, house }), dropped };
 }
