@@ -26,7 +26,9 @@ Vite, React 19, TypeScript, three. Le viewer est une classe sans React : l'inter
   reçue par un lien y reste « à l'essai » (`draft`) tant que le visiteur ne l'a pas gardée.
 - `share.ts` : état ⇄ lien (compressé). `sanitize.ts` : tout ce qui vient d'un lien ou du navigateur passe par là.
 - `level.ts` : murs, portes et pièces d'un étage, d'après `data/plans/<id>.json`.
-- `placement.ts` : ce qui gêne un meuble. `snap.ts` : aimantation. `suggest.ts` : où proposer un nouveau meuble. `drag.ts` : glisser.
+- `placement.ts` : ce qui gêne un meuble. `snap.ts` : aimantation. `drag.ts` : glisser.
+- `spot.ts` : où va un meuble qu'on ajoute, et lequel il remplacerait faute de place ; `suggest.ts` cherche dans une pièce,
+  `outside.ts` au jardin. Barrer une porte ne se propose jamais ; là où le visiteur le montre lui-même, c'est permis.
 - `refit.ts` : retrouver une place à chacun après un changement de style ou une maison remeublée. `publish.ts` : ce qui s'écrit dans `layouts/`.
 - `catalog.ts` : recherche et familles. `aisles.ts` : les rayons d'une famille (« Assises » → canapés, fauteuils, chaises…),
   d'après l'emplacement (`slot`) et les mots-clés (`tags`) du meuble ; ce qui ne va nulle part se montre dans « Autres ».
@@ -37,7 +39,8 @@ Vite, React 19, TypeScript, three. Le viewer est une classe sans React : l'inter
 - `HouseViewer.ts` : assemble le tout. `house/` : surfaces et matières de la maison. `furniture/` et `FurnitureManager.ts` : meubles.
 - Ouverture : la maison et ses images (`house/files.ts`), puis les meubles, du plus en vue au moins en vue (`furniture/arrival.ts`,
   `queue.ts`), montrés par paquets (`display.ts`). La maison se montre dès que les grands objets en vue sont là (`useHouse.ts`).
-- `walk/` : marche. Les collisions se calculent sur les triangles de la maison découpés en tranches ; `doors.ts` ouvre et referme.
+- `walk/` : marche. Les collisions se calculent sur les triangles de la maison découpés en tranches ; `doors.ts` ouvre et referme ;
+  `sidestep.ts` contourne les petits meubles.
 - `render/` : lumière intérieure précalculée (`lightVolume.ts`), lampes par pièce, soleil, ciel, miroirs, ombres de contact ;
   le nombre de lumières et d'ombres ne change jamais : three.js referait tous ses programmes, image figée.
 
@@ -68,4 +71,4 @@ Vite, React 19, TypeScript, three. Le viewer est une classe sans React : l'inter
 ## Déboguer
 
 - `window.__viewer` dans la console, par exemple `__viewer.setView('exploded')`.
-- Adresse : `?piece=sejour`, `?niveau=1`, `?toit=0`, `?meubles=0`, `?fps`.
+- Adresse : `?piece=sejour`, `?niveau=1`, `?toit=0`, `?meubles=0`, `?h=2-2230` (saison, heure et lampes, voir `moment.ts`), `?fps`.

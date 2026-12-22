@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
  * Ce que `smoke` ne regarde pas : petits écrans, clavier, lien reçu, pannes, réseau lent, gestes à deux doigts, carte graphique perdue.
- *   npm run build && npm run smoke:ui -- [vm3562] [--out dossier] [--gpu] [--only souris|tactile|accueil|clavier|liens|pannes|lent|moteur]
+ *   npm run build && npm run smoke:ui -- [vm3562] [--out dossier] [--gpu] [--only souris|tactile|accueil|clavier|liens|visiteur|pannes|lent|moteur]
  * Sort en code 1 si une vérification échoue. Les captures montrent chaque écran où quelque chose se recouvre.
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { houseReady, launch, openPage, serveSite } from './lib/browser.mjs';
+import { visitor } from './lib/visitor.mjs';
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined);
@@ -484,7 +485,13 @@ async function engine() {
   await phone.context.close();
 }
 
-const parts = { souris: () => screens('souris', MOUSE, false), tactile: () => screens('tactile', TOUCH, true), accueil: home, clavier: keyboard, liens: links, pannes: failures, lent: slowly, moteur: engine };
+/** Les gestes d'un visiteur neuf, un par un. */
+const newcomer = () => visitor(
+  { browserVisit: visit, reopen, openTab, pause, check, profile, visitUrl, origin: new URL(site.url).origin, textOf, undoKey: UNDO },
+  JSON.parse(readFileSync(`public/data/plans/${id}.json`, 'utf8')),
+);
+
+const parts = { souris: () => screens('souris', MOUSE, false), tactile: () => screens('tactile', TOUCH, true), accueil: home, clavier: keyboard, liens: links, visiteur: newcomer, pannes: failures, lent: slowly, moteur: engine };
 for (const [name, run] of Object.entries(parts).filter(([part]) => !only || part === only)) {
   try {
     await run();
