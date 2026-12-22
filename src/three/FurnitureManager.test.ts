@@ -544,6 +544,19 @@ describe('enregistrer et relire', () => {
     expect([manager.isDraft, onChange.mock.calls.length, JSON.parse(storage.data.get(storageKey('boite'))!).added[0].at]).toEqual([false, 1, [1.7, 1.3]]);
   });
 
+  test('revenir au sien d’un coup, après avoir retouché l’aménagement reçu', async () => {
+    const { manager, onChange } = await ready();
+    expect(manager.untouched).toBe(true);
+    manager.remove('table');
+    expect(manager.untouched).toBe(false);
+    await manager.importState({ ...manager.exportState(), overrides: { evier: { removed: true } } }, { persist: false });
+    manager.moveTo('canape', 3.4, -1.2);
+    onChange.mockClear();
+    expect(manager.leave()).toBe(true);
+    expect([manager.isDraft, manager.isHidden('table'), manager.isHidden('evier'), onChange.mock.calls.length]).toEqual([false, true, false, 1]);
+    expect(manager.leave()).toBe(false);
+  });
+
   test('ouvrir un lien s’annule ; ce qui n’existe plus est laissé de côté et signalé', async () => {
     const { manager } = await ready();
     await manager.importState({ ...manager.exportState(), added: [{ uid: 'a1', model: 'disparu', level: 0, at: [1, 1], rot: 0 }] }, { persist: true });

@@ -13,13 +13,14 @@ const layout: Layout = {
   ],
 };
 const ctx = layoutContext(layout, { version: 1, items: [fakeDef('canape', { slot: 'sofa' })] }, []);
-const nothing = { failures: [], notices: [], dropped: 0, hasLevel: () => true };
+const nothing = { failures: [], notices: [], unsaved: null, dropped: 0, hasLevel: () => true };
 
 describe('ce que le visiteur doit savoir', () => {
-  test('meuble sans modèle, étage inconnu, fichier illisible, sauvegarde impossible : une phrase chacun', () => {
-    const found = collectWarnings(ctx, initialState(ctx), { ...nothing, failures: [fakeDef('table', { name: 'Table ronde' })], notices: ['La mémoire est pleine.'], hasLevel: (i) => i === 0 });
-    expect(found.map((w) => w.kind)).toEqual(['model', 'data', 'data', 'storage']);
-    expect(found.map((w) => w.message).join(' ')).toMatch(/Table ronde.*Lit double.*Canapé du haut.*pleine/);
+  test('meuble sans modèle, étage inconnu, fichier illisible, sauvegarde abîmée ou impossible : une phrase chacun', () => {
+    const sources = { ...nothing, failures: [fakeDef('table', { name: 'Table ronde' })], notices: ['Sauvegarde illisible.'], unsaved: 'La mémoire est pleine.', hasLevel: (i: number) => i === 0 };
+    const found = collectWarnings(ctx, initialState(ctx), sources);
+    expect(found.map((w) => w.kind)).toEqual(['model', 'data', 'data', 'data', 'storage']);
+    expect(found.map((w) => w.message).join(' ')).toMatch(/Table ronde.*Lit double.*Canapé du haut.*illisible.*pleine/);
   });
 
   test('objets ignorés à l’ouverture d’un lien : accordé au singulier et au pluriel', () => {

@@ -89,10 +89,10 @@ describe('modifier et enregistrer', () => {
     store.broken = true;
     session.update(moved(session.state, 3));
     expect(placeOf(session)).toBe(3);
-    expect(session.notices.join()).toMatch(/pleine/);
+    expect([session.unsaved, session.notices]).toEqual([expect.stringMatching(/pleine/), []]);
     store.broken = false;
     session.update(moved(session.state, 3.2));
-    expect(session.notices).toEqual([]);
+    expect(session.unsaved).toBeNull();
   });
 
   test('une sauvegarde illisible est signalée, et on repart de l’origine', () => {
@@ -100,7 +100,19 @@ describe('modifier et enregistrer', () => {
     store.content[storageKey('boite')] = '{pas du json';
     const session = new LayoutSession(rules, store);
     expect(session.state).toEqual(initialState(ctx));
-    expect(session.notices.join()).toMatch(/illisible/);
+    expect([session.unsaved, session.notices]).toEqual([null, [expect.stringMatching(/illisible/)]]);
+    session.update(moved(session.state, 3));
+    expect(session.notices).toEqual([]);
+  });
+
+  test('on sait si le visiteur a changé quelque chose, même après un rechargement ou un retour en arrière', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    expect(session.untouched).toBe(true);
+    session.update(moved(session.state, 3));
+    expect([session.untouched, new LayoutSession(rules, store).untouched]).toEqual([false, false]);
+    session.undo();
+    expect([session.untouched, new LayoutSession(rules, store).untouched]).toEqual([true, true]);
   });
 });
 
@@ -241,6 +253,18 @@ describe('ouvrir un aménagement partagé', () => {
     expect(saved(store)).toEqual(session.state);
     session.undo();
     expect([placeOf(session), saved(store)?.added.length]).toEqual([3, 0]);
+  });
+
+  test('son propre lien, rouvert chez soi, ne demande rien et ne fait pas d’étape', () => {
+    const store = browser();
+    const session = new LayoutSession(rules, store);
+    session.update({ ...shared(), finishes: { a: { wall: { color: '#aabbcc', materialId: 'mat' } } } });
+    const { style, added, overrides } = session.state;
+    const same = { finishes: { a: { wall: { materialId: 'mat', color: '#aabbcc' } } }, added, overrides, emptied: false, style, version: 2 } as LayoutStateV2;
+    session.open(same, false);
+    expect([session.draft, store.writes]).toEqual([false, 1]);
+    session.undo();
+    expect(session.canUndo).toBe(false);
   });
 
   test('ouvert pour être gardé, il est enregistré tout de suite', () => {

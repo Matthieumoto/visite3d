@@ -49,7 +49,7 @@ export interface FurnitureOptions {
 }
 
 export interface FurnitureWarning {
-  /** `model` : fichier 3D illisible. `storage` : sauvegarde impossible ou abîmée. `data` : aménagement incomplet. */
+  /** `model` : fichier 3D illisible. `data` : aménagement ou sauvegarde incomplets. `storage` : rien n'est enregistré en ce moment. */
   kind: 'model' | 'storage' | 'data';
   message: string;
 }

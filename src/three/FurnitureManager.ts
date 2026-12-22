@@ -169,9 +169,9 @@ export class FurnitureManager {
 
   /** Ce que le visiteur doit savoir : modèles illisibles, objets ignorés, sauvegarde impossible. À relire à chaque onChange. */
   warnings(): FurnitureWarning[] {
-    const { state, notices } = this.session;
+    const { state, notices, unsaved } = this.session;
     const { failures } = this.models;
-    return collectWarnings(this.ctx, state, { failures, notices, dropped: this.dropped, hasLevel: (i) => !!this.host.levelGroup(i) });
+    return collectWarnings(this.ctx, state, { failures, notices, unsaved, dropped: this.dropped, hasLevel: (i) => !!this.host.levelGroup(i) });
   }
 
   /** Meubles au sol à contourner pendant la marche, dans le monde. Même tableau tant que rien ne bouge : ne pas le modifier. */
@@ -182,6 +182,11 @@ export class FurnitureManager {
   /** Tout ce que le visiteur a changé. À lire seulement ; `exportState` en donne une copie. */
   get state(): Readonly<LayoutStateV2> {
     return this.session.state;
+  }
+
+  /** Le visiteur n'a rien changé : ouvrir l'aménagement d'un autre ne lui fait rien perdre. */
+  get untouched(): boolean {
+    return this.session.untouched;
   }
 
   // ---------------------------------------------------------------- composer
@@ -438,6 +443,11 @@ export class FurnitureManager {
     this.session.keep();
     this.display.touch();
     this.display.flush();
+  }
+
+  /** Quitte l'aménagement reçu : celui du visiteur revient d'un coup, retouches comprises. Faux s'il était déjà chez lui. */
+  leave(): boolean {
+    return this.travel(() => this.session.leave());
   }
 
   // ---------------------------------------------------------------- interne : état

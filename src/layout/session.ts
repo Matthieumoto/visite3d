@@ -18,7 +18,10 @@ interface Snapshot {
 /** Deux valeurs d'un même réglage plus proches que ça (ms) ne font qu'une étape : c'est le même geste sur le curseur. */
 const TUNING_PAUSE = 900;
 
-const sameState = (a: LayoutStateV2, b: LayoutStateV2) => a === b || JSON.stringify(a) === JSON.stringify(b);
+/** Un aménagement relu d'un lien ne range pas ses clés comme celui qu'on a construit : on les trie pour comparer. */
+const sorted = (_key: string, value: unknown): unknown => (typeof value === 'object' && value !== null && !Array.isArray(value)
+  ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1))) : value);
+const sameState = (a: LayoutStateV2, b: LayoutStateV2) => a === b || JSON.stringify(a, sorted) === JSON.stringify(b, sorted);
 const sameSnapshot = (a: Snapshot, b: Snapshot) => a.draft === b.draft && sameState(a.state, b.state);
 
 export class LayoutSession {
@@ -58,9 +61,19 @@ export class LayoutSession {
     return canRedo(this.history);
   }
 
-  /** Messages à montrer : sauvegarde illisible, impossible… Vide si tout va bien. */
+  /** Le visiteur n'a rien changé, ou tout remis : c'est l'aménagement d'origine. */
+  get untouched(): boolean {
+    return sameState(this.state, initialState(this.rules.ctx));
+  }
+
+  /** Ce qu'a donné la lecture de la sauvegarde : abîmée, incomplète… Vide si tout va bien, et dès que quelque chose est réenregistré. */
   get notices(): string[] {
-    return [this.loadNotice, this.saveNotice].filter((m): m is string => m !== null);
+    return this.loadNotice ? [this.loadNotice] : [];
+  }
+
+  /** Pourquoi les changements ne sont pas enregistrés ; null si tout va bien. */
+  get unsaved(): string | null {
+    return this.saveNotice;
   }
 
   /**
@@ -80,10 +93,11 @@ export class LayoutSession {
 
   /**
    * Ouvre un autre aménagement (lien partagé, fichier), relu et contrôlé. Rend le nombre de valeurs écartées.
-   * Lève `InvalidState` si ce n'est pas un aménagement.
+   * Celui qu'on a déjà ne s'ouvre pas une deuxième fois. Lève `InvalidState` si ce n'est pas un aménagement.
    */
   open(raw: LayoutStateV2, persist: boolean): number {
     const { state, dropped } = readState(raw, this.rules, 'lenient');
+    if (!this.draft && sameState(state, this.state)) return dropped;
     if (!this.draft) this.own = this.state;
     this.become(record(this.history, { state, draft: !persist }));
     return dropped;
