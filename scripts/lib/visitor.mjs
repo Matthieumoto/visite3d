@@ -71,7 +71,7 @@ const BEHIND = 4;
 
 async function fromAbove(kit) {
   const { browserVisit, profile, places, add, check, pause, undoKey } = kit;
-  const { context, page, messages } = await browserVisit(profile(DESKTOP));
+  const { page, messages } = await browserVisit(profile(DESKTOP));
   const start = await places(page);
   for (const [name, wanted] of ADDED) {
     const got = await add(page, name);
@@ -92,7 +92,6 @@ async function fromAbove(kit) {
   const left = apart(start, await places(page));
   check('annuler chaque ajout rend la maison d’avant', !left.length, left);
   check('ajouts vus d’en haut : aucune erreur en console', !messages.some((m) => !m.startsWith('warning')), messages);
-  await context.close();
 }
 
 /** Au-delà, la maison n'est pas vraiment vide : ne restent que les équipements fixés, les arbres et les haies. */
@@ -100,7 +99,7 @@ const BARE = 80;
 
 async function emptied(kit) {
   const { browserVisit, reopen, openTab, profile, visitUrl, places, add, search, check, pause, undoKey } = kit;
-  const { context, page } = await browserVisit(profile(DESKTOP), `${visitUrl}?piece=sejour`);
+  const { page } = await browserVisit(profile(DESKTOP), `${visitUrl}?piece=sejour`);
   const bunch = await add(page, 'Bouquet de pivoines');
   await search(page, '');
   const before = await places(page);
@@ -119,12 +118,11 @@ async function emptied(kit) {
   await press('Remettre les meubles', 2500);
   const later = apart(before, await places(page));
   check('même après avoir rechargé la page', !later.length, later);
-  await context.close();
 }
 
 async function words(kit) {
   const { browserVisit, profile, visitUrl, search, tiles, check, pause } = kit;
-  const { context, page } = await browserVisit(profile(DESKTOP), `${visitUrl}?piece=sejour`);
+  const { page } = await browserVisit(profile(DESKTOP), `${visitUrl}?piece=sejour`);
   for (const [word, wanted] of WORDS) {
     await search(page, word);
     const found = await tiles(page);
@@ -137,7 +135,6 @@ async function words(kit) {
   await pause(page, 900);
   const bedroom = await tiles(page);
   check('pour une chambre : un lit d’abord, rien d’une entrée', /lit/i.test(bedroom[0] ?? '') && !bedroom.some((n) => HALLWAY.test(n)), bedroom);
-  await context.close();
 }
 
 /** Gestes de la souris (px) sur la lampe de la console, et hauteur où elle est encore posée dessus (m). */
@@ -147,7 +144,7 @@ const ON_TOP = 0.5;
 /** La lampe tirée hors de sa console reste dessus, ou tombe là où on peut la reprendre. */
 async function dragLamp(kit) {
   const { browserVisit, openTab, profile, visitUrl, itemOf, selected, check, pause, undoKey } = kit;
-  const { context, page } = await browserVisit(profile(DESKTOP), `${visitUrl}?piece=sejour`);
+  const { page } = await browserVisit(profile(DESKTOP), `${visitUrl}?piece=sejour`);
   await openTab(page, null);
   const uid = 'sejour_console_lampe';
   for (const [dx, dy] of PULLS) {
@@ -168,12 +165,11 @@ async function dragLamp(kit) {
     if (await page.evaluate(() => __viewer.layout.canUndo)) await page.keyboard.press(undoKey);
     await pause(page, 300);
   }
-  await context.close();
 }
 
 async function backOnFoot(kit) {
   const { browserVisit, profile, visitUrl, mode, check, pause } = kit;
-  const { context, page } = await browserVisit(profile(DESKTOP), `${visitUrl}?piece=ch1`);
+  const { page } = await browserVisit(profile(DESKTOP), `${visitUrl}?piece=ch1`);
   const spot = () => page.evaluate(() => { const { level, at, yaw } = __viewer.place; return { level, at, yaw }; });
   const hold = async (key, ms) => { await page.keyboard.down(key); await pause(page, ms); await page.keyboard.up(key); };
   await page.focus('.scene');
@@ -193,7 +189,6 @@ async function backOnFoot(kit) {
   await page.focus('.scene');
   await page.keyboard.press('Escape');
   await back('pareil en quittant la marche avec Échap');
-  await context.close();
 }
 
 /** Tout droit de la porte d'entrée au jardin : la cuisine commence ici, et la porte du jardin est là (m, sur le plan). */
@@ -201,7 +196,7 @@ const [KITCHEN, GARDEN_DOOR] = [0.8, 3];
 
 async function lowStools(kit) {
   const { browserVisit, openTab, profile, mode, check, pause } = kit;
-  const { context, page } = await browserVisit(profile(DESKTOP));
+  const { page } = await browserVisit(profile(DESKTOP));
   const put = await page.evaluate(async () => {
     const L = __viewer.layout;
     for (const uid of ['cuisine_tabouret_1', 'cuisine_tabouret_2']) L.remove(uid);
@@ -227,7 +222,6 @@ async function lowStools(kit) {
     if (y > KITCHEN) longest = Math.max(longest, still);
   }
   check('deux tabourets sur le chemin du jardin : on les contourne', track.at(-1)[1] >= GARDEN_DOOR && longest < STUCK, { put, end: track.at(-1), longest });
-  await context.close();
 }
 
 async function nightLink(kit) {
@@ -253,17 +247,23 @@ async function nightLink(kit) {
   check('celui qui reçoit le lien voit la maison à la même heure', (await evening()) === chosen, [chosen, await evening()]);
   await reopen(page, visitUrl);
   check('sans heure dans l’adresse : l’heure habituelle', (await evening()) === usual, [usual, await evening()]);
-  await context.close();
 }
 
 /** `tools` : de quoi ouvrir une visite et noter une vérification ; `plan` : le plan léger de la maison. */
 export async function visitor(tools, plan) {
-  const kit = kitOf(tools, plan);
   for (const scenario of [fromAbove, emptied, words, dragLamp, backOnFoot, lowStools, nightLink]) {
+    const opened = [];
+    const browserVisit = async (...args) => {
+      const visit = await tools.browserVisit(...args);
+      opened.push(visit.context);
+      return visit;
+    };
     try {
-      await scenario(kit);
+      await scenario(kitOf({ ...tools, browserVisit }, plan));
     } catch (error) {
-      kit.check(`visiteur, ${scenario.name} : interrompu`, false, String(error.message).split('\n')[0]);
+      tools.check(`visiteur, ${scenario.name} : interrompu`, false, String(error.message).split('\n')[0]);
+    } finally {
+      for (const context of opened) await context.close();
     }
   }
 }

@@ -40,11 +40,10 @@ describe('un meuble posé aux pieds du visiteur', () => {
 
   test('on ne va ni dans un autre meuble, ni derrière une armoire', () => {
     const table = placed('table', [2.4, 0.75, 1], [2.2, 0.9], { slot: 'dining_table', category: 'table' });
-    const aside = stanceFor(sceneOf(sofa, table), sofa, [2, 1.95]);
-    expect(aside === null || stands(sceneOf(sofa, table), aside)).toBe(true);
-    const wardrobe = placed('armoire', [2.6, 2.2, 0.4], [1.7, 1.3], { slot: 'wardrobe' });
-    const before = stanceFor(sceneOf(sofa, wardrobe), sofa, [2, 1.85]);
-    expect(before === null || before[1] > 1.5 || before[0] > 3).toBe(true);
+    expect(stands(sceneOf(sofa, table), stanceFor(sceneOf(sofa, table), sofa, [2, 1.95])!)).toBe(true);
+    const wardrobe = (width: number) => placed('armoire', [width, 2.2, 0.4], [2, 1.3], { slot: 'wardrobe' });
+    expect(Math.abs(stanceFor(sceneOf(sofa, wardrobe(1)), sofa, [2, 1.85])![0] - 2)).toBeGreaterThan(0.5);
+    expect(stanceFor(sceneOf(sofa, wardrobe(3)), sofa, [2, 1.85])).toBeNull();
   });
 
   test('un pan de mur dans la pièce : on ne va pas derrière, même en face du meuble', () => {
