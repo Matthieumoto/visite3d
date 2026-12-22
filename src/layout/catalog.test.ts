@@ -59,11 +59,23 @@ describe('recherche', () => {
     const rugs = [
       fakeDef('bain', { name: 'Tapis de bain', category: 'bathroom', slot: 'rug' }),
       fakeDef('salon', { name: 'Tapis berbère', category: 'textile', slot: 'rug' }),
-      fakeDef('lampe', { name: 'Lampe tapis', category: 'lighting', slot: 'lamp_floor' }),
+      fakeDef('lampe', { name: 'Tapis lumineux', category: 'lighting', slot: 'lamp_floor' }),
     ];
     expect(ids(rugs, { query: 'tapis' })).toEqual(['bain', 'salon', 'lampe']);
     expect(ids(rugs, { query: 'tapis', near: 'sejour' })).toEqual(['salon', 'lampe', 'bain']);
     expect(ids(rugs, { query: 'tapis', near: 'salle-de-bains' })[0]).toBe('bain');
+  });
+
+  test('le début du nom dit ce qu’est le meuble : un canapé avant un bout de canapé, même dans une chambre', () => {
+    const end = fakeDef('bout', { name: 'Bout de canapé', category: 'table', slot: 'side_table', tags: ['bout de canapé', 'chambre'] });
+    expect(ids([end, items[0]!], { query: 'canapé' })).toEqual(['canape', 'bout']);
+    expect(ids([end, items[0]!], { query: 'canapé', near: 'chambre' })).toEqual(['canape', 'bout']);
+  });
+
+  test('un nom de pièce montre ses meubles dans l’ordre où on la meuble', () => {
+    const inRoom = (id: string, slot: FurnitureDef['slot']) => fakeDef(id, { name: id, slot, tags: ['salon'] });
+    expect(ids([inRoom('babyfoot', 'toy'), inRoom('tapis', 'rug'), inRoom('canape', 'sofa'), inRoom('table', 'coffee_table')], { query: 'salon' }))
+      .toEqual(['canape', 'table', 'babyfoot', 'tapis']);
   });
 
   test('une recherche vide ou faite de symboles rend tout', () => {

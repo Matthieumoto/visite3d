@@ -1,8 +1,9 @@
 /** Recherche dans le catalogue de meubles : texte sans accents, famille, pièce conseillée. */
 import type { FurnitureCategory, FurnitureDef, FurnitureSlot, PlanRoom, RoomKind } from '../types';
 import { signedArea } from './geometry';
-import { kindIn, normalizeText, roomKindOf } from './rooms';
+import { kindIn, roomKindOf } from './rooms';
 import { isUsable } from './state';
+import { isShade, likeness, readingsOf, stemsOf, type Word } from './words';
 
 export type { RoomKind } from '../types';
 export { normalizeText, roomKindOf } from './rooms';
@@ -25,7 +26,7 @@ export const CATEGORIES: readonly { id: FurnitureCategory; name: string; words: 
   { id: 'bathroom', name: 'Salle de bains', words: 'sanitaire' },
   { id: 'textile', name: 'Textiles', words: 'tissu linge' },
   { id: 'lighting', name: 'Luminaires', words: 'lampe lumière éclairage' },
-  { id: 'plant', name: 'Plantes', words: 'végétal' },
+  { id: 'plant', name: 'Plantes', words: 'végétal verte' },
   { id: 'decor', name: 'Décoration', words: 'déco objet' },
   { id: 'leisure', name: 'Jeux et loisirs', words: 'jeu jouet enfant sport musique animal' },
   { id: 'utility', name: 'Équipement', words: 'technique' },
@@ -49,17 +50,29 @@ const ROOM_SLOTS: Record<RoomKind, readonly FurnitureSlot[]> = {
   exterieur: ['outdoor_table', 'outdoor_seat', 'outdoor_decor', 'tree', 'hedge', 'plant'],
 };
 
+/** Retient la réponse de chaque meuble : ses mots et ses pièces ne changent pas, inutile de les refaire à chaque lettre tapée. */
+function perItem<T extends object>(compute: (def: FurnitureDef) => T): (def: FurnitureDef) => T {
+  const answers = new WeakMap<FurnitureDef, T>();
+  return (def) => {
+    const known = answers.get(def);
+    if (known) return known;
+    const answer = compute(def);
+    answers.set(def, answer);
+    return answer;
+  };
+}
+
 /** Familles qui ne vont que dans leur pièce : un tapis de bain ne se conseille pas au salon, même si un tapis y a sa place. */
 const OWN_ROOMS: Partial<Record<FurnitureCategory, readonly RoomKind[]>> = { bathroom: ['salle-de-bains', 'wc'], kitchen: ['cuisine'] };
 
 /** Pièces où ce meuble a sa place : selon son emplacement, sa famille et ses mots-clés. Un meuble d'extérieur ne se range qu'au jardin. */
-export function recommendedRooms(def: FurnitureDef): RoomKind[] {
+export const recommendedRooms: (def: FurnitureDef) => readonly RoomKind[] = perItem((def) => {
   if (def.category === 'outdoor') return ['exterieur'];
   const tagged = new Set((def.tags ?? []).map(kindIn));
   const own = OWN_ROOMS[def.category];
   const suits = (room: RoomKind) => !!def.slot && ROOM_SLOTS[room].includes(def.slot) && (!own || own.includes(room));
   return (Object.keys(ROOM_SLOTS) as RoomKind[]).filter((room) => tagged.has(room) || suits(room));
-}
+});
 
 /**
  * Pièces où proposer un meuble quand le visiteur n'en vise aucune, la plus grande en tête : les conseillées et elles seules,
@@ -96,19 +109,46 @@ export const sameUse = (a: FurnitureDef, b: FurnitureDef): boolean =>
 
 // ------------------------------------------------------------------ recherche
 
-/** Mot sans sa marque du pluriel (« chaises », « rideaux »). */
-const singular = (word: string) => (word.length > 3 ? word.replace(/[sx]$/, '') : word);
-const wordsOf = (text: string) => normalizeText(text).split(' ').filter(Boolean);
+/** Où chercher un mot : les mots de chaque endroit, réduits à leur forme simple. */
+interface Fields {
+  readonly name: readonly string[];
+  /** Ce qu'il est : le nom de sa famille, et son premier mot-clé précis. */
+  readonly kind: readonly string[];
+  readonly tags: readonly string[];
+  readonly colours: readonly string[];
+  /** Mots voisins de la famille, et styles du meuble. */
+  readonly around: readonly string[];
+}
 
-/** Note d'un meuble pour une recherche : 0 si un mot manque ; le nom compte plus que les mots-clés, eux-mêmes plus que la famille. */
-function score(def: FurnitureDef, query: readonly string[]): number {
-  const category = CATEGORIES.find((c) => c.id === def.category);
-  const fields = [wordsOf(def.name), wordsOf((def.tags ?? []).join(' ')), wordsOf(`${category?.name ?? ''} ${category?.words ?? ''}`)];
+/** Points d'un mot selon l'endroit où on le trouve. Le début du nom dit ce qu'est le meuble : un « Canapé… » passe avant un « Bout de canapé ». */
+const POINTS: Readonly<Record<keyof Fields | 'opening', number>> = { opening: 128, kind: 96, name: 64, tags: 32, colours: 8, around: 4 };
+
+const fieldsOf = perItem((def): Fields => {
+  const family = CATEGORIES.find((c) => c.id === def.category);
+  const styles = def.styles.filter((style) => !kindIn(style));   // le style « jardin » n'est pas un meuble de jardin
+  return {
+    name: stemsOf(def.name), kind: stemsOf(`${family?.name ?? ''} ${natureOf(def) ?? ''}`), tags: stemsOf((def.tags ?? []).join(' ')),
+    colours: stemsOf(def.variants.map((v) => v.name).join(' ')), around: stemsOf([family?.words ?? '', ...styles].join(' ')),
+  };
+});
+
+const closest = (stems: readonly string[], word: Word, forgiving: boolean): number =>
+  stems.reduce((best, stem) => Math.max(best, likeness(stem, word, forgiving)), 0);
+
+/** Note d'un meuble pour une recherche : 0 si un mot manque. */
+function score(def: FurnitureDef, words: readonly Word[], forgiving: boolean): number {
+  const fields = fieldsOf(def);
   let total = 0;
-  for (const word of query) {
-    const field = fields.findIndex((words) => words.some((w) => w.startsWith(word)));
-    if (field < 0) return 0;
-    total += 4 ** (fields.length - field);
+  /** Mots du début du nom déjà reconnus, dans l'ordre ; -1 dès que la suite diffère. */
+  let opened = 0;
+  for (const word of words) {
+    const at = (field: keyof Fields) => POINTS[field] * closest(fields[field], word, forgiving);
+    const opening: number = word.optional || opened < 0 ? 0 : closest(fields.name.slice(opened, opened + 1), word, forgiving);
+    if (!word.optional) opened = opening ? opened + 1 : -1;
+    const shade = [fields.colours, fields.name, fields.tags].some((stems) => isShade(stems, word)) ? POINTS.colours / 2 : 0;
+    const points = Math.max(POINTS.opening * opening, at('kind'), at('name'), at('tags'), at('colours'), shade, at('around'));
+    if (!points && !word.optional) return 0;
+    total += points;
   }
   return total;
 }
@@ -119,16 +159,72 @@ export const canRecolour = ({ tint, variants }: FurnitureDef): boolean => !!tint
 /** Un meuble se propose s'il a un modèle et n'est pas caché. */
 export const isOffered = (def: FurnitureDef): boolean => isUsable(def) && !def.hidden;
 
-/** Meubles à proposer, les plus pertinents d'abord. À égalité : ceux dont la couleur se change, puis l'ordre du catalogue. */
-export function searchCatalog(items: readonly FurnitureDef[], { query = '', category, room, near }: CatalogFilter = {}): FurnitureDef[] {
-  const words = wordsOf(query).map(singular);
-  return items
-    .filter((d) => isOffered(d) && (!category || d.category === category) && (!room || recommendedRooms(d).includes(room)))
-    .map((def) => ({ def, value: words.length ? score(def, words) : 1 }))
-    .filter((r) => r.value > 0)
-    .map((r) => ({ ...r, here: near && recommendedRooms(r.def).includes(near) ? 1 : 0 }))
-    .sort((a, b) => b.value - a.value || b.here - a.here || Number(canRecolour(b.def)) - Number(canRecolour(a.def)))
+/** Rang d'un meuble dans une pièce : l'ordre de ses emplacements, puis ce qu'un mot-clé y met, enfin ce qui n'y va pas. */
+function rankIn(room: RoomKind, def: FurnitureDef): number {
+  const slots = ROOM_SLOTS[room];
+  if (!recommendedRooms(def).includes(room)) return slots.length + 1;
+  const at = def.slot ? slots.indexOf(def.slot) : -1;
+  return at < 0 ? slots.length : at;
+}
+
+interface Found {
+  readonly def: FurnitureDef;
+  /** Sa note ; 0 si l'on n'a rien cherché. */
+  readonly value: number;
+}
+
+/** Compare deux listes de rangs, le plus important en tête. */
+const byRanks = (a: readonly number[], b: readonly number[]): number => a.reduce((gap, rank, i) => gap || rank - b[i]!, 0);
+
+/**
+ * Range les meubles : la note, puis ce qui va dans la pièce nommée ou regardée. Ensuite, si la recherche dit ce qu'ils sont, la famille la
+ * plus fournie (« tapis » : ceux du salon avant celui du yoga), sinon l'ordre de la pièce, ou d'un séjour (« bleu » : les canapés d'abord).
+ * Enfin ceux dont la couleur se change, et l'ordre du catalogue.
+ */
+function sorted(found: readonly Found[], room: RoomKind | null): FurnitureDef[] {
+  const crowds = new Map<string, number>();
+  const crowdOf = ({ def, value }: Found) => `${def.category} ${value}`;
+  for (const r of found) crowds.set(crowdOf(r), (crowds.get(crowdOf(r)) ?? 0) + 1);
+  const orderOf = (r: Found): number => {
+    if (!r.value) return 0;
+    return r.value >= POINTS.kind ? -crowds.get(crowdOf(r))! : rankIn(room ?? 'sejour', r.def);
+  };
+  return found
+    .map((r) => ({ def: r.def, ranks: [-r.value, Number(!!room && !recommendedRooms(r.def).includes(room)), orderOf(r), Number(!canRecolour(r.def))] }))
+    .sort((a, b) => byRanks(a.ranks, b.ranks))
     .map((r) => r.def);
+}
+
+/** Meubles à proposer, les plus pertinents d'abord. Une faute de frappe n'est pardonnée que si rien n'est écrit comme ça. */
+export function searchCatalog(items: readonly FurnitureDef[], { query = '', category, room, near = null }: CatalogFilter = {}): FurnitureDef[] {
+  const offered = items.filter((d) => isOffered(d) && (!category || d.category === category) && (!room || recommendedRooms(d).includes(room)));
+  const readings = readingsOf(query).filter((words) => words.length > 0);
+  if (!readings.length) return sorted(offered.map((def) => ({ def, value: 0 })), near);
+  const rank = (forgiving: boolean): Found[] => offered
+    .map((def) => ({ def, value: Math.max(...readings.map((words) => score(def, words, forgiving))) }))
+    .filter((r) => r.value > 0);
+  const exact = rank(false);
+  return sorted(exact.length ? exact : rank(true), kindIn(query) ?? near);
+}
+
+/** Points d'un mot dans un nom de coloris : « Gris perle » est plus gris qu'« Anthracite », qui l'est plus que « Bleu gris ». */
+function shadeScore(name: string, words: readonly Word[]): number {
+  const stems = stemsOf(name);
+  return words.reduce((sum, word) => sum + (stems[0] === word.stem ? 4 : isShade(stems, word) ? 3 : stems.includes(word.stem) ? 2 : 0), 0);
+}
+
+/** Coloris nommé dans une recherche : le « Bleu nuit » d'un canapé pour « canapé bleu ». Les mots qui parlent du meuble lui-même ne comptent pas. */
+export function variantAsked(def: FurnitureDef, query: string): string | undefined {
+  const { name, tags, around } = fieldsOf(def);
+  const known = new Set([...name, ...tags, ...around]);
+  const readings = readingsOf(query).map((words) => words.filter((word) => !known.has(word.stem)));
+  const usual = def.variants.filter((v) => v.id === def.defaultVariant);
+  let best: string | undefined, most = 0;
+  for (const variant of [...usual, ...def.variants]) {
+    const value = Math.max(...readings.map((words) => shadeScore(variant.name, words)));
+    if (value > most) { best = variant.id; most = value; }
+  }
+  return best;
 }
 
 /** Familles qui ont au moins un meuble à proposer. */
