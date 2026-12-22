@@ -46,6 +46,49 @@ describe('LampPool', () => {
     expect(lights(parent)[0].position.x).toBe(0);
   });
 
+  it('passe d’une lampe à l’autre en fondu : aucune ne saute d’un endroit à l’autre allumée', () => {
+    const parent = new Group();
+    const pool = new LampPool(parent, 1);
+    pool.setLamps([lamp(0), lamp(9)]);
+    pool.setLevel(1);
+    pool.update(new Vector3());
+    const [light] = lights(parent), seen: [number, number][] = [];
+    for (let i = 0; i < 60; i++) {
+      pool.update(new Vector3(9, 1, 0), undefined, 1 / 60);
+      seen.push([light.position.x, light.intensity]);
+    }
+    expect(seen[0]).toEqual([0, expect.closeTo(4, 0)]);
+    expect(seen[59]).toEqual([9, 4]);
+    const jump = seen.findIndex(([x]) => x === 9);
+    expect(Math.max(seen[jump - 1][1], seen[jump][1])).toBeLessThan(0.5);
+    expect(seen.every(([, power], i) => !i || Math.abs(power - seen[i - 1][1]) < 0.6)).toBe(true);
+  });
+
+  it('garde sans clignoter une lampe qui reste parmi les plus proches, même si son meuble est redessiné ailleurs', () => {
+    const parent = new Group();
+    const pool = new LampPool(parent, 2);
+    const kept = lamp(5);
+    pool.setLamps([lamp(0), kept, lamp(20)]);
+    pool.setLevel(1);
+    pool.update(new Vector3());
+    const mine = lights(parent).find((l) => l.position.x === 5)!;
+    kept.node.position.x = 7;
+    pool.setLamps([lamp(1), { ...kept }, lamp(20)]);
+    pool.update(new Vector3(6, 1, 0), undefined, 1 / 60);
+    expect([mine.position.x, mine.intensity]).toEqual([7, 4]);
+  });
+
+  it('éteint tout de suite une lampe retirée', () => {
+    const parent = new Group();
+    const pool = new LampPool(parent, 1);
+    pool.setLamps([lamp(0)]);
+    pool.setLevel(1);
+    pool.update(new Vector3());
+    pool.setLamps([]);
+    pool.update(new Vector3(), undefined, 0);
+    expect(lights(parent)[0].intensity).toBe(0);
+  });
+
   it('éteint tout le jour, sans changer le nombre de lumières', () => {
     const parent = new Group();
     const pool = new LampPool(parent, 2);

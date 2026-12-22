@@ -170,7 +170,7 @@ export class Lighting {
 
   setLamps(lamps: readonly Lamp[]): void {
     this.lamps.setLamps(lamps);
-    this.placeLamps();
+    this.placeLamps(0);
   }
 
   requestShadows(): void {
@@ -181,7 +181,7 @@ export class Lighting {
   /** À chaque image. `eye` : position de la caméra. */
   update(dt: number, eye: Vector3): void {
     this.viewer.copy(eye);
-    this.placeLamps();
+    this.placeLamps(dt);
     if (!this.walking) return;
     this.sky.follow(eye);
     this.renderer.toneMappingExposure = followExposure(this.renderer.toneMappingExposure, this.wantedExposure(), dt);
@@ -215,9 +215,9 @@ export class Lighting {
     return this.volume ? exposureFor(this.volume.brightness(this.viewer)) : EXPOSURE.indoor;
   }
 
-  private placeLamps(): void {
+  private placeLamps(dt: number): void {
     const { volume, viewer } = this;
-    this.lamps.update(viewer, this.walking && volume ? (at) => volume.sameRoom(at, viewer) : undefined);
+    this.lamps.update(viewer, this.walking && volume ? (at) => volume.sameRoom(at, viewer) : undefined, dt);
     if (this.lampLevel > 0) volume?.setLamps(this.lamps.positions);
   }
 

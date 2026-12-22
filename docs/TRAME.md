@@ -95,6 +95,9 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Vitres | Elles bloquaient le soleil | Elles laissent passer la lumière |
 | Lampes | Elles éclairaient à travers les murs et la façade le soir | Une lampe n'éclaire que sa pièce |
 | Lampes de la pièce éteintes la nuit | Seules les cinq plus proches éclairent (deux sur téléphone), et celles d'à côté, derrière un mur, prenaient la place des chevets | Celles de la pièce du visiteur passent d'abord (`lamps.ts`) |
+| Lampes qui sautaient en passant une porte | Chaque lumière changeait de lampe d'une image à l'autre | Elle s'éteint à sa place, puis s'allume ailleurs, en un tiers de seconde |
+| Étagère posée de travers sur les WC : aucun avertissement | La règle ne comparait que les tailles, pas les places | La cuvette doit être entre les montants (`straddles`), sinon « Touche : WC » |
+| Clavier perdu en sortant d'une famille pendant une recherche | La tuile visée n'est pas affichée à ce moment | Il va au titre des résultats |
 | Lampes | Leur couleur comptait deux fois : lumière orange | Une seule fois |
 | Nuit | Fenêtres grises, fond toujours clair | Fenêtres allumées, ciel qui suit l'heure |
 | Miroirs | Gris | Vrais reflets, sans rallonger l'ouverture de la maison |
