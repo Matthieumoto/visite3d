@@ -57,6 +57,9 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | 22/12 | Une crédence compte comme le revêtement du mur : on accroche par-dessus. Un luminaire ne traverse ni un autre luminaire ni un meuble haut. | Claude |
 | 22/12 | Fusionné dans `main` et mis en ligne à la demande de Matthieu (demande 6). La publication marche avec les droits réduits du workflow. | Matthieu |
 | 22/12 | Jeux d'enfants, vélo, potager équipé, boîte aux lettres au jardin : pour que la maison ait l'air habitée. C'est une proposition. | Claude, à valider |
+| 23/12 | Dans une recherche, une couleur ou un style précise sans écarter : « canapé rouge » montre les canapés, même si aucun n'est rouge. | Claude |
+| 23/12 | Un mot ordinaire qui ne donne rien s'ajoute dans `src/layout/synonyms.ts` et dans la liste de `src/layout/search.test.ts`. | Claude |
+| 23/12 | Le site ne remplace jamais un meuble sans demander, et ne refuse jamais une place montrée à la souris si elle est libre. | Claude |
 
 ## 3. Déjà corrigé (ne pas refaire)
 
@@ -167,6 +170,26 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Manette du téléphone | Posée sur la barre du meuble choisi | Elle passe au-dessus |
 | Bande des meubles de l'accueil | Impossible à tirer à la souris | Elle suit la souris, avec un peu d'élan |
 | Ombres au sol | Taches sombres sur le mur près d'un tapis d'éveil : l'ombre des meubles voisins montait à la hauteur de ses arches | Ce qui dépasse 5 cm ne compte plus comme un tapis où l'ombre se pose |
+| Vider la maison | Les ajouts du visiteur restaient (un bouquet debout par terre) ; au retour, table, chaise et bibliothèque manquaient | Ses ajouts sont mis de côté avec les meubles (`AddedItem.away`) et reviennent à l'identique. Arbres et haies restent plantés ; ce qu'il ajoute dans la maison vide reste |
+| Remettre les meubles | Un ajout sans place disparaissait sans un mot ; un vase au bord d'une table chassait la chaise dessous | Il cherche d'abord ailleurs dans la pièce ; s'il n'y a plus de place, le message le nomme (`leftOut.ts`) |
+| Remettre les meubles, qui passe avant qui | Tout ce que le visiteur avait placé un jour chassait ce qui revenait | Seul passe avant ce qu'il a posé, déplacé ou remplacé depuis que la maison est vide (ajout sans `away`, équipement marqué `recent`) |
+| Ambiance changée maison vide | Un objet mis de côté pouvait revenir en l'air | Ce qui est de côté s'adapte comme si la maison était meublée (`adaptAside`) |
+| Objet tiré hors d'une table | Une fois sur trois il tombait derrière, hors de vue | Il attend au bord, cadre rouge, tant qu'on ne vise pas un sol où on le verrait |
+| Objet tiré vers une porte fermée | Il passait derrière, et on ne pouvait plus le reprendre | Il s'arrête à la porte ; ouverte, il la passe (`withShutDoors`) |
+| Tabouret ou chaise pris de face, à pied | On s'arrêtait net sans voir pourquoi | La marche s'incline et frôle le bord, s'il y a la place (`walk/sidestep.ts`). Un meuble de plus de 80 cm, adossé ou collé à un autre arrête comme avant |
+| « D'en haut » puis « À pied » | On repartait toujours du vestibule | On revient où l'on était, avec le même regard, même après Échap ; une pièce choisie d'en haut passe avant (`walkBack.ts`) |
+| Heure, saison et lampes | Le lien partagé et le rechargement remettaient 19 h | Réglage `h` dans l'adresse (`2-2230`, puis `-on` ou `-off`), absent à l'heure habituelle, vérifié à la lecture (`moment.ts`) |
+| Ajout vu d'en haut | Canapé au vestibule, évier et table de jardin au garage, barbecue en cuisine | Seules les pièces conseillées sont essayées, même pleines (`roomsFor`) ; un meuble d'extérieur va dehors (`outside.ts`) |
+| Meubles de jardin | Pergola à cheval sur la haie, trampoline et serre refusés | Table, sièges, parasol et barbecue sur la terrasse, le reste derrière la maison, tout entier dans le terrain ; rien sur l'allée |
+| Porte barrée par un ajout | Une place devant une porte coûtait des points sans être interdite | Une place proposée ne barre jamais une porte (`shutsDoor`, moins de 0,55 m de passage) |
+| Plus de place | « Pas assez de place ici », sans issue | Le message nomme la pièce et propose « Remplacer le canapé » (`rivalFor`) |
+| Meuble ajouté hors de vue | Il fallait le chercher | À pied la tête se tourne vers lui, d'en haut la vue va se placer devant lui (`src/three/onScreen.ts`) |
+| Grand meuble posé à ses pieds, à pied | Dans une pièce pleine, la seule place libre est celle où l'on se tient : on ne voyait que l'assise | On recule d'un pas, dans la même pièce, pour le voir en entier (`src/layout/stance.ts`) |
+| Recherche de meubles | « canapé bleu », « sofa », « fauteil », « tv » ne donnaient rien ou presque | Coloris, styles, synonymes, féminins et pluriels, une faute pardonnée si rien d'exact ; la couleur demandée est écrite sur la vignette et posée |
+| « Pour cette pièce » | Porte-manteau et console d'entrée d'abord, au séjour comme dans les chambres | Un meuble par type, dans l'ordre où l'on meuble : canapé au séjour, lit dans une chambre (`suggestionsFor`) |
+| Message avec un long bouton, sur téléphone | Le texte se réduisait à une colonne de mots | Le bouton passe sous le texte |
+| Accueil, phrase sur le soleil | Elle promettait « l'heure qu'il est vraiment », alors que la visite s'ouvre un soir d'été | « À sa vraie place, à l'heure que vous choisissez » |
+| Accueil, plan de la maison | Un bout de cloison barrait le nom d'une chambre | Aucun nom ne s'écrit sur un mur, une porte ou l'escalier (`planLabels.ts`) |
 
 ## 4. Erreurs retenues (pièges)
 
@@ -199,6 +222,17 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Poser sur une matière une image pas encore arrivée | three.js la dessine en noir | La couleur unie d'abord, l'image une fois là (`render/pictures.ts`, `LibMaterials`, `Surfaces`) |
 | Tout demander en même temps au réseau | Les images passaient en dernier, après des meubles qu'on ne voit pas | 16 fichiers à la fois, du plus en vue au moins en vue (`furniture/queue.ts`, `furniture/arrival.ts`) ; `npm run smoke:ui -- --gpu --only lent` |
 | Un message qui passe pour une vraie question | Le message suivant l'efface | Ce qui demande une réponse reste à l'écran (`LayoutNotice.tsx`) |
+| Vérifier seulement que l'objet tiré serait visible | Il peut s'envoler par-dessus le meuble et passer une porte | Vérifier aussi que le rayon ramené au pied de l'objet arrive au sol sans rien couper (`inSight` dans `drag.ts`) |
+| Contourner en rasant le coin sans limiter l'écart | Dans l'angle d'un mur et d'un carton, la touche avant faisait reculer | Limiter l'écart à 100 degrés (`WIDEST` dans `sidestep.ts`) ; au-delà, s'arrêter comme avant |
+| Comparer deux marches entières pour prouver qu'on ne bloque pas plus | Elles se séparent au premier écart, l'une finit moins loin par hasard | À chaque arrêt, mettre à la même place celui qui ne contourne pas, et regarder s'il avancerait |
+| Choisir de quel côté contourner en simulant toute la marche | Le choix basculait d'une image à l'autre, on tremblait | Sonder un trajet fixe par rapport au meuble, celui que l'on va suivre |
+| Accepter une marche de haut en contournant | En haut de l'escalier, on descendait pour éviter un meuble | Contourner seulement à 15 cm près du même niveau |
+| Régler une marche au hasard sur un seul tirage | Déplacer un meuble change toute la suite, le test casse sans défaut | Mesurer 20 tirages ou plus, puis garder de la marge |
+| Adapter un équipement visible à des meubles masqués (maison vide) | Un lavabo changeait de mur sans raison pour le visiteur | Ce qu'on voit s'adapte à ce qu'on voit ; ce sont les meubles qui s'écartent au retour |
+| Lire la place d'un meuble dans `layout.get(uid).item` | C'est sa place d'origine, pas celle d'aujourd'hui | Passer par `layout.presentItems()` |
+| Montrer un objet d'en haut avec `viewer.lookAt` | 79 objets sur 417 restaient cachés derrière un mur | Se placer devant l'objet (`reveal`) |
+| Chercher une place « pas à travers un mur » avec les portes percées | Une baie vitrée laissait passer du jardin au séjour | Comparer aussi la pièce de départ et celle d'arrivée (`stance.ts`) |
+| Un test de vitesse sur un ordinateur occupé | Il échouait une fois sur trois sans que le code ait changé | Garder la limite, refaire la mesure deux fois au plus (`retry`) |
 
 ## 5. Questions déjà posées, réponses
 
@@ -228,11 +262,11 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 
 | Demande de Matt | État |
 |---|---|
-| Accueil refait : beau, explicite, avec exemples, sans la maison de test | Fait, regardé de 320 à 1920 px ; photos à reprendre (la maison a changé depuis) |
+| Accueil refait : beau, explicite, avec exemples, sans la maison de test | Fait, regardé de 320 à 1920 px, photos refaites avec les derniers objets |
 | Portes : passage fluide partout (« l'un des plus gros problèmes ») | Fait, testé (`npm run smoke:walk`) |
 | Escalier : collisions correctes | Fait, testé |
-| Maison vivante : chambres habillées, salon, cuisine, toilettes, tapis | Fait, 319 objets avec la terrasse et le jardin, un chat et un chien |
-| Catalogue de meubles sur le côté, pose libre, partage | Fait, familles rangées en rayons ; relu jusqu'à `7cc9c18` ; **défauts d'usage trouvés par un visiteur neuf, liste ci-dessous** |
+| Maison vivante : chambres habillées, salon, cuisine, toilettes, tapis | Fait, 321 objets avec la terrasse et le jardin, un chat et un chien |
+| Catalogue de meubles sur le côté, pose libre, partage | Fait, familles rangées en rayons ; les huit défauts trouvés par un visiteur neuf sont corrigés et rejoués par `npm run smoke:ui -- --only visiteur` |
 | Ambiances (presets) réussies, avec de vrais meubles, et toutes les couleurs modifiables ensuite | Fait, neuf ambiances, un tableau propre à chacune |
 | Beaucoup plus de meubles : plusieurs modèles, tailles et styles par famille, un vrai choix (visé : plus de 200) | 576 au catalogue, tous les lots prévus sont livrés |
 | Tenir cette trame | En place |
