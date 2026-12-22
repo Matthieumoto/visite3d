@@ -122,6 +122,13 @@ describe('les objets posés suivent leur meuble', () => {
     expect(after(moveItems(ctx, start, { vase: { at: [1, 0.5], z: 0 } }), 'vase').moves).toEqual({});
   });
 
+  test('personne n’a touché ni l’objet ni son meuble : le nouveau style les place, rien à suivre', () => {
+    const wide = bodiesOf(moveItems(ctx, start, { table: { at: [1.2, 1] } }));
+    expect(follow(bodiesOf(start), wide, undefined, () => false)).toEqual({});
+    expect(Object.keys(follow(bodiesOf(start), wide, undefined, (uid) => uid === 'table'))).toContain('vase');
+    expect(Object.keys(follow(bodiesOf(start), wide, undefined, (uid) => uid === 'vase'))).toEqual(['vase']);
+  });
+
   test('rien à faire quand le meuble n’a pas bougé, est masqué, ou ne porte rien', () => {
     expect(after(start).moves).toEqual({});
     expect(after(removeItems(ctx, start, ['table']), 'table').moves).toEqual({});

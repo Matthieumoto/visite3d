@@ -405,6 +405,19 @@ describe('ambiance et boiseries', () => {
     }],
   } as unknown as SetupOptions['presets'];
 
+  test('vraie maison : essayer toutes les ambiances à la suite ne déplace rien, et on retrouve la maison de départ', async () => {
+    const { manager } = setup();
+    await manager.init();
+    const places = () => Object.fromEntries(manager.items().map((p) => [p.uid, at(manager, p.uid)]));
+    const first = places();
+    for (const { id } of manager.ambiances()) {
+      await manager.setAmbiance(id);
+      expect(manager.exportState().overrides, id).toEqual({});
+    }
+    await manager.setAmbiance(null);
+    expect(places()).toEqual(first);
+  });
+
   test('une ambiance change tout en une seule étape et une seule notification', async () => {
     const { manager, onChange } = await ready({ catalog: colored, presets: withAmbiances });
     expect([manager.ambiance, manager.ambiances().map((a) => a.id)]).toEqual([null, ['claire']]);

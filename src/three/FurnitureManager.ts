@@ -18,7 +18,7 @@ import { MAX_ITEMS } from '../layout/sanitize';
 import { LayoutSession } from '../layout/session';
 import { spotFor } from '../layout/spot';
 import {
-  addItem, duplicateItem, finishesOf, houseFinishesOf, initialState, isUsable, layoutContext, moveItems, recolorItem, refurnished, removeItems,
+  addItem, duplicateItem, finishesOf, houseFinishesOf, initialState, isPlaced, isUsable, layoutContext, moveItems, recolorItem, refurnished, removeItems,
   replaceItem, resetItem, resolveItems, restoreItem, setHouseFinish, setRoomFinishes, withAmbiance, withEmptied, withStyle,
   type LayoutContext,
 } from '../layout/state';
@@ -458,7 +458,8 @@ export class FurnitureManager {
     if (next === this.session.state) return Promise.resolve();
     const viewOf = (state: LayoutStateV2) => this.display.viewOf(resolveItems(this.ctx, state));
     let state = next, view = viewOf(state);
-    const moves = carry ? follow(this.handling.start ?? this.display.view.bodies, view.bodies, held) : {};
+    const placed = (uid: string) => isPlaced(this.ctx, next, uid) || isPlaced(this.ctx, this.session.state, uid);
+    const moves = carry ? follow(this.handling.start ?? this.display.view.bodies, view.bodies, held, placed) : {};
     if (Object.keys(moves).length) {
       state = moveItems(this.ctx, state, moves);
       view = viewOf(state);

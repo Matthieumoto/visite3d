@@ -1,6 +1,7 @@
 /**
- * Un meuble vient de changer (remplacé, remis, nouveau style) : s'il gêne quelque chose que l'utilisateur a touché, on lui
- * trouve la place libre la plus proche. L'aménagement d'origine n'est jamais retouché de lui-même.
+ * Un meuble vient de changer (remplacé, remis, nouveau style) : s'il gêne quelque chose que l'utilisateur a placé, on lui
+ * trouve la place libre la plus proche. L'aménagement d'origine n'est jamais retouché de lui-même : chaque style y a ses
+ * places, et essayer plusieurs ambiances à la suite ne déplace rien.
  */
 import type { LayoutStateV2 } from '../types';
 import { arrange, type Bodies } from './arrangement';
@@ -8,7 +9,7 @@ import { bodyAt, shapeOf, swapPose, type Body, type Pose } from './bodies';
 import type { LevelSpace } from './level';
 import { blockersOf, isFree, settle, type Scene } from './placement';
 import { snapPose } from './snap';
-import { moveItems, resolveItems, type LayoutContext, type Move, type ResolvedItem } from './state';
+import { isPlaced, moveItems, resolveItems, type LayoutContext, type Move, type ResolvedItem } from './state';
 import { defaultZ, suggestPose } from './suggest';
 
 /** Un meuble qui ne tient plus est décalé de ça au plus ; au-delà, on cherche une autre place dans la pièce (m). */
@@ -27,14 +28,16 @@ function freePlace(scene: Scene, body: Body): Pose | null {
 const sceneAround = (bodies: Bodies, uid: string, level: number, spaceOf: SpaceOf): Scene =>
   ({ space: spaceOf(level), others: [...bodies.values()].filter((b) => b.level === level && b.uid !== uid) });
 
-/** Rend le même état si aucun des objets donnés n'a besoin de bouger. */
+const footprint = ({ size: [w, , d] }: Body): number => w * d;
+
+/** Rend le même état si aucun des objets donnés n'a besoin de bouger. Les petits cèdent la place aux grands. */
 export function refit(ctx: LayoutContext, state: LayoutStateV2, uids: readonly string[], spaceOf: SpaceOf): LayoutStateV2 {
   const bodies = arrange(resolveItems(ctx, state), spaceOf);
-  const touched = (uid: string) => !ctx.origin.has(uid) || !!state.overrides[uid];
+  const touched = (uid: string) => isPlaced(ctx, state, uid);
+  const moving = uids.map((uid) => bodies.get(uid)).filter((b): b is Body => b !== undefined).sort((a, b) => footprint(a) - footprint(b));
   let next = state;
-  for (const uid of uids) {
-    const body = bodies.get(uid);
-    if (!body) continue;
+  for (const { uid } of moving) {
+    const body = bodies.get(uid)!;
     const scene = sceneAround(bodies, uid, body.level, spaceOf);
     if (!blockersOf(scene, body).some((b) => touched(uid) || (b.kind === 'furniture' && touched(b.name)))) continue;
     const pose = freePlace(scene, body);
@@ -46,7 +49,7 @@ export function refit(ctx: LayoutContext, state: LayoutStateV2, uids: readonly s
 }
 
 /** Place d'un objet dont le modèle change. null : il reste exactement où il est. */
-function movedBy(was: ResolvedItem, now: ResolvedItem, scene: Scene, byHand: boolean): Move | null {
+function movedBy(was: ResolvedItem, now: ResolvedItem, scene: Scene): Move | null {
   const shape = shapeOf(now.uid, now.level, now.def), old = shapeOf(was.uid, was.level, was.def);
   if (shape.mount !== old.mount) {
     const [x, y] = now.at;
@@ -54,7 +57,7 @@ function movedBy(was: ResolvedItem, now: ResolvedItem, scene: Scene, byHand: boo
     return { at: [nx, ny], rot, z };
   }
   const { x, y } = swapPose(bodyAt(old, { x: was.at[0], y: was.at[1], rot: now.rot, z: 0 }), shape.size);
-  return byHand && Math.hypot(x - now.at[0], y - now.at[1]) > SAME ? { at: [x, y] } : null;
+  return Math.hypot(x - now.at[0], y - now.at[1]) > SAME ? { at: [x, y] } : null;
 }
 
 /**
@@ -66,9 +69,9 @@ export function adaptModels(ctx: LayoutContext, before: LayoutStateV2, after: La
   const changed = resolveItems(ctx, after).filter((r) => old.has(r.uid) && old.get(r.uid)!.def !== r.def);
   let next = after;
   for (const now of changed) {
-    const mine = after.overrides[now.uid];
+    if (!isPlaced(ctx, after, now.uid)) continue;   // sa place dans ce style est déjà la bonne
     const scene = sceneAround(arrange(resolveItems(ctx, next), spaceOf), now.uid, now.level, spaceOf);
-    const move = movedBy(old.get(now.uid)!, now, scene, !ctx.origin.has(now.uid) || !!mine?.at || !!mine?.model);
+    const move = movedBy(old.get(now.uid)!, now, scene);
     if (move) next = moveItems(ctx, next, { [now.uid]: move });
   }
   return changed.length ? refit(ctx, next, changed.map((r) => r.uid), spaceOf) : after;

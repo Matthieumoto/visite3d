@@ -204,6 +204,12 @@ export function houseFinishesOf(ctx: LayoutContext, state: LayoutStateV2): House
   return { ...decorIn(ctx, state)?.ambiance.woodwork, ...state.house };
 }
 
+/** L'utilisateur a choisi le modèle ou la place de cet objet. Une couleur ne compte pas : elle ne gêne personne. */
+export function isPlaced(ctx: LayoutContext, state: LayoutStateV2, uid: string): boolean {
+  const { at, rot, z, model } = state.overrides[uid] ?? {};
+  return !ctx.origin.has(uid) || [at, rot, z, model].some((v) => v !== undefined);
+}
+
 // ------------------------------------------------------------------ écriture
 
 const without = <T extends object>(record: T, key: PropertyKey): T =>

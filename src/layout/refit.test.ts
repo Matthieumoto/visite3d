@@ -7,7 +7,7 @@ import { levelSpace } from './level';
 import { isFree } from './placement';
 import { swapPose } from './bodies';
 import { adaptModels, refit } from './refit';
-import { addItem, initialState, layoutContext, moveItems, replaceItem, resolveItems, restoreItem, removeItems, withStyle } from './state';
+import { addItem, initialState, layoutContext, moveItems, recolorItem, replaceItem, resolveItems, restoreItem, removeItems, withAmbiance, withStyle } from './state';
 
 const layout: Layout = {
   version: 1, property: 'boite', zone: 'Test', defaultStyle: '',
@@ -78,6 +78,45 @@ describe('un meuble qui change ne reste pas dans un autre', () => {
       const state = withStyle(real, initialState(real), style);
       expect(refit(real, state, [...real.origin.keys()], (level) => spaces.get(level) ?? null), style).toBe(state);
     }
+  });
+});
+
+describe('vrai aménagement : les ambiances se succèdent', () => {
+  const plan = realPlan(), presets = realPresets();
+  const real = layoutContext(realLayout(), realCatalog(), presets.furnitureStyles ?? [], { ambiances: presets.ambiances ?? [], plan });
+  const spaces = new Map(plan.levels.map((l) => [l.index, levelSpace(plan, l.index)]));
+  const levels = (level: number) => spaces.get(level) ?? null;
+  const ids = [...real.ambiances.keys()];
+  const apply = (state: LayoutStateV2, id: string | null) => adaptModels(real, state, withAmbiance(real, state, id), levels);
+
+  test('le résultat ne dépend pas de celles qu’on a essayées avant, et on revient au point de départ', () => {
+    const tour = [...ids, ...[...ids].reverse()].reduce((state, id) => {
+      const next = apply(state, id);
+      expect(next, id).toEqual(withAmbiance(real, initialState(real), id));
+      return next;
+    }, initialState(real));
+    expect(apply(tour, null)).toEqual(initialState(real));
+  });
+
+  test('un meuble recoloré par le visiteur ne fait pas bouger ses voisins', () => {
+    const painted = ['ch1_chevet_o', 'ch1_chevet_e', 'ch1_lit'].reduce((s, uid) => recolorItem(real, s, uid, '#336699'), initialState(real));
+    for (const id of ids) expect(apply(painted, id).overrides, id).toEqual({});
+  });
+
+  test('un lit déplacé à la main garde sa tête contre le mur, d’une ambiance à l’autre', () => {
+    const bed = resolveItems(real, initialState(real)).find((r) => r.uid === 'ch1_lit')!;
+    const moved = moveItems(real, initialState(real), { ch1_lit: { at: [bed.at[0] - 0.05, bed.at[1]] } });
+    const head = (state: LayoutStateV2) => {
+      const { pose, size } = arrange(resolveItems(real, state), levels).get('ch1_lit')!;
+      expect(pose.rot).toBe(bed.rot);
+      return pose.y + size[2] / 2;
+    };
+    const wall = head(moved);
+    ids.reduce((state, id) => {
+      const next = apply(state, id);
+      expect(head(next), id).toBeCloseTo(wall, 2);
+      return next;
+    }, moved);
   });
 });
 

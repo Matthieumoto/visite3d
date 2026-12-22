@@ -86,9 +86,10 @@ function seat(before: Body, support: Body, item: Body): Pose {
 
 /**
  * Déplacements à ajouter pour que les objets posés suivent leur meuble (déplacé, tourné, remplacé, remis à sa place).
- * `subject` = l'objet que l'utilisateur manipule lui-même.
+ * `subject` = l'objet que l'utilisateur manipule lui-même. `placed` : ce qu'il a placé. Un objet et son meuble que personne
+ * n'a touchés gardent la place prévue dans le nouveau style.
  */
-export function follow(before: Bodies, after: Bodies, subject?: string): Record<string, Move> {
+export function follow(before: Bodies, after: Bodies, subject?: string, placed: (uid: string) => boolean = () => true): Record<string, Move> {
   const moves: Record<string, Move> = {};
   const all = [...before.values()];
   for (const support of all) {
@@ -96,7 +97,7 @@ export function follow(before: Bodies, after: Bodies, subject?: string): Record<
     if (!next || support.mount === 'surface' || (next.size === support.size && samePose(next.pose, support.pose))) continue;
     for (const item of carried(all.filter((b) => b.level === support.level), support)) {
       const now = after.get(item.uid);
-      if (!now || item.uid === subject) continue;
+      if (!now || item.uid === subject || !(placed(support.uid) || placed(item.uid))) continue;
       const pose = seat(support, next, item);
       if (!samePose(pose, now.pose)) moves[item.uid] = { at: [pose.x, pose.y], rot: pose.rot, z: pose.z };
     }
