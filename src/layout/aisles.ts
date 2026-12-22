@@ -106,6 +106,7 @@ const AISLES: Partial<Record<FurnitureCategory, readonly Aisle[]>> = {
   outdoor: [
     { name: 'Tables et assises', slots: ['outdoor_table', 'outdoor_seat'] },
     { name: 'Parasols et barbecues', slots: GARDEN, tags: ['parasol', 'ombre', 'grillade', 'feu', 'cuisine d’été'] },
+    { name: 'Piscines et spas', slots: GARDEN, tags: ['piscine', 'baignade'] },
     { name: 'Arbres', slots: ['tree'] },
     { name: 'Haies et fleurs', slots: ['hedge'] },
     { name: 'Clôtures', slots: GARDEN, tags: ['clôture', 'brise-vue'] },
