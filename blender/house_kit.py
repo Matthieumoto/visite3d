@@ -449,18 +449,5 @@ def ccw(poly):
     return poly
 
 
-def rbox(bm, size, center, radius=0.05, mat=0, seg=3):
-    t = box_bm(size)
-    r = max(0.002, min(radius, min(size) / 2 - 0.002))
-    bmesh.ops.bevel(t, geom=t.verts[:] + t.edges[:], offset=r, offset_type="OFFSET", segments=seg, profile=0.5, affect="EDGES")
-    _merge(bm, t, center, mat, smooth=True)
-
-
 def cyl(bm, r1, r2, depth, center, mat=0, seg=32):
     _merge(bm, cyl_bm(r1, r2, depth, seg=seg), center, mat, smooth=True)
-
-
-def blob(bm, radius, center, mat=0):
-    t = bmesh.new()
-    bmesh.ops.create_icosphere(t, subdivisions=2, radius=radius)
-    _merge(bm, t, center, mat, smooth=True)

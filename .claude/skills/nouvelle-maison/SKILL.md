@@ -49,9 +49,11 @@ Sans Blender installé : `pip install bpy` (Python 3.13).
 façade, toit, sol, murs actuels). Puis `npm run build` et contrôle visuel (Chrome headless + puppeteer-core, voir CLAUDE.md) :
 `#/bien/<id>`, `#/bien/<id>?niveau=0` (maison de poupée), mode Visite.
 
-## Meubles et textures réels
-`npm run assets` (sur un poste avec accès à Poly Haven) remplit `public/models/furniture/` et les textures PBR ; `npm run house`
-importe alors les vrais meubles. Ajouter un meuble : une ligne dans `assets/sources.json` + une entrée dans `furniture.json`.
+## 6. Meubler
+La maison sort vide de Blender. Meubler sur le site, « Partager », puis `npm run layout -- "<lien>"` écrit
+`public/data/layouts/<id>.json`. Équipement vu sur les photos : `"fixed": true`. Une raison (`why`) par meuble.
+Règles de place : jamais devant une porte ni dans un passage, 80 à 90 cm de circulation. `npm test` les vérifie.
+Nouveau modèle : `blender/furniture/README.md`, puis `npm run furniture -- <id>` et `npm run shades`.
 
 ## Pièges connus
 - `gltf-transform` : jamais flatten/join/prune sur la maison (hiérarchie `level_N`).

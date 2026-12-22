@@ -684,39 +684,6 @@
         }
        }
       ]
-     },
-     "furniture": {
-      "type": "array",
-      "items": {
-       "type": "object",
-       "required": [
-        "id",
-        "at"
-       ],
-       "properties": {
-        "id": {
-         "type": "string",
-         "description": "id de public/data/furniture.json"
-        },
-        "at": {
-         "type": "array",
-         "items": {
-          "type": "number"
-         },
-         "minItems": 2,
-         "maxItems": 2
-        },
-        "rot": {
-         "type": "number"
-        },
-        "z": {
-         "type": "number"
-        },
-        "name": {
-         "type": "string"
-        }
-       }
-      }
      }
     }
    }
@@ -1294,39 +1261,6 @@
        }
       },
       "description": "Auvents / marquises : toit seul (rect + z obligatoires)"
-     },
-     "furniture": {
-      "type": "array",
-      "items": {
-       "type": "object",
-       "required": [
-        "id",
-        "at"
-       ],
-       "properties": {
-        "id": {
-         "type": "string",
-         "description": "id de public/data/furniture.json"
-        },
-        "at": {
-         "type": "array",
-         "items": {
-          "type": "number"
-         },
-         "minItems": 2,
-         "maxItems": 2
-        },
-        "rot": {
-         "type": "number"
-        },
-        "z": {
-         "type": "number"
-        },
-        "name": {
-         "type": "string"
-        }
-       }
-      }
      },
      "rooms": {
       "type": "array",

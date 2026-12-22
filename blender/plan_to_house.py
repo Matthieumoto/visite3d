@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-plan_to_house.py : fiche "plan" (JSON) -> maison 3D vide (+ meubles), nommée selon la convention du projet -> .glb
+plan_to_house.py : fiche "plan" (JSON) -> maison 3D vide, nommée selon la convention du projet -> .glb
+Les meubles sont à part : public/data/layouts/<id>.json, posés par le site.
 
 Usage (Blender installé) :
     blender -b -P blender/plan_to_house.py -- blender/plans/maison-temoin.json public/models/maison-temoin.glb
@@ -15,15 +16,14 @@ Options (après les 2 chemins) :
 Conventions (détail dans docs/CONVENTIONS.md) :
   - repère plan : X = droite, Y = fond de la maison, Z = haut ; la FAÇADE est du côté -Y (vue "Face" de Blender)
   - un Empty `level_N` par niveau, parent de tout ce qui lui appartient
-  - wall_* / floor_* / ceiling_* / roof_* / door_* / window_* / stairs_* / railing_* / furniture_* / spawn_*
+  - wall_* / floor_* / ceiling_* / roof_* / door_* / window_* / stairs_* / railing_* / spawn_*
   - UV en mètres (1 unité UV = 1 m) pour que les textures PBR aient la bonne échelle
 
 Formes disponibles (schéma complet : blender/plans/plan.schema.json, exemples : blender/plans/*.json) :
   murs droits ou COURBES (`arc`), arêtes de contour courbes (`edgeArcs`), ouvertures rect / arch / round,
   toits gable / hip (croupe) / shed (appentis) / flat (+ acrotère), toits multiples (`roof` = liste, `rect` par pan),
-  lucarnes, cheminées, annexes (garage, véranda…), escaliers droits ou tournants, meubles .glb réels ou factices.
-Outils internes de Blender utilisés : Boolean (ouvertures, lucarnes), Bevel (arêtes adoucies), Solidify (toits),
-import glTF + données liées (meubles instanciés, un seul mesh par modèle dans le .glb).
+  lucarnes, cheminées, annexes (garage, véranda…), escaliers droits ou tournants.
+Outils internes de Blender utilisés : Boolean (ouvertures, lucarnes), Bevel (arêtes adoucies), Solidify (toits).
 
 Modules : house_kit (briques de géométrie), house_openings (portes, fenêtres, volets), house_finishes (murs et sols par
 pièce, plinthes, seuils), house_roof (toits, gouttières), house_outside (soubassement, marches, parcelle).
@@ -43,16 +43,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from house_finishes import build_plinths, build_room_floors, build_switches, build_thresholds, paint_rooms  # noqa: E402
 from house_kit import (  # noqa: E402
-    ArcPath, StraightPath, _beam, _merge, add_bevel, apply_modifiers, arc_value, band_bm, blob, boolean_cut, box_bm, box_uv_meters, ccw,
-    cyl, cyl_bm, densify_polygon, empty, frame_matrix, inset_polygon, level_collection, link, material, mesh_obj, poly_prism, prism_bm,
-    rbox, shoelace, signed_area, slab_with_holes, srgb_to_linear, transform_bm,
+    ArcPath, StraightPath, _beam, _merge, add_bevel, apply_modifiers, arc_value, band_bm, boolean_cut, box_bm, box_uv_meters, ccw,
+    cyl_bm, densify_polygon, empty, frame_matrix, inset_polygon, level_collection, link, material, mesh_obj, poly_prism, prism_bm,
+    shoelace, signed_area, slab_with_holes, srgb_to_linear, transform_bm,
 )
 from house_openings import build_door, build_garage_door, build_window, opening_cutter  # noqa: E402
 from house_outside import GROUND_Z, build_base, build_site, build_steps  # noqa: E402
 from house_roof import build_braces, build_chimney, build_eaves, build_roofs, trim_roofs  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FURNITURE_DIR = os.path.join(ROOT, "public", "models", "furniture")
 
 
 # --------------------------------------------------------------------------- utilitaires
@@ -87,11 +86,6 @@ def mats():
         "frame": material("frame_alu", "#3a3d42", 0.5, 0.4),
         "glass": material("glass", "#cfe4f2", 0.05, 0.1, 0.28),
         "terrain": material("terrain_pad", "#e9ecef", 1.0),
-        "leg": material("legs_dark", "#2b2d30", 0.6),
-        "tint": material("tint_body", "#44474c", 0.9),
-        "pot": material("pot_clay", "#d8d2c6", 0.9),
-        "leaf": material("tint_leaves", "#4f7a46", 0.8),
-        "light": material("fabric_light", "#f7f5f0", 0.95),
         "metal": material("metal_dark", "#3a3d42", 0.45, 0.6),
         "garage": material("garage_door", "#7a3b2e", 0.6),
         "plinth": material("plinth_wood", "#cbb89a", 0.6),
@@ -448,191 +442,6 @@ def build_spiral_stairs(spec, ctx, M):
     return obj
 
 
-# --------------------------------------------------------------------------- mobilier
-
-
-# Repère local : origine au sol, centre de l'objet ; face avant = -Y ; fond/tête = +Y.
-def furn_sofa(bm):
-    rbox(bm, (2.6, 0.95, 0.34), (0, 0, 0.27), 0.1)
-    rbox(bm, (2.6, 0.24, 0.55), (0, 0.37, 0.6), 0.11)
-    rbox(bm, (0.22, 0.95, 0.4), (-1.2, 0, 0.52), 0.1)
-    rbox(bm, (0.95, 0.75, 0.34), (0.825, -0.8, 0.27), 0.1)
-    for x in (-0.72, 0.35):
-        rbox(bm, (1.0, 0.7, 0.14), (x, -0.08, 0.47), 0.06)
-    rbox(bm, (0.85, 1.4, 0.14), (0.825, -0.42, 0.47), 0.06)
-    for x in (-1.2, 1.2):
-        for y in (-0.38, 0.38):
-            rbox(bm, (0.05, 0.05, 0.12), (x, y, 0.06), 0.01, mat=1, seg=1)
-
-
-def furn_coffee_table(bm):
-    cyl(bm, 0.45, 0.45, 0.04, (0, 0, 0.36))
-    cyl(bm, 0.22, 0.06, 0.34, (0, 0, 0.17), mat=1)
-
-
-def furn_dining_table(bm):
-    rbox(bm, (1.8, 0.9, 0.05), (0, 0, 0.725), 0.02)
-    for x in (-0.8, 0.8):
-        for y in (-0.36, 0.36):
-            rbox(bm, (0.06, 0.06, 0.7), (x, y, 0.35), 0.01, mat=1, seg=1)
-
-
-def furn_bed(bm):
-    """Lit 160 × 200 : cadre bois sur pieds, matelas, couette qui retombe, oreillers, plaid, tête de lit capitonnée."""
-    W, L = 1.66, 2.06
-    rbox(bm, (W, L, 0.16), (0, 0, 0.22), 0.025, mat=3, seg=2)                    # cadre (bois clair)
-    for x in (-W / 2 + 0.06, W / 2 - 0.06):
-        for y in (-L / 2 + 0.06, L / 2 - 0.12):
-            rbox(bm, (0.06, 0.06, 0.14), (x, y, 0.07), 0.01, mat=1, seg=1)       # pieds
-    rbox(bm, (1.6, 2.0, 0.2), (0, -0.01, 0.4), 0.06, mat=2, seg=3)              # matelas
-    rbox(bm, (1.7, 1.55, 0.06), (0, -0.26, 0.52), 0.03, mat=0, seg=3)           # couette (dessus)
-    for x in (-0.84, 0.84):
-        rbox(bm, (0.03, 1.55, 0.3), (x, -0.26, 0.4), 0.015, mat=0, seg=2)       # couette qui retombe
-    rbox(bm, (1.7, 0.03, 0.3), (0, -1.035, 0.4), 0.015, mat=0, seg=2)
-    rbox(bm, (1.7, 0.22, 0.09), (0, 0.49, 0.535), 0.04, mat=2, seg=3)           # revers du drap
-    for x in (-0.4, 0.4):
-        rbox(bm, (0.66, 0.42, 0.16), (x, 0.76, 0.6), 0.075, mat=2, seg=4)       # oreillers
-        rbox(bm, (0.6, 0.36, 0.13), (x * 0.95, 0.66, 0.64), 0.06, mat=0, seg=3)  # coussins déco
-    rbox(bm, (1.72, 0.5, 0.035), (0, -0.78, 0.565), 0.015, mat=4, seg=2)         # plaid au pied
-    rbox(bm, (1.76, 0.08, 1.05), (0, 1.07, 0.525), 0.03, mat=3, seg=2)          # tête de lit (cadre)
-    for k in range(6):                                                           # capitons verticaux
-        x = -0.72 + k * 0.288
-        rbox(bm, (0.27, 0.06, 0.62), (x, 1.02, 0.78), 0.03, mat=0, seg=3)
-
-
-def furn_tv_unit(bm):
-    rbox(bm, (1.8, 0.4, 0.4), (0, 0, 0.3), 0.03)
-    for x in (-0.8, 0.8):
-        rbox(bm, (0.05, 0.3, 0.1), (x, 0, 0.05), 0.01, mat=1, seg=1)
-    rbox(bm, (1.3, 0.04, 0.75), (0, 0.1, 0.95), 0.015, mat=1)
-
-
-def furn_plant(height):
-    def f(bm):
-        cyl(bm, 0.15, 0.2, 0.32, (0, 0, 0.16), mat=3)
-        cyl(bm, 0.03, 0.025, height * 0.5, (0, 0, 0.32 + height * 0.25), mat=1, seg=8)
-        for x, y, z, r in ((0, 0, 0.72, 0.3), (0.16, 0.1, 0.55, 0.22), (-0.15, -0.08, 0.6, 0.24), (0.02, -0.05, 0.9, 0.2)):
-            blob(bm, r * height / 1.2, (x, y, 0.32 + z * height * 0.75), mat=4)
-    return f
-
-
-def furn_chair(bm):
-    rbox(bm, (0.45, 0.45, 0.05), (0, 0, 0.45), 0.02)
-    rbox(bm, (0.45, 0.04, 0.45), (0, 0.2, 0.7), 0.02)
-    for x in (-0.19, 0.19):
-        for y in (-0.19, 0.19):
-            rbox(bm, (0.035, 0.035, 0.45), (x, y, 0.225), 0.008, mat=1, seg=1)
-
-
-def furn_armchair(bm):
-    rbox(bm, (0.8, 0.8, 0.3), (0, 0, 0.3), 0.08)
-    rbox(bm, (0.8, 0.18, 0.5), (0, 0.31, 0.6), 0.08)
-    for x in (-0.33, 0.33):
-        rbox(bm, (0.14, 0.8, 0.25), (x, 0, 0.55), 0.06)
-    for x in (-0.33, 0.33):
-        for y in (-0.33, 0.33):
-            rbox(bm, (0.04, 0.04, 0.15), (x, y, 0.075), 0.01, mat=1, seg=1)
-
-
-FURNITURE_BUILDERS = {
-    "sofa_01": furn_sofa, "coffee_table_01": furn_coffee_table, "dining_table_01": furn_dining_table,
-    "bed_01": furn_bed, "tv_unit_01": furn_tv_unit, "plant_01": furn_plant(1.4), "plant_02": furn_plant(0.9),
-    "chair_01": furn_chair, "armchair_01": furn_armchair,
-}
-
-_FILE_MESHES: dict = {}
-
-
-def load_furniture_mesh(item):
-    """Importe public/models/furniture/<file> UNE seule fois -> mesh partagé (origine au sol, centré, face avant -Y)."""
-    fid = item["id"]
-    if fid in _FILE_MESHES:
-        return _FILE_MESHES[fid]
-    path = os.path.join(FURNITURE_DIR, item["file"])
-    if not os.path.exists(path):
-        print(f"[plan_to_house] ⚠ {item['file']} absent (lancer `npm run assets`) : meuble factice pour {fid}")
-        _FILE_MESHES[fid] = None
-        return None
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=path)
-    new = [o for o in bpy.data.objects if o not in before]
-    meshes = [o for o in new if o.type == "MESH"]
-    if not meshes:
-        for o in new:
-            bpy.data.objects.remove(o)
-        _FILE_MESHES[fid] = None
-        return None
-    bm = bmesh.new()
-    mat_list: list = []
-    for o in meshes:  # fusion de toutes les pièces en un seul mesh, transformations appliquées
-        tmp = bmesh.new()
-        tmp.from_mesh(o.data)
-        tmp.transform(o.matrix_world)
-        offset = len(mat_list)
-        mat_list.extend(o.data.materials)
-        for f in tmp.faces:
-            f.material_index += offset
-        mesh_tmp = bpy.data.meshes.new("_tmp")
-        tmp.to_mesh(mesh_tmp)
-        tmp.free()
-        bm.from_mesh(mesh_tmp)
-        bpy.data.meshes.remove(mesh_tmp)
-    bm.transform(Matrix.Rotation(math.radians(item.get("fileRotation", 0)), 4, "Z") @ Matrix.Scale(item.get("fileScale", 1.0), 4))
-
-    def bounds():
-        xs = [v.co.x for v in bm.verts]; ys = [v.co.y for v in bm.verts]; zs = [v.co.z for v in bm.verts]  # noqa: E702
-        return min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)
-
-    if item.get("fitDimensions"):
-        x0, x1, y0, y1, z0, z1 = bounds()
-        w, h, d = item["dimensions"]
-        bm.transform(Matrix.Scale(min(w / max(1e-6, x1 - x0), d / max(1e-6, y1 - y0), h / max(1e-6, z1 - z0)), 4))
-    x0, x1, y0, y1, z0, z1 = bounds()
-    bm.transform(Matrix.Translation((-(x0 + x1) / 2, -(y0 + y1) / 2, -z0)))
-    mesh = bpy.data.meshes.new(f"furniture_mesh_{fid}")
-    bm.to_mesh(mesh)
-    bm.free()
-    tint_names = set(item.get("tintMaterials", []))
-    for m in mat_list:
-        if m is not None and m.name in tint_names and not m.name.startswith("tint"):
-            m.name = f"tint_{m.name}"
-        mesh.materials.append(m)
-    for o in new:
-        bpy.data.objects.remove(o)
-    _FILE_MESHES[fid] = mesh
-    return mesh
-
-
-def build_furniture(spec, ctx, M, catalog, used):
-    fid = spec["id"]
-    item = next((i for i in catalog if i["id"] == fid), None)
-    n = used.get(fid, 0)
-    used[fid] = n + 1
-    name = spec.get("name") or (f"furniture_{fid}" if n == 0 else f"furniture_{fid}_{n + 1}")
-    if not name.startswith("furniture_"):
-        name = "furniture_" + name
-    mesh = load_furniture_mesh(item) if item and item.get("file") else None
-    if mesh is not None:
-        obj = bpy.data.objects.new(name, mesh)  # données LIÉES : un seul mesh exporté pour N copies
-        link(obj, ctx["col"])
-        obj.parent = ctx["empty"]
-    else:
-        bm = bmesh.new()
-        builder = FURNITURE_BUILDERS.get(fid)
-        # Matériaux : 0 = tint (variante), 1 = pieds/sombre, 2 = tissu clair, 3 = pot, 4 = feuillage
-        slot_mats = [M["tint"], M["leg"], M["light"], M["pot"], M["leaf"]]
-        if builder:
-            builder(bm)
-        else:
-            w, hh, d = item["dimensions"] if item else (1, 1, 1)
-            rbox(bm, (w, d, hh), (0, 0, hh / 2), 0.05)
-        obj = mesh_obj(name, bm, slot_mats, ctx["col"], ctx["empty"])
-    obj.location = (spec["at"][0], spec["at"][1], ctx["z"] + spec.get("z", 0))
-    obj.rotation_euler.z = math.radians(spec.get("rot", 0))
-    obj["furnitureId"] = fid
-    return obj
-
-
 # --------------------------------------------------------------------------- assemblage
 
 def footprint_walls(footprint, thickness, edges, arcs=None, skip=()):
@@ -672,7 +481,7 @@ def footprint_walls(footprint, thickness, edges, arcs=None, skip=()):
     return out
 
 
-def build_annex(a, ctx0, M, catalog, used, cfg, ext_t, S):
+def build_annex(a, ctx0, M, cfg, ext_t, S):
     """Annexe de plain-pied (garage, véranda, cellier) : rectangle + murs + dalle + plafond + toit propre."""
     name = a["name"]
     x0, y0, x1, y1 = a["rect"]
@@ -686,11 +495,9 @@ def build_annex(a, ctx0, M, catalog, used, cfg, ext_t, S):
         build_wall(w, ctx, M, cfg)
     slab_with_holes(f"ceiling_{name}", inset_polygon(fp, t), [], ctx["z"] + h - 0.02, ctx["z"] + h, M["ceiling"], ctx, cfg)
     build_roofs(a.get("roof", {"type": "flat"}), fp, ctx["z"] + h, ctx, M, t, prefix=f"roof_{name}", gable_prefix=f"wall_{name}_gable")
-    for f in a.get("furniture", []):
-        build_furniture(f, ctx, M, catalog, used)
 
 
-def build(plan, M, catalog):
+def build(plan, M):
     cfg = {"bevel": plan.get("bevel", 0.012)}
     H = plan.get("wallHeight", 2.5)
     S = plan.get("slab", 0.2)
@@ -698,7 +505,6 @@ def build(plan, M, catalog):
     int_t = plan.get("innerWall", 0.1)
     level_collection("scene")
     report = {"levels": []}
-    used: dict[str, int] = {}
     z = 0.0
     top_ctx = top_footprint = None
     top_z = 0.0
@@ -745,8 +551,6 @@ def build(plan, M, catalog):
             build_plinths(lv, fp_raw, ctx, M, int_t, ow)
         for r in lv.get("railings", []):
             build_railing(r, ctx, M)
-        for f in lv.get("furniture", []):
-            build_furniture(f, ctx, M, catalog, used)
         for k, cpy in enumerate(lv.get("canopies", [])):  # auvents / marquises (toit seul, sans murs)
             cpy = dict(cpy, infill=False)
             build_roofs(cpy, [], z, ctx, M, ow, prefix=f"roof_canopy_{cpy.get('name', k)}", gable_prefix=f"wall_canopy_{k}")
@@ -756,7 +560,7 @@ def build(plan, M, catalog):
             build_steps(lv, fp_raw, ctx)
             build_site(plan.get("site"), ctx, M)
             for a in plan.get("annexes", []):
-                build_annex(a, ctx, M, catalog, used, cfg, ext_t, S)
+                build_annex(a, ctx, M, cfg, ext_t, S)
         top_ctx, top_footprint, top_z = ctx, fp, z + lh
 
         rooms = []  # Rapport pièces -> surface / volume (à copier dans properties.json)
@@ -847,8 +651,6 @@ def main():
     plan_path, out_path, flags = parse_args()
     with open(plan_path, encoding="utf-8") as fh:
         plan = json.load(fh)
-    catalog_path = os.path.join(ROOT, "public", "data", "furniture.json")
-    catalog = json.load(open(catalog_path, encoding="utf-8"))["items"] if os.path.exists(catalog_path) else []
 
     clean_scene()
     M = mats()
@@ -856,7 +658,7 @@ def main():
         if key in M:
             b = M[key].node_tree.nodes["Principled BSDF"]
             b.inputs["Base Color"].default_value = (*srgb_to_linear(hex_color), 1)
-    report = build(plan, M, catalog)
+    report = build(plan, M)
 
     tris = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH")
     export_glb(out_path, draco="--no-draco" not in flags)

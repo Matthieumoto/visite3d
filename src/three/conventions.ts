@@ -3,7 +3,6 @@
  * Tout le viewer se base sur ces noms : ne pas les changer sans mettre la doc à jour.
  */
 import type { Object3D } from 'three';
-import type { FurnitureDef } from '../types';
 
 export type NodeKind =
   | 'level'
@@ -15,13 +14,14 @@ export type NodeKind =
   | 'window'
   | 'stairs'
   | 'railing'
+  /** Meuble posé par le site (FurnitureManager), jamais dans le fichier de la maison. */
   | 'furniture'
   | 'terrain'
   | 'spawn'
   | 'other';
 
 const PREFIXES: [RegExp, NodeKind][] = [
-  [/^level_\d+$/i, 'level'],
+  [/^level_-?\d+$/i, 'level'],
   [/^wall_/i, 'wall'],
   [/^floor_/i, 'floor'],
   [/^ceiling_/i, 'ceiling'],
@@ -41,7 +41,7 @@ export function kindOf(name: string): NodeKind {
 }
 
 export function levelIndexOf(name: string): number | null {
-  const m = /^level_(\d+)$/i.exec(name);
+  const m = /^level_(-?\d+)$/i.exec(name);
   return m ? Number(m[1]) : null;
 }
 
@@ -67,28 +67,8 @@ export function levelOf(obj: Object3D): number | null {
   return null;
 }
 
-/**
- * Retrouve l'id catalogue d'un nœud `furniture_*`.
- * 1) extras glTF `furnitureId` (propriété personnalisée Blender), 2) préfixe de nom.
- * Les copies Blender (`.001`) deviennent `…001` après export glTF : on cherche donc
- * le plus long id du catalogue qui est un préfixe du nom.
- */
-export function furnitureIdOf(obj: Object3D, catalog: FurnitureDef[]): string | null {
-  const explicit = obj.userData?.furnitureId;
-  if (typeof explicit === 'string') return explicit;
-  const rest = obj.name.replace(/^furniture_/i, '');
-  const match = catalog
-    .filter((f) => rest.startsWith(f.id))
-    .sort((a, b) => b.id.length - a.id.length)[0];
-  return match?.id ?? null;
-}
-
-/** Ancêtre `furniture_*` d'un objet cliqué. */
+/** Meuble auquel appartient un objet cliqué. */
 export function furnitureRoot(obj: Object3D): Object3D | null {
-  let o: Object3D | null = obj;
-  while (o) {
-    if (kindOf(o.name) === 'furniture') return o;
-    o = o.parent;
-  }
+  for (let o: Object3D | null = obj; o; o = o.parent) if (kindOf(o.name) === 'furniture') return o;
   return null;
 }

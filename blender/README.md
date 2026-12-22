@@ -12,7 +12,7 @@ Le mieux : **automatique d'abord, puis retouche manuelle** (`--blend` sauvegarde
 ## Prérequis
 Blender ≥ 4.2 (testé 5.3) — ou `pip install bpy` (Python 3.13). `BLENDER=/chemin/blender` si Blender n'est pas dans le PATH.
 Le script utilise les outils internes de Blender : **Boolean** (ouvertures, arches), **Bevel** (arêtes adoucies), **Solidify** (dalles, toit),
-bevel + sphères pour le mobilier arrondi.
+puis des arêtes adoucies. Les meubles se font à part : `blender/furniture/README.md`.
 
 ## Schéma de la fiche plan
 Schéma complet et à jour : `blender/plans/plan.schema.json` (exemples : `maison-temoin.json`, `demo-formes.json`, `vm3562.json`).
@@ -32,7 +32,6 @@ Repère : **X droite, Y vers le fond, Z haut ; façade côté -Y**. Mètres. Voi
     "stairs": [{ "name":"main", "from":[x,y], "to":[x,y], "width":0.95, "steps":15 }],   // du bas vers le haut
     "stairwell": [ [[x,y],...] ],                  // trémie(s) découpée(s) dans la dalle
     "railings": [{ "name":"..", "at":[x,y], "rot":90, "length":4.0, "height":1.0 }],
-    "furniture": [{ "id":"sofa_01", "at":[x,y], "rot":90 }],   // id du catalogue ; rot en degrés (anti-horaire)
     "rooms": [{ "id":"salon", "name":"Séjour", "polygon": [[x,y],...] }]   // pour surfaces/volumes
   }]
 }

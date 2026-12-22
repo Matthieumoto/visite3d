@@ -503,7 +503,6 @@
           "_comment": "Deux quarts tournants à gauche (photo 2 de l'annonce + flèche de la trémie p24, confirmé par Matt) : première volée vers l'est le long du vestibule, retour vers l'ouest au fond, arrivée vers l'ouest sur le palier. 15 hauteurs de 18 cm, giron ≈ 28 cm. Placard sous l'escalier ouvert sur la cuisine."
         }
       ],
-      "furniture": [],
       "rooms": [
         {
           "id": "sejour",
@@ -1007,7 +1006,6 @@
           "style": "wood"
         }
       ],
-      "furniture": [],
       "rooms": [
         {
           "id": "ch1",

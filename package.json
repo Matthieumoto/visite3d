@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "plan:export": "node scripts/export-plan.mjs",
+    "layout": "node scripts/save-layout.mjs",
     "validate:glb": "node scripts/validate-glb.mjs",
     "house": "node scripts/make-house.mjs",
     "light": "node scripts/bake-light.mjs",

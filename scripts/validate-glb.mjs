@@ -4,8 +4,8 @@
  * Usage : npm run validate:glb -- public/models/ma-maison.glb
  * Code de sortie 1 s'il y a au moins une erreur.
  */
-import { readFileSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
 
 const file = process.argv[2];
 if (!file) {
@@ -20,7 +20,13 @@ if (buf.readUInt32LE(0) !== 0x46546c67) {
 }
 const jsonLen = buf.readUInt32LE(12);
 const gltf = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8'));
-const catalog = JSON.parse(readFileSync(resolve(import.meta.dirname, '../public/data/furniture.json'), 'utf8')).items;
+const readData = (name) => {
+  const path = resolve(import.meta.dirname, '../public/data', name);
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
+};
+const libMaterials = readData('lib-materials.json');
+/** Pièces du plan publié, si cette maison en a un (`npm run plan:export`). */
+const rooms = readData(`plans/${basename(file, '.glb')}.json`)?.levels.flatMap((l) => l.rooms.map((r) => r.id));
 
 const nodes = gltf.nodes ?? [];
 const parentOf = new Map();
@@ -37,7 +43,7 @@ const resolveKind = (i) => {
 };
 const levelOf = (i) => {
   for (let c = i; c !== undefined; c = parentOf.get(c)) {
-    const m = /^level_(\d+)$/i.exec(nodes[c].name ?? '');
+    const m = /^level_(-?\d+)$/i.exec(nodes[c].name ?? '');
     if (m) return Number(m[1]);
   }
   return null;
@@ -47,9 +53,10 @@ const errors = [];
 const warnings = [];
 const counts = {};
 
-const levels = nodes.map((n) => /^level_(\d+)$/i.exec(n.name ?? '')?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
+const levels = nodes.map((n) => /^level_(-?\d+)$/i.exec(n.name ?? '')?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
 if (!levels.length) errors.push('Aucun nœud `level_N` : tout objet doit être rangé sous level_0, level_1…');
-levels.forEach((l, i) => l !== i && errors.push(`Niveaux non contigus : attendu level_${i}, trouvé level_${l}`));
+if (levels.length && !levels.includes(0)) errors.push('Aucun `level_0` : c’est le rez-de-chaussée, le sous-sol est `level_-1`.');
+levels.forEach((l, i) => l !== levels[0] + i && errors.push(`Niveaux non contigus : attendu level_${levels[0] + i}, trouvé level_${l}`));
 
 nodes.forEach((n, i) => {
   if (n.mesh === undefined) return;
@@ -57,14 +64,21 @@ nodes.forEach((n, i) => {
   counts[k] = (counts[k] ?? 0) + 1;
   if (k === 'other') warnings.push(`Mesh « ${n.name} » sans préfixe connu (ignoré par le viewer pour les matériaux/étages).`);
   if (k !== 'terrain' && levelOf(i) === null) warnings.push(`Mesh « ${n.name} » hors d’un level_N (ne sera pas masqué avec les étages).`);
-  if (k === 'furniture') {
-    let c = i;
-    while (c !== undefined && kindOf(nodes[c].name) !== 'furniture') c = parentOf.get(c);
-    const root = nodes[c ?? i];
-    const id = root.extras?.furnitureId ?? catalog.filter((f) => (root.name ?? '').replace(/^furniture_/i, '').startsWith(f.id)).sort((a, b) => b.id.length - a.id.length)[0]?.id;
-    if (!id || !catalog.some((f) => f.id === id)) errors.push(`Meuble « ${root.name} » : id introuvable dans public/data/furniture.json (ajoutez la propriété personnalisée furnitureId).`);
-  }
+  if (k === 'furniture') errors.push(`Meuble « ${n.name} » dans le fichier de la maison : posez-le dans public/data/layouts/<id>.json, il sera modifiable par le visiteur.`);
 });
+
+// Une porte sans vantail ne s'ouvre pas ; une fenêtre sans vitre laisse sortir le visiteur.
+const childNames = (n) => (n.children ?? []).map((c) => nodes[c].name ?? '');
+for (const n of nodes) {
+  const parts = childNames(n);
+  if (/^door_/i.test(n.name ?? '') && parts.length && !parts.some((p) => /_(leaf|panel)$/i.test(p))) errors.push(`Porte « ${n.name} » sans partie \`_leaf\` (battant) ni \`_panel\` (garage).`);
+  if (/^window_/i.test(n.name ?? '') && parts.length && !parts.some((p) => /_glass$/i.test(p))) errors.push(`Fenêtre « ${n.name} » sans partie \`_glass\`.`);
+}
+for (const { name = '' } of gltf.materials ?? []) {
+  const lib = /^lib_(\w+)/.exec(name)?.[1], room = /@(\w+)$/.exec(name)?.[1];
+  if (lib && libMaterials && !(lib in (libMaterials.materials ?? libMaterials))) errors.push(`Matière « ${name} » absente de public/data/lib-materials.json.`);
+  if (room && rooms && !rooms.includes(room)) warnings.push(`Matière « ${name} » : pièce « ${room} » inconnue du plan publié.`);
+}
 
 if (!nodes.some((n) => /^spawn_/i.test(n.name ?? ''))) warnings.push('Pas de `spawn_start` : le point de départ de la visite sera deviné.');
 if (!counts.wall) errors.push('Aucun mur (wall_*).');

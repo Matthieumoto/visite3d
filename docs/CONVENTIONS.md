@@ -1,61 +1,76 @@
 # Conventions Blender → Three.js
 
-Le viewer (`src/three/`) ne « devine » rien : il cherche des **noms**. Respecter ces règles = tout marche
-automatiquement (étages, matériaux, meubles, visite à pied). `npm run validate:glb` vérifie le fichier.
+Le site ne devine rien : il cherche des **noms**. Ce contrat tient en quatre fichiers, à changer ensemble :
+`src/three/conventions.ts`, `docs/CONVENTIONS.md`, `scripts/validate-glb.mjs`, `blender/plan_to_house.py`.
+`npm run validate:glb` vérifie une maison ; `npm run house` le lance tout seul.
 
 ## Repère et unités
-- Mètres, échelle appliquée (`Ctrl+A > Scale`), origine de la maison au centre du rez-de-chaussée.
-- Blender : **X droite, Y vers le fond, Z haut**. La **façade** est du côté **-Y** (c'est ce que montre la vue Face, pavé num. 1).
-  À l'export glTF (Y-up) : Y Blender → -Z Three.js.
-- **UV en mètres** (1 unité UV = 1 m) : `plan_to_house.py` le fait seul ; à la main, *UV > Cube Projection, Cube Size = 1*.
+- Mètres, échelle appliquée, origine au centre du rez-de-chaussée.
+- Blender : **X droite, Y vers le fond, Z haut** ; la rue est du côté **-Y**. À l'export glTF, Y devient -Z.
+- **UV en mètres** (1 unité = 1 m) : les textures gardent leur vraie taille. `plan_to_house.py` le fait seul ;
+  à la main : *UV > Cube Projection, Cube Size = 1*.
 
 ## Hiérarchie
 ```
-level_0            (Empty, parent de tout ce qui est au RDC)
- ├─ floor_slab_0, wall_ext_0, wall_int_salon, window_cuisine/…, door_entree/…, stairs_main, furniture_sofa_01 …
-level_1            (Empty — étage)
- ├─ floor_slab_1, wall_*, roof_front, roof_back, wall_gable_a …   ← le toit appartient au DERNIER niveau
-terrain_pad        (socle, ignoré pour le cadrage et la physique de plafond)
-spawn_start        (Empty : point de départ de la visite ; sa rotation Z = direction du regard, 0° = vers le fond)
+level_0                    rez-de-chaussée (level_1 = étage, level_-1 = sous-sol)
+ ├─ floor_slab_0           dalle
+ ├─ floor_room_sejour      sol d'une pièce
+ ├─ wall_ext_0, wall_int_… murs, extérieurs et cloisons
+ ├─ door_ch1               porte : nœud à la charnière
+ │   ├─ door_ch1_leaf      battant
+ │   ├─ door_ch1_glass     vitrage (facultatif)
+ │   └─ door_ch1_handle    poignées
+ ├─ window_sejour_rue      fenêtre
+ │   └─ …_frame, …_glass, …_handle, …_appui, …_volets
+ ├─ stairs_main, railing_main_escalier
+ ├─ terrain_pelouse, terrain_terrasse…
+ └─ spawn_start            départ de la visite ; sa rotation Z donne le regard (0° = vers le fond)
+level_1
+ └─ …, roof_main_front, roof_chimney_0…   le toit appartient au dernier niveau
 ```
-> Note : l'énoncé initial citait `floor_0` pour un étage. Un étage s'appelle **`level_0`, `level_1`…** ; le préfixe `floor_` désigne un **sol**.
 
-## Préfixes (nom de l'objet, ou d'un de ses parents)
-| Préfixe | Rôle dans le viewer |
+## Noms d'objets
+| Nom | Rôle |
 |---|---|
-| `wall_*` | matériau **murs intérieurs** remplacé par le choix de l'utilisateur ; collision en visite à pied. Les faces dont le matériau s'appelle `facade*` reçoivent le matériau **Façade** (choix séparé) |
-| `roof_chimney_*`, `roof_consoles_*` | cheminée, consoles de l’auvent : ils se lèvent et se cachent avec le toit |
-| `wall_dormer_*` | joues de lucarne (façade) |
-| `floor_*` | matériau **sols** remplacé ; sol marchable |
-| `ceiling_*` | masqués en vue extérieure (pour voir l'intérieur d'en haut), visibles en visite |
-| `roof_*` | matériau **toiture** remplacé ; bouton « Toit / Sans toit » ; masqué quand on choisit un niveau (barre des niveaux) |
-| `roof_canopy_*` | auvent / marquise (traité comme toiture) |
-| `door_*` | porte battante : nœud racine à la charnière (prop. `openDeg`), enfant `door_*_leaf` ; clic ou touche E pour ouvrir / fermer, le vantail bloque le passage ; `door_garage_*` porte sectionnelle |
-| `window_*` | cadre + vitre (la vitre bloque, transparente) |
-| `stairs_*` | marchable (le viewer suit la hauteur des marches) |
-| `railing_*` | garde-corps, bloque |
-| `furniture_<id>` | meuble **cliquable**, masqué par le bouton « Vide/Meublée » |
-| `terrain_*` | sol extérieur marchable |
-| `spawn_*` | point de départ |
+| `level_N` | Niveau. Tout objet est rangé dedans. |
+| `wall_*` | Mur : arrête le visiteur, porte les meubles muraux. |
+| `wall_chambranle_<porte>`, `wall_plinth_N`, `wall_interrupteurs_N` | Encadrements, plinthes, interrupteurs. |
+| `wall_gable_*`, `wall_soubassement`, `wall_dormer_*` | Pignons, bas de façade, lucarnes. |
+| `floor_*` | Sol sur lequel on marche. `floor_room_<pièce>` se choisit pièce par pièce. |
+| `ceiling_*` | Caché vu d'en haut, visible à pied. |
+| `roof_*` | Tout ce qui se lève avec le toit : pans, gouttières, cheminée, auvent, consoles. |
+| `door_<nom>` | Porte. Propriété `openDeg` : angle ouvert, le signe donne le sens. Double porte : `door_<nom>` et `door_<nom>_2`. |
+| `door_garage_<nom>` + `_panel` | Porte de garage : le panneau monte. |
+| `window_<nom>` + `_glass` | Fenêtre. La vitre arrête le visiteur, pas le soleil. |
+| `stairs_*`, `railing_*` | Escalier (hauteur suivie marche par marche), garde-corps. |
+| `terrain_*` | Sol extérieur. |
+| `spawn_*` | Point de départ. |
 
-Pour garder le matériau Blender d'un objet `wall_/floor_/roof_` : propriété personnalisée **`keepMaterial = 1`**.
+Aucun meuble dans le fichier de la maison : `furniture_*` est refusé. Les meubles vivent dans
+`public/data/layouts/<id>.json`, sinon le visiteur ne pourrait ni les déplacer ni les changer.
 
-## Niveaux et sous-sol
-`level_0` = rez-de-chaussée, `level_-1` = sous-sol (fiche : `"groundLevel": 1` si le premier niveau listé est enterré),
-`level_1` = étage. La barre des niveaux du viewer affiche « niveau N et en dessous » et masque toit/étages au-dessus ;
-pour un niveau enterré le terrain est masqué aussi. URL : `#/bien/<id>?niveau=0&toit=0&meubles=0`.
+## Noms de matières
+| Matière | Rôle |
+|---|---|
+| `wall_default@<pièce>`, `floor_default@<pièce>` | Mur ou sol d'une pièce : se peint seul. Sans `@` : partie qu'aucune pièce ne montre. |
+| `facade_default` | Face extérieure des murs. Les ambiances n'y touchent pas. |
+| `roof_default` | Couverture. |
+| `door_wood`, `plinth_wood` | Portes intérieures, plinthes et encadrements. |
+| `front_door_wood`, `garage_door`, `shutter_wood`, `frame_alu`, `stairs_wood` | Porte d'entrée, garage, volets, cadres de fenêtre, escalier. |
+| `glass` | Vitre. |
+| `lib_<nom>` | Matière commune, décrite dans `public/data/lib-materials.json`. |
+| `tint_<nom>` | Meubles seulement : même matière, dont la couleur suit le coloris choisi. |
+
+- Les pièces sont celles de `rooms` dans la fiche plan.
+- Propriété `keepMaterial = 1` : l'objet garde sa matière, quoi que choisisse le visiteur.
+- Aucune image dans le fichier de la maison : elles viennent de `public/textures/`.
 
 ## Meubles
-- Nom : `furniture_<id>` où `<id>` est un id de `public/data/furniture.json`. Les copies (`.001` → `001` après export) sont acceptées.
-- Propriété personnalisée recommandée : **`furnitureId`** = l'id exact (ex. `sofa_01`) — prioritaire sur le nom.
-- Origine de l'objet **au sol, au centre**. Face avant = **-Y**, tête de lit/dossier = +Y.
-- Les matériaux dont le nom commence par **`tint`** (ex. `tint_body`) sont recolorés par la variante choisie.
-- Les plantes (`category: "plant"` dans le catalogue) se masquent avec le switch « Plantes ».
-- Affiliation : `affiliateUrl`, `price`, `brand`… sont dans le catalogue, jamais dans le .glb.
-
-## Matériaux
-- Export glTF = Principled BSDF. Noms utiles : `glass` (transparent), `tint_*` (meubles recolorables).
-- Pas de texture dans le .glb pour l'architecture : les textures viennent de `public/textures/` via `materials.json`.
+Un modèle = `public/models/furniture/<id>.glb` et une entrée dans `public/data/furniture.json`.
+Origine **au sol, au centre** ; face avant vers **-Y**. Règles complètes : `blender/furniture/README.md`.
 
 ## Budget
-< 5 Mo, < 150 000 triangles, Draco activé. Pas d'éclairage ni de caméra dans le .glb (le viewer gère).
+Maison : moins de 5 Mo et de 150 000 triangles, Draco activé, ni lumière ni caméra.
+Meuble : 1 000 à 6 000 triangles (arbres jusqu'à 9 000).
+
+Ne jamais lancer `gltf-transform` avec flatten, join ou prune sur une maison : la hiérarchie `level_N` disparaît.

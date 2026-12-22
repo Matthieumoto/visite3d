@@ -333,9 +333,6 @@ export class HouseViewer {
   private showFurniture(): void {
     const near = this.shownLevels ? new Set(this.shownLevels.split(',').map(Number)) : null;
     for (const p of this.furnisher?.items() ?? []) p.node.visible = this.isShown(p) && (!near || near.has(p.item.level));
-    this.house?.root.traverse((o) => {
-      if (furnitureRoot(o) === o && !o.userData.uid) o.visible = this.furnished;   // meubles modélisés dans le .glb
-    });
   }
 
   /** Ombres de contact, ombres portées et lampes : à refaire dès qu'un meuble bouge. */

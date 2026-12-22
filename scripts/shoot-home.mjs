@@ -2,7 +2,8 @@
 /**
  * Photographie la vraie maison pour l'accueil (public/accueil/) et les vignettes d'ambiance (public/ambiances/).
  *   npm run build && npm run photos          tout
- *   npm run photos -- pieces nuit            seulement ces groupes : maison, dessus, pieces, sejour, ambiances, vignettes, nuit, meubles
+ *   npm run photos -- pieces nuit            seulement ces groupes : maison, dessus, pieces, sejour, ambiances, vignettes, nuit,
+ *                                            meubles, partage
  *   npm run photos -- piece-ch1 ambiance-*   seulement ces images
  * À relancer quand la maison, son aménagement, une ambiance, une façade ou la liste des meubles alignés change.
  * `--cpu` : sans carte graphique (lent). `--out=dossier` : pour essayer sans toucher au site.
@@ -29,6 +30,8 @@ const SCALE = { front: 360, top: 130 };
  * `pixels` : hauteur enregistrée pour une hauteur d'écran.
  */
 const HOUSE_SHOT = { screen: { width: 1900, height: 900 }, below: 0.3, textShare: 0.36, pixels: 1300 };
+/** Image montrée quand on partage l'adresse du site (balise og:image d'index.html). */
+const SHARE = { width: 1200, height: 630 };
 /** Le temps que le toit et les étages se lèvent, et que l'œil s'habitue à la lumière (ms). */
 const SETTLE = { lift: 1700, eye: 1100 };
 
@@ -60,6 +63,21 @@ async function openHome(browser, url, { scale = 1, viewport = HOUSE_SHOT.screen 
     main > :not(.scene-maison), .pied, .cadre > :not(.maison), .maison > .fondu { display: none !important; }
     .live { opacity: 1 !important; transition: none !important; }` });
   return page;
+}
+
+/** Le haut de l'accueil tel qu'il est, sans ses boutons. */
+async function shootShare(browser, url) {
+  if (!pick('partage', [{ name: 'partage' }]).length) return;
+  const { page } = await openPage(browser, { viewport: SHARE, deviceScaleFactor: 1 });
+  await page.goto(url);
+  await page.waitForFunction(() => document.querySelector('.maison.en-vrai') && window.__viewer, null, { timeout: 60_000 });
+  await page.addStyleTag({ content: '.entete-site nav, .pots, .ouverture > :is(p, .btn) { display: none !important; }' });
+  await page.waitForTimeout(SETTLE.lift);
+  const file = resolve(out, 'accueil/partage.jpg');
+  mkdirSync(resolve(file, '..'), { recursive: true });
+  await sharp(await page.screenshot()).jpeg({ quality: 86, mozjpeg: true }).toFile(file);
+  console.log(`[photos] ${relative(root, file)}  ${Math.round(statSync(file).size / 1024)} Ko`);
+  await page.context().close();
 }
 
 async function shootHouse(browser, url) {
@@ -253,6 +271,7 @@ if (needsBrowser) {
     await shootTop(browser, site.url);
     await shootInside(browser, site.url);
     await shootNight(browser, site.url);
+    await shootShare(browser, site.url);
   } finally {
     await browser.close();
     site.stop();

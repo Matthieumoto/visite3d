@@ -1,6 +1,7 @@
 /** La maison d'un bien en 3D : on la charge, on la meuble, et ce qu'elle raconte devient un état React. */
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { loadLayout, loadPlan } from '../../data';
+import { emptyLayout } from '../../layout/publish';
 import { decodeShare, type ShareResult } from '../../layout/share';
 import { HouseViewer, type NavMode, type Touched } from '../../three/HouseViewer';
 import type { AppData, Layout, PlanData, Property } from '../../types';
@@ -79,7 +80,8 @@ export function useHouse(mount: RefObject<HTMLElement | null>, data: AppData, pr
     let closed = false;
 
     const open = async () => {
-      const [plan, layout] = await Promise.all([loadPlan(property.id), loadLayout(property.id)]);
+      const [plan, saved] = await Promise.all([loadPlan(property.id), loadLayout(property.id)]);
+      const layout = saved ?? (plan && emptyLayout(property.id));
       if (closed) return;
       await viewer.load(property, data, plan);
       if (closed) return;
