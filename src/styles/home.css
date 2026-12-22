@@ -168,7 +168,7 @@
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
   /* La maison tient entre le titre et le texte : `--debut` et `--fin` sont la place qu'ils prennent, en haut et en bas. */
   .scene-maison { --titre: clamp(2.3rem, 12.4vw, 5rem); --debut: calc(84px + var(--titre) * 1.9); --fin: 336px; --place: calc(100svh - var(--debut) - var(--fin)); }
-  .maison .fondu img { --large: min(150vw, calc(var(--place) * 1.5)); inset: calc(var(--debut) + var(--place) / 2) auto auto 50%; height: auto; width: var(--large); translate: -50% calc(-50% - var(--large) * 0.064); }
+  .maison .fondu img { --large: min(150vw, calc(var(--place) * 1.36)); inset: calc(var(--debut) + var(--place) / 2) auto auto 50%; height: auto; width: var(--large); translate: -50% calc(-50% - var(--large) * 0.052); }
   .ouverture { top: 78px; bottom: 14px; width: auto; right: var(--marge); grid-template-rows: auto 1fr auto auto; }
   .ouverture h1 { max-width: none; font-size: var(--titre); }
   .ouverture p { max-width: 26em; }
