@@ -36,6 +36,16 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | 21/12 | L'accueil ne montre plus la maison de test. Il montre la vraie maison, meublée. | Matt |
 | 21/12 | L'accueil doit être stylé et compréhensible (ce qu'on fait, pourquoi, exemples), sans « look IA ». | Matt |
 | 21/12 | On doit pouvoir choisir n'importe quel meuble sur le côté, le poser, et composer la maison librement. | Matt |
+| 21/12 | Après une ambiance, chaque couleur reste modifiable : pièce par pièce, meuble par meuble, couleur libre comprise. | Matt |
+| 21/12 | Beaucoup plus de meubles : plusieurs modèles, tailles et styles par famille. | Matt |
+| 22/12 | Les meubles sont **fabriqués par le projet** (`blender/furniture/`), pas téléchargés : aucune licence, aucun quota, un style cohérent. Restent 16 modèles Poly Haven (CC0). | Claude |
+| 22/12 | Une seule façon de meubler : `public/data/layouts/<id>.json`. Plus de meubles dans la fiche plan ni dans le `.glb` de la maison. | Claude |
+| 22/12 | Neuf ambiances (scandinave, japandi, loft, terracotta, jardin, classique, bord de mer, bleu nuit, rétro 70) remplacent les cinq anciennes. Au départ, aucune ambiance : on montre le bien. | Claude |
+| 22/12 | Une ambiance ne touche que l'intérieur. Façade, toit et volets se changent à la main. | Matt (règle du 20/12) |
+| 22/12 | Un meuble que le visiteur n'a pas touché garde la place prévue. Seuls les meubles qu'il a posés s'adaptent. Changer une couleur ne compte pas comme toucher. | Claude |
+| 22/12 | Heure par défaut : 19 h en été. La lumière du soir montre le mieux la maison ; le visiteur peut changer. | Claude |
+| 22/12 | Chambres : parents (ch1), ado (ch2), amis et bureau (ch3), enfants (ch4), bébé (ch5). | Claude, à valider |
+| 22/12 | Accueil : murs peints, plaque de maison, police National Park, vraie maison en 3D. Pas de dégradé, de verre dépoli, de cartes à icônes ni de chiffres inventés. | Claude |
 
 ## 3. Déjà corrigé (ne pas refaire)
 
@@ -58,6 +68,40 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Table basse classique | 1,44 × 1,44 m, trop grande | Modèle maison 1,10 × 0,60 m | PR 1 |
 | Mobile 375 px | Barre des niveaux et fiche meuble sous le dock | Remontées | PR 1 |
 
+### Corrigé les 21 et 22/12/2026 (branche `feat/maison-vivante`)
+
+| Sujet | Problème | Correction |
+|---|---|---|
+| Portes | On restait bloqué, on passait à travers, le battant traversait un mur | La porte s'écarte du visiteur, le battant pousse au lieu de coincer, sens d'ouverture repris quand il tapait un mur |
+| Portes | Aucun bouton sur ordinateur | Bouton « Ouvrir / Fermer » près de chaque porte, clic, touche E |
+| Doubles portes | Les deux battants se touchaient | 4 mm de jeu |
+| Escalier | Accrochages dans les quarts tournants | Hauteur suivie marche par marche, garde-corps arrondis pour le corps du visiteur |
+| Murs, sols | Une seule peinture pour toute la maison | Peinture et sol par pièce, boiseries, volets, porte d'entrée, garage, façade, toit |
+| Plinthes | Une plinthe sans mur derrière, dans une ouverture | Retirée |
+| Toits | Ils entraient dans les chambres, deux pans se croisaient, un bloc de cheminée flottait | Coupés au droit des pièces, fusionnés, bloc retiré |
+| Toit levé | Cheminée et consoles restaient en l'air | Tout ce qui s'appelle `roof_*` suit |
+| Tuiles | Posées à plat | Elles suivent la pente |
+| Matières | Trop uniformes, trop « 3D » | 68 matières fabriquées à la vraie taille ; chêne, brique, béton et crépi calmés après essai |
+| Lumière | Plate, pièces sans ambiance | Lumière calculée pièce par pièce (`npm run light`), coins adoucis, courbe de tons |
+| Vitres | Elles bloquaient le soleil | Elles laissent passer la lumière |
+| Lampes | Elles éclairaient à travers les murs et la façade le soir | Une lampe n'éclaire que sa pièce |
+| Lampes | Leur couleur comptait deux fois : lumière orange | Une seule fois |
+| Nuit | Fenêtres grises, fond toujours clair | Fenêtres allumées, ciel qui suit l'heure |
+| Miroirs | Gris | Vrais reflets |
+| Ombres sous les meubles | Carrées, et par-dessus les tapis | Vraie forme de chaque modèle (`npm run shades`) |
+| Télévision | Deux télés superposées | Une seule |
+| Rideaux | Froncés, trop chargés | Droits, courts ou longs, et stores |
+| Ambiances | Essayées à la suite, elles tournaient le lit et déplaçaient les chevets | Places d'origine gardées |
+| Ambiances | Une annulation par couleur | Une ambiance = une seule annulation |
+| Curseur de couleur | Une annulation par pixel | Un geste = une annulation |
+| Changement de style | Un meuble plus profond entrait dans le mur | Le dos reste contre le mur |
+| Recherche de meubles | Résultats sans rapport avec la pièce | La pièce regardée passe d'abord ; la salle de bains reste dans la salle de bains |
+| Téléphone | Pièce coupée | La pièce entière tient à l'écran |
+| Jardin | Meubles interdits dehors, puis enfoncés dans la terrasse | Tout le terrain, à la hauteur de la pelouse, de la terrasse ou de l'allée |
+| Parasol, arbre | Tout leur ombrage bloquait le passage | Seul le pied bloque |
+| Poids | 17 Mo de meubles téléchargés, 2,5 Mo de sols | 2,3 Mo et 0,5 Mo, sans différence visible ; décodeur KTX2 retiré |
+| Catalogue | Faux liens de boutique, cotes IKEA inexactes, meubles générés dans le code | Retirés |
+
 ## 4. Erreurs retenues (pièges)
 
 | Piège | Ce qui s'est passé | Bon réflexe |
@@ -69,6 +113,14 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Compresser le `.glb` avec flatten, join ou prune | La hiérarchie `level_N` disparaît | Passer par `npm run optimize:glb` |
 | Alertes de surface de `plan:check` | L'annonce donne longueur × largeur hors tout, les pièces en L font moins | Ne pas « corriger » le plan pour faire taire l'alerte |
 | Décrire comme fait ce qui est seulement prévu | L'audit annonçait des choses pas faites | N'écrire « fait » qu'après l'avoir vu fonctionner |
+| `gltf-transform dedup()` | Il a fusionné des matières de même couleur : deux pièces se peignaient ensemble | Garder les noms uniques (`keepUniqueNames`) |
+| Un point d'essai dans un mur | Une vue « noire » faisait croire à un bug de lumière | Vérifier que la caméra est dans une pièce |
+| Lancer deux fabrications de meubles en même temps | `furniture.json` s'écrasait | Verrou `furniture.json.lock` ; ne jamais l'éditer à la main pendant une fabrication |
+| Le soleil sans l'orientation | Façade éclairée du mauvais côté | `setSun` reçoit toujours latitude, longitude et `northDeg` |
+| Les éclairages prêts à l'emploi de three.js (LightProbeGrid) | Ils traversent les murs et pèsent lourd | Notre volume calculé par pièce |
+| Mettre la nouvelle page d'accueil sans ses images | Page vide | `npm run photos` avant de publier |
+| Style d'une page qui reste après l'avoir quittée | L'accueil changeait la visite | Tout préfixer par la page |
+| Publier un lien ou une marque « d'exemple » | Des visiteurs auraient cliqué | Champ vide plutôt que faux |
 
 ## 5. Questions déjà posées, réponses
 
@@ -87,6 +139,12 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 - Sens d'ouverture des portes : le plan est lisible, mais pas confirmé par photo pour toutes.
 - Hauteurs d'allège des fenêtres de l'étage : non cotées, valeurs par défaut.
 - Garage : non dessiné sur le plan, largeur déduite de l'étage.
+- Sens de trois portes inversé, parce que le battant tapait un mur : cuisine, placard du vestibule, salle de bains.
+- Quelles fenêtres ont des volets, et la couleur de la porte d'entrée.
+- Base de la maison à 15 cm au-dessus du terrain ; forme du terrain, terrasse et allées : hypothèses.
+- Mur de la cuisine où sont l'évier et la cuisson.
+- Placards : portes coulissantes posées dans les trois niches du plan (ch2, ch4, palier) ; placard du vestibule à deux battants.
+- Le jardin planté est une **proposition** : rien n'est visible sur les photos de l'annonce.
 
 ## 7. Demandes du 21/12/2026 (en cours, branche `feat/maison-vivante`)
 
