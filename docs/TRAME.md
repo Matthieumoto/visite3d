@@ -136,6 +136,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Enregistrement refusé, meuble introuvable, sauvegarde abîmée | Rien n'était dit | Bandeau avec le lien de partage, ou message |
 | Remeubler une maison vidée | Les meubles revenaient dans ceux du visiteur | Décalés de 60 cm au plus, sinon ils restent dans « Meubles retirés » |
 | Murs | Deux cadres minces se superposaient, un plafonnier se posait au jardin | Refusé |
+| Étagère au-dessus des WC | Le WC la bloquait, elle ne pouvait pas l'enjamber | Murale, posée à hauteur 0 ; elle se met à cheval sur les WC à réservoir bas, et on la propose là |
 | Suspensions | Une armoire ou un placard mural les traversait sans que rien ne soit dit | L'armoire est signalée, le placard s'écarte |
 | Changement de style | La couleur choisie se perdait | Gardée si le meuble reste le même |
 | Catalogue | Chaque famille montrait 45 à 70 meubles en vrac | Des rayons (canapés, fauteuils, chaises…), au choix ou à la suite ; ceux dont la couleur se change d'abord |

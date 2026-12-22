@@ -4,7 +4,7 @@
  * arrêtent meubles et tapis.
  */
 import type { Point2 } from '../types';
-import { bodyAt, isParasolTable, ROOTED, shifted, tucksUnder, type Body, type Shape } from './bodies';
+import { bodyAt, isParasolTable, ROOTED, shifted, straddles, tucksUnder, type Body, type Shape } from './bodies';
 import { containsPoint, extentAlong, insideBounds, penetration, segmentHitsObb, toBox, type Obb, type Push } from './geometry';
 import { onFloor, type LevelSpace } from './level';
 
@@ -77,6 +77,7 @@ const shared = ({ box }: Body, b: Body): number => box.hw + extentAlong(b.box, b
 
 /** Les deux objets se traversent-ils pour de bon ? Entre objets accrochés, la largeur en commun compte plus que l'épaisseur. */
 export function touches(a: Body, b: Body): boolean {
+  if (straddles(a, b) || straddles(b, a)) return false;
   if (a.mount !== 'wall' || b.mount !== 'wall') return crossing(a, b) > TOLERANCE + 1e-6;
   return sharesWall(a, b) && crossing(a, b) > CONTACT + 1e-6 && Math.max(shared(a, b), shared(b, a)) > TOLERANCE + 1e-6;
 }
@@ -156,7 +157,7 @@ export function warningsOf({ space, others }: Scene, body: Body): PlacementWarni
     const depth = Math.max(...body.feet.map((foot) => penetration(foot, box)?.depth ?? 0));
     return depth > TOLERANCE ? [{ kind, name, depth }] : [];
   };
-  const above = others.filter((o) => (o.mount === 'ceiling' || (o.mount === 'wall' && o.size[2] > BULKY_WALL_UNIT)) && sameHeights(body, o));
+  const above = others.filter((o) => (o.mount === 'ceiling' || (o.mount === 'wall' && o.size[2] > BULKY_WALL_UNIT)) && sameHeights(body, o) && !straddles(o, body));
   return [...(space?.passages ?? []).flatMap((p) => touched('passage', p.name, p.box)), ...above.flatMap((o) => touched('overlap', o.uid, o.box))];
 }
 

@@ -66,6 +66,8 @@ const OVERHANG = 1.9;
 /** Table basse en dessous de cette hauteur ; pied de parasol compté au milieu en dessous de cet écart (m). */
 const LOW_TABLE = 0.5;
 const MAST_OFFSET = 0.05;
+/** Hauteur libre sous la première tablette d'une étagère qui enjambe les WC (m). */
+const UNDER_SHELF = 0.93;
 
 export const mountOf = (def: FurnitureDef): Mount => def.mount ?? 'floor';
 
@@ -85,6 +87,11 @@ export function isParasolTable(a: Shape, b: Shape): boolean {
   return b.slot === 'outdoor_table' && !isLowTable(b)
     && a.slot === 'outdoor_decor' && a.size[1] >= OVERHANG && !!foot && !second && Math.hypot(foot[0], foot[1]) < MAST_OFFSET;
 }
+
+/** L'étagère sur pieds d'une salle de bains enjambe les WC, si le réservoir passe sous ses tablettes. */
+export const straddles = (shelf: Shape, bowl: Shape): boolean =>
+  shelf.slot === 'bath_accessory' && shelf.mount === 'wall' && shelf.mountHeight === 0
+  && bowl.slot === 'toilet' && bowl.size[1] <= UNDER_SHELF && bowl.size[0] < shelf.size[0];
 
 /** Meuble qui se range contre un mur (lit, canapé, rangement, cuisine, sanitaire). */
 export const isWallBacked = (slot: FurnitureSlot | undefined): boolean => WALL_BACKED.has(slot);
