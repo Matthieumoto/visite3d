@@ -3,6 +3,8 @@
  * maison fermée, on ne distingue de loin que les grandes choses : dessiner les autres ne ferait que ralentir la vue.
  */
 import type { Box3, Object3D, Vector3 } from 'three';
+import { pointInPolygon } from '../../layout/geometry';
+import type { PlanData } from '../../types';
 
 /** Ce qu'il faut savoir d'un meuble posé (voir PlacedItem). */
 export interface Seen {
@@ -13,20 +15,31 @@ export interface Seen {
   height: number;
 }
 
+/** Dit si un endroit (x, z de la scène) est entre les murs d'un étage. */
+export type Indoors = (level: number, x: number, z: number) => boolean;
+
 export interface Sight {
   /** Étages dont les meubles peuvent se voir ; null : tous. */
   levels: ReadonlySet<number> | null;
-  /** Emprise de la maison, si on la regarde de dehors et fermée ; null sinon. */
-  closed: Box3 | null;
+  /** Donné seulement si on regarde la maison de dehors et fermée. */
+  indoors: Indoors | null;
   eye: Vector3;
   /** Derrière une vitre, on ne dessine plus un objet dont la taille tient ce nombre de fois dans la distance. */
   finest: number;
 }
 
-export function canBeSeen({ item, node, half, height }: Seen, { levels, closed, eye, finest }: Sight): boolean {
+/** Les murs du plan ; sans plan, le rectangle de la maison. */
+export function indoorsOf(plan: PlanData | null, { min, max }: Box3): Indoors {
+  const walls = new Map(plan?.levels.map((l) => [l.index, l.footprint]));
+  return (level, x, z) => {
+    const footprint = walls.get(level);
+    return footprint ? pointInPolygon([x, -z], footprint) : x >= min.x && x <= max.x && z >= min.z && z <= max.z;
+  };
+}
+
+export function canBeSeen({ item, node, half, height }: Seen, { levels, indoors, eye, finest }: Sight): boolean {
   if (levels && !levels.has(item.level)) return false;
   const { x, y, z } = node.position;
-  const inside = closed && x >= closed.min.x && x <= closed.max.x && z >= closed.min.z && z <= closed.max.z;
-  if (!inside) return true;
+  if (!indoors?.(item.level, x, z)) return true;
   return Math.max(2 * half[0], 2 * half[1], height) * finest >= Math.hypot(eye.x - x, eye.y - y, eye.z - z);
 }

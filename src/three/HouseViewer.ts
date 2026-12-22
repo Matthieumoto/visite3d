@@ -19,7 +19,7 @@ import { SelectionFrame } from './SelectionFrame';
 import { WalkKeys } from './WalkKeys';
 import { furnitureRoot, levelOf, resolveKind } from './conventions';
 import { casterOf, groundKeyOf, rugOf } from './furniture/groundMarks';
-import { canBeSeen } from './furniture/visibility';
+import { canBeSeen, indoorsOf } from './furniture/visibility';
 import { HouseModel } from './house/HouseModel';
 import { Surfaces } from './house/Surfaces';
 import { lookOf } from './house/look';
@@ -339,7 +339,7 @@ export class HouseViewer {
   private showFurniture(): void {
     const levels = this.shownLevels ? new Set(this.shownLevels.split(',').map(Number)) : null;
     const sight = {
-      levels, closed: (this.fromOutside && this.house?.bounds) || null,
+      levels, indoors: this.fromOutside && this.house ? indoorsOf(this.plan, this.house.bounds) : null,
       eye: this.lookedFrom.copy(this.camera.position), finest: coarsePointer ? DETAIL.phone : DETAIL.desktop,
     };
     for (const p of this.furnisher?.items() ?? []) p.node.visible = this.isShown(p) && canBeSeen(p, sight);
