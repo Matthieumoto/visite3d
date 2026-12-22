@@ -81,6 +81,12 @@ describe('filtres', () => {
     expect(recommendedRooms(fakeDef('x', { slot: 'decor', tags: ['salle de bains'] }))).toContain('salle-de-bains');
   });
 
+  test('les jeux et le sport ont leur famille, trouvée par les mots qu’on tape', () => {
+    const game = fakeDef('babyfoot', { name: 'Baby-foot', category: 'leisure', slot: 'toy' });
+    expect(categoriesOf([game])).toEqual([{ id: 'leisure', name: 'Jeux et loisirs' }]);
+    for (const query of ['jeux', 'sport', 'loisir', 'musique', 'enfant']) expect(ids([game], { query })).toEqual(['babyfoot']);
+  });
+
   test('categoriesOf ne propose que les familles qui ont un meuble visible', () => {
     expect(categoriesOf(items).map((c) => c.id)).toEqual(['seating', 'table', 'storage', 'textile', 'lighting']);
     expect(categoriesOf([])).toEqual([]);

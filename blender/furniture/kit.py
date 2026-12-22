@@ -29,7 +29,7 @@ LIB = json.load(open(os.path.join(ROOT, "public", "data", "lib-materials.json"),
 TEX_DIR = os.path.join(ROOT, "public", LIB["textures"])
 RAW_DIR = os.path.join(ROOT, "blender", "exports", "furniture")
 REGISTRY: dict[str, dict] = {}
-CATEGORIES = ("seating", "table", "bed", "storage", "kitchen", "bathroom", "textile", "lighting", "plant", "decor", "utility", "outdoor")
+CATEGORIES = ("seating", "table", "bed", "storage", "kitchen", "bathroom", "textile", "lighting", "plant", "decor", "leisure", "utility", "outdoor")
 MOUNTS = ("floor", "rug", "wall", "ceiling", "surface")
 
 

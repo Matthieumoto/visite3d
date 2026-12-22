@@ -75,7 +75,7 @@ export type Mount = 'floor' | 'rug' | 'wall' | 'ceiling' | 'surface';
 
 /** Familles du catalogue (onglets du panneau « Meubles »). */
 export type FurnitureCategory =
-  | 'seating' | 'table' | 'bed' | 'storage' | 'kitchen' | 'bathroom' | 'textile' | 'lighting' | 'plant' | 'decor' | 'utility' | 'outdoor';
+  | 'seating' | 'table' | 'bed' | 'storage' | 'kitchen' | 'bathroom' | 'textile' | 'lighting' | 'plant' | 'decor' | 'leisure' | 'utility' | 'outdoor';
 
 /** Lumière portée par un luminaire, dans le repère du meuble (mètres, Y vers le haut, avant = +Z). */
 export interface FurnitureLight {

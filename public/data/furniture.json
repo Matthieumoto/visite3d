@@ -7907,7 +7907,7 @@
     {
       "id": "peluche_ours",
       "name": "Ours en peluche",
-      "category": "decor",
+      "category": "leisure",
       "slot": "toy",
       "mount": "surface",
       "file": "peluche_ours.glb",
@@ -7962,7 +7962,7 @@
     {
       "id": "peluche_lapin",
       "name": "Lapin en peluche",
-      "category": "decor",
+      "category": "leisure",
       "slot": "toy",
       "mount": "surface",
       "file": "peluche_lapin.glb",
@@ -8017,7 +8017,7 @@
     {
       "id": "voiture_bois",
       "name": "Petite voiture en bois",
-      "category": "decor",
+      "category": "leisure",
       "slot": "toy",
       "mount": "surface",
       "file": "voiture_bois.glb",
@@ -8070,7 +8070,7 @@
     {
       "id": "cubes_bois",
       "name": "Cubes en bois empilés",
-      "category": "decor",
+      "category": "leisure",
       "slot": "toy",
       "mount": "surface",
       "file": "cubes_bois.glb",
@@ -8232,7 +8232,7 @@
     {
       "id": "tipi",
       "name": "Tipi d'enfant",
-      "category": "decor",
+      "category": "leisure",
       "slot": "toy",
       "mount": "floor",
       "file": "tipi.glb",
@@ -8287,7 +8287,7 @@
     {
       "id": "mobile_bebe",
       "name": "Mobile nuages et étoiles",
-      "category": "decor",
+      "category": "leisure",
       "slot": "toy",
       "mount": "ceiling",
       "file": "mobile_bebe.glb",
@@ -10491,7 +10491,7 @@
     {
       "id": "train_bois",
       "name": "Petit train et son circuit",
-      "category": "decor",
+      "category": "leisure",
       "slot": "toy",
       "mount": "rug",
       "file": "train_bois.glb",
@@ -10546,7 +10546,7 @@
     {
       "id": "maison_poupee",
       "name": "Maison de poupée meublée",
-      "category": "decor",
+      "category": "leisure",
       "slot": "toy",
       "mount": "floor",
       "file": "maison_poupee.glb",
@@ -10600,7 +10600,7 @@
     {
       "id": "cheval_bascule",
       "name": "Cheval à bascule",
-      "category": "decor",
+      "category": "leisure",
       "slot": "toy",
       "mount": "floor",
       "file": "cheval_bascule.glb",

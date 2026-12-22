@@ -27,6 +27,7 @@ export const CATEGORIES: readonly { id: FurnitureCategory; name: string; words: 
   { id: 'lighting', name: 'Luminaires', words: 'lampe lumière éclairage' },
   { id: 'plant', name: 'Plantes', words: 'végétal' },
   { id: 'decor', name: 'Décoration', words: 'déco objet' },
+  { id: 'leisure', name: 'Jeux et loisirs', words: 'jeu jouet enfant sport musique animal' },
   { id: 'utility', name: 'Équipement', words: 'technique' },
   { id: 'outdoor', name: 'Extérieur', words: 'jardin terrasse' },
 ];

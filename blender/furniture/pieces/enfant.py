@@ -104,12 +104,12 @@ def lapin(k, at=(0, 0, 0), echelle=1.0, cap=0.0, mat="tint_boucle", color=None, 
     k.group(debut, at, (0, 0, cap), echelle)
 
 
-@piece("peluche_ours", "Ours en peluche", "decor", "toy", mount="surface", variants=PELUCHES, styles=STYLES, tags=["enfant", "bébé", "chambre d'enfant", "peluche", "doudou", "ours", "jouet"])
+@piece("peluche_ours", "Ours en peluche", "leisure", "toy", mount="surface", variants=PELUCHES, styles=STYLES, tags=["enfant", "bébé", "chambre d'enfant", "peluche", "doudou", "ours", "jouet"])
 def peluche_ours(k):
     ours(k)
 
 
-@piece("peluche_lapin", "Lapin en peluche", "decor", "toy", mount="surface", variants=[("creme", "Crème", "#efe6d6"), ("gris", "Gris", "#b1aea8"), ("rose", "Rose poudré", "#dcb8aa"), ("noisette", "Noisette", "#b48d6b")], styles=STYLES,
+@piece("peluche_lapin", "Lapin en peluche", "leisure", "toy", mount="surface", variants=[("creme", "Crème", "#efe6d6"), ("gris", "Gris", "#b1aea8"), ("rose", "Rose poudré", "#dcb8aa"), ("noisette", "Noisette", "#b48d6b")], styles=STYLES,
        tags=["enfant", "bébé", "chambre d'enfant", "peluche", "doudou", "lapin", "jouet"])
 def peluche_lapin(k):
     lapin(k)
@@ -148,13 +148,13 @@ def auto(k, at, cap=0.0, echelle=1.0, mat="tint_lacquer", color=None, roue="lib_
     k.group(debut, at, (0, 0, cap), echelle)
 
 
-@piece("voiture_bois", "Petite voiture en bois", "decor", "toy", mount="surface", variants=[("rouge", "Rouge brique", "#c4604a"), ("bleu", "Bleu", "#6d95a8"), ("vert", "Vert sauge", "#94a585"), ("jaune", "Jaune", "#dfb04f")], styles=STYLES,
+@piece("voiture_bois", "Petite voiture en bois", "leisure", "toy", mount="surface", variants=[("rouge", "Rouge brique", "#c4604a"), ("bleu", "Bleu", "#6d95a8"), ("vert", "Vert sauge", "#94a585"), ("jaune", "Jaune", "#dfb04f")], styles=STYLES,
        tags=["enfant", "chambre d'enfant", "jouet", "voiture", "bois"])
 def voiture_bois(k):
     auto(k, (0, 0, 0))
 
 
-@piece("cubes_bois", "Cubes en bois empilés", "decor", "toy", mount="surface", variants=[("sauge", "Vert sauge", "#a3b294"), ("terracotta", "Terracotta", "#cf8263"), ("bleu", "Bleu", "#7fa0b2"), ("jaune", "Jaune", "#e0b45c")], styles=STYLES,
+@piece("cubes_bois", "Cubes en bois empilés", "leisure", "toy", mount="surface", variants=[("sauge", "Vert sauge", "#a3b294"), ("terracotta", "Terracotta", "#cf8263"), ("bleu", "Bleu", "#7fa0b2"), ("jaune", "Jaune", "#e0b45c")], styles=STYLES,
        tags=["enfant", "chambre d'enfant", "jouet", "cubes", "bois", "construction"])
 def cubes_bois(k):
     m, a, bois = "tint_lacquer", 0.045, "lib_pine"
@@ -265,7 +265,7 @@ def etagere_livres_enfant(k):
 
 # --------------------------------------------------------------------------- tipi
 
-@piece("tipi", "Tipi d'enfant", "decor", "toy", variants=[("ecru", "Écru", "#ebe2d0"), ("sauge", "Vert sauge", "#aab69d"), ("rose", "Rose poudré", "#dcb7a9"), ("moutarde", "Moutarde", "#d3a653")], styles=STYLES,
+@piece("tipi", "Tipi d'enfant", "leisure", "toy", variants=[("ecru", "Écru", "#ebe2d0"), ("sauge", "Vert sauge", "#aab69d"), ("rose", "Rose poudré", "#dcb7a9"), ("moutarde", "Moutarde", "#d3a653")], styles=STYLES,
        tags=["enfant", "chambre d'enfant", "tipi", "tente", "cabane", "jeu", "lecture"])
 def tipi(k):
     m, bois, b, zc = "tint_cotton", "lib_pine", 0.56, 1.36       # demi-côté au sol, hauteur du croisement
@@ -450,7 +450,7 @@ def wagon(k, s, corps):
     k.group(debut, (x, y, 0), (0, 0, cap))
 
 
-@piece("train_bois", "Petit train et son circuit", "decor", "toy", mount="rug", variants=[("rouge", "Rouge brique", "#c4604a"), ("bleu", "Bleu", "#6d95a8"), ("vert", "Vert sauge", "#94a585"), ("jaune", "Jaune", "#dfb04f")], styles=STYLES,
+@piece("train_bois", "Petit train et son circuit", "leisure", "toy", mount="rug", variants=[("rouge", "Rouge brique", "#c4604a"), ("bleu", "Bleu", "#6d95a8"), ("vert", "Vert sauge", "#94a585"), ("jaune", "Jaune", "#dfb04f")], styles=STYLES,
        tags=["enfant", "chambre d'enfant", "jouet", "train", "bois", "circuit", "tapis de jeu"])
 def train_bois(k):
     m, a, r = "tint_lacquer", 0.36, 0.3
@@ -500,7 +500,7 @@ def train_bois(k):
         k.lathe([(0, 0), (h * 0.24, 0), (h * 0.25, 0.003), (0.0035, h * 0.76), (0, h * 0.78)], (x, y, h * 0.24), "lib_accent", 14, color=c)
 
 
-@piece("maison_poupee", "Maison de poupée meublée", "decor", "toy", variants=[("rose", "Rose poudré", "#dcb0a0"), ("blanc", "Blanc", "#f2f0ea"), ("sauge", "Vert sauge", "#a4b196"), ("bleu", "Bleu gris", "#8fa6b5")], styles=STYLES,
+@piece("maison_poupee", "Maison de poupée meublée", "leisure", "toy", variants=[("rose", "Rose poudré", "#dcb0a0"), ("blanc", "Blanc", "#f2f0ea"), ("sauge", "Vert sauge", "#a4b196"), ("bleu", "Bleu gris", "#8fa6b5")], styles=STYLES,
        tags=["enfant", "chambre d'enfant", "jouet", "maison de poupée", "poupée", "bois"])
 def maison_poupee(k):
     m, bois, w, d, e, z1, z2, zt = "tint_lacquer", "lib_pine", 0.62, 0.28, 0.012, 0.262, 0.5, 0.765
@@ -583,7 +583,7 @@ def maison_poupee(k):
     k.strands([[(p[0] - 0.09, p[1] - 0.075, p[2] + z1) for p in li] for li in echelle], 0.0026, bois, seg=5)
 
 
-@piece("cheval_bascule", "Cheval à bascule", "decor", "toy", variants=[("ecru", "Écru", "#ebe3d3"), ("camel", "Camel", "#b98a5e"), ("gris", "Gris chiné", "#a7a49d"), ("sauge", "Vert sauge", "#a5af96")], styles=STYLES,
+@piece("cheval_bascule", "Cheval à bascule", "leisure", "toy", variants=[("ecru", "Écru", "#ebe3d3"), ("camel", "Camel", "#b98a5e"), ("gris", "Gris chiné", "#a7a49d"), ("sauge", "Vert sauge", "#a5af96")], styles=STYLES,
        tags=["enfant", "bébé", "chambre d'enfant", "jouet", "cheval", "bascule", "bouclette"])
 def cheval_bascule(k):
     m, bois, cuir, laine = "tint_boucle", "lib_pine", "lib_leather", "lib_wool"
@@ -664,7 +664,7 @@ def nuage(w, n=30):
     return pts
 
 
-@piece("mobile_bebe", "Mobile nuages et étoiles", "decor", "toy", mount="ceiling", variants=[("ecru", "Écru", "#f0e8d8"), ("bleu", "Bleu ciel", "#a9bfcc"), ("rose", "Rose poudré", "#e0bcae"), ("sauge", "Vert sauge", "#adb9a0")], styles=STYLES,
+@piece("mobile_bebe", "Mobile nuages et étoiles", "leisure", "toy", mount="ceiling", variants=[("ecru", "Écru", "#f0e8d8"), ("bleu", "Bleu ciel", "#a9bfcc"), ("rose", "Rose poudré", "#e0bcae"), ("sauge", "Vert sauge", "#adb9a0")], styles=STYLES,
        tags=["enfant", "bébé", "chambre d'enfant", "mobile", "nuage", "étoile", "plafond", "feutrine"])
 def mobile_bebe(k):
     m, z, r, haut = "tint_cotton", 0.42, 0.16, 0.92              # hauteur et rayon du cercle de bois
