@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { boxPlan } from '../../layout/__fixtures__/boxPlan';
 import type { PlanData, Point2 } from '../../types';
-import { FREE, OUTSIDE, REACH, rectanglesOf, roomAt, roomMap, type RoomMap } from './roomMap';
+import { FREE, isOutside, OUTSIDE, REACH, rectanglesOf, roomAt, roomMap, type RoomMap } from './roomMap';
 
 /** Case de la carte sous un point du plan. */
 const cellAt = (map: RoomMap, level: number, [x, y]: Point2) => {
@@ -77,6 +77,13 @@ describe('carte des pièces', () => {
   test('une lampe de jardin, ou au-delà de la carte, n’est dans aucune pièce', () => {
     expect(roomAt(map, -0.5, 1, 1)).toBe(0);
     expect(roomAt(map, 40, 40, 1)).toBe(0);
+  });
+
+  test('sait si l’on est dehors : ni dans une pièce, ni dans un mur, ni dans une porte', () => {
+    expect(isOutside(map, -0.5, 1, 1)).toBe(true);
+    expect(isOutside(map, 40, 40, 1)).toBe(true);
+    expect(isOutside(map, 2, 1.5, 1)).toBe(false);
+    expect(isOutside(map, 4.05, 1.5, 1)).toBe(false);
   });
 
   test('deux pièces l’une au-dessus de l’autre ne se confondent pas', () => {

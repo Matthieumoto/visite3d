@@ -192,11 +192,17 @@ export function roomMap(plan: PlanData): RoomMap {
   return { width, height, levels: levels.length, min: [house.x0, house.y0], size: [width * CELL, height * CELL], splits, zone, wall, zones };
 }
 
-/** Pièce où se trouve un point du plan, à cette hauteur ; 0 dehors, dans un mur ou dans une porte. */
-export function roomAt(map: RoomMap, x: number, y: number, height: number): number {
+/** Numéro de zone d'un point du plan, à cette hauteur. */
+function zoneAt(map: RoomMap, x: number, y: number, height: number): number {
   const level = map.splits.filter((split) => height >= split).length;
   const i = Math.floor(((x - map.min[0]) / map.size[0]) * map.width);
   const j = Math.floor(((y - map.min[1]) / map.size[1]) * map.height);
-  if (i < 0 || i >= map.width || j < 0 || j >= map.height) return 0;
-  return map.zones[map.zone[(level * map.height + j) * map.width + i]].room;
+  if (i < 0 || i >= map.width || j < 0 || j >= map.height) return OUTSIDE;
+  return map.zone[(level * map.height + j) * map.width + i];
 }
+
+/** Pièce où se trouve un point du plan, à cette hauteur ; 0 dehors, dans un mur ou dans une porte. */
+export const roomAt = (map: RoomMap, x: number, y: number, height: number): number => map.zones[zoneAt(map, x, y, height)].room;
+
+/** Le point est-il hors de la maison ? Faux dans un mur ou dans une porte. */
+export const isOutside = (map: RoomMap, x: number, y: number, height: number): boolean => zoneAt(map, x, y, height) === OUTSIDE;

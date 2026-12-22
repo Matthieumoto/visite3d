@@ -110,6 +110,12 @@ describe('lampes et murs', () => {
     expect(volume.sameRoom(at(4.05, 1.5), at(4.05, 1.5))).toBe(false);
   });
 
+  it('dit si un point est hors de la maison, dans les axes de la scène', () => {
+    const volume = new LightVolume(decodeLightFile(makeFile([2, 2, 2], ['jour'], () => 10)), boxPlan());
+    expect(volume.isOutside(new Vector3(2, 1.6, -1.5))).toBe(false);
+    expect(volume.isOutside(new Vector3(2, 1.6, 1.5))).toBe(true);
+  });
+
   it('trouve dans le nuanceur de Three.js les endroits où se greffer', () => {
     // Si une mise à jour de Three.js change ce morceau, les lampes éclaireraient de nouveau à travers les murs.
     expect(LAMP_LOOP).not.toBe(ShaderChunk.lights_fragment_begin);

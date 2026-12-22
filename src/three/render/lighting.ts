@@ -24,6 +24,10 @@ const CEILING_LIGHT = new Color(1, 0.91, 0.78);
 const WINDOW_GLOW = new Color(1.75, 1.26, 0.74);
 /** Vitres éclairées de l'intérieur, vues de dehors : nom de leur matière dans le modèle, teinte et force. */
 const PANE = { name: 'glass', color: '#ffb964', power: 2 };
+/** À pied dehors, l'œil est déjà plus ouvert que vu d'en haut : la même lumière en demande moins, et le séjour reste lisible. */
+const FROM_GARDEN = { glow: 0.58, pane: 0.3 };
+/** En sortant à pied le soir, les fenêtres prennent cette teinte peu à peu (1/s). */
+const STEP_OUT = 3;
 /** Part de la clarté du plein air rendue à l'intérieur vu d'en haut, toit et plafonds ôtés. */
 const OPEN = { walk: 0, orbit: 0.6 };
 const ENVIRONMENT = { withVolume: 0.75, orbit: 0.35, walk: 0.9 };
@@ -81,6 +85,8 @@ export class Lighting {
   private readonly sunDirection = DEFAULT_SUN.direction.clone();
   private mood = ORDINARY;
   private walking = false;
+  /** 0 = l'œil est dans la maison, 1 = il la regarde de dehors. */
+  private outside = 1;
   private lampMode: LampMode = 'auto';
   private readonly viewer = new Vector3();
 
@@ -123,7 +129,25 @@ export class Lighting {
   };
 
   private lightPanes(): void {
-    for (const pane of this.panes) pane.emissiveIntensity = this.walking ? 0 : PANE.power * this.lampLevel;
+    const power = PANE.power * (this.walking ? FROM_GARDEN.pane : 1);
+    for (const pane of this.panes) pane.emissiveIntensity = power * this.lampLevel * this.outside;
+  }
+
+  /** Clarté des pièces : le jour des fenêtres, et le soir les plafonniers, plus dorés vus de dehors. */
+  private lightRooms(): void {
+    const glow = WINDOW_GLOW.clone().multiplyScalar(this.walking ? FROM_GARDEN.glow : 1);
+    const night = CEILING_LIGHT.clone().lerp(glow, this.outside).multiplyScalar(this.lampLevel);
+    this.volume?.setLight(this.day.sky.clone().multiplyScalar(this.mood.ambient), night, this.walking ? OPEN.walk : OPEN.orbit);
+  }
+
+  /** À pied, l'œil passe du dedans au dehors. */
+  private stepOut(dt: number): void {
+    const wanted = Number(this.volume?.isOutside(this.viewer) ?? false);
+    if (this.outside === wanted) return;
+    const next = MathUtils.damp(this.outside, wanted, STEP_OUT, dt);
+    this.outside = Math.abs(next - wanted) < 0.01 ? wanted : next;
+    this.lightPanes();
+    this.lightRooms();
   }
 
   /** Cale les ombres sur la maison et son terrain, et la rue le long de la façade d'entrée. */
@@ -136,6 +160,7 @@ export class Lighting {
   setWalking(walking: boolean): void {
     this.walking = walking;
     this.sky.group.visible = walking;
+    this.outside = Number(!walking || (this.volume?.isOutside(this.viewer) ?? false));
     if (!walking) this.renderer.toneMappingExposure = EXPOSURE.orbit;
     else this.renderer.toneMappingExposure = this.wantedExposure();
     this.apply();
@@ -185,6 +210,7 @@ export class Lighting {
     this.placeLamps(dt);
     if (!this.walking) return;
     this.sky.follow(eye);
+    this.stepOut(dt);
     this.renderer.toneMappingExposure = followExposure(this.renderer.toneMappingExposure, this.wantedExposure(), dt);
   }
 
@@ -246,8 +272,7 @@ export class Lighting {
     if (this.volume) {
       this.hemi.intensity = 0;
       this.scene.environmentIntensity = ENVIRONMENT.withVolume;
-      const night = (walking ? CEILING_LIGHT : WINDOW_GLOW).clone().multiplyScalar(lampLevel);
-      this.volume.setLight(day.sky.clone().multiplyScalar(mood.ambient), night, walking ? OPEN.walk : OPEN.orbit);
+      this.lightRooms();
     } else {
       const level = Math.max(day.sky.g, lampLevel * 0.5);
       this.hemi.intensity = SKYLIGHT * mood.ambient * level * (walking ? 1.5 : 1);

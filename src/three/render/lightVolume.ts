@@ -13,7 +13,7 @@ import {
 } from 'three';
 import type { PlanData } from '../../types';
 import { MAX_LAMPS } from './lamps';
-import { OUTSIDE, REACH, roomAt, roomMap, type RoomMap, type Zone } from './roomMap';
+import { isOutside, OUTSIDE, REACH, roomAt, roomMap, type RoomMap, type Zone } from './roomMap';
 
 export interface LightFile {
   /** Nombre de sondes [x, y, z] (Three.js, Y vers le haut). */
@@ -366,6 +366,10 @@ export class LightVolume {
   sameRoom(a: Vector3, b: Vector3): boolean {
     const room = roomAt(this.rooms, a.x, -a.z, a.y);
     return room > 0 && room === roomAt(this.rooms, b.x, -b.z, b.y);
+  }
+
+  isOutside(p: Vector3): boolean {
+    return isOutside(this.rooms, p.x, -p.z, p.y);
   }
 
   /** Clarté moyenne au point `p` (sert à adapter l'exposition au passage des portes). */

@@ -100,6 +100,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Pont de baignoire et bougies qui flottaient au-dessus de l'eau | Le bord d'une baignoire comptait comme un plateau plein | Seul un pont tient sur une baignoire, et il se met en travers (`carries`, `bridges` dans `bodies.ts`) |
 | Suspension en verre ambré toute blanche une fois allumée | Le verre renvoyait la lumière de son ampoule, à 10 cm, comme un mur | Allumé, un verre teinté luit de sa propre couleur (`shine` dans `libMaterials.ts`) |
 | Fil de suspension qui sortait d'un plafond nu | Le haut de l'objet se calait sur la hauteur du niveau, 2,6 cm plus haut que le plafond dessiné : la rosace était noyée | Calé sur le plafond que l'on voit (`CEILING_DROP` dans `snap.ts`) |
+| Fenêtres blanches et froides la nuit, vues du jardin | La lumière dorée des pièces vues de dehors ne servait qu'à la maquette vue d'en haut | À pied dehors aussi, avec un passage en douceur quand on franchit la porte (`outside` dans `lighting.ts`) |
 | Lampes qui sautaient en passant une porte | Chaque lumière changeait de lampe d'une image à l'autre | Elle s'éteint à sa place, puis s'allume ailleurs, en un tiers de seconde |
 | Étagère posée de travers sur les WC : aucun avertissement | La règle ne comparait que les tailles, pas les places | La cuvette doit être entre les montants (`straddles`), sinon « Touche : WC » |
 | Clavier perdu en sortant d'une famille pendant une recherche | La tuile visée n'est pas affichée à ce moment | Il va au titre des résultats |
