@@ -410,7 +410,7 @@ def arbre_pin(k):
     h.poser("tint_needles", 0.008)
 
 
-@piece("arbre_olivier", "Olivier", "outdoor", "tree", variants=[("argent", "Vert argenté", "#a9c48c"), ("olive", "Vert olive", "#9bb263"), ("gris", "Gris bleuté", "#a3bfb0")], styles=["classique"],
+@piece("arbre_olivier", "Olivier", "outdoor", "tree", variants=[("argent", "Vert argenté", "#a9c48c"), ("olive", "Vert olive", "#9bb263"), ("gris", "Gris bleuté", "#a3bfb0")], styles=["mediterraneen", "classique"],
        tags=["jardin", "arbre", "olivier", "méditerranée", "persistant", "terrasse"], budget=9000)
 def arbre_olivier(k):
     h = Houppe(k, (0, 0, 2.15))
@@ -559,7 +559,7 @@ def hortensia(k):
     f.poser("tint_petal", 0.001)
 
 
-@piece("lavande", "Lavande", "outdoor", "hedge", variants=[("lavande", "Lavande", "#9a86c8"), ("violet", "Violet", "#74579f"), ("rose", "Rose pâle", "#d3a3bd")], styles=["classique"],
+@piece("lavande", "Lavande", "outdoor", "hedge", variants=[("lavande", "Lavande", "#9a86c8"), ("violet", "Violet", "#74579f"), ("rose", "Rose pâle", "#d3a3bd")], styles=["mediterraneen", "jardin", "classique"],
        tags=["jardin", "fleurs", "lavande", "méditerranée", "massif", "bordure", "terrasse"], budget=4500)
 def lavande(k):
     h, f, rng = Houppe(k, (0, 0, 0.1)), Houppe(k, (0, 0, 0.1)), k.rng
@@ -590,7 +590,7 @@ def lavande(k):
     k.strands(tiges, (0.0022, 0.0014), "lib_foliage", 3, color="#96a67e")
 
 
-@piece("graminees", "Graminées", "outdoor", "hedge", variants=[("vert", "Vert", "#a3b872"), ("blond", "Blond", "#dcc48a"), ("rouge", "Rouge", "#a9553f")], styles=["scandinave"],
+@piece("graminees", "Graminées", "outdoor", "hedge", variants=[("vert", "Vert", "#a3b872"), ("blond", "Blond", "#dcc48a"), ("rouge", "Rouge", "#a9553f")], styles=["contemporain", "japandi", "scandinave", "bord-de-mer"],
        tags=["jardin", "graminées", "herbes hautes", "massif", "naturel", "terrasse", "plumeaux"], budget=5000)
 def graminees(k):
     h, rng, ton = Houppe(k, (0, 0, 0.2)), k.rng, nuance(k, 0.22, 0.1)
@@ -620,17 +620,16 @@ def plumeau(f, ligne, dehors, n, ton, long=0.055):
 
 
 def epi(x, bas, bout, r, ton, n=8):
-    """Épi fleuri (sauge, véronique) de bas à bout : n verticilles empilés, de plus en plus fins."""
-    axe, rng = (bout - bas).normalized(), x.k.rng
+    """Épi fleuri (sauge, véronique) de bas à bout : 3 n fleurons évasés autour de la tige, en désordre, plus petits vers la pointe."""
+    axe, rng, pas = (bout - bas).normalized(), x.k.rng, (bout - bas).length / n
     u = axe.orthogonal().normalized()
     v, c = axe.cross(u), ton(HAUT)
-    for q in range(n):
-        z, clair, p = q / (n - 1), rng.uniform(0.75, 1), bas.lerp(bout, q / (n - 1))
-        cotes = [u * math.cos(OR * q + math.tau * m / 3) + v * math.sin(OR * q + math.tau * m / 3) for m in range(3)]
-        tour = [x.point(p + o * r * (1.05 - 0.6 * z), (o + HAUT * 0.4).normalized(), [clair * y for y in c]) for o in cotes]
-        pointe = x.point(p + axe * 0.036, HAUT, [0.6 * clair * y for y in c])
-        for m in range(3):
-            x.bm.faces.new((tour[m], tour[(m + 1) % 3], pointe))
+    for q in range(3 * n):
+        z, a = (q + rng.random()) / (3 * n), 2.1 * q + rng.uniform(-0.3, 0.3)
+        o, t = u * math.cos(a) + v * math.sin(a), v * math.cos(a) - u * math.sin(a)
+        p, g, clair = bas.lerp(bout, z), r * (1.3 - 0.8 * z), rng.uniform(0.7, 1)
+        lum, bord = (o + HAUT * 0.4).normalized(), p + o * g + axe * pas * 0.62
+        x.bm.faces.new([x.point(e, lum, [f * clair * y for y in c]) for e, f in ((p - axe * pas * 0.3, 0.6), (bord + t * g, 1), (bord - t * g, 1))])
 
 
 def etoile(x, p, face, r, ton):
@@ -692,5 +691,5 @@ def massif_fleurs_150(k):
        tags=["jardin", "herbe", "pelouse", "prairie", "naturel"], budget=300)
 def touffe_herbe(k):
     h = Houppe(k, (0, 0, 0.05))
-    h.gerbe((0, 0, 0), 99, 0.32, 0.012, nuance(k, 0.16, 0.12), base=0.07, couche=78, segs=2, chute=0.3, dos=40)
+    h.gerbe((0, 0, 0), 99, 0.3, 0.0105, nuance(k, 0.16, 0.12), base=0.09, couche=80, segs=2, chute=0.34, dos=40)
     h.poser("tint_leaf", 0.002)

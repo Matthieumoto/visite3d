@@ -19143,6 +19143,7 @@
       "price": null,
       "currency": "EUR",
       "styles": [
+        "mediterraneen",
         "classique"
       ],
       "tags": [
@@ -19154,7 +19155,6 @@
         "terrasse"
       ],
       "tint": "leaves",
-      "style": "classique",
       "feet": [
         [
           -0.16,
@@ -19402,6 +19402,8 @@
       "price": null,
       "currency": "EUR",
       "styles": [
+        "mediterraneen",
+        "jardin",
         "classique"
       ],
       "tags": [
@@ -19413,8 +19415,7 @@
         "bordure",
         "terrasse"
       ],
-      "tint": "petal",
-      "style": "classique"
+      "tint": "petal"
     },
     {
       "id": "graminees",
@@ -19452,7 +19453,10 @@
       "price": null,
       "currency": "EUR",
       "styles": [
-        "scandinave"
+        "contemporain",
+        "japandi",
+        "scandinave",
+        "bord-de-mer"
       ],
       "tags": [
         "jardin",
@@ -19463,8 +19467,7 @@
         "terrasse",
         "plumeaux"
       ],
-      "tint": "leaf",
-      "style": "scandinave"
+      "tint": "leaf"
     },
     {
       "id": "massif_fleurs_150",
@@ -19476,7 +19479,7 @@
       "thumb": "massif_fleurs_150.webp",
       "dimensions": [
         1.533,
-        0.647,
+        0.626,
         0.681
       ],
       "triangles": 5663,
@@ -19526,9 +19529,9 @@
       "file": "touffe_herbe.glb",
       "thumb": "touffe_herbe.webp",
       "dimensions": [
-        0.622,
-        0.218,
-        0.61
+        0.63,
+        0.202,
+        0.62
       ],
       "triangles": 297,
       "variants": [
@@ -19785,7 +19788,7 @@
         0.388,
         0.381
       ],
-      "triangles": 6004,
+      "triangles": 5964,
       "variants": [
         {
           "id": "rouge",
@@ -20277,6 +20280,1474 @@
         "couverts",
         "repas",
         "été"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "parasol",
+      "name": "Parasol à mât en bois",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "parasol.glb",
+      "thumb": "parasol.webp",
+      "dimensions": [
+        2.5,
+        2.553,
+        2.5
+      ],
+      "triangles": 5990,
+      "variants": [
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e8dfcc"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b96f50"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9c"
+        }
+      ],
+      "defaultVariant": "ecru",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "mediterraneen",
+        "bord-de-mer",
+        "classique"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "parasol",
+        "ombre",
+        "toile",
+        "rond",
+        "teck",
+        "pied lesté"
+      ],
+      "tint": "cotton",
+      "feet": [
+        [
+          0,
+          0,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "id": "parasol_deporte",
+      "name": "Parasol déporté carré",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "parasol_deporte.glb",
+      "thumb": "parasol_deporte.webp",
+      "dimensions": [
+        2.504,
+        2.813,
+        3.107
+      ],
+      "triangles": 5944,
+      "variants": [
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#e8dfcc"
+        },
+        {
+          "id": "taupe",
+          "name": "Taupe",
+          "color": "#a08f7c"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#4b4e51"
+        }
+      ],
+      "defaultVariant": "ecru",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "industriel"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "parasol",
+        "déporté",
+        "ombre",
+        "carré",
+        "aluminium",
+        "manivelle"
+      ],
+      "tint": "cotton",
+      "feet": [
+        [
+          0,
+          1.17,
+          0.77,
+          0.77
+        ]
+      ]
+    },
+    {
+      "id": "barbecue",
+      "name": "Barbecue boule à charbon",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "barbecue.glb",
+      "thumb": "barbecue.webp",
+      "dimensions": [
+        0.715,
+        1.019,
+        0.618
+      ],
+      "triangles": 5936,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2c2e"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8fa189"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b1603f"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#41698a"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "retro",
+        "industriel"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "barbecue",
+        "grillade",
+        "charbon",
+        "boule",
+        "couvercle",
+        "roues",
+        "cuisine d'été"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "plancha_desserte",
+      "name": "Desserte avec plancha",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "plancha_desserte.glb",
+      "thumb": "plancha_desserte.webp",
+      "dimensions": [
+        1.243,
+        0.969,
+        0.539
+      ],
+      "triangles": 6110,
+      "variants": [
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8fa189"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b1603f"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#41698a"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2c2e"
+        }
+      ],
+      "defaultVariant": "sauge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "jardin",
+        "industriel",
+        "mediterraneen"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "plancha",
+        "gaz",
+        "desserte",
+        "cuisine d'été",
+        "teck",
+        "roulettes",
+        "grillade"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.8
+      ]
+    },
+    {
+      "id": "brasero",
+      "name": "Brasero en acier",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "brasero.glb",
+      "thumb": "brasero.webp",
+      "dimensions": [
+        0.961,
+        0.76,
+        0.873
+      ],
+      "triangles": 5952,
+      "variants": [
+        {
+          "id": "corten",
+          "name": "Acier corten",
+          "color": "#96552f"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2f2d2c"
+        },
+        {
+          "id": "gris",
+          "name": "Gris béton",
+          "color": "#9d9992"
+        }
+      ],
+      "defaultVariant": "corten",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "industriel",
+        "contemporain",
+        "jardin"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "brasero",
+        "feu",
+        "bûches",
+        "flammes",
+        "corten",
+        "soirée",
+        "chaleur"
+      ],
+      "tint": "concrete",
+      "light": {
+        "at": [
+          0,
+          0.66,
+          0
+        ],
+        "color": "#ff9d57",
+        "intensity": 5,
+        "distance": 3.8
+      }
+    },
+    {
+      "id": "borne_jardin",
+      "name": "Borne lumineuse",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "borne_jardin.glb",
+      "thumb": "borne_jardin.webp",
+      "dimensions": [
+        0.151,
+        0.652,
+        0.151
+      ],
+      "triangles": 2828,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2c2e"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8fa189"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b1603f"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#41698a"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "jardin",
+        "japandi"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "borne",
+        "lumière",
+        "éclairage",
+        "allée",
+        "extérieur",
+        "soir"
+      ],
+      "tint": "lacquer",
+      "light": {
+        "at": [
+          0,
+          0.53,
+          0
+        ],
+        "color": "#ffd2a1",
+        "intensity": 2.6,
+        "distance": 3.2
+      }
+    },
+    {
+      "id": "guirlande_guinguette",
+      "name": "Guirlande guinguette sur poteaux",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "guirlande_guinguette.glb",
+      "thumb": "guirlande_guinguette.webp",
+      "dimensions": [
+        3.836,
+        2.299,
+        0.479
+      ],
+      "triangles": 5984,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "grise",
+          "name": "Teck grisé",
+          "color": "#a79f92"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "mediterraneen",
+        "retro",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "guirlande",
+        "guinguette",
+        "ampoules",
+        "lumière",
+        "fête",
+        "soir",
+        "poteaux"
+      ],
+      "tint": "oak",
+      "light": {
+        "at": [
+          0,
+          1.88,
+          -0.071
+        ],
+        "color": "#ffd2a1",
+        "intensity": 5,
+        "distance": 5
+      },
+      "feet": [
+        [
+          1.75,
+          0.07,
+          0.34,
+          0.34
+        ],
+        [
+          -1.75,
+          0,
+          0.34,
+          0.48
+        ]
+      ]
+    },
+    {
+      "id": "lanterne_jardin",
+      "name": "Lanterne à bougies",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "lanterne_jardin.glb",
+      "thumb": "lanterne_jardin.webp",
+      "dimensions": [
+        0.268,
+        0.575,
+        0.268
+      ],
+      "triangles": 3548,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2c2e"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8fa189"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b1603f"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#41698a"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "classique",
+        "mediterraneen",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "lanterne",
+        "bougies",
+        "photophore",
+        "verre",
+        "métal",
+        "lumière",
+        "soir"
+      ],
+      "tint": "lacquer",
+      "light": {
+        "at": [
+          0,
+          0.25,
+          0
+        ],
+        "color": "#ffb066",
+        "intensity": 1.6,
+        "distance": 2.6
+      }
+    },
+    {
+      "id": "dalle_terrasse_100",
+      "name": "Dalles de pierre en opus",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "rug",
+      "file": "dalle_terrasse_100.glb",
+      "thumb": "dalle_terrasse_100.webp",
+      "dimensions": [
+        0.998,
+        0.04,
+        0.998
+      ],
+      "triangles": 1288,
+      "variants": [
+        {
+          "id": "sable",
+          "name": "Pierre sable",
+          "color": "#d3c2a2"
+        },
+        {
+          "id": "gris",
+          "name": "Gris clair",
+          "color": "#a9a8a3"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#55575a"
+        },
+        {
+          "id": "ivoire",
+          "name": "Ivoire",
+          "color": "#e6dfd0"
+        }
+      ],
+      "defaultVariant": "sable",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "dalle",
+        "pierre",
+        "opus",
+        "sol",
+        "allée",
+        "carrelage"
+      ],
+      "tint": "concrete"
+    },
+    {
+      "id": "pas_japonais",
+      "name": "Pas japonais en pierre",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "rug",
+      "file": "pas_japonais.glb",
+      "thumb": "pas_japonais.webp",
+      "dimensions": [
+        2.545,
+        0.038,
+        0.558
+      ],
+      "triangles": 5076,
+      "variants": [
+        {
+          "id": "ardoise",
+          "name": "Ardoise",
+          "color": "#7d8186"
+        },
+        {
+          "id": "sable",
+          "name": "Grès sable",
+          "color": "#cbb694"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#505255"
+        }
+      ],
+      "defaultVariant": "ardoise",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "jardin",
+        "pas japonais",
+        "dalles",
+        "pierre",
+        "ardoise",
+        "allée",
+        "pelouse",
+        "sol"
+      ],
+      "tint": "concrete"
+    },
+    {
+      "id": "tapis_exterieur_160",
+      "name": "Tapis d'extérieur tressé",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "rug",
+      "file": "tapis_exterieur_160.glb",
+      "thumb": "tapis_exterieur_160.webp",
+      "dimensions": [
+        1.6,
+        0.007,
+        2.3
+      ],
+      "triangles": 4814,
+      "variants": [
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9d86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b96f50"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9c"
+        },
+        {
+          "id": "naturel",
+          "name": "Naturel",
+          "color": "#c6ab7e"
+        }
+      ],
+      "defaultVariant": "sauge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "bord-de-mer",
+        "mediterraneen",
+        "scandinave"
+      ],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "balcon",
+        "tapis",
+        "tressé",
+        "extérieur",
+        "sol",
+        "cadres"
+      ],
+      "tint": "jute"
+    },
+    {
+      "id": "terrasse_bois_200",
+      "name": "Terrasse en lames de bois",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "rug",
+      "file": "terrasse_bois_200.glb",
+      "thumb": "terrasse_bois_200.webp",
+      "dimensions": [
+        1.999,
+        0.04,
+        1.998
+      ],
+      "triangles": 3324,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "grise",
+          "name": "Teck grisé",
+          "color": "#a79f92"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [],
+      "tags": [
+        "terrasse",
+        "jardin",
+        "lames",
+        "bois",
+        "teck",
+        "deck",
+        "sol",
+        "plancher"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "jardiniere_120",
+      "name": "Jardinière en bois fleurie",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "jardiniere_120.glb",
+      "thumb": "jardiniere_120.webp",
+      "dimensions": [
+        1.286,
+        0.86,
+        0.582
+      ],
+      "triangles": 5892,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "grise",
+          "name": "Teck grisé",
+          "color": "#a79f92"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "jardin",
+        "scandinave",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "balcon",
+        "jardinière",
+        "bac",
+        "bois",
+        "fleurs",
+        "graminées",
+        "marguerites"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "pot_grand",
+      "name": "Érable du Japon en grand pot",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "pot_grand.glb",
+      "thumb": "pot_grand.webp",
+      "dimensions": [
+        1.054,
+        1.558,
+        1.038
+      ],
+      "triangles": 5673,
+      "variants": [
+        {
+          "id": "gris",
+          "name": "Gris béton",
+          "color": "#b9b6b0"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#55575a"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efebe3"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#cdb596"
+        }
+      ],
+      "defaultVariant": "gris",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "contemporain"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "entrée",
+        "pot",
+        "grand",
+        "érable du japon",
+        "arbuste",
+        "béton"
+      ],
+      "tint": "concrete"
+    },
+    {
+      "id": "pot_agrume",
+      "name": "Citronnier en pot",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "pot_agrume.glb",
+      "thumb": "pot_agrume.webp",
+      "dimensions": [
+        0.838,
+        1.68,
+        0.906
+      ],
+      "triangles": 5938,
+      "variants": [
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#c07654"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc chaulé",
+          "color": "#ece5d8"
+        },
+        {
+          "id": "gris",
+          "name": "Gris pierre",
+          "color": "#a39d94"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu ardoise",
+          "color": "#5f7180"
+        }
+      ],
+      "defaultVariant": "terracotta",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "mediterraneen",
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "entrée",
+        "pot",
+        "citronnier",
+        "agrume",
+        "fruits",
+        "terre cuite",
+        "méditerranée"
+      ],
+      "tint": "terracotta"
+    },
+    {
+      "id": "bac_potager",
+      "name": "Carré potager",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "bac_potager.glb",
+      "thumb": "bac_potager.webp",
+      "dimensions": [
+        1.2,
+        1.57,
+        0.8
+      ],
+      "triangles": 5968,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "grise",
+          "name": "Teck grisé",
+          "color": "#a79f92"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "scandinave"
+      ],
+      "tags": [
+        "jardin",
+        "potager",
+        "bac",
+        "bois",
+        "légumes",
+        "tomates",
+        "salades",
+        "aromates",
+        "surélevé"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "rosier_grimpant",
+      "name": "Rosier grimpant sur treillage",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "wall",
+      "file": "rosier_grimpant.glb",
+      "thumb": "rosier_grimpant.webp",
+      "dimensions": [
+        1.368,
+        2.105,
+        0.236
+      ],
+      "triangles": 5980,
+      "variants": [
+        {
+          "id": "rose",
+          "name": "Rose ancien",
+          "color": "#e8a6b2"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f6f0e3"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge",
+          "color": "#b53342"
+        },
+        {
+          "id": "abricot",
+          "name": "Abricot",
+          "color": "#f0bb8c"
+        }
+      ],
+      "defaultVariant": "rose",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "classique",
+        "mediterraneen"
+      ],
+      "tags": [
+        "jardin",
+        "façade",
+        "mur",
+        "treillage",
+        "rosier",
+        "roses",
+        "fleurs",
+        "grimpant",
+        "terrasse"
+      ],
+      "tint": "petal",
+      "mountHeight": 0
+    },
+    {
+      "id": "fougere_jardin",
+      "name": "Fougère",
+      "category": "outdoor",
+      "slot": "hedge",
+      "mount": "floor",
+      "file": "fougere_jardin.glb",
+      "thumb": "fougere_jardin.webp",
+      "dimensions": [
+        1.076,
+        0.672,
+        1.168
+      ],
+      "triangles": 5500,
+      "variants": [
+        {
+          "id": "tendre",
+          "name": "Vert tendre",
+          "color": "#a3c566"
+        },
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#7aa75a"
+        },
+        {
+          "id": "cuivre",
+          "name": "Cuivrée",
+          "color": "#cd9258"
+        }
+      ],
+      "defaultVariant": "tendre",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "jardin"
+      ],
+      "tags": [
+        "jardin",
+        "fougère",
+        "sous-bois",
+        "ombre",
+        "massif",
+        "naturel"
+      ],
+      "tint": "leaves"
+    },
+    {
+      "id": "arbuste_fleuri",
+      "name": "Hibiscus de jardin",
+      "category": "outdoor",
+      "slot": "hedge",
+      "mount": "floor",
+      "file": "arbuste_fleuri.glb",
+      "thumb": "arbuste_fleuri.webp",
+      "dimensions": [
+        1.128,
+        1.597,
+        1.132
+      ],
+      "triangles": 5832,
+      "variants": [
+        {
+          "id": "mauve",
+          "name": "Mauve",
+          "color": "#c3a6da"
+        },
+        {
+          "id": "rose",
+          "name": "Rose",
+          "color": "#e9a9bc"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f6f1e8"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#9aa9de"
+        }
+      ],
+      "defaultVariant": "mauve",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "mediterraneen",
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "arbuste",
+        "fleurs",
+        "hibiscus",
+        "althéa",
+        "massif",
+        "haie fleurie",
+        "terrasse"
+      ],
+      "tint": "petal"
+    },
+    {
+      "id": "bambous_160",
+      "name": "Écran de bambous",
+      "category": "outdoor",
+      "slot": "hedge",
+      "mount": "floor",
+      "file": "bambous_160.glb",
+      "thumb": "bambous_160.webp",
+      "dimensions": [
+        1.688,
+        2.379,
+        0.658
+      ],
+      "triangles": 5972,
+      "variants": [
+        {
+          "id": "dore",
+          "name": "Bambou doré",
+          "color": "#d9c36d"
+        },
+        {
+          "id": "vert",
+          "name": "Bambou vert",
+          "color": "#9db365"
+        },
+        {
+          "id": "noir",
+          "name": "Bambou noir",
+          "color": "#4a403a"
+        }
+      ],
+      "defaultVariant": "dore",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "contemporain"
+      ],
+      "tags": [
+        "jardin",
+        "bambou",
+        "brise-vue",
+        "clôture",
+        "haie",
+        "terrasse",
+        "haut",
+        "persistant"
+      ],
+      "tint": "wax"
+    },
+    {
+      "id": "torchons",
+      "name": "Barre à torchons et gant de four",
+      "category": "kitchen",
+      "slot": "decor",
+      "mount": "wall",
+      "file": "torchons.glb",
+      "thumb": "torchons.webp",
+      "dimensions": [
+        0.674,
+        0.425,
+        0.089
+      ],
+      "triangles": 5918,
+      "variants": [
+        {
+          "id": "rouge",
+          "name": "Rouge",
+          "color": "#b5473c"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#5f7f9b"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#93a487"
+        },
+        {
+          "id": "moutarde",
+          "name": "Moutarde",
+          "color": "#d1a13e"
+        }
+      ],
+      "defaultVariant": "rouge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "mediterraneen",
+        "scandinave",
+        "retro"
+      ],
+      "tags": [
+        "cuisine",
+        "torchons",
+        "barre",
+        "laiton",
+        "gant de four",
+        "linge",
+        "lin"
+      ],
+      "tint": "cotton",
+      "mountHeight": 0.94
+    },
+    {
+      "id": "barre_couteaux",
+      "name": "Barre aimantée et couteaux",
+      "category": "kitchen",
+      "slot": "decor",
+      "mount": "wall",
+      "file": "barre_couteaux.glb",
+      "thumb": "barre_couteaux.webp",
+      "dimensions": [
+        0.47,
+        0.329,
+        0.032
+      ],
+      "triangles": 4874,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "japandi",
+        "industriel",
+        "contemporain"
+      ],
+      "tags": [
+        "cuisine",
+        "couteaux",
+        "barre aimantée",
+        "ciseaux",
+        "bois",
+        "chef"
+      ],
+      "tint": "oak",
+      "mountHeight": 1.03
+    },
+    {
+      "id": "panier_legumes",
+      "name": "Caisses à légumes",
+      "category": "kitchen",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "panier_legumes.glb",
+      "thumb": "panier_legumes.webp",
+      "dimensions": [
+        0.545,
+        0.668,
+        0.302
+      ],
+      "triangles": 6954,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "mediterraneen",
+        "classique",
+        "scandinave",
+        "jardin"
+      ],
+      "tags": [
+        "cuisine",
+        "légumes",
+        "caisses",
+        "cagettes",
+        "pommes de terre",
+        "carottes",
+        "poireaux",
+        "oignons",
+        "rangement"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "poubelle_cuisine",
+      "name": "Poubelle à pédale",
+      "category": "kitchen",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "poubelle_cuisine.glb",
+      "thumb": "poubelle_cuisine.webp",
+      "dimensions": [
+        0.298,
+        0.638,
+        0.403
+      ],
+      "triangles": 3912,
+      "variants": [
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#ece4d2"
+        },
+        {
+          "id": "eau",
+          "name": "Vert d'eau",
+          "color": "#a9c7b8"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge cerise",
+          "color": "#a3302c"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2b2c2e"
+        }
+      ],
+      "defaultVariant": "creme",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "scandinave",
+        "contemporain"
+      ],
+      "tags": [
+        "cuisine",
+        "poubelle",
+        "pédale",
+        "déchets",
+        "tri",
+        "inox"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "suspension_casseroles",
+      "name": "Échelle à casseroles en cuivre",
+      "category": "kitchen",
+      "slot": "decor",
+      "mount": "ceiling",
+      "file": "suspension_casseroles.glb",
+      "thumb": "suspension_casseroles.webp",
+      "dimensions": [
+        0.94,
+        0.688,
+        0.345
+      ],
+      "triangles": 8432,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "industriel",
+        "mediterraneen",
+        "retro"
+      ],
+      "tags": [
+        "cuisine",
+        "casseroles",
+        "cuivre",
+        "échelle",
+        "suspension",
+        "poêle",
+        "ail",
+        "plafond",
+        "îlot"
       ],
       "tint": "oak"
     }
