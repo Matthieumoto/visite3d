@@ -28,7 +28,8 @@ export interface ShareContext {
   materials?: readonly MaterialDef[];
 }
 
-export type ShareResult = { ok: true; state: LayoutStateV2 } | { ok: false; error: string };
+/** `dropped` : retouches ignorées, parce qu'elles visaient des meubles que la maison n'a plus. Absent s'il n'y en a pas. */
+export type ShareResult = { ok: true; state: LayoutStateV2; dropped?: number } | { ok: false; error: string };
 
 const UNREADABLE = 'Ce lien de partage n’est pas lisible. Il est peut-être coupé.';
 const TOO_BIG = 'Ce lien de partage est trop gros.';
@@ -197,7 +198,8 @@ export async function decodeShare(code: string, context: ShareContext): Promise<
     const data: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
     const { plan, materials, ambiances } = context;
     const rules = { ctx: layoutContext(context.layout, context.catalog, context.styles ?? [], { ambiances, plan }), plan, ...(materials ? { materials } : {}) };
-    return { ok: true, state: readState(unpack(data), rules, 'strict').state };
+    const { state, dropped } = readState(unpack(data), rules, 'strict');
+    return { ok: true, state, ...(dropped ? { dropped } : {}) };
   } catch (error) {
     if (error instanceof ShareError) return { ok: false, error: error.message };
     return { ok: false, error: error instanceof InvalidState ? MESSAGES[error.reason] : UNREADABLE };

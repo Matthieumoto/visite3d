@@ -2,7 +2,9 @@ import { describe, expect, test } from 'vitest';
 import type { Layout, LayoutStateV2 } from '../types';
 import { realCatalog, realLayout, realPlan, realPresets } from './__fixtures__/realData';
 import { emptyLayout, publishedLayout } from './publish';
-import { addItem, finishesOf, initialState, layoutContext, moveItems, recolorItem, removeItems, resolveItems, setRoomFinish, withAmbiance, withStyle, type LayoutContext } from './state';
+import { readState } from './sanitize';
+import { decodeShare, encodeShare } from './share';
+import { addItem, finishesOf, initialState, layoutContext, moveItems, recolorItem, removeItems, resolveItems, setRoomFinish, withAmbiance, withEmptied, withStyle, type LayoutContext } from './state';
 
 const catalog = realCatalog(), plan = realPlan(), { furnitureStyles: styles = [], ambiances = [] } = realPresets();
 const contextOf = (layout: Layout) => layoutContext(layout, catalog, styles, { ambiances, plan });
@@ -47,6 +49,43 @@ describe('un aménagement composé sur le site devient celui de la maison', () =
     expect(new Set(layout.items.map((i) => i.uid)).size).toBe(layout.items.length);
     expect(layout.items.every((i) => i.why && i.label)).toBe(true);
     expect(layout.items.at(-1)!.uid).not.toMatch(/^a\d+$/);
+  });
+});
+
+describe('après la publication, ce qui datait d’avant s’ouvre encore', () => {
+  const ctx = contextOf(realLayout());
+  const [first, second] = ctx.layout.items;
+  const composed = () => {
+    const start = removeItems(ctx, moveItems(ctx, initialState(ctx), { [first!.uid]: { at: [-3.2, 1.4], rot: 45 } }), [second!.uid]);
+    const tree = addItem(ctx, start, { model: 'arbre_erable', level: 0, at: [5, 12], rot: 20.04 }).state;
+    return addItem(ctx, tree, { model: 'arbre_erable', level: 0, at: [-4, 13], rot: 0 }).state;
+  };
+  /** Le lien, puis la sauvegarde du navigateur, relus avec le nouveau fichier de la maison. */
+  async function readBack(state: LayoutStateV2) {
+    const next = reopened(ctx, state);
+    const link = await decodeShare(await encodeShare(state), { catalog, plan, layout: next.layout, styles, ambiances });
+    return { next, link, stored: readState(state, { ctx: next.ctx, plan }, 'lenient') };
+  }
+
+  test('même maison, sans doublon ni message', async () => {
+    const { next, link, stored } = await readBack(composed());
+    expect(link).toEqual({ ok: true, state: stored.state });
+    expect(stored.dropped).toBe(0);
+    expect(seen(next.ctx, stored.state)).toEqual(seen(next.ctx, next.state));
+  });
+
+  test('composée dans une maison vide : elle ne revient pas vide', async () => {
+    const { next, stored } = await readBack(withEmptied(composed(), true));
+    const models = (state: LayoutStateV2) => seen(next.ctx, state).map((s) => `${s.model} ${s.at}`).sort();
+    expect(models(stored.state)).toEqual(models(next.state));
+  });
+
+  test('un meuble publié puis déplacé n’efface pas celui qu’on remet à sa place', () => {
+    const next = reopened(ctx, composed());
+    const tree = next.layout.items.at(-1)!;
+    const elsewhere = moveItems(next.ctx, next.state, { [tree.uid]: { at: [6, 14] } });
+    const { state } = addItem(next.ctx, elsewhere, { model: tree.model!, level: 0, at: tree.at, rot: tree.rot });
+    expect(readState(state, { ctx: next.ctx, plan }, 'lenient')).toEqual({ state, dropped: 0 });
   });
 });
 

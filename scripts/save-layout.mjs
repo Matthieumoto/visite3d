@@ -42,6 +42,7 @@ try {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`);
   console.log(`${file.slice(root.length + 1)} : ${next.items.length} meubles (avant : ${layout.items.length}).`);
+  if (result.dropped) console.log(`Ce lien date d'avant le dernier aménagement : ${result.dropped} retouche(s) ignorée(s), sur des meubles qui n'y sont plus.`);
   if (result.state.house) console.log(`Façade, portes, volets : à reporter dans \`look\` (public/data/properties.json) : ${JSON.stringify(result.state.house)}`);
   console.log('Vérifiez les places : npm test');
 } catch (error) {

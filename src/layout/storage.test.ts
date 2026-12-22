@@ -128,7 +128,13 @@ describe('readState strict (liens partagés)', () => {
   test('la moindre erreur fait tout refuser', () => {
     expect(readState(richState(), rules, 'strict')).toEqual({ state: richState(), dropped: 0 });
     expect(() => readState({ ...richState(), style: 'disparu' }, rules, 'strict')).toThrow();
-    expect(() => readState({ ...richState(), overrides: { inconnu: { removed: true } } }, rules, 'strict')).toThrow();
+    expect(() => readState({ ...richState(), overrides: { canape: { at: [1, 'x'] } } }, rules, 'strict')).toThrow();
+  });
+
+  test('un meuble que la maison n’a plus est ignoré : compté s’il avait été retouché, pas s’il avait été retiré', () => {
+    const read = (overrides: unknown) => readState({ ...richState(), overrides }, rules, 'strict');
+    expect(read({ inconnu: { removed: true } })).toEqual({ state: { ...richState(), overrides: {} }, dropped: 0 });
+    expect(read({ inconnu: { at: [1, 1] }, autre: 'n’importe quoi' }).dropped).toBe(2);
   });
 
   test('avec la banque de matériaux, un id inconnu ou de la mauvaise famille est refusé', () => {

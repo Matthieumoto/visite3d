@@ -122,7 +122,6 @@ const HOSTILE: Record<string, unknown> = {
   'style inconnu': pack([MARK, 0, [], [], []]),
   'style qui est un objet': pack([{ a: 1 }, 0, [], [], []]),
   'vidé = 2': pack([start.style, 2, [], [], []]),
-  'emplacement inconnu': withOverride(MARK, 1),
   'emplacement en double': pack([start.style, 0, [[firstUid, 1], [firstUid, 1]], [], []]),
   'modèle inconnu': withAdded([1, MARK, 0, 0, 0, 0]),
   'modèle __proto__': withAdded([1, '__proto__', 0, 0, 0, 0]),
@@ -161,6 +160,15 @@ describe('entrées hostiles', () => {
     expect(result.error.length).toBeGreaterThan(10);
     expect(result.error).not.toContain(MARK);
     expect(result.error).not.toMatch(/[<>{}[\]]/);
+  });
+
+  test('un meuble qui n’est plus dans la maison est ignoré : le reste du lien s’ouvre, et on sait combien manquent', async () => {
+    const link = pack([start.style, 0, [[MARK, 1], [`${MARK}2`, 0, null, null, 1000, 1000], [firstUid, 1]], [[1, chair, 0, 0, 0, 0]], []]);
+    const result = await decodeShare(link, context);
+    // Le premier était retiré : rien ne manque. Le deuxième avait été déplacé.
+    expect(result).toMatchObject({ ok: true, dropped: 1, state: { overrides: { [firstUid]: { removed: true } } } });
+    expect(JSON.stringify(result)).not.toContain(MARK);
+    expect(await decodeShare(withOverride('toString', 1), context)).toEqual({ ok: true, state: start });
   });
 
   test('le témoin passe : les refus ne viennent pas d’un format mal recopié dans ce test', async () => {

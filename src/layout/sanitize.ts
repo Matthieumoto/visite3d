@@ -1,12 +1,15 @@
 /**
  * Contrôle d'un aménagement venu d'ailleurs : navigateur (`lenient` : on écarte ce qui est faux, on garde le reste)
  * ou lien partagé (`strict` : la moindre erreur fait tout refuser). Rien n'est repris sans avoir été vérifié.
+ *
+ * L'aménagement d'origine de la maison peut avoir été republié depuis (`npm run layout`) : ce qui visait un meuble disparu
+ * est ignoré, et un ajout devenu meuble d'origine n'est pas posé deux fois.
  */
 import type {
   AddedItem, FurnitureDef, HouseFinishes, HouseTarget, ItemOverride, LayoutItem, LayoutStateV2, MaterialDef, PlanData, Point2, RoomFinish,
   SurfaceFinish,
 } from '../types';
-import { normalizeDeg, type Bounds } from './geometry';
+import { angleBetween, normalizeDeg, type Bounds } from './geometry';
 import { initialState, isUsable, tidyAdded, tidyFinish, tidyOverride, tidyState, type LayoutContext } from './state';
 import { variantFor } from './variants';
 import { gardenOf } from './yard';
@@ -15,6 +18,9 @@ import { gardenOf } from './yard';
 export const MAX_ITEMS = 150;
 /** Objets ajoutés relus dans le navigateur. */
 const MAX_STORED = 500;
+/** Deux places aussi proches (m, degrés) sont la même : un lien arrondit au millimètre et au dixième de degré. */
+const SAME_PLACE = 0.0015;
+const SAME_ANGLE = 0.06;
 /** Bornes quand le bien n'a pas de plan (m). */
 const FAR = 1000;
 const TALL_ROOM = 10;
@@ -144,6 +150,19 @@ function readAdded(value: unknown, taken: ReadonlySet<string>, rules: StateRules
   });
 }
 
+/** Cet ajout est-il déjà dans l'aménagement d'origine, affiché au même endroit ? */
+function isPublished({ layout }: LayoutContext, { model: id, level: floor, at: [x, y], rot, z }: AddedItem, overrides: LayoutStateV2['overrides'], emptied: boolean): boolean {
+  return layout.items.some((i) => {
+    const { removed, model: other, at, rot: turn, z: height } = overrides[i.uid] ?? {};
+    const moved = [removed, other, at, turn, height].some((v) => v !== undefined);
+    return i.model === id && i.level === floor && !moved && (!emptied || i.fixed)
+      && Math.hypot(i.at[0] - x, i.at[1] - y) < SAME_PLACE && angleBetween(i.rot, rot) < SAME_ANGLE
+      && (i.z === undefined ? z === undefined : z !== undefined && Math.abs(i.z - z) < SAME_PLACE);
+  });
+}
+
+const wasRemoved = (value: unknown): boolean => typeof value === 'object' && value !== null && (value as { removed?: unknown }).removed === true;
+
 function readFinish(value: unknown, rules: StateRules, attempt: Attempt): RoomFinish {
   const f = record(value);
   const wall = f.wall === undefined ? undefined : attempt(() => {
@@ -169,7 +188,7 @@ function readHouse(value: unknown, rules: StateRules, attempt: Attempt): HouseFi
 
 /**
  * Relit un aménagement. Lève `InvalidState` si la structure est fausse, ou à la première erreur en mode strict.
- * `dropped` = nombre de valeurs écartées en mode souple.
+ * `dropped` = nombre de valeurs écartées : en mode strict, seulement ce qui visait un meuble que la maison n'a plus.
  */
 export function readState(raw: unknown, rules: StateRules, mode: 'strict' | 'lenient'): { state: LayoutStateV2; dropped: number } {
   const { ctx, plan } = rules;
@@ -195,7 +214,11 @@ export function readState(raw: unknown, rules: StateRules, mode: 'strict' | 'len
   const overrides: Record<string, ItemOverride> = {};
   for (const [uid, value] of Object.entries(record(source.overrides))) {
     const item = ctx.origin.get(uid);
-    const read = attempt(() => (item ? readOverride(value, item, rules, box, attempt) : fail('emplacement')));
+    if (!item) {
+      if (!wasRemoved(value)) dropped += 1;   // un meuble qu'on avait retiré n'est plus là : c'est ce qu'on voulait
+      continue;
+    }
+    const read = attempt(() => readOverride(value, item, rules, box, attempt));
     if (read && Object.keys(read).length) overrides[uid] = read;
   }
 
@@ -204,7 +227,9 @@ export function readState(raw: unknown, rules: StateRules, mode: 'strict' | 'len
   const added: AddedItem[] = [], taken = new Set<string>();
   for (const value of listed) {
     const read = attempt(() => readAdded(value, taken, rules, box, attempt));
-    if (read) { added.push(read); taken.add(read.uid); }
+    if (!read) continue;
+    taken.add(read.uid);
+    if (!isPublished(ctx, read, overrides, source.emptied)) added.push(read);
   }
 
   const finishes: Record<string, RoomFinish> = {};
