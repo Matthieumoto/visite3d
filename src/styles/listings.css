@@ -9,7 +9,7 @@
 
 .annonce { display: grid; grid-template-columns: minmax(0, 7fr) minmax(260px, 4fr); align-items: center; gap: clamp(20px, 4vw, 64px); }
 .annonce + .annonce { margin-top: clamp(32px, 5vw, 72px); }
-.annonce img { width: 100%; height: auto; }
+.annonce img { width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; object-position: bottom; }
 .annonce > div { display: grid; justify-items: start; gap: 12px; }
 .annonce h3 { font-size: clamp(1.7rem, 2.8vw, 2.6rem); }
 .annonce strong { font-size: 1.5rem; }

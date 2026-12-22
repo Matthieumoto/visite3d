@@ -11,10 +11,10 @@ function House({ property: p }: { property: Property }) {
   const open = p.status !== 'soon' && !!p.model;
   return (
     <article className="annonce">
-      {p.thumbnail && <img src={`${import.meta.env.BASE_URL}${p.thumbnail}`} alt="" width="960" height="640" loading="lazy" decoding="async" />}
+      {p.thumbnail && <img src={`${import.meta.env.BASE_URL}${p.thumbnail}`} alt="" width="1200" height="1000" loading="lazy" decoding="async" />}
       <div>
         <h3>{p.title}</h3>
-        <p>{p.city}, {p.livingArea} m², {p.bedrooms} chambres{p.landArea ? `, terrain de ${p.landArea} m²` : ''}</p>
+        <p>{p.city}, {p.livingArea} m², {p.bedrooms} chambres{p.landArea ? `, terrain de ${p.landArea} m²` : ''}</p>
         <strong>{formatPrice(p.price)}</strong>
         {open ? <a className="btn fort" href={href.visit(p.id)}>Visiter en 3D<Icon name="arrow" /></a> : <span className="bientot">Bientôt en 3D</span>}
       </div>

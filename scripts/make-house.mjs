@@ -80,7 +80,7 @@ if (existsSync(levelsFile)) {
   const p = props.properties.find((x) => x.model === `${id}.glb`);
   if (p) {
     p.levels = JSON.parse(readFileSync(levelsFile, 'utf8'));
-    if (preview) p.thumbnail = `models/thumbs/${id}.jpg`;
+    if (preview && (!p.thumbnail || p.thumbnail.startsWith('models/thumbs/'))) p.thumbnail = `models/thumbs/${id}.jpg`;     // une photo choisie à la main reste
     writeFileSync(propsFile, JSON.stringify(props, null, 2) + '\n');
     console.log(`properties.json : niveaux et pièces de « ${p.title} » mis à jour.`);
   } else {

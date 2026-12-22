@@ -47,8 +47,8 @@ const VIEWS = [
   { value: 'plan', label: 'Plan', icon: 'plan' },
 ] as const satisfies readonly { value: ViewMode; label: string; icon: string }[];
 
-/** « Maison de village « Myosotis » » → « Myosotis ». */
-const nameOf = ({ title }: Property) => /«\s*(.+?)\s*»/.exec(title)?.[1] ?? title;
+/** Nom court : « Myosotis, maison familiale » ou « Maison de village « Myosotis » » → « Myosotis ». */
+const nameOf = ({ title }: Property) => /«\s*(.+?)\s*»/.exec(title)?.[1] ?? title.split(',')[0];
 
 interface Props {
   data: AppData;

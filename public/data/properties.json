@@ -15,7 +15,7 @@
       "id": "vm3562",
       "status": "ready",
       "modelConfidence": "plan",
-      "title": "« Myosotis » — maison familiale 6 pièces",
+      "title": "Myosotis, maison familiale 6 pièces",
       "reference": "VM3562",
       "city": "Romilly-sur-Seine",
       "postalCode": "10100",
@@ -33,7 +33,7 @@
       "sourceUrl": "https://c-claire.fr/biens/maison-6-pieces-romilly-sur-seine-vm3562",
       "summary": "Maison familiale de 1985 dans un quartier calme : séjour traversant, cuisine, cinq chambres, deux salles d'eau et grand garage double intégré. Modèle 3D construit d'après le plan coté.",
       "model": "vm3562.glb",
-      "thumbnail": "models/thumbs/vm3562.jpg",
+      "thumbnail": "accueil/maison-origine-0.webp",
       "look": {
         "facade": "facade-roughcast-beige",
         "roof": "roof-tiles-brown",
