@@ -2,7 +2,8 @@
  * Lien partageable : « 1.<base64url(deflate-raw(JSON compact))> ».
  *
  * JSON compact = [style, vidé 0|1, modifications, ajouts, finitions, ambiance, maison], sans aucun objet (donc aucune clé à piéger) :
- *   modification [uid, retiré 0|1, modèle, coloris, x, y, rotation, z]    ajout [n°, modèle, niveau, x, y, rotation, z, coloris]
+ *   modification [uid, retiré 0|1, modèle, coloris, x, y, rotation, z]
+ *   ajout [n°, modèle, niveau, x, y, rotation, z, coloris, mis de côté 1]
  *   finition [pièce, matériau du mur, couleur du mur, matériau du sol, couleur du sol]    maison [partie, matériau, couleur]
  * Longueurs en millimètres, angles en dixièmes de degré, null = absent, nulls de fin supprimés.
  *
@@ -106,7 +107,8 @@ function pack(state: LayoutStateV2): unknown[] {
     state.emptied ? 1 : 0,
     Object.entries(state.overrides).map(([uid, o]) =>
       trimmed([uid, o.removed ? 1 : 0, o.model, o.variant, milli(o.at?.[0]), milli(o.at?.[1]), tenth(o.rot), milli(o.z)])),
-    state.added.map((a) => trimmed([Number(a.uid.slice(1)), a.model, a.level, milli(a.at[0]), milli(a.at[1]), tenth(a.rot), milli(a.z), a.variant])),
+    state.added.map((a) =>
+      trimmed([Number(a.uid.slice(1)), a.model, a.level, milli(a.at[0]), milli(a.at[1]), tenth(a.rot), milli(a.z), a.variant, a.away ? 1 : null])),
     Object.entries(state.finishes).map(([room, f]) => trimmed([room, f.wall?.materialId, f.wall?.color, f.floor?.materialId, f.floor?.color])),
     state.ambiance,
     house.length ? house : null,
@@ -141,6 +143,8 @@ function scaled(value: unknown, unit: number): number | undefined {
 
 const given = (value: unknown) => value ?? undefined;
 const flag = (value: unknown): boolean => (value === 1 ? true : value === 0 ? false : fail('format'));
+/** Marque qu'on n'écrit que si elle est vraie : 1, ou rien. */
+const mark = (value: unknown): true | undefined => (given(value) === undefined ? undefined : value === 1 ? true : fail('format'));
 
 /** Objet à partir de lignes [clé, valeur] : clés uniques, jamais une clé spéciale de JavaScript. */
 function keyed(rows: [unknown, unknown][]): Record<string, unknown> {
@@ -171,9 +175,9 @@ function unpack(data: unknown): unknown {
       return Object.values(edit).some((v) => v !== undefined) ? [uid, edit] : fail('format');
     })),
     added: row(added, 0, MAX_ITEMS).map((entry) => {
-      const [n, model, level, x, y, rot, z, variant] = row(entry, 6, 8);
+      const [n, model, level, x, y, rot, z, variant, away] = row(entry, 6, 9);
       if (!Number.isSafeInteger(n)) return fail('format');
-      return { uid: `a${n as number}`, model, level, at: spot(x, y), rot: scaled(rot, 10), z: scaled(z, 1000), variant: given(variant) };
+      return { uid: `a${n as number}`, model, level, at: spot(x, y), rot: scaled(rot, 10), z: scaled(z, 1000), variant: given(variant), away: mark(away) };
     }),
     finishes: keyed(row(finishes, 0, Infinity).map((entry) => {
       const [room, material, color, floorMaterial, floorColor] = row(entry, 2, 5);

@@ -15,6 +15,7 @@ const catalog = {
     fakeDef('sofa_a', { slot: 'sofa' }), fakeDef('sofa_b', { slot: 'sofa' }), fakeDef('sofa_c', { slot: 'sofa', variants: [], defaultVariant: '' }),
     fakeDef('tapis_a', { slot: 'rug', mount: 'rug' }), fakeDef('tapis_b', { slot: 'rug', mount: 'rug' }),
     fakeDef('evier', { slot: 'kitchen_base' }), fakeDef('vide', { slot: 'desk', file: null }), fakeDef('vieux', { slot: 'desk', hidden: true }),
+    fakeDef('pommier', { slot: 'tree', category: 'outdoor' }),
   ],
 };
 const layout: Layout = {
@@ -154,12 +155,28 @@ describe('modifier', () => {
 });
 
 describe('vider, remeubler, changer de style', () => {
-  test('vider masque les meubles d’origine, sauf les équipements fixes ; les ajouts restent', () => {
-    const added = addItem(ctx, start, { model: 'sofa_a', level: 0, at: [0, 0], rot: 0 });
-    const emptied = withEmptied(added.state, true);
-    expect(resolveItems(ctx, emptied).filter((r) => !r.hidden).map((r) => r.uid)).toEqual(['evier', added.uid]);
-    expect(withEmptied(emptied, false)).toEqual(added.state);
+  const visible = (s: LayoutStateV2) => resolveItems(ctx, s).filter((r) => !r.hidden).map((r) => r.uid);
+
+  test('vider met de côté les meubles d’origine et les ajouts ; les équipements fixes et les arbres restent', () => {
+    const sofa = addItem(ctx, start, { model: 'sofa_a', level: 0, at: [0, 0], rot: 0, z: 0.4 });
+    const tree = addItem(ctx, sofa.state, { model: 'pommier', level: 0, at: [9, 9], rot: 0 });
+    const emptied = withEmptied(frozen(tree.state), true);
+    expect(visible(emptied)).toEqual(['evier', tree.uid]);
     expect(withEmptied(emptied, true)).toBe(emptied);
+    // Aller-retour : le même aménagement, écrit pareil.
+    expect(JSON.stringify(withEmptied(frozen(emptied), false))).toBe(JSON.stringify(tree.state));
+  });
+
+  test('ce qu’on ajoute dans la maison vide reste sous les yeux, jusqu’à ce qu’on la vide de nouveau', () => {
+    const before = addItem(ctx, start, { model: 'sofa_a', level: 0, at: [0, 0], rot: 0 });
+    const mine = addItem(ctx, withEmptied(before.state, true), { model: 'sofa_b', level: 0, at: [3, 3], rot: 0 });
+    expect(visible(mine.state)).toEqual(['evier', mine.uid]);
+    expect(visible(withEmptied(withEmptied(mine.state, false), true))).toEqual(['evier']);
+  });
+
+  test('une sauvegarde d’avant, sans la marque, montre ses ajouts comme avant', () => {
+    const { state, uid } = addItem(ctx, start, { model: 'sofa_a', level: 0, at: [0, 0], rot: 0 });
+    expect(visible({ ...state, emptied: true })).toEqual(['evier', uid]);
   });
 
   test('changer de style ne touche que les emplacements sans modèle imposé dont le style a un meuble', () => {

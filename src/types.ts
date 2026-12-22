@@ -260,6 +260,8 @@ export interface AddedItem {
   rot: number;
   z?: number;
   variant?: string;
+  /** Mis de côté pendant que la maison est vide : il revient avec les meubles d'origine. */
+  away?: true;
 }
 
 /** Aménagement de l'utilisateur : ce qui change par rapport au fichier d'origine. Sauvegardé, partagé, annulable. */
@@ -268,7 +270,7 @@ export interface LayoutStateV2 {
   style: string;
   /** Ambiance choisie. Absente : la maison telle qu'elle est. */
   ambiance?: string;
-  /** Logement vidé : les meubles d'origine sont masqués (les ajouts restent). */
+  /** Logement vidé : les meubles d'origine et les ajouts mis de côté (`away`) sont masqués. */
   emptied: boolean;
   overrides: Record<string, ItemOverride>;
   added: AddedItem[];

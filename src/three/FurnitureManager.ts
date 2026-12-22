@@ -304,8 +304,8 @@ export class FurnitureManager {
   }
 
   /**
-   * Vide le logement (équipements fixes et ajouts restent), ou y remet ce qui y était, autour des meubles du visiteur : ceux qui
-   * n'y tiennent plus restent dans `removedItems`.
+   * Vide le logement (les équipements fixes et les arbres restent), ou y remet ce qui y était, ajouts compris, autour de ce que
+   * le visiteur a posé depuis : les meubles d'origine qui n'y tiennent plus restent dans `removedItems`.
    */
   setEmptied(on: boolean): Promise<void> {
     const { state } = this.session;

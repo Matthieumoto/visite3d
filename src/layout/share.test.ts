@@ -4,13 +4,14 @@ import { describe, expect, test } from 'vitest';
 import type { LayoutStateV2, Point2 } from '../types';
 import { realCatalog, realLayout, realMaterials, realPlan, realPresets } from './__fixtures__/realData';
 import { decodeShare, encodeShare, MAX_ENCODED, type ShareContext } from './share';
-import { addItem, initialState, isUsable, layoutContext, moveItems, recolorItem, removeItems, setRoomFinish, withEmptied, withStyle } from './state';
+import { addItem, initialState, isUsable, layoutContext, moveItems, recolorItem, removeItems, resolveItems, setRoomFinish, withEmptied, withStyle } from './state';
 
 const catalog = realCatalog(), layout = realLayout(), plan = realPlan();
 const styles = realPresets().furnitureStyles ?? [];
 const context: ShareContext = { catalog, plan, layout, styles, materials: realMaterials().materials };
 const ctx = layoutContext(layout, catalog, styles);
 const usable = catalog.items.filter((d) => isUsable(d) && !d.hidden);
+const chair = usable[0].id;
 const start = initialState(ctx);
 
 /** Ajoute `count` meubles variés, avec des places au millimètre. */
@@ -58,6 +59,27 @@ describe('aller-retour', () => {
     expect(await decodeShare(await encodeShare(state), context)).toEqual({ ok: true, state });
   });
 
+  test('un ajout mis de côté pendant que la maison est vide porte un 1 de plus ; les autres lignes ne changent pas', async () => {
+    const before = withEmptied(addItem(ctx, start, { model: chair, level: 0, at: [1, 1], rot: 0 }).state, true);
+    const state = addItem(ctx, before, { model: chair, level: 0, at: [-3, 1], rot: 90 }).state;
+    const code = await encodeShare(state);
+    expect(unpack(code)[3]).toEqual([[1, chair, 0, 1000, 1000, 0, null, null, 1], [2, chair, 0, -3000, 1000, 900]]);
+    expect(await decodeShare(code, context)).toEqual({ ok: true, state });
+  });
+
+  test('un lien d’avant (huit valeurs au plus) se lit encore : ses ajouts restent visibles dans la maison vide', async () => {
+    const dyed = usable.find((d) => d.variants.length)!, variant = dyed.variants[0].id;
+    const old = pack([start.style, 1, [], [[1, dyed.id, 0, 1000, 1000, 0, 0, variant], [2, chair, 0, -3000, 1000, 900]], []]);
+    const result = await decodeShare(old, context);
+    expect(result).toMatchObject({ ok: true, state: { emptied: true, added: [{ uid: 'a1', variant }, { uid: 'a2' }] } });
+    if (result.ok) expect(resolveItems(ctx, result.state).filter((r) => r.origin === 'added').map((r) => r.hidden)).toEqual([false, false]);
+  });
+
+  test('la marque ne veut rien dire dans une maison meublée : elle est ignorée', async () => {
+    const link = pack([start.style, 0, [], [[1, chair, 0, 1000, 1000, 0, null, null, 1]], []]);
+    expect(await decodeShare(link, context)).toEqual({ ok: true, state: addItem(ctx, start, { model: chair, level: 0, at: [1, 1], rot: 0 }).state });
+  });
+
   test('un lien de 40 meubles ajoutés reste court', async () => {
     const code = await encodeShare(furnished(40));
     console.info(`[mesure] lien de 40 meubles ajoutés : ${code.length} caractères`);
@@ -84,9 +106,10 @@ describe('ce qui ne tient pas dans un lien', () => {
 // ------------------------------------------------------------------ entrées hostiles
 
 const [firstUid] = layout.items.map((i) => i.uid);
-const chair = usable[0].id;
 const good = () => [start.style, 0, [], [], []] as unknown[];
 const withAdded = (...added: unknown[]) => pack([start.style, 0, [], added, []]);
+/** Un meuble ajouté dans une maison vide, avec cette neuvième valeur. */
+const withAside = (value: unknown) => pack([start.style, 1, [], [[1, chair, 0, 0, 0, 0, null, null, value]], []]);
 const withOverride = (...entry: unknown[]) => pack([start.style, 0, [entry], [], []]);
 const withFinish = (...entry: unknown[]) => pack([start.style, 0, [], [], [entry]]);
 const MARK = 'zzcharge';
@@ -139,7 +162,11 @@ const HOSTILE: Record<string, unknown> = {
   'hauteur sous le sol': withAdded([1, chair, 0, 0, 0, 0, -500]),
   'hauteur au-dessus du plafond': withAdded([1, chair, 0, 0, 0, 0, 9000]),
   'meuble incomplet': withAdded([1, chair]),
-  'meuble avec trop de champs': withAdded([1, chair, 0, 0, 0, 0, null, null, MARK]),
+  'mis de côté = 2': withAside(2),
+  'mis de côté = 0': withAside(0),
+  'mis de côté = vrai': withAside(true),
+  'mis de côté texte': withAside('x'),
+  'meuble avec trop de champs': withAdded([1, chair, 0, 0, 0, 0, null, null, 1, MARK]),
   '151 meubles': withAdded(...Array.from({ length: 151 }, (_, i) => [i + 1, chair, 0, 0, 0, 0])),
   'couleur par son nom': withFinish('sejour', null, 'red', null),
   'couleur avec du code': withFinish('sejour', null, '#fff;background:url(//x)', null),
@@ -175,6 +202,7 @@ describe('entrées hostiles', () => {
     expect(await decodeShare(pack(good()), context)).toEqual({ ok: true, state: start });
     expect(unpack(await encodeShare(start))).toEqual(good());
     expect((await decodeShare(withAdded([1, chair, 0, 0, 0, 0]), context)).ok).toBe(true);
+    for (const value of [1, null]) expect((await decodeShare(withAside(value), context)).ok).toBe(true);
     expect((await decodeShare(withOverride(firstUid, 1), context)).ok).toBe(true);
     expect((await decodeShare(withFinish('sejour', null, '#ffffff', null), context)).ok).toBe(true);
   });
