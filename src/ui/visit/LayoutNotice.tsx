@@ -15,10 +15,12 @@ interface Props {
   /** Change avec l'aménagement : ses avertissements sont alors relus. */
   revision: number;
   onShare: () => void;
+  /** La maison reçue n'est plus en attente : gardée, rendue, ou annulée. */
+  onSettled: () => void;
   say: Say;
 }
 
-export function LayoutNotice({ layout, revision, onShare, say }: Props) {
+export function LayoutNotice({ layout, revision, onShare, onSettled, say }: Props) {
   const told = useRef<ReadonlySet<string>>(new Set());
   const [dismissed, setDismissed] = useState<string | null>(null);
 
@@ -28,6 +30,13 @@ export function LayoutNotice({ layout, revision, onShare, say }: Props) {
     if (news.text) say({ text: news.text, later: true });
   }, [layout, revision, say]);
 
+  const waiting = useRef(false);
+  const { isDraft } = layout;
+  useEffect(() => {
+    if (waiting.current && !isDraft) onSettled();
+    waiting.current = isDraft;
+  }, [isDraft, onSettled]);
+
   const unsaved = layout.untouched ? undefined : layout.warnings().find((w) => w.kind === 'storage')?.message;
   const answer = (act: () => void, text: string) => () => {
     act();
@@ -36,14 +45,14 @@ export function LayoutNotice({ layout, revision, onShare, say }: Props) {
   };
   return (
     <div className="etat" role="status">
-      {layout.isDraft && (
+      {isDraft && (
         <div className="bandeau">
           <span>Voici la maison qu’on vous a envoyée. La vôtre n’a pas bougé.</span>
           <button className="principal" onClick={answer(() => layout.persist(), 'C’est noté : cette maison est maintenant la vôtre.')}>Garder celle-ci</button>
           <button onClick={answer(() => layout.leave(), 'Voilà la vôtre, comme vous l’aviez laissée.')}>Revenir à la mienne</button>
         </div>
       )}
-      {!layout.isDraft && unsaved && unsaved !== dismissed && (
+      {!isDraft && unsaved && unsaved !== dismissed && (
         <div className="bandeau">
           <span>{frenchSpaces(unsaved)} Le lien de partage, lui, garde tout.</span>
           <button className="principal" onClick={onShare}>Obtenir le lien</button>

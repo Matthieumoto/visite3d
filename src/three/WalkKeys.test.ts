@@ -57,6 +57,12 @@ describe('se promener au clavier', () => {
     expect([actions.door.mock.calls.length, actions.leave.mock.calls.length]).toEqual([1, 1]);
   });
 
+  test('l’Échap qui arrête la marche est pris : il ne ferme pas en plus le volet', () => {
+    expect(press('keydown', 'Escape').defaultPrevented).toBe(true);
+    actions.active.mockReturnValue(false);
+    expect(press('keydown', 'Escape').defaultPrevented).toBe(false);
+  });
+
   test('en écrivant dans un champ, ou vu d’en haut, rien ne bouge', () => {
     press('keydown', 'KeyW', new FakeElement('INPUT'));
     actions.active.mockReturnValue(false);

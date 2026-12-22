@@ -215,6 +215,18 @@ async function keyboard() {
   await pause(page, 500);
   await page.keyboard.up('ArrowLeft');
   check('à pied, la flèche tourne la tête', (await camera()).azimuth - straight > 0.2);
+  const open = () => page.evaluate(() => ({ mode: __viewer.getMode(), volet: !!document.querySelector('.volet'), dialogue: !!document.querySelector('dialog[open]') }));
+  await openTab(page, 'bien');
+  await page.focus('.scene');
+  await page.keyboard.press('Escape');
+  await pause(page);
+  const stopped = await open();
+  check('Échap arrête la marche sans fermer le volet', stopped.mode === 'orbit' && stopped.volet, stopped);
+  await page.getByRole('button', { name: 'Crédits des modèles' }).click();
+  await page.keyboard.press('Escape');
+  await pause(page);
+  const closed = await open();
+  check('Échap ferme les crédits sans fermer le volet', !closed.dialogue && closed.volet, closed);
   check('clavier : aucune erreur en console', !messages.some((m) => !m.startsWith('warning')), messages);
   await context.close();
 }
@@ -243,6 +255,14 @@ async function links() {
   await page.getByRole('button', { name: 'Revenir à la mienne' }).click();
   await pause(page, 400);
   check('« Revenir à la mienne »', !(await gone(sofa)) && (await gone(mine)) && !(await page.$('.bandeau')));
+  check('le lien quitte l’adresse une fois la réponse donnée', !page.url().includes('a='));
+  await page.evaluate((hash) => { window.location.hash = hash; }, new URL(link).hash);
+  await page.waitForSelector('.bandeau', { timeout: 60000 }).catch(() => {});
+  check('le même lien se rouvre', await gone(sofa));
+  await page.reload();
+  await houseReady(page);
+  await pause(page, 700);
+  check('recharger avant d’avoir répondu rouvre la maison reçue', (await gone(sofa)) && !!(await page.$('.bandeau')));
   await reopen(page, link);
   await page.getByRole('button', { name: 'Garder celle-ci' }).click();
   await pause(page, 400);

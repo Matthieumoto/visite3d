@@ -23,7 +23,7 @@ function Trouble() {
 }
 
 export function App() {
-  const route = useRoute();
+  const { route, nth } = useRoute();
   const [data, setData] = useState<AppData | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -47,7 +47,7 @@ export function App() {
   return (
     <ErrorBoundary key={property.id} fallback={<Trouble />}>
       <Suspense fallback={<Waiting />}>
-        <Visit key={`${property.id} ${route.params.get('a') ?? ''}`} data={data} property={property} params={route.params} />
+        <Visit key={`${property.id} ${route.params.has('a') ? nth : ''}`} data={data} property={property} params={route.params} />
       </Suspense>
     </ErrorBoundary>
   );

@@ -23,17 +23,18 @@ export function parseRoute(hash: string): Route {
   return { name: 'home' };
 }
 
-export function useRoute(): Route {
-  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
+/** `nth` compte les navigations : rouvrir le même lien partagé est une nouvelle visite. */
+export function useRoute(): { route: Route; nth: number } {
+  const [current, setCurrent] = useState(() => ({ route: parseRoute(window.location.hash), nth: 0 }));
   useEffect(() => {
     const on = () => {
-      setRoute(parseRoute(window.location.hash));
+      setCurrent(({ nth }) => ({ route: parseRoute(window.location.hash), nth: nth + 1 }));
       window.scrollTo({ top: 0, behavior: 'instant' });
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  return route;
+  return current;
 }
 
 /** Réglages d'un lien de visite : pièce de départ, étage ouvert, aménagement partagé… */

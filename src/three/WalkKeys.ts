@@ -63,8 +63,11 @@ export class WalkKeys {
 
   private readonly onDown = (e: KeyboardEvent): void => {
     if (!this.actions.active() || isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.code === 'Escape') this.actions.leave();
-    else if (e.code === 'KeyE' && !e.repeat) this.actions.door();
+    if (e.code === 'Escape') {
+      // Pris ici : les raccourcis de la page n'ont pas à fermer aussi le volet.
+      e.preventDefault();
+      this.actions.leave();
+    } else if (e.code === 'KeyE' && !e.repeat) this.actions.door();
     else {
       if (e.code.startsWith('Arrow')) e.preventDefault();
       this.pressed.add(e.code);

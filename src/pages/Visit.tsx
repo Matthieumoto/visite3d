@@ -85,6 +85,7 @@ export function Visit({ data, property, params }: Props) {
   const [moment, setMoment] = useState(DEFAULT_MOMENT);
   const [sun, setSun] = useState<{ altitude: number; azimuth: number } | null>(null);
   const [lamps, setLamps] = useState<LampMode>('auto');
+  const forgetLink = useCallback(() => window.history.replaceState(null, '', href.visit(property.id)), [property.id]);
 
   const house = useHouse(scene, data, property, params.get('a'), {
     onFurniture: (uid) => {
@@ -93,9 +94,10 @@ export function Visit({ data, property, params }: Props) {
     },
     onSurface: (surface) => { if (surface && !selected) touchSurface(surface); },
     onShared: (result, { layout: opened }) => {
-      window.history.replaceState(null, '', href.visit(property.id));
+      // S'il avait déjà changé des choses, le visiteur choisit entre les deux (LayoutNotice). Jusque-là l'adresse garde le lien :
+      // recharger la page rouvre la maison reçue.
+      if (!opened?.isDraft) forgetLink();
       if (!result.ok) return say(result.error);
-      // S'il avait déjà changé des choses, le visiteur choisit d'abord entre les deux (LayoutNotice).
       if (!opened?.isDraft) say({ text: 'Voici la maison telle qu’on vous l’a envoyée.', actions: [{ label: 'Voir celle d’origine', run: () => { opened?.undo(); } }] });
       if (result.dropped) say({ text: `${result.dropped > 1 ? `${result.dropped} retouches n’ont` : 'Une retouche n’a'} pas pu être reprise${result.dropped > 1 ? 's' : ''} : la maison a changé depuis.`, later: true });
     },
@@ -270,7 +272,7 @@ export function Visit({ data, property, params }: Props) {
           name={nameOf(property)} price={formatPrice(property.price)} onShare={() => void share()}
           onUndo={layout?.canUndo ? undo.run : undefined} onRedo={layout?.canRedo ? () => { layout.redo(); } : undefined}
         />
-        {layout && house.ready && <LayoutNotice layout={layout} revision={house.revision} onShare={() => void share()} say={say} />}
+        {layout && house.ready && <LayoutNotice layout={layout} revision={house.revision} onShare={() => void share()} onSettled={forgetLink} say={say} />}
         <Message note={note} onClose={() => say(null)} />
 
         {!walking && <FloorPicker levels={property.levels} focus={focus} onPick={(index) => { setViewedRoom(null); openLevel(index); }} />}
