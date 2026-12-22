@@ -18,6 +18,7 @@ export interface FilledAisle {
 export const OTHERS = 'Autres';
 
 const GARDEN: readonly FurnitureSlot[] = ['outdoor_decor'];
+const PETS: readonly string[] = ['animal', 'animaux', 'chien', 'chat', 'poules', 'ruche'];
 
 /** Dans l'ordre où ils se montrent. Entre deux rayons à mots-clés, le premier qui convient l'emporte. */
 const AISLES: Partial<Record<FurnitureCategory, readonly Aisle[]>> = {
@@ -91,7 +92,7 @@ const AISLES: Partial<Record<FurnitureCategory, readonly Aisle[]>> = {
   ],
   leisure: [
     { name: 'Enfants', tags: ['enfant', 'jouet'] },
-    { name: 'Animaux', tags: ['animal', 'chien', 'chat'] },
+    { name: 'Animaux', tags: PETS },
     { name: 'Musique', tags: ['musique'] },
     { name: 'Sport', tags: ['sport'] },
     { name: 'Création', tags: ['loisirs créatifs'] },
@@ -110,6 +111,7 @@ const AISLES: Partial<Record<FurnitureCategory, readonly Aisle[]>> = {
     { name: 'Arbres', slots: ['tree'] },
     { name: 'Haies et fleurs', slots: ['hedge'] },
     { name: 'Clôtures', slots: GARDEN, tags: ['clôture', 'brise-vue'] },
+    { name: 'Animaux', slots: GARDEN, tags: PETS },
     { name: 'Pots et potager', slots: GARDEN, tags: ['pot', 'jardinière', 'potager', 'treillage'] },
     { name: 'Jeux', slots: GARDEN, tags: ['jeux'] },
     { name: 'Sols', slots: GARDEN, tags: ['sol'] },

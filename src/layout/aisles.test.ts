@@ -53,5 +53,6 @@ describe('rayons d’une famille', () => {
     for (const id of ['parasol', 'pergola_300', 'voile_ombrage_300', 'four_pizza', 'barbecue']) expect(aisleOf(id), id).toBe('Ombre et grillades');
     for (const id of ['abri_jardin_200', 'coffre_jardin_120', 'abri_buches']) expect(aisleOf(id), id).toBe('Abris et coffres');
     for (const id of ['balancelle', 'fauteuil_suspendu', 'table_pique_nique_180']) expect(aisleOf(id), id).toBe('Tables et assises');
+    for (const id of ['niche_chien', 'poulailler']) expect(aisleOf(id), id).toBe('Animaux');
   });
 });
