@@ -86,6 +86,12 @@ describe('un petit meuble en plein sur le chemin', () => {
     expect(end.x).toBeLessThan(-0.2);
   });
 
+  // On suit rarement un mur bien droit : poussé contre lui à quelques degrés près, on glisse jusqu'au carton.
+  test.each([0, 0.05, 0.1, 0.15])('un carton contre le mur que l’on longe (à %f rad près) : on en fait le tour', (yaw) => {
+    const wall = box([-0.5, -0.4], [0, 2.5], [-8, 2]);
+    expect(walk([piece(-0.17, -2, 0.46, 0.62)], { walls: [wall], yaw, seconds: 4 }).end.z).toBeLessThan(-4);
+  });
+
   test('on glisse sans à-coups : la vitesse ne tombe jamais longtemps à zéro et ne dépasse jamais celle de la marche', () => {
     const speeds = speedsOf(walk([stoolAt(0, -2)], { seconds: 3 }).path);
     expect(Math.min(...speeds)).toBeGreaterThan(0.5);
@@ -135,6 +141,15 @@ describe('ce qui ne se contourne pas arrête comme avant', () => {
     const jambs = [box([-3, -0.545], [0, 2.5], [-0.73, -0.59]), box([0.255, 3], [0, 2.5], [-0.73, -0.59])];
     const { end } = walk([piece(-0.83, -0.43, 0.3, 0.3)], { walls: jambs, at: [0.26, 0, -0.33], yaw: 1, seconds: 2 });
     expect(end.z).toBeLessThan(-1);
+  });
+
+  // Le long d'un mur regardé de biais, passer devant le carton ferait partir presque en arrière de ce que l'on vise.
+  test.each([0.3, 0.5, 0.8, 1])('un carton dans l’angle d’un mur, à %f rad du mur : on s’arrête plutôt que de reculer', (yaw) => {
+    const wall = box([-0.5, -0.4], [0, 2.5], [-6, 2]);
+    const { path } = walk([piece(-0.17, -2, 0.46, 0.62)], { walls: [wall], yaw, seconds: 4 });
+    const reached = path.map((p) => -p.x * Math.sin(yaw) - p.z * Math.cos(yaw));
+    const recoils = reached.map((at, i) => Math.max(...reached.slice(0, i)) - at);
+    expect(Math.max(...recoils)).toBeLessThan(0.02);
   });
 
   test('un tabouret qui bouche un couloir étroit : ni passage, ni tremblement', () => {

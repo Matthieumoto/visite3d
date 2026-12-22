@@ -25,6 +25,8 @@ const PROBE = 0.2;
 const FREE = 0.005;
 /** Dénivelé accepté (m) : le bord de la terrasse, pas une marche. On ne descend pas l'escalier pour éviter un tabouret. */
 const LEVEL = 0.15;
+/** On s'écarte à peine plus que de côté (rad) : assez pour longer un meuble pris un peu de biais, pas pour reculer. */
+const WIDEST = (100 * Math.PI) / 180;
 
 /** Vitesse voulue, à plat (m/s). */
 export interface Motion {
@@ -108,7 +110,8 @@ function firstBump(furniture: readonly Obstacle[], from: DiscPosition, to: Motio
 /** En biais jusqu'au bord, en frôlant le coin qui dépasse le plus, puis dans le sens de la marche. */
 function detour(corners: readonly Seen[], hand: number): Detour {
   // Tangente au cercle que le corps décrit autour de chaque coin : la plus ouverte les évite tous.
-  const turn = Math.max(...corners.map(({ ahead, side }) => Math.atan2(side * hand, ahead) + Math.asin(Math.min(1, CLEARANCE / Math.hypot(ahead, side)))));
+  const turns = corners.map(({ ahead, side }) => Math.atan2(side * hand, ahead) + Math.asin(Math.min(1, CLEARANCE / Math.hypot(ahead, side))));
+  const turn = Math.min(WIDEST, Math.max(...turns));
   const side = edge(corners, hand) + CLEARANCE;
   // L'arrière du meuble de ce côté, et pas plus loin : un second tabouret derrière le premier se contourne à son tour.
   const flank = [...corners].sort((a, b) => (b.side - a.side) * hand).slice(0, 2);
