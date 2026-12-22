@@ -34,11 +34,15 @@ import { FurnitureDisplay } from './furniture/display';
 import { FurnitureHandling } from './furniture/handling';
 import { loadFurniture } from './furniture/loaders';
 import { FurnitureModels } from './furniture/models';
-import type { FurnitureHost, FurnitureObstacle, FurnitureOptions, FurnitureWarning, ObstacleOptions, PlacedItem, Spot, Wish } from './furniture/types';
+import type {
+  FurnitureHost, FurnitureObstacle, FurnitureOptions, FurnitureWarning, ObstacleOptions, PlacedItem, Spot, Standpoint, Wish,
+} from './furniture/types';
 import { collectWarnings } from './furniture/warnings';
 
 export { disposeSharedLoaders, sharedLoaders } from './furniture/loaders';
-export type { FurnitureHost, FurnitureObstacle, FurnitureOptions, FurnitureWarning, PlacedItem, Spot, Wish } from './furniture/types';
+export type {
+  Arrival, FurnitureHost, FurnitureObstacle, FurnitureOptions, FurnitureWarning, PlacedItem, Spot, Standpoint, Wish,
+} from './furniture/types';
 
 const NO_ROOM = 'Pas assez de place ici pour ce meuble.';
 const UNKNOWN = 'Ce meuble n’est pas au catalogue.';
@@ -82,6 +86,7 @@ export class FurnitureManager {
     this.session = new LayoutSession({ ctx: this.ctx, plan, materials: data.materials.materials }, storage);
     this.models = new FurnitureModels(loadModel, {
       library: host.libMaterial && ((name, color) => host.libMaterial?.(name, color) ?? null),
+      dress: host.dress && ((names) => host.dress!(names)),
       onError: (def, error) => console.warn(`Meuble ${def.id} : chargement impossible`, error),
     });
     this.display = new FurnitureDisplay(host, this.models, plan, () => resolveItems(this.ctx, this.session.state));
@@ -97,6 +102,16 @@ export class FurnitureManager {
     this.models.retry();
     this.display.touch();
     await this.display.show();
+  }
+
+  /** Tous les meubles demandés sont là (ou introuvables). */
+  get complete(): boolean {
+    return this.display.complete;
+  }
+
+  /** D'où le visiteur regarde : pendant que les meubles arrivent, ceux qu'il a sous les yeux passent devant. */
+  favour(from: Standpoint): void {
+    this.display.favour(from);
   }
 
   dispose(): void {
@@ -433,7 +448,10 @@ export class FurnitureManager {
     return this.session.draft;
   }
 
-  /** Ouvre un aménagement (lien décodé par `decodeShare`). Lève `InvalidState` si ce n'en est pas un. Peut s'annuler. */
+  /**
+   * Ouvre un aménagement (lien décodé par `decodeShare`) : l'état change tout de suite, la promesse attend les meubles.
+   * Lève `InvalidState` si ce n'en est pas un. Peut s'annuler. Remplace `init` si le lien est là avant les meubles.
+   */
   async importState(state: LayoutStateV2, { persist }: { persist: boolean }): Promise<void> {
     this.endGesture();
     const dropped = this.session.open(state, persist);

@@ -1,5 +1,6 @@
 /** Ce que le viewer échange avec l'interface. */
 import type { MaterialTarget, Point2 } from '../types';
+import type { Arrival } from './furniture/arrival';
 
 export type NavMode = 'orbit' | 'walk';
 export type ViewMode = 'model' | 'exploded' | 'plan';
@@ -16,6 +17,8 @@ export interface ViewerEvents {
   onSelectSurface?: (surface: Touched | null) => void;
   /** L'aménagement a changé (retrait, ajout, déplacement, couleur…). */
   onLayoutChange?: () => void;
+  /** Le réseau est lent : où en est l'arrivée des meubles ; null quand tout est là. */
+  onArrival?: (arrival: Arrival | null) => void;
   onModeChange?: (mode: NavMode) => void;
   /** Visite à pied : étage et pièce où l'on se trouve ; pas de pièce une fois dehors. */
   onRoomChange?: (level: number, room: string | null) => void;

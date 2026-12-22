@@ -30,24 +30,26 @@ export interface FakeLoader {
   load: LoadModel;
   /** Fichiers demandés, dans l'ordre. */
   asked: string[];
-  /** Laisse partir les chargements retenus par `hold`. */
-  release(): void;
+  /** Laisse finir les chargements retenus par `hold` : tous, ou seulement ces fichiers. */
+  release(...files: string[]): void;
 }
 
 /** Chargeur de test. `broken` : fichiers introuvables. `hold` : retient chaque chargement jusqu'à `release()`. */
 export function fakeLoader({ models = {}, broken = [], hold = false }: { models?: Record<string, FakeModel>; broken?: string[]; hold?: boolean } = {}): FakeLoader {
   const asked: string[] = [];
-  let waiting: (() => void)[] = [];
+  const waiting = new Map<string, () => void>();
   return {
     asked,
-    release: () => {
-      const ready = waiting;
-      waiting = [];
-      ready.forEach((go) => go());
+    release: (...files) => {
+      for (const [file, go] of [...waiting]) {
+        if (files.length && !files.includes(file)) continue;
+        waiting.delete(file);
+        go();
+      }
     },
     load: async (file) => {
       asked.push(file);
-      if (hold) await new Promise<void>((go) => { waiting.push(go); });
+      if (hold) await new Promise<void>((go) => { waiting.set(file, go); });
       if (broken.includes(file)) throw new Error(`404 ${file}`);
       return fakeModel(models[file]);
     },

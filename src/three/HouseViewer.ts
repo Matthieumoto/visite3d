@@ -6,32 +6,36 @@
  * FurnitureManager (meubles), Pointer et WalkKeys (souris, doigt, clavier).
  */
 import {
-  MathUtils, PerspectiveCamera, Raycaster, SRGBColorSpace, Scene, TextureLoader, Vector2, Vector3, WebGLRenderer,
+  MathUtils, PerspectiveCamera, Raycaster, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer,
   type Mesh, type MeshStandardMaterial, type Object3D,
 } from 'three';
 import { mountOf } from '../layout/bodies';
 import { nearestRoom } from '../layout/rooms';
 import type { AppData, Layout, MaterialTarget, PlanData, Point2, Property, SurfaceFinish } from '../types';
+import { within } from '../patience';
 import type { NavMode, Place, Touched, UiInset, ViewMode, ViewerEvents, ViewerOptions } from './viewerTypes';
-import { FurnitureManager, sharedLoaders, type PlacedItem } from './FurnitureManager';
+import { FurnitureManager, type PlacedItem, type Standpoint } from './FurnitureManager';
 import { OrbitView } from './OrbitView';
 import { Pointer } from './Pointer';
 import { SelectionFrame } from './SelectionFrame';
 import { WalkKeys } from './WalkKeys';
-import { furnitureRoot, levelOf, resolveKind } from './conventions';
+import { furnitureRoot, levelOf } from './conventions';
+import { OUTSIDE } from './furniture/arrival';
 import { casterOf, groundKeyOf, rugOf } from './furniture/groundMarks';
 import { canBeSeen, indoorsOf } from './furniture/visibility';
+import { loadHouseFiles, type HouseFiles } from './house/files';
 import { HouseModel } from './house/HouseModel';
 import { Surfaces } from './house/Surfaces';
 import { lookOf } from './house/look';
 import { mergeStatic } from './house/mergeStatic';
+import { stairsCenter } from './house/stairs';
 import { blocksSun } from './render/blocksSun';
 import { ContactShadows } from './render/contactShadows';
 import type { SunSite } from './render/daylight';
-import { LibMaterials, type LibMaterialFile } from './render/libMaterials';
-import { LightVolume } from './render/lightVolume';
+import { LibMaterials } from './render/libMaterials';
 import { Lighting, lampsOf, type LampMode } from './render/lighting';
 import { Mirrors } from './render/mirrors';
+import { loadPicture } from './render/pictures';
 import { doorsOf, viewpointOf } from './viewpoint';
 import { WalkController, collisionWorldFromScene, doorsFromScene, type DoorSystem } from './walk';
 
@@ -57,6 +61,8 @@ const MIN_FREE = 0.2;
 const STAIR_VIEW = 3.2;
 /** Finesse de ce qu'on dessine par les fenêtres de la maison fermée, et pas (m) auquel on revoit ce choix en bougeant. */
 const DETAIL = { desktop: 30, phone: 18, step: 1 };
+/** Les images de la maison en retard de plus de ça se poseront plus tard, sur une couleur unie (ms). */
+const PICTURES = 8000;
 /** Miroirs calculés à la fois, et finesse de leur reflet. */
 const REFLECTIONS = { desktop: { count: 2, scale: 0.75 }, phone: { count: 1, scale: 0.45 } };
 
@@ -77,7 +83,6 @@ export class HouseViewer {
   private readonly selection = new SelectionFrame();
   private readonly contact = new ContactShadows();
   private readonly raycaster = new Raycaster();
-  private readonly textureLoader = new TextureLoader();
   private readonly resizeObserver: ResizeObserver;
 
   private data: AppData | null = null;
@@ -104,6 +109,7 @@ export class HouseViewer {
   private readonly lookedFrom = new Vector3();
   /** Le toit ou un étage se soulève, se repose ou s'écarte. */
   private lifting = false;
+  private standpoint: Standpoint = OUTSIDE;
   /** Dernier étage et dernière pièce annoncés. */
   private whereabouts = '';
   private doorNear: string | null = null;
@@ -121,6 +127,8 @@ export class HouseViewer {
   private raf = 0;
   private lastTime = performance.now();
   private active = true;
+  /** Rien ne se dessine avant `warmUp` : préparer deux fois les matières ralentirait l'arrivée. */
+  private warm = false;
   private disposed = false;
 
   constructor(private readonly container: HTMLElement, private readonly events: ViewerEvents = {}, { showcase = false }: ViewerOptions = {}) {
@@ -165,30 +173,30 @@ export class HouseViewer {
 
   // ------------------------------------------------------------------ chargement
 
-  /** Charge la maison d'un bien (public/models/<modèle>) et sa lumière intérieure (public/data/light/<bien>.bin) si elle existe. */
+  /** Charge la maison d'un bien, sa lumière et ses matières. Les meubles viennent ensuite (`openLayout`) : ils retarderaient tout. */
   async load(property: Property, data: AppData, plan: PlanData | null = null): Promise<void> {
     if (!property.model) throw new Error(`Le bien ${property.id} n’a pas encore de modèle 3D.`);
-    const [gltf, volume, libFile] = await Promise.all([
-      sharedLoaders().gltf.loadAsync(`${BASE}models/${property.model}`),
-      LightVolume.load(`${BASE}data/light/${property.id}.bin`, plan),
-      fetch(`${BASE}data/lib-materials.json`).then((r) => (r.ok ? (r.json() as Promise<LibMaterialFile>) : null)).catch(() => null),
-      this.contact.load(BASE),
-    ]);
+    const [files] = await Promise.all([loadHouseFiles(BASE, property, plan), this.contact.load(BASE)]);
     if (this.disposed) {
-      volume?.dispose();
+      files.volume?.dispose();
       return;
     }
     this.data = data;
     this.property = property;
     this.plan = plan;
-    this.build(gltf.scene, volume, libFile);
+    this.build(files);
+    await within(Promise.all([this.surfaces!.ready(), this.lib?.ready()]), PICTURES);
   }
 
-  /** Prépare les matières avant de montrer la maison : la première image ne saccade pas. */
+  /** Prépare les matières, puis montre la maison : la première image ne saccade pas. */
   async warmUp(): Promise<void> {
     const { renderer, scene, camera } = this;
+    if (this.surfaces) await within(this.surfaces.ready(), PICTURES);
+    if (this.disposed) return;
     await renderer.compileAsync(scene, camera);
-    if (!this.disposed) renderer.render(scene, camera);
+    if (this.disposed) return;
+    renderer.render(scene, camera);
+    this.warm = true;
   }
 
   /** Hors de l'écran, rien ne tourne. */
@@ -196,13 +204,13 @@ export class HouseViewer {
     this.active = active;
   }
 
-  private build(root: Object3D, volume: LightVolume | null, libFile: LibMaterialFile | null): void {
+  private build({ root, volume, library }: HouseFiles): void {
     this.clear();
     this.lighting.setVolume(volume);
     const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-    this.lib = libFile && new LibMaterials(libFile, { base: BASE, patch: this.lighting.patch, anisotropy });
+    this.lib = library && new LibMaterials(library, { base: BASE, patch: this.lighting.patch, anisotropy });
     this.surfaces = new Surfaces(this.data?.materials.materials ?? [], {
-      lib: this.lib, patch: this.lighting.patch, anisotropy, loadTexture: (path) => this.textureLoader.loadAsync(`${BASE}textures/${path}`),
+      lib: this.lib, patch: this.lighting.patch, anisotropy, loadTexture: (path) => loadPicture(`${BASE}textures/${path}`),
     });
 
     // Collisions et portes se lisent sur la maison d'origine, avant la fusion des maillages.
@@ -213,7 +221,7 @@ export class HouseViewer {
       o.castShadow = blocksSun((o as Mesh).material);
       o.receiveShadow = true;
     });
-    this.findStairs(root);
+    this.stairs.copy(stairsCenter(root));
     mergeStatic(root);
 
     this.house = new HouseModel(root);
@@ -240,35 +248,28 @@ export class HouseViewer {
     this.house = null;
   }
 
-  private findStairs(root: Object3D): void {
-    const sum = new Vector3();
-    let count = 0;
-    root.traverse((o) => {
-      if (!(o as Mesh).isMesh || resolveKind(o) !== 'stairs') return;
-      const { geometry } = o as Mesh;
-      geometry.computeBoundingSphere();
-      sum.add(geometry.boundingSphere!.center.clone().applyMatrix4(o.matrixWorld));
-      count++;
-    });
-    this.stairs.copy(count ? sum.divideScalar(count) : new Vector3(Infinity, 0, Infinity));
-  }
-
   // ------------------------------------------------------------------ aménagement
 
-  /** Pose l'aménagement du bien, avec les modifications enregistrées. `keep: false` : rien n'est lu ni enregistré. */
-  async loadLayout(layout: Layout, { keep = true }: { keep?: boolean } = {}): Promise<void> {
+  /**
+   * Ouvre l'aménagement du bien, avec les modifications enregistrées. Les meubles arrivent quand on appelle ensuite `init`, ou
+   * `importState` pour un lien reçu. `keep: false` : rien n'est lu ni enregistré.
+   */
+  openLayout(layout: Layout, { keep = true }: { keep?: boolean } = {}): FurnitureManager | null {
     const { data, house } = this;
-    if (!data || !house) return;
+    if (!data || !house) return null;
     const f = new FurnitureManager(data, layout, {
       levelGroup: (i) => house.level(i)?.group ?? null,
       floorLocalY: (i) => house.floorY(i) - (house.level(i)?.baseY ?? 0),
       libMaterial: (name, color) => this.lib?.get(name, { color }) ?? null,
+      dress: async (names) => { await this.lib?.ready(names); },
       decorate: (placed) => placed.materials.forEach(this.lighting.patch),
       onChange: () => this.refreshLayout(),
+      onArrival: (arrival) => this.events.onArrival?.(arrival),
     }, this.plan, keep ? {} : { storage: null });
+    f.favour(this.standpoint);
     this.furnisher = f;
-    await f.init();
-    if (this.furnisher === f) this.refreshLayout();
+    this.paintHouse();
+    return f;
   }
 
   /** Gestionnaire de l'aménagement (null si le bien n'en a pas). */
@@ -293,6 +294,12 @@ export class HouseViewer {
     if (ground !== this.groundKey) this.refreshGround();
     this.groundKey = ground;
     this.events.onLayoutChange?.();
+  }
+
+  /** Ce que le visiteur a sous les yeux change : si des meubles arrivent encore, ceux-là passent devant. */
+  private favour(level: number | null, room: string | null = null): void {
+    this.standpoint = { level, room };
+    this.furnisher?.favour(this.standpoint);
   }
 
   private isShown(p: PlacedItem): boolean {
@@ -357,6 +364,7 @@ export class HouseViewer {
   /** Maison de poupée : montre les étages jusqu'à `index`, sans toit. null = toute la maison. */
   setFocusLevel(index: number | null): void {
     this.focusLevel = index;
+    this.favour(index);
     this.refreshView();
   }
 
@@ -426,6 +434,7 @@ export class HouseViewer {
       return;
     }
     this.setFocusLevel(level.index);
+    this.favour(level.index, roomId);
     const xs = room.polygon.map((p) => p[0]), ys = room.polygon.map((p) => p[1]);
     this.orbit.room({ floor: [Math.min(...xs), Math.max(...xs), -Math.max(...ys), -Math.min(...ys)], y: floor, free: this.freeArea });
   }
@@ -469,6 +478,7 @@ export class HouseViewer {
   private endWalk(): void {
     this.shownLevels = '';
     this.whereabouts = '';
+    this.favour(this.focusLevel);
     this.announceDoor(null);
     this.doors?.setAuto(false);
     this.doors?.openAll();
@@ -725,6 +735,7 @@ export class HouseViewer {
     const moved = `${here}:${room}` !== this.whereabouts;
     if (moved) {
       this.whereabouts = `${here}:${room}`;
+      this.favour(room ? here : null, room);
       this.events.onRoomChange?.(here, room);
     }
     const nearStairs = Math.hypot(walker.feet.x - this.stairs.x, walker.feet.z - this.stairs.z) < STAIR_VIEW;
@@ -747,6 +758,7 @@ export class HouseViewer {
     }
     this.update(Math.min(MAX_FRAME, (now - this.lastTime) / 1000));
     this.lastTime = now;
+    if (!this.warm) return;
     this.mirrors.render(this.camera, this.mode === 'walk');
     this.renderer.render(this.scene, this.camera);
   };

@@ -19,6 +19,11 @@
 .miniature, .mini-plan { grid-area: coin; place-self: end start; }
 .milieu { grid-area: milieu; align-self: end; display: grid; justify-items: center; gap: 10px; }
 :is(.etat, .passage):empty { display: none; }
+.emmenage { grid-area: mot; justify-self: center; overflow: hidden; border-radius: var(--rayon); background: var(--encre); color: var(--craie); font-size: 15px; animation: poser 0.4s var(--sortie); }
+.emmenage p { padding: 9px 16px 8px; }
+.avance { height: 5px; overflow: hidden; }
+.avance i { display: block; height: 100%; background: var(--coeur); transform-origin: left; transition: transform 0.4s linear; }
+.chargement .avance { width: 150px; border-radius: 3px; background: var(--encre); }
 
 /* --------------------------------------------------------------- haut */
 

@@ -33,6 +33,8 @@ Vite, React 19, TypeScript, three. Le viewer est une classe sans React : l'inter
 ### `src/three/`
 - `conventions.ts` : le seul endroit qui connaît les noms d'objets du `.glb` (miroir de [CONVENTIONS.md](CONVENTIONS.md)).
 - `HouseViewer.ts` : assemble le tout. `house/` : surfaces et matières de la maison. `furniture/` et `FurnitureManager.ts` : meubles.
+- Ouverture : la maison et ses images (`house/files.ts`), puis les meubles, du plus en vue au moins en vue (`furniture/arrival.ts`,
+  `queue.ts`), montrés par paquets (`display.ts`). La maison se montre dès que les grands objets en vue sont là (`useHouse.ts`).
 - `walk/` : marche. Les collisions se calculent sur les triangles de la maison découpés en tranches ; `doors.ts` ouvre et referme.
 - `render/` : lumière intérieure précalculée (`lightVolume.ts`), lampes par pièce, soleil, ciel, miroirs, ombres de contact ;
   le nombre de lumières et d'ombres ne change jamais : three.js referait tous ses programmes, image figée.

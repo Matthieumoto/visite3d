@@ -6,6 +6,7 @@ import { arrange, type Bodies } from '../../layout/arrangement';
 import type { Scene } from '../../layout/placement';
 import type { ResolvedItem } from '../../layout/state';
 import type { FurnitureDef, PlanData } from '../../types';
+import { inOrder, OUTSIDE, ranksOf, type Standpoint } from './arrival';
 import type { FurnitureModels } from './models';
 import { LevelSpaces } from './spaces';
 import { FurnitureStage } from './stage';
@@ -18,6 +19,8 @@ export interface View {
 }
 
 const EMPTY: View = { items: [], bodies: new Map() };
+/** Quand le chargement dure, les meubles arrivés se montrent à cet intervalle (ms) : un par un, tout serait à refaire à chaque fois. */
+const PACKET = 400;
 
 export class FurnitureDisplay {
   readonly stage: FurnitureStage;
@@ -28,12 +31,19 @@ export class FurnitureDisplay {
   /** Quelque chose a changé depuis la dernière notification. */
   private dirty = false;
   private closed = false;
+  private standpoint = OUTSIDE;
+  /** Modèles demandés depuis la dernière fois qu'il ne manquait rien, et leur rang d'arrivée. */
+  private readonly awaited = new Set<FurnitureDef>();
+  private ranks: ReadonlyMap<FurnitureDef, number> = new Map();
+  /** Dernier paquet montré, et l'interface sait-elle que ça dure ? */
+  private packetAt = 0;
+  private announced = false;
 
   /** `current` : tous les objets de l'état courant, à redemander quand un modèle arrive. */
   constructor(
     private readonly host: FurnitureHost,
     private readonly models: FurnitureModels,
-    plan: PlanData | null,
+    private readonly plan: PlanData | null,
     private readonly current: () => readonly ResolvedItem[],
   ) {
     this.stage = new FurnitureStage(host, models);
@@ -50,6 +60,10 @@ export class FurnitureDisplay {
     return { items: usable, bodies: arrange(usable, this.spaces.of) };
   }
 
+  get complete(): boolean {
+    return !this.awaited.size;
+  }
+
   /** Un étage et ce qui s'y trouve, pour les règles de pose. */
   sceneAt(level: number): Scene {
     return { space: this.spaces.of(level), others: [...this.shown.bodies.values()].filter((b) => b.level === level) };
@@ -62,16 +76,25 @@ export class FurnitureDisplay {
     this.dirty = true;
   }
 
-  /** Affiche l'aménagement, charge ce qui manque, puis prévient une seule fois. */
+  /** Affiche l'aménagement, charge ce qui manque, puis prévient une seule fois ; si le chargement dure, à chaque paquet. */
   async show(view = this.viewOf(this.current())): Promise<void> {
     const missing = this.draw(view);
     // Un modèle déjà en route a été demandé par une autre action : c'est elle qui préviendra quand il arrivera.
     if (missing.every((d) => this.models.isLoading(d))) this.flush();
     if (!missing.length) return;
-    await Promise.all(missing.map((d) => this.models.prepare(d)));
+    if (!this.awaited.size) this.packetAt = performance.now();
+    for (const def of missing) this.awaited.add(def);
+    await Promise.all(this.call(missing).map((coming) => coming.then(() => this.arrived())));
     if (this.closed) return;
     this.draw(this.viewOf(this.current()));
     this.flush();
+    if (!this.late.length) this.settle();
+  }
+
+  /** Le visiteur regarde ailleurs : ce qui s'y trouve arrive d'abord. */
+  favour(from: Standpoint): void {
+    this.standpoint = from;
+    if (this.late.length) this.call(this.late);
   }
 
   /** Prévient l'interface s'il y a du nouveau. */
@@ -85,6 +108,35 @@ export class FurnitureDisplay {
     this.closed = true;
     this.shown = EMPTY;
     this.stage.clear();
+  }
+
+  /** Modèles attendus qui ne sont pas encore là. */
+  private get late(): FurnitureDef[] {
+    return [...this.awaited].filter((d) => this.models.isLoading(d));
+  }
+
+  /** Demande des modèles, ceux que le visiteur a sous les yeux d'abord. */
+  private call(defs: readonly FurnitureDef[]): Promise<boolean>[] {
+    this.ranks = ranksOf(this.plan, this.standpoint, this.shown.items);
+    return this.models.prepareAll(inOrder(defs, this.ranks));
+  }
+
+  /** Un modèle de plus : de temps en temps, on montre ceux qui sont là. Les derniers, c'est `show` qui les montre. */
+  private arrived(): void {
+    const { late } = this, now = performance.now();
+    if (this.closed || !late.length || now - this.packetAt < PACKET) return;
+    this.packetAt = now;
+    this.draw(this.viewOf(this.current()));
+    this.flush();
+    this.announced = true;
+    this.host.onArrival?.({ share: 1 - late.length / this.awaited.size, inView: !late.some((d) => this.ranks.get(d) === 0) });
+  }
+
+  /** Tout est là. */
+  private settle(): void {
+    this.awaited.clear();
+    if (this.announced) this.host.onArrival?.(null);
+    this.announced = false;
   }
 
   private draw(view: View): FurnitureDef[] {

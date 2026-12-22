@@ -2,9 +2,11 @@
 import type { Group, Material, MeshStandardMaterial, Object3D } from 'three';
 import type { StorageLike } from '../../layout/storage';
 import type { FurnitureDef, FurnitureVariant, LayoutItem } from '../../types';
+import type { Arrival } from './arrival';
 import type { LoadModel } from './models';
 
 export type { Spot, Wish } from '../../layout/spot';
+export type { Arrival, Standpoint } from './arrival';
 
 /** Un meuble chargé et posé dans la scène. Le même objet sert tant que son modèle ne change pas. */
 export interface PlacedItem {
@@ -35,6 +37,10 @@ export interface FurnitureHost {
   onChange(): void;
   /** Matière commune du site (« lib_ », « tint_ »). Partagée : elle n'est jamais modifiée ni libérée ici. */
   libMaterial?(name: string, color?: string): Material | null;
+  /** Attend les images de ces matières communes : un meuble ne se montre qu'habillé. */
+  dress?(names: readonly string[]): Promise<void>;
+  /** Le chargement dure : où en est l'emménagement ; null quand tout est là. Jamais appelé sur un bon réseau. */
+  onArrival?(arrival: Arrival | null): void;
   /** Appelé chaque fois qu'un meuble visible vient d'être posé, y compris pendant un glisser. */
   decorate?(placed: PlacedItem): void;
   /** Hauteur sous plafond (m). Absente : celle du plan. */

@@ -44,8 +44,9 @@ export function useLiveHouse(mount: RefObject<HTMLElement | null>, data: AppData
       if (closed) return;
       viewer = new Viewer(box, {}, { showcase: true });
       await viewer.load(property, data, plan);
+      if (closed) return;
       // `keep: false` : l'accueil montre l'aménagement d'origine et n'enregistre rien.
-      if (layout && !closed) await viewer.loadLayout(layout, { keep: false });
+      if (layout) await viewer.openLayout(layout, { keep: false })?.init();
       if (closed) return;
       await viewer.warmUp();
       if (closed) return;

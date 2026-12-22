@@ -143,6 +143,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Écrans moyens et tablettes | Barres posées sur le mini-plan et sur le choix d'étage | Des zones qui ne se croisent pas, vérifiées à 60 tailles d'écran |
 | Téléphone couché | Le volet ne laissait que 100 px à la maison | Colonne étroite à droite |
 | Encoche des téléphones | Des boutons passaient dessous | Marges de sécurité partout |
+| Première visite sur un réseau lent | Dix secondes de porte qui s'ouvre, puis une maison au sol noir, sans meubles ni jardin | La maison et ses images d'abord, puis les arbres et les haies, puis le reste par paquets, avec une barre « On emménage… » ; la pièce où l'on entre passe devant |
 | Accueil sur écran bas ou petit téléphone | Bouton et teintes hors de l'écran, maison invisible | Tout tient dès 320 × 568 |
 
 ## 4. Erreurs retenues (pièges)
@@ -173,6 +174,8 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | `Inventory.tsx` à côté de `inventory.ts` | macOS ne distingue pas les majuscules, TypeScript mélange les deux | Deux noms vraiment différents |
 | Deux `vite preview` en même temps | Vite 8 refuse le second | Lancer `smoke`, `smoke:ui`, `smoke:walk` et `photos` l'un après l'autre |
 | Un test d'image avec une seule moyenne | Il restait vert sans les reflets | Comparer zone par zone, et vérifier que le test échoue quand on retire la correction |
+| Poser sur une matière une image pas encore arrivée | three.js la dessine en noir | La couleur unie d'abord, l'image une fois là (`render/pictures.ts`, `LibMaterials`, `Surfaces`) |
+| Tout demander en même temps au réseau | Les images passaient en dernier, après des meubles qu'on ne voit pas | 16 fichiers à la fois, du plus en vue au moins en vue (`furniture/queue.ts`, `furniture/arrival.ts`) ; `npm run smoke:ui -- --gpu --only lent` |
 | Un message qui passe pour une vraie question | Le message suivant l'efface | Ce qui demande une réponse reste à l'écran (`LayoutNotice.tsx`) |
 
 ## 5. Questions déjà posées, réponses

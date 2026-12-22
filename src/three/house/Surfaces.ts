@@ -77,6 +77,8 @@ export class Surfaces {
   private readonly bank: ReadonlyMap<string, MaterialDef>;
   private readonly slots = new Map<string, Slot>();
   private readonly textures = new Map<string, Promise<Texture>>();
+  /** Matières dont les images arrivent. */
+  private readonly dressing = new Set<Promise<void>>();
   private surfaces: readonly Surface[] = [];
 
   constructor(bank: readonly MaterialDef[], private readonly options: SurfaceOptions) {
@@ -134,6 +136,11 @@ export class Surfaces {
     this.dress();
   }
 
+  /** Attend les images demandées jusqu'ici. Une image introuvable ne bloque rien : la surface garde une couleur unie. */
+  async ready(): Promise<void> {
+    await Promise.all(this.dressing);
+  }
+
   /** Ce qui habille une surface en ce moment (pour l'affichage du choix courant). */
   choiceFor(target: MaterialTarget, room: string | null, level: number): SurfaceFinish | null {
     return this.slots.get(this.keyFor({ target, room, level }))?.choice ?? null;
@@ -183,7 +190,9 @@ export class Surfaces {
     this.slots.set(key, { material, choice });
     // La couleur teinte la matière : la changer ne recharge et ne recompile rien.
     material.color.set(choice.color ?? def.color);
-    if (before?.materialId !== choice.materialId) void this.load(key, def);
+    if (before?.materialId === choice.materialId) return;
+    const dressed: Promise<void> = this.load(key, def).then(() => { this.dressing.delete(dressed); });
+    this.dressing.add(dressed);
   }
 
   private async load(key: string, def: MaterialDef): Promise<void> {

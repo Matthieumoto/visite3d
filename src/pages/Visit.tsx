@@ -10,6 +10,7 @@ import type { AppData, FurnitureDef, Property } from '../types';
 import { Choice } from '../ui/controls';
 import { Icon } from '../ui/icons';
 import { AmbianceTab } from '../ui/visit/AmbianceTab';
+import { Arriving, Progress } from '../ui/visit/Arriving';
 import type { ScreenPoint } from '../ui/visit/Catalogue';
 import { FloorPicker } from '../ui/visit/FloorPicker';
 import { FpsMeter } from '../ui/visit/FpsMeter';
@@ -275,6 +276,7 @@ export function Visit({ data, property, params }: Props) {
         />
         {layout && house.ready && <LayoutNotice layout={layout} revision={house.revision} onShare={() => void share()} onSettled={forgetLink} say={say} />}
         <Message note={note} onClose={() => say(null)} />
+        {house.ready && house.arriving !== null && !note && <Arriving share={house.arriving} />}
 
         {!walking && <FloorPicker levels={property.levels} focus={focus} onPick={(index) => { setViewedRoom(null); openLevel(index); }} />}
         {walking && level && viewer && (
@@ -284,7 +286,7 @@ export function Visit({ data, property, params }: Props) {
           />
         )}
         <div className="milieu">
-          {walking && !house.door && !placed && <WalkHint touch={matches(TOUCH)} />}
+          {walking && house.ready && !house.door && !placed && <WalkHint touch={matches(TOUCH)} />}
           {placed && (
             <ItemBar
               name={placed.def.name} canRotate={canRotate} onRotate={rotate} onDuplicate={() => void duplicate()}
@@ -334,6 +336,7 @@ export function Visit({ data, property, params }: Props) {
       <div className={`attente chargement${house.ready ? ' fini' : ''}`} role="status" aria-hidden={house.ready}>
         <div className="porte" />
         <p>On ouvre {nameOf(property)}…</p>
+        {house.arriving !== null && <Progress share={house.arriving} />}
       </div>
     </main>
   );

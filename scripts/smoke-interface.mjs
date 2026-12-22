@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Ce que `smoke` ne regarde pas : petits écrans, clavier, lien reçu, pannes, gestes à deux doigts, carte graphique perdue.
- *   npm run build && npm run smoke:ui -- [vm3562] [--out dossier] [--gpu] [--only souris|tactile|accueil|clavier|liens|pannes|moteur]
+ * Ce que `smoke` ne regarde pas : petits écrans, clavier, lien reçu, pannes, réseau lent, gestes à deux doigts, carte graphique perdue.
+ *   npm run build && npm run smoke:ui -- [vm3562] [--out dossier] [--gpu] [--only souris|tactile|accueil|clavier|liens|pannes|lent|moteur]
  * Sort en code 1 si une vérification échoue. Les captures montrent chaque écran où quelque chose se recouvre.
  */
 import { mkdirSync } from 'node:fs';
@@ -21,6 +21,12 @@ const HOME = [[1440, 900], [1280, 559], [768, 1024], [390, 844], [375, 553], [32
 const TOUCHING = 2;
 /** Écart de couleur toléré dans une zone de l'écran après la perte de la carte graphique (sur 255). Mesuré : 1 au plus ; 11 et plus si les reflets manquent. */
 const SAME_IMAGE = 3;
+/** Sur une machine chargée, une image met du temps à se finir : on la relit jusqu'à ce qu'elle ne change plus. */
+const STEADY = { change: 0.1, tries: 40, every: 500 };
+/** Un réseau de téléphone moyen (octets par seconde, ms). */
+const SLOW = { downloadThroughput: 12e6 / 8, uploadThroughput: 2e6 / 8, latency: 60 };
+/** Au jardin, un objet de cette taille se voit de loin (m) : il doit être là quand la maison se montre. */
+const LARGE = 2;
 const UNDO = process.platform === 'darwin' ? 'Meta+z' : 'Control+z';
 
 const site = await serveSite(4179);
@@ -64,6 +70,21 @@ const helpers = () => {
     },
   };
 };
+
+/** Le plus grand écart entre deux images, toutes zones confondues. */
+const apart = (one, other) => Math.max(...one.map((v, i) => Math.abs(v - other[i])));
+
+/** L'image de la maison, une fois finie. */
+async function steadyImage(page) {
+  let last = await page.evaluate(() => __ui.image());
+  for (let i = 0; i < STEADY.tries; i++) {
+    await pause(page, STEADY.every);
+    const now = await page.evaluate(() => __ui.image());
+    if (apart(now, last) < STEADY.change) return now;
+    last = now;
+  }
+  return last;
+}
 
 async function visit(options, url = visitUrl) {
   const opened = await openPage(browser, options);
@@ -311,6 +332,30 @@ async function failures() {
   await context.close();
 }
 
+// ------------------------------------------------------------------ réseau lent
+async function slowly() {
+  const { context, page, messages } = await openPage(browser, profile([1280, 800]));
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, ...SLOW });
+  await page.goto(visitUrl);
+  await page.waitForSelector('.chargement.fini', { state: 'attached', timeout: 60000 });
+  const seen = () => page.evaluate((large) => ({
+    all: __viewer.layout.items().length,
+    garden: __viewer.layout.items().filter((p) => p.def.category === 'outdoor' && Math.max(...p.def.dimensions) >= large).length,
+    moving: !!document.querySelector('.emmenage [role=progressbar]'),
+  }), LARGE);
+  const first = await seen();
+  await houseReady(page);
+  await pause(page);
+  const last = await seen();
+  check('réseau lent : la maison se montre avant la fin, et on le dit', first.all < last.all && first.moving && !last.moving, [first.all, last.all, first.moving, last.moving]);
+  check('réseau lent : les arbres et les haies sont déjà là', first.garden === last.garden, [first.garden, last.garden]);
+  // Une matière montrée avant son image serait noire : three.js s'en plaint.
+  check('réseau lent : rien à dire en console', !messages.length, messages.slice(0, 3));
+  await context.close();
+}
+
 // ------------------------------------------------------------------ moteur
 async function engine() {
   const desktop = await visit(profile([1440, 900]));
@@ -353,21 +398,23 @@ async function engine() {
     const front = v.mirrors.panes[0].normal.clone().transformDirection(node.matrixWorld), at = node.getWorldPosition(front.clone());
     v.teleport(at.x + front.x * 1.3, v.house.floorY(item.level), at.z + front.z * 1.3);
     v.lookAt(item.uid);
-    await new Promise((go) => { setTimeout(go, 1500); });
-    return { reflected: v.mirrors.panes.some((p) => p.mesh.material.type === 'ShaderMaterial'), more: v.renderer.info.programs.length - before };
+    const reflects = () => v.mirrors.panes.some((p) => p.mesh.material.type === 'ShaderMaterial');
+    for (let i = 0; i < 40 && !reflects(); i++) await new Promise((go) => { setTimeout(go, 500); });
+    return { reflected: reflects(), more: v.renderer.info.programs.length - before };
   });
   // Un seul de plus : celui de la glace.
   check('devant un miroir : la pièce s’y reflète, sans rien préparer d’autre', mirrored.reflected && mirrored.more <= 1, mirrored);
-  const seen = await page.evaluate(() => __ui.image());
+  const seen = await steadyImage(page);
   await page.evaluate(async () => {
-    const lost = __viewer.renderer.getContext().getExtension('WEBGL_lose_context');
+    const { renderer } = __viewer, lost = renderer.getContext().getExtension('WEBGL_lose_context');
+    const back = new Promise((go) => { renderer.domElement.addEventListener('webglcontextrestored', go, { once: true }); });
     lost.loseContext();
     await new Promise((go) => { setTimeout(go, 400); });
     lost.restoreContext();
-    await new Promise((go) => { setTimeout(go, 1800); });
+    await back;
   });
-  const again = await page.evaluate(() => __ui.image());
-  check('carte graphique perdue puis rendue, devant un miroir : même image', Math.max(...seen.map((v, i) => Math.abs(v - again[i]))) < SAME_IMAGE, Math.max(...seen.map((v, i) => Math.abs(v - again[i]))));
+  const change = apart(seen, await steadyImage(page));
+  check('carte graphique perdue puis rendue, devant un miroir : même image', change < SAME_IMAGE, change);
   await desktop.context.close();
 
   const phone = await visit(profile([390, 844], true));
@@ -388,7 +435,7 @@ async function engine() {
   await phone.context.close();
 }
 
-const parts = { souris: () => screens('souris', MOUSE, false), tactile: () => screens('tactile', TOUCH, true), accueil: home, clavier: keyboard, liens: links, pannes: failures, moteur: engine };
+const parts = { souris: () => screens('souris', MOUSE, false), tactile: () => screens('tactile', TOUCH, true), accueil: home, clavier: keyboard, liens: links, pannes: failures, lent: slowly, moteur: engine };
 for (const [name, run] of Object.entries(parts).filter(([part]) => !only || part === only)) {
   try {
     await run();

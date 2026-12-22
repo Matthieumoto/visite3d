@@ -140,6 +140,22 @@ describe('Surfaces', () => {
     warn.mockRestore();
   });
 
+  it('dit quand toutes les images demandées sont posées, même si l’une manque', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { surfaces, of, loadTexture } = setup();
+    loadTexture.mockImplementation(async (path) => {
+      await new Promise((r) => setTimeout(r, 5));
+      if (path.startsWith('w/')) throw new Error('404');
+      return new Texture();
+    });
+    surfaces.set('floor', { materialId: 'floor-oak' });
+    surfaces.set('wall', { materialId: 'wall-plaster' });
+    await surfaces.ready();
+    expect([of('0:floor_default@r0').map, of('0:wall_default').normalMap]).toEqual([expect.any(Texture), null]);
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
   it('ignore une texture arrivée après un autre choix', async () => {
     const { surfaces, of, flush } = setup();
     surfaces.set('floor', { materialId: 'floor-oak' });

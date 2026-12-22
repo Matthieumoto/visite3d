@@ -10,6 +10,7 @@ import type { FurnitureDef } from '../../types';
 import { blocksSun } from '../render/blocksSun';
 import { parseLibName } from '../render/libMaterials';
 import { isTint, Palette, type LibMaterial } from './palette';
+import { LoadQueue } from './queue';
 
 export type { LibMaterial } from './palette';
 
@@ -18,8 +19,18 @@ export type LoadModel = (file: string) => Promise<Object3D>;
 
 export interface ModelOptions {
   library?: LibMaterial;
+  /** Attend les images de ces matières communes. */
+  dress?: (names: readonly string[]) => Promise<void>;
   /** Appelé une fois par modèle impossible à charger. */
   onError?: (def: FurnitureDef, error: unknown) => void;
+  /** Fichiers chargés à la fois. */
+  atOnce?: number;
+}
+
+/** Un modèle demandé, pas encore là. */
+interface Wanted {
+  readonly def: FurnitureDef;
+  readonly settle: (found: boolean) => void;
 }
 
 /** Un exemplaire : son objet 3D (origine au sol, au centre, face avant vers +Z) et la matière d'origine de chaque maillage. */
@@ -34,6 +45,8 @@ export interface Dressing {
   readonly tintMaterials: MeshStandardMaterial[];
 }
 
+/** Assez de fichiers à la fois pour remplir un bon réseau, assez peu pour que l'ordre compte sur un mauvais. */
+const AT_ONCE = 16;
 /** En dessous, une dimension du fichier est nulle : on ne peut pas la mettre à l'échelle (m). */
 const FLAT = 1e-4;
 
@@ -44,6 +57,10 @@ function meshesOf(root: Object3D): Mesh[] {
   root.traverse((o) => { if (isMesh(o)) found.push(o); });
   return found;
 }
+
+/** Matières communes du site dont ce modèle a besoin. */
+const libraryNames = (root: Object3D): string[] =>
+  [...new Set(meshesOf(root).flatMap((m) => parseLibName((m.material as Material).name)?.name ?? []))];
 
 /** Les matières communes lisent des ombres de coin dans les sommets : sans elles, le maillage serait noir. */
 function whiten(geometry: BufferGeometry): void {
@@ -87,6 +104,8 @@ function release(roots: readonly Object3D[], extra: readonly Material[] = []): v
 
 export class FurnitureModels {
   private readonly files = new Map<string, Promise<boolean>>();
+  private readonly wanted = new Map<string, Wanted>();
+  private readonly queue: LoadQueue<boolean>;
   private readonly scenes = new Map<string, Object3D>();
   /** Modèles introuvables, par fichier. */
   private readonly failed = new Map<string, FurnitureDef>();
@@ -96,6 +115,7 @@ export class FurnitureModels {
 
   constructor(private readonly load: LoadModel, private readonly options: ModelOptions = {}) {
     this.palette = new Palette(options.library);
+    this.queue = new LoadQueue((file) => this.read(file), (file, found) => this.settle(file, found), options.atOnce ?? AT_ONCE);
   }
 
   /** Le modèle peut-il être copié tout de suite ? */
@@ -118,13 +138,15 @@ export class FurnitureModels {
 
   /** Charge le modèle si besoin (`again` : même s'il a déjà échoué). Rend false s'il est introuvable ; ne lève jamais d'erreur. */
   prepare(def: FurnitureDef, again = false): Promise<boolean> {
-    if (!def.file) return Promise.resolve(false);
-    if (again && this.failed.delete(def.file)) this.files.delete(def.file);
-    const known = this.files.get(def.file);
-    if (known) return known;
-    const loading = this.fetch(def, def.file);
-    this.files.set(def.file, loading);
-    return loading;
+    if (again && def.file && this.failed.delete(def.file)) this.files.delete(def.file);
+    return this.prepareAll([def])[0];
+  }
+
+  /** Pareil pour plusieurs, du plus pressé au moins pressé : ils passent devant ceux qui attendent déjà leur tour. */
+  prepareAll(defs: readonly FurnitureDef[]): Promise<boolean>[] {
+    const found = defs.map((def) => this.expect(def));
+    this.queue.ask(defs.flatMap(({ file }) => (file && this.wanted.has(file) ? [file] : [])));
+    return found;
   }
 
   /** Oublie les échecs : le prochain `prepare` réessaiera. */
@@ -157,14 +179,32 @@ export class FurnitureModels {
 
   dispose(): void {
     this.disposed = true;
+    for (const file of this.queue.clear()) this.settle(file, false);
     release([...this.scenes.values(), ...this.prototypes.values()], this.palette.copies);
     this.scenes.clear();
     this.prototypes.clear();
   }
 
-  private async fetch(def: FurnitureDef, file: string): Promise<boolean> {
+  private expect(def: FurnitureDef): Promise<boolean> {
+    const { file } = def;
+    if (!file) return Promise.resolve(false);
+    const known = this.files.get(file);
+    if (known) return known;
+    const coming = new Promise<boolean>((settle) => { this.wanted.set(file, { def, settle }); });
+    this.files.set(file, coming);
+    return coming;
+  }
+
+  private settle(file: string, found: boolean): void {
+    const wanted = this.wanted.get(file);
+    this.wanted.delete(file);
+    wanted?.settle(found);
+  }
+
+  private async read(file: string): Promise<boolean> {
     try {
       const scene = await this.load(file);
+      if (!this.disposed) await this.options.dress?.(libraryNames(scene));
       if (this.disposed) {
         release([scene]);
         return false;
@@ -173,7 +213,8 @@ export class FurnitureModels {
       this.scenes.set(file, scene);
       return true;
     } catch (error) {
-      if (this.disposed) return false;
+      const def = this.wanted.get(file)?.def;
+      if (this.disposed || !def) return false;
       this.failed.set(file, def);
       this.options.onError?.(def, error);
       return false;

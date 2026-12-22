@@ -53,9 +53,9 @@ export async function openPage(browser, profile, { cpu = 1 } = {}) {
   return { context, page, messages };
 }
 
-/** Attend que la maison et ses meubles soient à l'écran. */
+/** Attend que la maison soit à l'écran avec tous ses meubles (sur une machine chargée, elle se montre avant les derniers). */
 export async function houseReady(page) {
   await page.waitForFunction(
-    () => document.querySelector('.chargement.fini') && window.__viewer?.layout?.items().length > 0, null, { timeout: READY_TIMEOUT },
+    () => document.querySelector('.chargement.fini') && window.__viewer?.layout?.complete, null, { timeout: READY_TIMEOUT },
   );
 }

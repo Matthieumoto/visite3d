@@ -73,6 +73,48 @@ describe('charger', () => {
     expect(models.isLoading(buffet)).toBe(false);
   });
 
+  test('quelques fichiers à la fois, dans l’ordre demandé ; une nouvelle demande passe devant', async () => {
+    const loader = fakeLoader({ hold: true });
+    const models = new FurnitureModels(loader.load, { atOnce: 2 });
+    const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((id) => fakeDef(id));
+    const all = models.prepareAll([a, b, c, d]);
+    expect(loader.asked).toEqual(['a.glb', 'b.glb']);
+    const urgent = models.prepare(d);
+    loader.release('a.glb');
+    await all[0];
+    await Promise.resolve();
+    expect(loader.asked).toEqual(['a.glb', 'b.glb', 'd.glb']);
+    loader.release();
+    await new Promise((r) => setTimeout(r));
+    loader.release();
+    expect(await Promise.all([...all, urgent])).toEqual([true, true, true, true, true]);
+    expect(loader.asked).toEqual(['a.glb', 'b.glb', 'd.glb', 'c.glb']);
+  });
+
+  test('un meuble n’est prêt qu’avec les images de ses matières : il n’apparaît jamais noir', async () => {
+    let arrive!: () => void;
+    const dress = vi.fn(() => new Promise<void>((done) => { arrive = done; }));
+    const loader = fakeLoader({ models: { 'buffet.glb': { materials: ['lib_oak', 'tint_linen', 'lib_oak', 'acier'] } } });
+    const models = new FurnitureModels(loader.load, { dress });
+    const pending = models.prepare(buffet);
+    await new Promise((r) => setTimeout(r));
+    expect(dress.mock.calls).toEqual([[['oak', 'linen']]]);
+    expect([models.isReady(buffet), models.isLoading(buffet)]).toEqual([false, true]);
+    arrive();
+    expect([await pending, models.isReady(buffet)]).toEqual([true, true]);
+  });
+
+  test('fermé pendant que des fichiers attendent leur tour : personne ne reste en attente', async () => {
+    const loader = fakeLoader({ hold: true });
+    const models = new FurnitureModels(loader.load, { atOnce: 1 });
+    const [a, b] = models.prepareAll([fakeDef('a'), fakeDef('b')]);
+    models.dispose();
+    expect(await b).toBe(false);
+    loader.release();
+    expect(await a).toBe(false);
+    expect(loader.asked).toEqual(['a.glb']);
+  });
+
   test('un fichier vide compte comme introuvable', async () => {
     const models = new FurnitureModels(async () => fakeModel({ materials: [] }), { onError: () => {} });
     expect(await models.prepare(buffet)).toBe(false);

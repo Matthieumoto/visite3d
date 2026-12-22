@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DoubleSide, Texture, type MeshStandardMaterial } from 'three';
 import { LibMaterials, parseLibName, type LibMaterialFile } from './libMaterials';
 
@@ -15,9 +15,11 @@ const FILE: LibMaterialFile = {
 
 const setup = () => {
   const patch = vi.fn();
-  const loadTexture = vi.fn((_url: string) => new Texture());
+  const loadTexture = vi.fn(async (_url: string) => new Texture());
   return { patch, loadTexture, lib: new LibMaterials(FILE, { base: '/site/', patch, loadTexture }) };
 };
+
+afterEach(() => { vi.restoreAllMocks(); });
 
 describe('parseLibName', () => {
   it('reconnaît les matières fixes et teintables', () => {
@@ -41,11 +43,12 @@ describe('LibMaterials', () => {
     expect(lib.get('oak', { vertexColors: false })!.vertexColors).toBe(false);
   });
 
-  it('règle la répétition des textures en mètres, sauf pour une image entière', () => {
+  it('règle la répétition des textures en mètres, sauf pour une image entière', async () => {
     const { lib, loadTexture } = setup();
-    const oak = lib.get('oak')!.map!;
-    expect([oak.repeat.x, oak.repeat.y]).toEqual([1 / 1.1, 2]);
-    expect(lib.get('poster')!.map!.repeat.x).toBe(1);
+    const [oak, poster] = [lib.get('oak')!, lib.get('poster')!];
+    await lib.ready();
+    expect([oak.map!.repeat.x, oak.map!.repeat.y]).toEqual([1 / 1.1, 2]);
+    expect(poster.map!.repeat.x).toBe(1);
     expect(loadTexture).toHaveBeenCalledWith('/site/textures/lib/wood_color.webp');
   });
 
@@ -54,6 +57,51 @@ describe('LibMaterials', () => {
     lib.get('oak');
     lib.get('oak', { color: '#000000' });
     expect(loadTexture).toHaveBeenCalledTimes(1);
+  });
+
+  it('garde sa couleur unie tant que l’image n’est pas là : une image vide serait noire', async () => {
+    const { lib } = setup();
+    const oak = lib.get('oak')!, before = oak.version;
+    expect(oak.map).toBeNull();
+    await lib.ready();
+    expect(oak.map).toBeInstanceOf(Texture);
+    expect(oak.version).toBeGreaterThan(before);   // three.js doit refaire son programme
+    // L'image est là : une autre couleur de la même matière la porte tout de suite.
+    expect(lib.get('oak', { color: '#000000' })!.map).toBe(oak.map);
+  });
+
+  it('une image introuvable laisse la couleur, sans rien bloquer', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const loadTexture = async (url: string) => {
+      if (url.includes('wood')) throw new Error('404');
+      return new Texture();
+    };
+    const lib = new LibMaterials(FILE, { base: '/', loadTexture });
+    const [oak, poster] = [lib.get('oak')!, lib.get('poster')!];
+    await lib.ready();
+    expect([oak.map, poster.map]).toEqual([null, expect.any(Texture)]);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('prépare les images d’un meuble avant qu’il ne se montre, sans créer de matériau', async () => {
+    const { lib, loadTexture, patch } = setup();
+    await lib.ready(['oak', 'glass', 'unobtainium']);
+    expect(loadTexture.mock.calls).toEqual([['/site/textures/lib/wood_color.webp']]);
+    expect(patch).not.toHaveBeenCalled();
+    expect(lib.get('oak')!.map).toBeInstanceOf(Texture);
+  });
+
+  it('libère aussi une image qui arrive après la fermeture', async () => {
+    let arrive!: (t: Texture) => void;
+    const late = new Texture(), freed = vi.fn();
+    late.addEventListener('dispose', freed);
+    const lib = new LibMaterials(FILE, { base: '/', loadTexture: () => new Promise((done) => { arrive = done; }) });
+    const oak = lib.get('oak')!;
+    lib.dispose();
+    arrive(late);
+    await new Promise((r) => setTimeout(r));
+    expect(freed).toHaveBeenCalledTimes(1);
+    expect(oak.map).toBeNull();
   });
 
   it('rend le verre transparent et les feuilles visibles des deux côtés', () => {
