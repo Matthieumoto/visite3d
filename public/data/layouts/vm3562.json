@@ -3654,6 +3654,175 @@
       ],
       "rot": 15,
       "why": "Au calme, au fond du jardin."
+    },
+    {
+      "uid": "boite_lettres",
+      "slot": "outdoor_decor",
+      "model": "boite_lettres",
+      "label": "Boîte aux lettres",
+      "level": 0,
+      "at": [
+        1.13,
+        -10.15
+      ],
+      "rot": -90,
+      "why": "Au bord de l'allée, à deux pas de la rue, tournée vers celui qui arrive."
+    },
+    {
+      "uid": "plaque_maison",
+      "slot": "outdoor_decor",
+      "model": "plaque_maison",
+      "label": "Plaque de la maison",
+      "level": 0,
+      "at": [
+        0.93,
+        -4.163
+      ],
+      "rot": 0,
+      "why": "À droite de la porte d'entrée, à hauteur des yeux."
+    },
+    {
+      "uid": "velo_enfant",
+      "slot": "outdoor_decor",
+      "model": "velo_enfant",
+      "label": "Petit vélo",
+      "level": 0,
+      "at": [
+        2.25,
+        -6.3
+      ],
+      "rot": 125,
+      "why": "Laissé là en rentrant de l'école, à côté de l'allée du garage."
+    },
+    {
+      "uid": "fontaine",
+      "slot": "outdoor_decor",
+      "model": "fontaine_boule",
+      "label": "Fontaine",
+      "level": 0,
+      "at": [
+        2.2,
+        -8.7
+      ],
+      "rot": 0,
+      "why": "Entre l'allée et le garage : on entend l'eau en rentrant."
+    },
+    {
+      "uid": "tuyau_arrosage",
+      "slot": "outdoor_decor",
+      "model": "tuyau_enrouleur",
+      "label": "Tuyau d'arrosage",
+      "level": 0,
+      "at": [
+        1.74,
+        4.179
+      ],
+      "rot": 180,
+      "why": "Au bout de la terrasse, entre les pots et le massif qu'il arrose."
+    },
+    {
+      "uid": "outils_jardin",
+      "slot": "outdoor_decor",
+      "model": "outils_jardin",
+      "label": "Outils de jardin",
+      "level": 0,
+      "at": [
+        6.449,
+        0.3
+      ],
+      "rot": 90,
+      "why": "Sur le pignon du garage, à l'abri des pieds nus."
+    },
+    {
+      "uid": "nichoir",
+      "slot": "outdoor_decor",
+      "model": "nichoir",
+      "label": "Nichoir",
+      "level": 0,
+      "at": [
+        -5.275,
+        1.95
+      ],
+      "rot": -90,
+      "why": "À deux mètres du sol, hors de portée des chats, sur le mur le plus calme."
+    },
+    {
+      "uid": "bain_oiseaux",
+      "slot": "outdoor_decor",
+      "model": "bain_oiseaux",
+      "label": "Bain d'oiseaux",
+      "level": 0,
+      "at": [
+        6.9,
+        6.3
+      ],
+      "rot": 0,
+      "why": "Assez loin pour ne pas les faire fuir, assez près pour les voir depuis la table."
+    },
+    {
+      "uid": "arrosoir",
+      "slot": "outdoor_decor",
+      "model": "arrosoir",
+      "label": "Arrosoir",
+      "level": 0,
+      "at": [
+        0.18,
+        13.62
+      ],
+      "rot": 40,
+      "why": "Au pied du potager, plein."
+    },
+    {
+      "uid": "brouette",
+      "slot": "outdoor_decor",
+      "model": "brouette",
+      "label": "Brouette",
+      "level": 0,
+      "at": [
+        4.4,
+        14.35
+      ],
+      "rot": 65,
+      "why": "À côté du potager, avec le terreau."
+    },
+    {
+      "uid": "balancoire",
+      "slot": "outdoor_decor",
+      "model": "balancoire",
+      "label": "Balançoire",
+      "level": 0,
+      "at": [
+        -0.2,
+        10.6
+      ],
+      "rot": 0,
+      "why": "Au milieu de la pelouse, face à la terrasse : on les voit depuis la table. Deux mètres libres devant et derrière."
+    },
+    {
+      "uid": "bac_a_sable",
+      "slot": "outdoor_decor",
+      "model": "bac_a_sable",
+      "label": "Bac à sable",
+      "level": 0,
+      "at": [
+        -3.4,
+        9.1
+      ],
+      "rot": 0,
+      "why": "À trois pas du coin salon : on garde un œil dessus."
+    },
+    {
+      "uid": "cabane",
+      "slot": "outdoor_decor",
+      "model": "cabane_enfant",
+      "label": "Cabane",
+      "level": 0,
+      "at": [
+        -6.6,
+        13.02
+      ],
+      "rot": 90,
+      "why": "Entre le pommier et le bouleau, la porte vers la pelouse."
     }
   ]
 }
