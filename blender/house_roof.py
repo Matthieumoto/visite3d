@@ -232,7 +232,7 @@ def build_chimney(c, idx, ridge_z, base_z, ctx, M):
     top = c.get("top", ridge_z + c.get("aboveRidge", 0.6))
     bm = box_bm((sx, sy, top - base_z), (x, y, (base_z + top) / 2))
     _merge(bm, box_bm((sx + 0.1, sy + 0.1, 0.08), (x, y, top + 0.04)))
-    o = mesh_obj(f"wall_chimney_{c.get('name', idx)}", bm, [M["facade"]], ctx["col"], ctx["empty"])
+    o = mesh_obj(f"roof_chimney_{c.get('name', idx)}", bm, [M["facade"]], ctx["col"], ctx["empty"])
     box_uv_meters(o)
     return o
 
@@ -417,6 +417,6 @@ def build_braces(canopy, level_z, ctx, M, size=0.08, drop=0.75):
         _merge(bm, box_bm((size, wall_y - tip, size), (x, (wall_y + tip) / 2, top)))
         _swept(bm, square, (x, wall_y, top - drop + 0.06), (x, tip + 0.12, top - 0.03), side)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    o = mesh_obj(f"wall_consoles_{canopy.get('name', 'auvent')}", bm, [M["stairs"]], ctx["col"], ctx["empty"])
+    o = mesh_obj(f"roof_consoles_{canopy.get('name', 'auvent')}", bm, [M["stairs"]], ctx["col"], ctx["empty"])
     o["keepMaterial"] = True
     box_uv_meters(o)

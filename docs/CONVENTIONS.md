@@ -24,7 +24,8 @@ spawn_start        (Empty : point de départ de la visite ; sa rotation Z = dire
 | Préfixe | Rôle dans le viewer |
 |---|---|
 | `wall_*` | matériau **murs intérieurs** remplacé par le choix de l'utilisateur ; collision en visite à pied. Les faces dont le matériau s'appelle `facade*` reçoivent le matériau **Façade** (choix séparé) |
-| `wall_chimney_*`, `wall_dormer_*` | cheminée, joues de lucarne (façade) |
+| `roof_chimney_*`, `roof_consoles_*` | cheminée, consoles de l’auvent : ils se lèvent et se cachent avec le toit |
+| `wall_dormer_*` | joues de lucarne (façade) |
 | `floor_*` | matériau **sols** remplacé ; sol marchable |
 | `ceiling_*` | masqués en vue extérieure (pour voir l'intérieur d'en haut), visibles en visite |
 | `roof_*` | matériau **toiture** remplacé ; bouton « Toit / Sans toit » ; masqué quand on choisit un niveau (barre des niveaux) |
