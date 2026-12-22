@@ -857,17 +857,17 @@
       "why": "Au fond de la pièce, face à la porte qui s'ouvre sans le toucher."
     },
     {
-      "uid": "wc_meuble",
+      "uid": "wc_etagere",
       "slot": "bath_accessory",
-      "model": "petit_meuble_wc",
-      "label": "Petit meuble",
+      "model": "pont_wc",
+      "label": "Étagère",
       "level": 0,
       "at": [
-        2.28,
-        -3.613
+        2.249,
+        -3.27
       ],
-      "rot": 180,
-      "why": "Réserve de papier dans l'angle."
+      "rot": -90,
+      "why": "À cheval sur la cuvette : la réserve de papier sans perdre de place au sol."
     },
     {
       "uid": "wc_balai",
@@ -877,7 +877,7 @@
       "level": 0,
       "at": [
         2.33,
-        -2.9
+        -2.855
       ],
       "rot": 0,
       "why": "Dans l'autre angle, derrière la cuvette."
@@ -915,12 +915,12 @@
       "label": "Petit cadre",
       "level": 0,
       "at": [
-        2.392,
-        -3.27
+        1.42,
+        -3.732
       ],
-      "rot": -90,
+      "rot": 180,
       "z": 1.3,
-      "why": "Au-dessus de la cuvette, visible en entrant."
+      "why": "Face à la porte, visible en entrant."
     },
     {
       "uid": "wc_plafonnier",
@@ -2144,15 +2144,28 @@
     {
       "uid": "sdb_tapis",
       "slot": "rug",
-      "model": "tapis_bain",
+      "model": "tapis_bain_rond",
       "label": "Tapis de bain",
       "level": 1,
       "at": [
-        0.55,
-        -2.98
+        0.36,
+        -2.93
       ],
       "rot": 0,
       "why": "Entre la douche et le lavabo."
+    },
+    {
+      "uid": "sdb_peignoir",
+      "slot": "bath_accessory",
+      "model": "peignoir_patere",
+      "label": "Peignoir",
+      "level": 1,
+      "at": [
+        -1.028,
+        -2.62
+      ],
+      "rot": 90,
+      "why": "À portée de bras en sortant de la douche."
     },
     {
       "uid": "sdb_plafonnier",
@@ -2220,6 +2233,32 @@
       ],
       "rot": 180,
       "why": "Face à la douche."
+    },
+    {
+      "uid": "sdb2_applique",
+      "slot": "lamp_wall",
+      "model": "applique_bain",
+      "label": "Applique",
+      "level": 1,
+      "at": [
+        4.76,
+        -0.024
+      ],
+      "rot": 0,
+      "why": "Au-dessus du miroir : la pièce n'a pas de fenêtre."
+    },
+    {
+      "uid": "sdb2_balance",
+      "slot": "bath_accessory",
+      "model": "balance_personne",
+      "label": "Pèse-personne",
+      "level": 1,
+      "at": [
+        4.6,
+        -1.42
+      ],
+      "rot": 180,
+      "why": "Contre le mur, hors du passage de la porte."
     },
     {
       "uid": "sdb2_linge",
@@ -3823,6 +3862,86 @@
       ],
       "rot": 90,
       "why": "Entre le pommier et le bouleau, la porte vers la pelouse."
+    },
+    {
+      "uid": "palier_panorama",
+      "slot": "wall_art",
+      "model": "panorama_brume",
+      "label": "Grand tableau",
+      "level": 1,
+      "at": [
+        1.42,
+        0.579
+      ],
+      "rot": 0,
+      "z": 1.3,
+      "why": "Sur le grand mur nu au-dessus de l'escalier."
+    },
+    {
+      "uid": "palier_applique_1",
+      "slot": "lamp_wall",
+      "model": "applique_laiton",
+      "label": "Applique",
+      "level": 1,
+      "at": [
+        0.52,
+        0.497
+      ],
+      "rot": 0,
+      "why": "De part et d'autre du tableau : l'escalier reste éclairé le soir."
+    },
+    {
+      "uid": "palier_applique_2",
+      "slot": "lamp_wall",
+      "model": "applique_laiton",
+      "label": "Applique",
+      "level": 1,
+      "at": [
+        2.32,
+        0.497
+      ],
+      "rot": 0,
+      "why": "De part et d'autre du tableau : l'escalier reste éclairé le soir."
+    },
+    {
+      "uid": "ch2_skate",
+      "slot": "decor",
+      "model": "skateboard",
+      "label": "Skateboard",
+      "level": 1,
+      "at": [
+        0.8,
+        0.877
+      ],
+      "rot": 180,
+      "why": "Posé contre le mur, à côté de l'enceinte."
+    },
+    {
+      "uid": "sejour_console_jeux",
+      "slot": "toy",
+      "model": "console_manettes",
+      "label": "Console de jeux",
+      "level": 0,
+      "at": [
+        -4.5,
+        2.66
+      ],
+      "rot": 90,
+      "why": "Sur le meuble TV, les manettes à portée de main."
+    },
+    {
+      "uid": "garage_affiche",
+      "slot": "wall_art",
+      "model": "plan_velo",
+      "label": "Affiche",
+      "level": 0,
+      "at": [
+        5.966,
+        0.2
+      ],
+      "rot": -90,
+      "z": 1.35,
+      "why": "Au-dessus du vélo, évidemment."
     }
   ]
 }
