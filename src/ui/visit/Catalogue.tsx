@@ -1,7 +1,7 @@
 /** Tous les meubles : recherche, familles et leurs rayons, conseils pour la pièce. Un clic pose le meuble, un glisser le pose où l'on veut. */
 import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { aislesOf } from '../../layout/aisles';
-import { askedAs, categoriesOf, isOffered, searchCatalog, type RoomKind } from '../../layout/catalog';
+import { askedAs, categoriesOf, isOffered, searchCatalog, suggestionsFor, type RoomKind } from '../../layout/catalog';
 import type { FurnitureCategory, FurnitureDef } from '../../types';
 import { Icon } from '../icons';
 import { focusSoon } from './focus';
@@ -92,7 +92,7 @@ export function Catalogue({ items, room, onAdd, hidden, present, children }: Pro
   const [aisle, setAisle] = useState<string | null>(null);
   const families = useMemo(() => categoriesOf(items).map((c) => ({ ...c, count: items.filter((d) => isOffered(d) && d.category === c.id).length })), [items]);
   const found = useMemo(() => searchCatalog(items, { query, category, near: room?.kind }).map((d) => askedAs(d, query)), [items, query, category, room]);
-  const suggested = useMemo(() => (room ? pickVaried(searchCatalog(items, { room: room.kind }), SUGGESTED) : []), [items, room]);
+  const suggested = useMemo(() => (room ? suggestionsFor(items, room.kind, SUGGESTED) : []), [items, room]);
   const typed = query.trim() !== '';
   const searching = typed || category !== null;
   const aisles = category && !typed ? aislesOf(category, found) : [];
@@ -161,14 +161,4 @@ export function Catalogue({ items, room, onAdd, hidden, present, children }: Pro
       )}
     </div>
   );
-}
-
-/** Quelques meubles d'emplacements différents, plutôt que huit canapés. */
-export function pickVaried(defs: readonly FurnitureDef[], count: number): FurnitureDef[] {
-  const queues = new Map<string, FurnitureDef[]>();
-  for (const d of defs) queues.set(d.slot ?? d.id, [...(queues.get(d.slot ?? d.id) ?? []), d]);
-  const picked: FurnitureDef[] = [];
-  for (let round = 0; picked.length < Math.min(count, defs.length); round++)
-    for (const queue of queues.values()) if (queue[round] && picked.length < count) picked.push(queue[round]!);
-  return picked;
 }

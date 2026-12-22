@@ -234,6 +234,39 @@ export function askedAs(def: FurnitureDef, query: string): FurnitureDef {
   return asked === undefined ? def : { ...def, defaultVariant: asked, variants: def.variants.filter((v) => v.id === asked) };
 }
 
+// ------------------------------------------------------------------ conseils
+
+/** Un meuble pour une autre pièce que celle-ci : une console d'entrée, au séjour. */
+const ELSEWHERE = 3;
+
+/** Place d'un meuble parmi ceux de son type : étiqueté pour la pièce, pour aucune, pour un enfant, puis pour une autre pièce. */
+function affinity({ tags = [] }: FurnitureDef, room: RoomKind): number {
+  const named = tags.flatMap((tag) => kindIn(tag) ?? []);
+  if (named.length && !named.includes(room)) return ELSEWHERE;
+  if (tags.includes('enfant')) return 2;
+  return named.length ? 0 : 1;
+}
+
+/**
+ * De quoi meubler une pièce : un meuble de chaque type à tour de rôle, dans l'ordre où on la meuble (au séjour : le canapé, le fauteuil,
+ * la table basse…). Passé le premier tour, ce qui irait mieux ailleurs attend la fin ; ce qui n'est là que par un mot-clé aussi.
+ */
+export function suggestionsFor(items: readonly FurnitureDef[], room: RoomKind, count: number): FurnitureDef[] {
+  const slots: readonly (FurnitureSlot | undefined)[] = ROOM_SLOTS[room];
+  const suited = items
+    .filter((d) => isOffered(d) && recommendedRooms(d).includes(room))
+    .map((def) => ({ def, fit: affinity(def, room), at: slots.indexOf(def.slot) }))
+    .sort((a, b) => a.fit - b.fit);
+  return suited
+    .map(({ def, fit, at }, i) => {
+      const turn = suited.slice(0, i).filter((r) => r.at === at).length;
+      return { def, ranks: [Number(at < 0), Number(turn > 0 && fit === ELSEWHERE), turn, at] };
+    })
+    .sort((a, b) => byRanks(a.ranks, b.ranks))
+    .slice(0, count)
+    .map((r) => r.def);
+}
+
 /** Familles qui ont au moins un meuble à proposer. */
 export function categoriesOf(items: readonly FurnitureDef[]): { id: FurnitureCategory; name: string }[] {
   const present = new Set(items.filter(isOffered).map((d) => d.category));

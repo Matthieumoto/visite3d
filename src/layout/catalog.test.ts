@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import type { FurnitureDef } from '../types';
+import type { FurnitureDef, RoomKind } from '../types';
 import { fakeDef, realCatalog, realPlan } from './__fixtures__/realData';
-import { categoriesOf, CATEGORIES, normalizeText, recommendedRooms, roomKindOf, roomsFor, searchCatalog } from './catalog';
+import { categoriesOf, CATEGORIES, isOffered, normalizeText, recommendedRooms, roomKindOf, roomsFor, searchCatalog, suggestionsFor } from './catalog';
 import { signedArea } from './geometry';
+import { kindIn } from './rooms';
 
 const items = [
   fakeDef('canape', { name: 'Canapé trois places', category: 'seating', slot: 'sofa', tags: ['salon', 'convertible'] }),
@@ -114,6 +115,64 @@ describe('filtres', () => {
   test('categoriesOf ne propose que les familles qui ont un meuble visible', () => {
     expect(categoriesOf(items).map((c) => c.id)).toEqual(['seating', 'table', 'storage', 'textile', 'lighting']);
     expect(categoriesOf([])).toEqual([]);
+  });
+});
+
+describe('« Pour cette pièce »', () => {
+  const real = realCatalog().items;
+  const slotsFor = (room: RoomKind) => suggestionsFor(real, room, 8).map((d) => d.slot);
+
+  test('au séjour : un meuble de chaque type, le canapé d’abord', () => {
+    expect(slotsFor('sejour')).toEqual(['sofa', 'armchair', 'coffee_table', 'side_table', 'media', 'dining_table', 'chair', 'shelf']);
+  });
+
+  test('dans une chambre : le lit d’abord, puis le chevet et l’armoire', () => {
+    expect(slotsFor('chambre')).toEqual(['bed', 'nightstand', 'wardrobe', 'dresser', 'desk', 'desk_chair', 'shelf', 'armchair']);
+  });
+
+  test('les meubles d’entrée restent dans l’entrée', () => {
+    for (const room of ['sejour', 'chambre', 'bureau', 'cuisine', 'salle-de-bains', 'garage', 'rangement'] as const) {
+      const shown = suggestionsFor(real, room, 8);
+      expect(shown.filter((d) => d.tags?.includes('entrée') && !d.tags.some((tag) => kindIn(tag) === room)).map((d) => d.id), room).toEqual([]);
+      expect(shown.map((d) => d.id), room).not.toEqual(expect.arrayContaining([expect.stringMatching(/porte_manteau|parapluies/)]));
+    }
+    expect(suggestionsFor(real, 'entree', 8).map((d) => d.id)).toEqual(expect.arrayContaining([expect.stringMatching(/^console/), expect.stringMatching(/^banc/), expect.stringMatching(/^porte_manteau/)]));
+  });
+
+  test('chaque genre de pièce a huit idées différentes, qui y ont toutes leur place', () => {
+    for (const room of ['sejour', 'cuisine', 'chambre', 'salle-de-bains', 'wc', 'entree', 'bureau', 'garage', 'rangement', 'exterieur'] as const) {
+      const shown = suggestionsFor(real, room, 8);
+      expect(new Set(shown).size, room).toBe(8);
+      expect(shown.every((d) => isOffered(d) && recommendedRooms(d).includes(room)), room).toBe(true);
+    }
+  });
+
+  test('dans une chambre ou un bureau, le meuble d’un adulte passe avant celui d’un enfant', () => {
+    for (const room of ['chambre', 'bureau'] as const) {
+      const shown = suggestionsFor(real, room, 8);
+      expect(shown.map((d) => d.slot), room).toContain('desk');
+      expect(shown.filter((d) => d.tags?.includes('enfant')).map((d) => d.id), room).toEqual([]);
+    }
+  });
+
+  test('dans un type : ce qui est étiqueté pour la pièce, puis sans pièce, puis pour un enfant, enfin pour une autre pièce', () => {
+    const shelf = (id: string, ...tags: string[]) => fakeDef(id, { slot: 'shelf', tags });
+    const shelves = [shelf('manteaux', 'entrée'), shelf('albums', 'salon', 'enfant'), shelf('cases'), shelf('livres', 'livres', 'salon')];
+    expect(suggestionsFor(shelves, 'sejour', 8).map((d) => d.id)).toEqual(['livres', 'cases', 'albums', 'manteaux']);
+    expect(suggestionsFor(shelves, 'sejour', 2).map((d) => d.id)).toEqual(['livres', 'cases']);
+    expect(suggestionsFor([], 'sejour', 8)).toEqual([]);
+  });
+
+  test('à tour de rôle entre les types ; ce qui n’est là que par un mot-clé vient en dernier', () => {
+    const made = [
+      fakeDef('bureau', { slot: 'desk', tags: ['salon'] }), fakeDef('manteaux', { slot: 'shelf', tags: ['entrée'] }), fakeDef('cases', { slot: 'shelf' }),
+      fakeDef('fauteuil', { slot: 'armchair' }), fakeDef('canape', { slot: 'sofa' }), fakeDef('canape_2', { slot: 'sofa' }), fakeDef('cache', { slot: 'sofa', hidden: true }),
+    ];
+    expect(suggestionsFor(made, 'sejour', 8).map((d) => d.id)).toEqual(['canape', 'fauteuil', 'cases', 'canape_2', 'manteaux', 'bureau']);
+  });
+
+  test('chaque type a son tour : à la salle de bains, le WC n’attend pas la fin', () => {
+    expect(slotsFor('salle-de-bains')).toEqual(['washbasin', 'shower', 'bathtub', 'bath_accessory', 'toilet', 'mirror', 'radiator', 'lamp_wall']);
   });
 });
 
