@@ -339,15 +339,16 @@ export function withEmptied(state: LayoutStateV2, emptied: boolean): LayoutState
 
 /**
  * Change de style : seuls les emplacements sans modèle imposé, et dont le style propose un meuble, changent.
- * Les autres gardent ce qu'on voit ; places, retraits et ajouts sont conservés.
+ * Les autres gardent ce qu'on voit ; places, retraits et ajouts sont conservés, et la couleur d'un modèle qui reste le même.
  */
 export function withStyle(ctx: LayoutContext, state: LayoutStateV2, styleId: string): LayoutStateV2 {
   const style = ctx.styles.get(styleId);
   if (!style) return state;
   const next: LayoutStateV2 = { ...state, style: styleId };
   return ctx.layout.items.filter((i) => !i.model).reduce((s, item) => {
-    if (usable(ctx, style.slots[item.slot])) return s.overrides[item.uid] ? editOverride(s, item.uid, { model: undefined, variant: undefined }) : s;
-    const shown = originModel(ctx, state, item);
+    const shown = originModel(ctx, state, item), offered = usable(ctx, style.slots[item.slot]);
+    if (offered && !s.overrides[item.uid]) return s;
+    if (offered) return editOverride(s, item.uid, { model: undefined, ...(offered === shown ? {} : { variant: undefined }) });
     return shown && shown !== originModel(ctx, s, item) ? editOverride(s, item.uid, { model: shown.id }) : s;
   }, next);
 }

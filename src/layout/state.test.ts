@@ -174,6 +174,13 @@ describe('vider, remeubler, changer de style', () => {
     expect(modelOf(withStyle(ctx, s, 'un'), 'tapis')).toBe('tapis_b');
   });
 
+  test('le même modèle dans le nouveau style garde la couleur choisie, un autre modèle la perd', () => {
+    const more = layoutContext(layout, catalog, [...styles, style('trois', { sofa: 'sofa_a' })]);
+    const dark = recolorItem(more, start, 'canape', 'fonce');
+    expect(resolveItems(more, withStyle(more, frozen(dark), 'trois'))[0]).toMatchObject({ def: { id: 'sofa_a' }, variant: { id: 'fonce' } });
+    expect(withStyle(more, dark, 'deux').overrides.canape).toBeUndefined();
+  });
+
   test('un retrait et un ajout survivent au changement de style ; un style inconnu est refusé', () => {
     const added = addItem(ctx, removeItems(ctx, start, ['canape']), { model: 'sofa_b', level: 0, at: [0, 0], rot: 0 });
     const s = withStyle(ctx, added.state, 'deux');
