@@ -436,7 +436,7 @@ def brouette(k):
 
 # --------------------------------------------------------------------------- pierre et eau
 
-@piece("banc_pierre", "Banc de pierre", "outdoor", "outdoor_decor", variants=PIERRES, styles=["classique", "mediterraneen", "jardin"],
+@piece("banc_pierre", "Banc de pierre", "outdoor", "outdoor_seat", variants=PIERRES, styles=["classique", "mediterraneen", "jardin"],
        tags=["jardin", "banc", "pierre", "assise", "allée", "massif", "sculpté", "parc"])
 def banc_pierre(k):
     p, w, d, h = "tint_concrete", 1.3, 0.42, 0.352

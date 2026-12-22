@@ -22849,7 +22849,7 @@
       "id": "banc_pierre",
       "name": "Banc de pierre",
       "category": "outdoor",
-      "slot": "outdoor_decor",
+      "slot": "outdoor_seat",
       "mount": "floor",
       "file": "banc_pierre.glb",
       "thumb": "banc_pierre.webp",
