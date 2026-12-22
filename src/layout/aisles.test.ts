@@ -46,8 +46,12 @@ describe('rayons d’une famille', () => {
   });
 
   test('vrai catalogue : quelques meubles faciles à mal ranger', () => {
-    expect(['lit_cabane_90', 'lit_simple_90', 'lit_140_lattes', 'ilot_120', 'frigo_60', 'porte_manteau', 'dressing_ouvert_200', 'haie_200', 'parasol', 'brouette', 'chevalet', 'machine_coudre', 'piscine_ronde_360', 'pataugeoire', 'douche_jardin'].map(aisleOf)).toEqual([
-      'Enfants', 'Lits simples', 'Lits doubles', 'Îlots', 'Électroménager', 'Entrée', 'Armoires', 'Haies et fleurs', 'Parasols et barbecues', 'Pots et potager', 'Création', 'Création', 'Piscines et spas', 'Piscines et spas', 'Piscines et spas',
+    expect(['lit_cabane_90', 'lit_simple_90', 'lit_140_lattes', 'ilot_120', 'frigo_60', 'porte_manteau', 'dressing_ouvert_200', 'haie_200', 'brouette', 'chevalet', 'machine_coudre'].map(aisleOf)).toEqual([
+      'Enfants', 'Lits simples', 'Lits doubles', 'Îlots', 'Électroménager', 'Entrée', 'Armoires', 'Haies et fleurs', 'Pots et potager', 'Création', 'Création',
     ]);
+    for (const id of ['piscine_ronde_360', 'pataugeoire', 'douche_jardin']) expect(aisleOf(id), id).toBe('Piscines et spas');
+    for (const id of ['parasol', 'pergola_300', 'voile_ombrage_300', 'four_pizza', 'barbecue']) expect(aisleOf(id), id).toBe('Ombre et grillades');
+    for (const id of ['abri_jardin_200', 'coffre_jardin_120', 'abri_buches']) expect(aisleOf(id), id).toBe('Abris et coffres');
+    for (const id of ['balancelle', 'fauteuil_suspendu', 'table_pique_nique_180']) expect(aisleOf(id), id).toBe('Tables et assises');
   });
 });

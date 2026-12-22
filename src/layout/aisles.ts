@@ -105,7 +105,7 @@ const AISLES: Partial<Record<FurnitureCategory, readonly Aisle[]>> = {
   ],
   outdoor: [
     { name: 'Tables et assises', slots: ['outdoor_table', 'outdoor_seat'] },
-    { name: 'Parasols et barbecues', slots: GARDEN, tags: ['parasol', 'ombre', 'grillade', 'feu', 'cuisine d’été'] },
+    { name: 'Ombre et grillades', slots: GARDEN, tags: ['parasol', 'ombre', 'grillade', 'feu', 'cuisine d’été'] },
     { name: 'Piscines et spas', slots: GARDEN, tags: ['piscine', 'baignade'] },
     { name: 'Arbres', slots: ['tree'] },
     { name: 'Haies et fleurs', slots: ['hedge'] },
@@ -114,6 +114,7 @@ const AISLES: Partial<Record<FurnitureCategory, readonly Aisle[]>> = {
     { name: 'Jeux', slots: GARDEN, tags: ['jeux'] },
     { name: 'Sols', slots: GARDEN, tags: ['sol'] },
     { name: 'Lumières', slots: GARDEN, tags: ['lumière'] },
+    { name: 'Abris et coffres', slots: GARDEN, tags: ['rangement'] },
     { name: 'Décor', slots: GARDEN },
   ],
 };
