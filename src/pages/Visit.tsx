@@ -4,7 +4,7 @@ import { roomAt } from '../layout/rooms';
 import { href } from '../router';
 import { SITE } from '../config';
 import { formatPrice } from '../data';
-import type { Touched, ViewMode } from '../three/HouseViewer';
+import type { NavMode, Touched, ViewMode } from '../three/HouseViewer';
 import type { LampMode } from '../three/render/lighting';
 import type { AppData, FurnitureDef, Property } from '../types';
 import { Choice } from '../ui/controls';
@@ -35,6 +35,7 @@ import { sendLink, shareLink } from '../ui/visit/shareLink';
 import { DEFAULT_SITE, useHouse } from '../ui/visit/useHouse';
 import { usePanelInset } from '../ui/visit/usePanelInset';
 import { useShortcuts } from '../ui/visit/useShortcuts';
+import { walkBack } from '../ui/visit/walkBack';
 import '../styles/visit.css';
 
 const WIDE = '(min-width: 1081px)';
@@ -139,6 +140,9 @@ export function Visit({ data, property, params }: Props) {
 
   // En changeant de façon de voir, on retrouve toute la maison.
   useEffect(() => setViewedRoom(null), [mode]);
+  /** Après une première marche, « À pied » ramène où l'on était, et non plus à l'entrée. */
+  const hasWalked = useRef(false);
+  useEffect(() => { if (walking) hasWalked.current = true; }, [walking]);
 
   // Une fois la maison chargée : sa lumière, puis ce que demande l'adresse.
   useEffect(() => {
@@ -156,6 +160,13 @@ export function Visit({ data, property, params }: Props) {
   function choose(uid: string | null) {
     viewer?.selectUid(uid);
     setSelected(uid);
+  }
+  function changeMode(next: NavMode) {
+    choose(null);
+    setEditing(false);
+    if (next !== 'walk') return viewer?.setMode(next);
+    if (viewer) walkBack(viewer, { room: viewedRoom, hasWalked: hasWalked.current });
+    setView('model');
   }
   function editItem() {
     setEditing(true);
@@ -310,7 +321,7 @@ export function Visit({ data, property, params }: Props) {
           )}
           <div className="quai">
             <Choice
-              label="Façon de voir la maison" value={mode} onChange={(m) => { choose(null); setEditing(false); viewer?.setMode(m); if (m === 'walk') setView('model'); }}
+              label="Façon de voir la maison" value={mode} onChange={changeMode}
               options={[{ value: 'orbit', label: 'D’en haut', icon: 'home' }, { value: 'walk', label: 'À pied', icon: 'walk' }]}
             />
             {!walking && <div className="vues">{views}</div>}
