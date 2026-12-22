@@ -41,7 +41,7 @@ type Slots = ReadonlySet<FurnitureSlot | undefined>;
 const slots = (...list: FurnitureSlot[]): Slots => new Set(list);
 
 export const SEATS = slots('chair', 'stool', 'desk_chair', 'outdoor_seat', 'bench');
-/** Tables sous lesquelles on glisse un siège. */
+/** Tables où l'on s'assoit : voir `tucksUnder`. */
 export const TABLES = slots('dining_table', 'desk', 'outdoor_table', 'console');
 export const KITCHEN = slots('kitchen_base', 'kitchen_wall', 'kitchen_tall', 'appliance');
 /** Plantés en pleine terre. */
@@ -72,11 +72,17 @@ export const mountOf = (def: FurnitureDef): Mount => def.mount ?? 'floor';
 /** Sol à poser (terrasse en bois, dalles) : il se pose comme un tapis, et des meubles se posent dessus. */
 export const isDeck = ({ mount, surfaces }: Shape): boolean => mount === 'rug' && surfaces.length > 0;
 
+export const isLowTable = ({ slot, size }: Shape): boolean => TABLES.has(slot) && size[1] <= LOW_TABLE;
+
+/** Un siège se glisse sous une table, sauf si elle est basse. Dans les deux sens. */
+export const tucksUnder = (a: Shape, b: Shape): boolean =>
+  SEATS.has(a.slot) ? TABLES.has(b.slot) && !isLowTable(b) : SEATS.has(b.slot) && TABLES.has(a.slot) && !isLowTable(a);
+
 /** Le mât d'un parasol droit passe par le trou du milieu d'une table de jardin ; une table basse n'en a pas. Dans les deux sens. */
 export function isParasolTable(a: Shape, b: Shape): boolean {
   if (a.slot === 'outdoor_table') return b.slot !== 'outdoor_table' && isParasolTable(b, a);
   const [foot, second] = a.footprint ?? [];
-  return b.slot === 'outdoor_table' && b.size[1] > LOW_TABLE
+  return b.slot === 'outdoor_table' && !isLowTable(b)
     && a.slot === 'outdoor_decor' && a.size[1] >= OVERHANG && !!foot && !second && Math.hypot(foot[0], foot[1]) < MAST_OFFSET;
 }
 

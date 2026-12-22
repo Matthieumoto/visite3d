@@ -32,13 +32,18 @@ const pageHelpers = () => {
   const L = window.__viewer.layout;
   const SEATS = ['chair', 'stool', 'desk_chair', 'bench'], TABLES = ['dining_table', 'desk', 'kitchen_base', 'console', 'dresser'];
   const visible = () => L.items().filter((p) => p.node.visible && !L.isHidden(p.uid) && (p.def.mount ?? 'floor') === 'floor');
-  const corners = (p) => {
-    const c = Math.cos(p.node.rotation.y), s = Math.sin(p.node.rotation.y), [hx, hz] = p.half, { x, z } = p.node.position;
-    return { axes: [[c, -s], [s, c]], points: [[hx, hz], [hx, -hz], [-hx, -hz], [-hx, hz]].map(([a, b]) => [x + a * c + b * s, z - a * s + b * c]) };
+  /** Ce que le meuble occupe au sol : son emprise, ou les pieds d'un parasol et d'un arbre, les bras d'un canapé d'angle (`feet`, y du plan = -z). */
+  const footprint = (p) => {
+    const c = Math.cos(p.node.rotation.y), s = Math.sin(p.node.rotation.y), { x, z } = p.node.position;
+    const boxes = p.def.feet?.map(([u, v, w, d]) => [u, -v, w / 2, d / 2]) ?? [[0, 0, ...p.half]];
+    return boxes.map(([u, v, hx, hz]) => ({
+      axes: [[c, -s], [s, c]],
+      points: [[hx, hz], [hx, -hz], [-hx, -hz], [-hx, hz]].map(([a, b]) => [x + (u + a) * c + (v + b) * s, z - (u + a) * s + (v + b) * c]),
+    }));
   };
-  /** Profondeur de recouvrement de deux boîtes tournées (m) ; 0 si elles ne se touchent pas. */
-  const depth = (a, b) => {
-    const A = corners(a), B = corners(b);
+  /** Profondeur de recouvrement de deux meubles (m) ; 0 s'ils ne se touchent pas. */
+  const depth = (a, b) => Math.max(...footprint(a).flatMap((A) => footprint(b).map((B) => overlap(A, B))));
+  const overlap = (A, B) => {
     return Math.max(0, Math.min(...[...A.axes, ...B.axes].map(([ux, uz]) => {
       const span = (points) => { const t = points.map(([x, z]) => x * ux + z * uz); return [Math.min(...t), Math.max(...t)]; };
       const [a0, a1] = span(A.points), [b0, b1] = span(B.points);
@@ -46,12 +51,15 @@ const pageHelpers = () => {
     })));
   };
   const tucked = (a, b) => (SEATS.includes(a.def.slot) && TABLES.includes(b.def.slot)) || (SEATS.includes(b.def.slot) && TABLES.includes(a.def.slot));
+  /** Un parasol passe par le trou au milieu d'une table de jardin. */
+  const pierced = (a, b) => [a, b].some((p) => p.def.slot === 'outdoor_table') && [a, b].some((p) => p.def.slot === 'outdoor_decor' && p.def.feet?.length === 1)
+    && Math.hypot(a.node.position.x - b.node.position.x, a.node.position.z - b.node.position.z) < 0.05;
   window.__smoke = {
     wallHits: () => visible().filter((p) => L.collides(p, p.node.position.x, p.node.position.z, p.node.rotation.y)).map((p) => p.uid),
     overlaps: () => {
       const all = visible(), hits = [];
       all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
-        if (a.item.level === b.item.level && !tucked(a, b) && depth(a, b) > 0.03) hits.push(`${a.uid}×${b.uid}`);
+        if (a.item.level === b.item.level && !tucked(a, b) && !pierced(a, b) && depth(a, b) > 0.03) hits.push(`${a.uid}×${b.uid}`);
       }));
       return hits;
     },
@@ -129,6 +137,17 @@ async function testProfile(name, profile, cpu) {
 
   // 2. Chaque style et chaque ambiance tiennent dans la maison.
   const { styles, ambiances } = await inPage(() => ({ styles: __viewer.layout.styles().map((s) => s.id), ambiances: __viewer.layout.ambiances().map((a) => a.id) }));
+  // Le contrôle lui-même : un canapé poussé dans le meuble TV doit se voir.
+  const caught = await inPage(() => {
+    const L = __viewer.layout, sofa = L.get('sejour_sofa')?.node, media = L.get('sejour_media')?.node;
+    if (!sofa || !media) return null;
+    const home = sofa.position.clone();
+    sofa.position.copy(media.position);
+    const hits = __smoke.overlaps();
+    sofa.position.copy(home);
+    return hits.some((h) => h.includes('sejour_sofa') && h.includes('sejour_media'));
+  });
+  if (caught !== null) check('le contrôle des chevauchements voit un canapé dans le meuble TV', caught);
   const fits = async (title) => {
     const res = await inPage(() => ({ walls: __smoke.wallHits(), overlaps: __smoke.overlaps() }));
     check(`${title} : aucun meuble dans un mur`, !res.walls.length, res.walls);

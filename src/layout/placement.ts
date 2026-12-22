@@ -3,7 +3,7 @@
  * de l'endroit voulu. Seuls les objets `floor` se gênent entre eux ; tapis et meubles sont arrêtés par les murs.
  */
 import type { Point2 } from '../types';
-import { bodyAt, isParasolTable, ROOTED, SEATS, shifted, TABLES, type Body, type Shape } from './bodies';
+import { bodyAt, isParasolTable, ROOTED, shifted, tucksUnder, type Body, type Shape } from './bodies';
 import { containsPoint, insideBounds, penetration, segmentHitsObb, type Obb, type Push } from './geometry';
 import { onFloor, type LevelSpace } from './level';
 
@@ -54,7 +54,7 @@ export interface PlacementWarning {
 /** Recouvrement permis entre deux meubles au sol. */
 function allowance(a: Body, b: Body): number {
   if (isParasolTable(a, b) && Math.hypot(a.box.x - b.box.x, a.box.y - b.box.y) < MAST_PLAY) return Infinity;
-  return (SEATS.has(a.slot) && TABLES.has(b.slot)) || (SEATS.has(b.slot) && TABLES.has(a.slot)) ? SEAT_DEPTH : TOLERANCE;
+  return tucksUnder(a, b) ? SEAT_DEPTH : TOLERANCE;
 }
 
 /** Les deux objets occupent-ils les mêmes hauteurs ? */

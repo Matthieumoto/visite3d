@@ -3,13 +3,15 @@
  * le canapé, tapis sous la table basse. Ce sont des propositions : rien n'est vérifié ici (voir suggest.ts).
  */
 import type { FurnitureSlot } from '../types';
-import { isParasolTable, type Body, type Pose, type Shape } from './bodies';
+import { isLowTable, isParasolTable, type Body, type Pose, type Shape } from './bodies';
 import { normalizeDeg } from './geometry';
 
 /** Une chaise rangée entre de 20 cm sous la table (m). */
 const TUCK = 0.2;
 /** Place d'un convive le long de la table (m). */
 const SEAT_PITCH = 0.55;
+/** Place des jambes entre un siège et une table basse (m). */
+const LEG_ROOM = 0.35;
 /** Passage entre le canapé et la table basse, jeu entre le lit et le chevet (m). */
 const SOFA_GAP = 0.4;
 const BED_GAP = 0.04;
@@ -25,7 +27,7 @@ function beside(anchor: Body, u: number, v: number, turn: number): Pose {
 
 const around: Places = (table, [w, , d]) => {
   const { hw, hd } = table.box;
-  const out = d / 2 - TUCK;
+  const out = d / 2 + (isLowTable(table) ? LEG_ROOM : -TUCK);
   const row = (length: number) => {
     const n = Math.max(1, Math.floor(length / Math.max(SEAT_PITCH, w + 0.05)));
     return Array.from({ length: n }, (_, i) => ((i + 0.5) / n - 0.5) * length);

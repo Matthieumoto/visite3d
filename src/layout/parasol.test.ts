@@ -45,3 +45,20 @@ describe('parasol dans une table de jardin', () => {
     expect(Math.hypot(second.x, second.y)).toBeGreaterThan(0.6);
   });
 });
+
+describe('siège et table de jardin', () => {
+  const seat = (y: number, z = 0) => placed('fauteuil', [0.7, 0.8, 0.7], [0, y], { slot: 'outdoor_seat', category: 'outdoor' }, { z });
+
+  test('une chaise se glisse sous une table haute, pas sous une table basse', () => {
+    expect(isFree(scene(table()), seat(-0.6))).toBe(true);
+    expect(isFree(scene(table(0.35)), seat(-0.6))).toBe(false);
+    expect(isFree(scene(table(0.35)), seat(-0.81))).toBe(true);
+  });
+
+  test('autour d’une table basse, un siège est proposé avec la place des jambes', () => {
+    const { x, y, rot } = suggestPose(scene(table(0.35)), { ...seat(3), uid: 'neuf' }, [0, -1.5])!;
+    expect(Math.abs(x)).toBeLessThan(0.65);
+    expect(y).toBeCloseTo(-0.45 - 0.35 - 0.35);
+    expect(Math.abs(rot)).toBe(180);
+  });
+});
