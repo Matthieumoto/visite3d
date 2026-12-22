@@ -72,10 +72,10 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 
 | Sujet | Problème | Correction |
 |---|---|---|
-| Portes | On restait bloqué, on passait à travers, le battant traversait un mur | La porte s'écarte du visiteur, le battant pousse au lieu de coincer, sens d'ouverture repris quand il tapait un mur |
+| Portes | On restait bloqué contre un battant, ou il traversait un mur | La porte s'ouvre seule quand on marche vers elle, un battant ouvert ne bloque jamais, elle se referme 2,5 s après le passage et jamais sur le visiteur ; trois sens d'ouverture inversés |
 | Portes | Aucun bouton sur ordinateur | Bouton « Ouvrir / Fermer » près de chaque porte, clic, touche E |
 | Doubles portes | Les deux battants se touchaient | 4 mm de jeu |
-| Escalier | Accrochages dans les quarts tournants | Hauteur suivie marche par marche, garde-corps arrondis pour le corps du visiteur |
+| Escalier | Accrochages dans les quarts tournants | Collisions calculées sur les vrais triangles : 25 cm au plus à la montée, 30 cm à la descente, 1,70 m libre au-dessus de la tête ; caméra adoucie |
 | Murs, sols | Une seule peinture pour toute la maison | Peinture et sol par pièce, boiseries, volets, porte d'entrée, garage, façade, toit |
 | Plinthes | Une plinthe sans mur derrière, dans une ouverture | Retirée |
 | Toits | Ils entraient dans les chambres, deux pans se croisaient, un bloc de cheminée flottait | Coupés au droit des pièces, fusionnés, bloc retiré |
