@@ -1,10 +1,11 @@
 /** Tous les meubles : recherche, familles et leurs rayons, conseils pour la pièce. Un clic pose le meuble, un glisser le pose où l'on veut. */
 import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { aislesOf } from '../../layout/aisles';
-import { categoriesOf, isOffered, searchCatalog, type RoomKind } from '../../layout/catalog';
+import { askedAs, categoriesOf, isOffered, searchCatalog, type RoomKind } from '../../layout/catalog';
 import type { FurnitureCategory, FurnitureDef } from '../../types';
 import { Icon } from '../icons';
 import { focusSoon } from './focus';
+import { inText } from './wording';
 
 const THUMBS = `${import.meta.env.BASE_URL}models/furniture/thumbs/`;
 /** Déplacement (px) à partir duquel un appui devient un glisser. */
@@ -31,6 +32,8 @@ export function FurnitureTile({ def, selected, onPick }: CardProps) {
   const dragged = useRef(false);
   const [ghost, setGhost] = useState<ScreenPoint | null>(null);
   const image = def.thumb ? `${THUMBS}${def.thumb}` : null;
+  /** Coloris que la recherche a nommé : le seul qu'elle propose. L'image, elle, garde celui du catalogue. */
+  const asked = def.variants.length === 1 ? def.variants[0]!.name : null;
 
   const stop = () => { start.current = null; setGhost(null); };
   const move = (e: PointerEvent) => {
@@ -61,6 +64,7 @@ export function FurnitureTile({ def, selected, onPick }: CardProps) {
       >
         {image ? <img src={image} alt="" loading="lazy" width="120" height="120" draggable={false} /> : <i style={{ background: def.variants[0]?.color }} />}
         <b>{def.name}</b>
+        {asked && <small>En {inText(asked)}</small>}
         <small>{sizeOf(def)}</small>
       </button>
       {ghost && image && <img className="fantome" src={image} alt="" style={{ left: ghost.x, top: ghost.y }} />}
@@ -87,7 +91,7 @@ export function Catalogue({ items, room, onAdd, hidden, present, children }: Pro
   /** Rayon choisi dans la famille ; null pour tous. */
   const [aisle, setAisle] = useState<string | null>(null);
   const families = useMemo(() => categoriesOf(items).map((c) => ({ ...c, count: items.filter((d) => isOffered(d) && d.category === c.id).length })), [items]);
-  const found = useMemo(() => searchCatalog(items, { query, category, near: room?.kind }), [items, query, category, room]);
+  const found = useMemo(() => searchCatalog(items, { query, category, near: room?.kind }).map((d) => askedAs(d, query)), [items, query, category, room]);
   const suggested = useMemo(() => (room ? pickVaried(searchCatalog(items, { room: room.kind }), SUGGESTED) : []), [items, room]);
   const typed = query.trim() !== '';
   const searching = typed || category !== null;
@@ -109,7 +113,7 @@ export function Catalogue({ items, room, onAdd, hidden, present, children }: Pro
         <Icon name="search" size={20} />
         <span className="sr-only">Chercher un meuble</span>
         <input
-          type="search" value={query} placeholder="Canapé, lampe, tapis…" onChange={(e) => setQuery(e.target.value)}
+          type="search" value={query} maxLength={80} placeholder="Canapé, lampe, tapis…" onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             if (e.key !== 'Escape' || !query) return;
             e.stopPropagation();   // efface la recherche sans fermer le volet

@@ -218,6 +218,7 @@ export function variantAsked(def: FurnitureDef, query: string): string | undefin
   const { name, tags, around } = fieldsOf(def);
   const known = new Set([...name, ...tags, ...around]);
   const readings = readingsOf(query).map((words) => words.filter((word) => !known.has(word.stem)));
+  if (!readings.some((words) => words.length)) return undefined;
   const usual = def.variants.filter((v) => v.id === def.defaultVariant);
   let best: string | undefined, most = 0;
   for (const variant of [...usual, ...def.variants]) {
@@ -225,6 +226,12 @@ export function variantAsked(def: FurnitureDef, query: string): string | undefin
     if (value > most) { best = variant.id; most = value; }
   }
   return best;
+}
+
+/** Un meuble tel que la recherche le propose : dans le seul coloris qu'elle nomme, s'il l'a. C'est ainsi qu'il s'affiche et qu'il se pose. */
+export function askedAs(def: FurnitureDef, query: string): FurnitureDef {
+  const asked = variantAsked(def, query);
+  return asked === undefined ? def : { ...def, defaultVariant: asked, variants: def.variants.filter((v) => v.id === asked) };
 }
 
 /** Familles qui ont au moins un meuble à proposer. */

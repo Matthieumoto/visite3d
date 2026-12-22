@@ -214,7 +214,9 @@ export function Visit({ data, property, params }: Props) {
     const target = point && viewer.planPointAt(point.x, point.y);
     if (point && !target) return say('Lâchez le meuble dans la maison ou au jardin.');
     if (!furnished) showFurniture(true);
-    const wish = target ? { ...target, aimed: true } : wishFor(def, plan, { walker: walking ? viewer.place : null, room: viewedRoom, level: focus });
+    const spot = target ? { ...target, aimed: true } : wishFor(def, plan, { walker: walking ? viewer.place : null, room: viewedRoom, level: focus });
+    // Proposé dans un seul coloris (« canapé bleu ») : il se pose dans celui-là. Sinon, celui de l'ambiance.
+    const wish = { ...spot, variant: def.variants.length === 1 ? def.defaultVariant : undefined };
     const present = (uid: string | null) => layout.presentItems().find((i) => i.uid === uid);
     const refused = () => say(layout.refusal ?? 'Ce meuble n’a pas pu être posé.');
     const show = (uid: string) => {
@@ -228,7 +230,7 @@ export function Visit({ data, property, params }: Props) {
       if (!target && (!here || sameSide(here, there)) && reveal(viewer, placed, there) && there.outside) setViewedRoom(null);
       say({ text: `${def.name} : c’est posé${there.name ? ` (${inText(there.name)})` : ''}.`, actions: [undo] });
     };
-    const swap = async (old: string) => ((await layout.replace(old, def.id)) ? show(old) : refused());
+    const swap = async (old: string) => ((await layout.replace(old, def.id, wish.variant)) ? show(old) : refused());
 
     const uid = await layout.add(def.id, wish);
     if (uid) return show(uid);

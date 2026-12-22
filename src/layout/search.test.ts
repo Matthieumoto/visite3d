@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import type { FurnitureDef } from '../types';
 import { fakeDef, realCatalog } from './__fixtures__/realData';
-import { searchCatalog, variantAsked } from './catalog';
+import { askedAs, searchCatalog, variantAsked } from './catalog';
 import { SYNONYMS } from './synonyms';
 
 const { items } = realCatalog();
@@ -169,6 +169,14 @@ describe('une couleur', () => {
     expect(variantAsked(sofa, 'canapé bleu ciel')).toBe('ciel');
     expect(variantAsked(sofa, 'canapé beige')).toBe('lin');
     expect(variantAsked(sofa, 'canapés bleues')).toBe('nuit');
+  });
+
+  test('la recherche propose le meuble dans ce seul coloris ; sinon tel qu’il est au catalogue', () => {
+    const asked = askedAs(sofa, 'canapé bleu');
+    expect(asked).toMatchObject({ id: 'canape', defaultVariant: 'nuit', variants: [{ name: 'Bleu nuit' }] });
+    expect(asked.variants).toHaveLength(1);
+    expect(sofa.variants, 'le catalogue ne change pas').toHaveLength(4);
+    for (const query of ['', 'canapé', 'canapé vert']) expect(askedAs(sofa, query), query).toBe(sofa);
   });
 
   test('aucun, si la recherche n’en nomme pas ou si le mot parle du meuble lui-même', () => {
