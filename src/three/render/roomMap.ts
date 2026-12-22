@@ -34,6 +34,8 @@ export interface Zone extends Rect {
   top: number;
   floor: number | null;
   ceiling: number | null;
+  /** Numéro de la pièce, à partir de 1 ; 0 : aucune. */
+  room: number;
 }
 
 export interface RoomMap {
@@ -57,7 +59,7 @@ export interface RoomMap {
 export const FREE = 0;
 /** Zone des cases hors de la maison : une façade ne reçoit pas la lumière des pièces qui sont derrière elle. */
 export const OUTSIDE = 1;
-const NOWHERE: Zone = { x0: 0, y0: 0, x1: 0, y1: 0, bottom: 1, top: 0, floor: null, ceiling: null };
+const NOWHERE: Zone = { x0: 0, y0: 0, x1: 0, y1: 0, bottom: 1, top: 0, floor: null, ceiling: null, room: 0 };
 
 const distinct = (values: number[]) => [...values].sort((a, b) => a - b).filter((v, i, all) => i === 0 || v - all[i - 1] > SAME);
 const covers = (a: Rect, b: Rect) => a !== b && a.x0 <= b.x0 && a.y0 <= b.y0 && a.x1 >= b.x1 && a.y1 >= b.y1;
@@ -139,8 +141,10 @@ export function roomMap(plan: PlanData): RoomMap {
   /** Trémie dans le plancher de l'étage `k` : la lumière y passe d'un étage à l'autre. */
   const isWell = (level: PlanLevel | undefined, x: number, y: number) => !!level?.stairwells.some((well) => pointInPolygon([x, y], well));
 
+  let rooms = 0;
   const drawRoom = (room: PlanRoom, k: number, openings: readonly PlanOpening[]) => {
     const { z, height: h } = levels[k];
+    const number = ++rooms;
     const sides = solidSides(room, openings);
     const rects = rectanglesOf(room.polygon);
     /** Zones de cette pièce : une par rectangle, et par ouverture vers le haut ou le bas. */
@@ -159,6 +163,7 @@ export function roomMap(plan: PlanData): RoomMap {
         top: up ? splits[k] : z + h,
         floor: down ? null : z,
         ceiling: up ? null : z + h,
+        room: number,
       }) - 1;
       known.set(key, id);
       zone[cell] = id;
@@ -185,4 +190,13 @@ export function roomMap(plan: PlanData): RoomMap {
     }
   });
   return { width, height, levels: levels.length, min: [house.x0, house.y0], size: [width * CELL, height * CELL], splits, zone, wall, zones };
+}
+
+/** Pièce où se trouve un point du plan, à cette hauteur ; 0 dehors, dans un mur ou dans une porte. */
+export function roomAt(map: RoomMap, x: number, y: number, height: number): number {
+  const level = map.splits.filter((split) => height >= split).length;
+  const i = Math.floor(((x - map.min[0]) / map.size[0]) * map.width);
+  const j = Math.floor(((y - map.min[1]) / map.size[1]) * map.height);
+  if (i < 0 || i >= map.width || j < 0 || j >= map.height) return 0;
+  return map.zones[map.zone[(level * map.height + j) * map.width + i]].room;
 }

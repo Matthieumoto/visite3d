@@ -18,6 +18,16 @@ describe('LampPool', () => {
     expect(lights(parent)[0].intensity).toBe(4);
   });
 
+  it('dit où sont les lampes allumées, dans l’ordre des lumières de la scène', () => {
+    const parent = new Group();
+    const pool = new LampPool(parent, 2);
+    pool.setLamps([lamp(0), lamp(5), lamp(9)]);
+    pool.setLevel(1);
+    pool.update(new Vector3(8, 1, 0));
+
+    expect(pool.positions.map((p) => p.x)).toEqual(lights(parent).map((l) => l.position.x));
+  });
+
   it('éteint tout le jour et retire les lumières du calcul', () => {
     const parent = new Group();
     const pool = new LampPool(parent, 2);

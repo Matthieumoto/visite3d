@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { boxPlan } from '../../layout/__fixtures__/boxPlan';
 import type { PlanData, Point2 } from '../../types';
-import { FREE, OUTSIDE, REACH, rectanglesOf, roomMap, type RoomMap } from './roomMap';
+import { FREE, OUTSIDE, REACH, rectanglesOf, roomAt, roomMap, type RoomMap } from './roomMap';
 
 /** Case de la carte sous un point du plan. */
 const cellAt = (map: RoomMap, level: number, [x, y]: Point2) => {
@@ -62,6 +62,27 @@ describe('carte des pièces', () => {
     const l = roomMap(withRoom(L_SHAPE));
     expect(zoneAt(l, 0, [3.5, 1])).toMatchObject({ x1: 4, y1: 2 });
     expect(zoneAt(l, 0, [0.5, 4.5])).toMatchObject({ x1: 1, y1: 5 });
+  });
+
+  test('dit dans quelle pièce est une lampe, les deux bras d’un L étant la même pièce', () => {
+    const [left, right] = [roomAt(map, 2, 1.5, 1), roomAt(map, 5, 1.5, 1)];
+    expect(left).toBeGreaterThan(0);
+    expect(right).toBeGreaterThan(0);
+    expect(left).not.toBe(right);
+
+    const l = roomMap(withRoom(L_SHAPE));
+    expect(roomAt(l, 3.5, 1, 1)).toBe(roomAt(l, 0.5, 4.5, 1));
+  });
+
+  test('une lampe de jardin, ou au-delà de la carte, n’est dans aucune pièce', () => {
+    expect(roomAt(map, -0.5, 1, 1)).toBe(0);
+    expect(roomAt(map, 40, 40, 1)).toBe(0);
+  });
+
+  test('deux pièces l’une au-dessus de l’autre ne se confondent pas', () => {
+    const base = boxPlan().levels[0]!;
+    const two = roomMap({ ...boxPlan(), levels: [base, { ...base, index: 1, z: 2.7, height: 2.4 }] });
+    expect(roomAt(two, 2, 1.5, 1)).not.toBe(roomAt(two, 2, 1.5, 3.5));
   });
 
   test('une pièce de biais garde ses coins sombres, sans limite de lecture', () => {

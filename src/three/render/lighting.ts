@@ -11,7 +11,7 @@ import {
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { daylightAt, solarPosition, sunVector, type Daylight, type SunSite } from './daylight';
 import { EXPOSURE, exposureFor, followExposure } from './exposure';
-import { LampPool, type Lamp } from './lamps';
+import { LampPool, MAX_LAMPS, type Lamp } from './lamps';
 import type { LightVolume } from './lightVolume';
 import { Sky } from './sky';
 
@@ -101,7 +101,7 @@ export class Lighting {
     this.sun.shadow.normalBias = SHADOW.normalBias;
     this.sun.shadow.radius = light ? 1.5 : 2.5;
     scene.add(this.sun, this.sun.target, this.hemi, this.sky.group);
-    this.lamps = new LampPool(scene, light ? 2 : 5);
+    this.lamps = new LampPool(scene, light ? 2 : MAX_LAMPS);
     this.apply();
   }
 
@@ -178,7 +178,7 @@ export class Lighting {
 
   setLamps(lamps: readonly Lamp[]): void {
     this.lamps.setLamps(lamps);
-    this.lamps.update(this.viewer);
+    this.placeLamps();
   }
 
   requestShadows(): void {
@@ -188,7 +188,7 @@ export class Lighting {
   /** À chaque image. `eye` : position de la caméra. */
   update(dt: number, eye: Vector3): void {
     this.viewer.copy(eye);
-    this.lamps.update(eye);
+    this.placeLamps();
     if (!this.walking) return;
     this.sky.follow(eye);
     this.renderer.toneMappingExposure = followExposure(this.renderer.toneMappingExposure, this.wantedExposure(), dt);
@@ -206,6 +206,11 @@ export class Lighting {
 
   private wantedExposure(): number {
     return this.volume ? exposureFor(this.volume.brightness(this.viewer)) : EXPOSURE.indoor;
+  }
+
+  private placeLamps(): void {
+    this.lamps.update(this.viewer);
+    if (this.lampLevel > 0) this.volume?.setLamps(this.lamps.positions);
   }
 
   private placeSun(): void {

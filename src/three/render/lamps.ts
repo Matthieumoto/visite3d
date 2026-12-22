@@ -4,6 +4,9 @@
  */
 import { PointLight, type Object3D, type Vector3 } from 'three';
 
+/** Lampes allumées en même temps, au plus. */
+export const MAX_LAMPS = 5;
+
 export interface Lamp {
   /** Dans le repère du parent. */
   position: Vector3;
@@ -24,6 +27,11 @@ export class LampPool {
       parent.add(light);
       return light;
     });
+  }
+
+  /** Places des lumières, dans l'ordre de la scène. */
+  get positions(): readonly Vector3[] {
+    return this.lights.map((light) => light.position);
   }
 
   setLamps(lamps: readonly Lamp[]) {

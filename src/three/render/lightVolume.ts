@@ -8,11 +8,12 @@
  */
 import {
   ClampToEdgeWrapping, Color, Data3DTexture, DataTexture, FloatType, LinearFilter, MeshStandardMaterial, NearestFilter, RedFormat,
-  RGBAFormat, UnsignedByteType, Vector2, Vector3, Vector4, type IUniform, type MagnificationTextureFilter, type Texture,
+  RGBAFormat, ShaderChunk, UnsignedByteType, Vector2, Vector3, Vector4, type IUniform, type MagnificationTextureFilter, type Texture,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import type { PlanData } from '../../types';
-import { OUTSIDE, REACH, roomMap, type RoomMap, type Zone } from './roomMap';
+import { MAX_LAMPS } from './lamps';
+import { OUTSIDE, REACH, roomAt, roomMap, type RoomMap, type Zone } from './roomMap';
 
 export interface LightFile {
   /** Nombre de sondes [x, y, z] (Three.js, Y vers le haut). */
@@ -37,10 +38,14 @@ const CORNER = 0.28;
 const FADE = new Vector3(0.35, 0.04, 0.35);
 /** L'œil corrige en partie la couleur de la lumière : part de la teinte calculée que l'on garde, le jour et le soir. */
 const TINT = { day: 0.5, night: 0.7 };
+/** Dehors, les sols plus bas que ça reçoivent la lueur d'une porte ouverte (m). */
+const DOORSTEP = 0.4;
 /** Hauteur hors d'atteinte : la cage d'escalier n'a pas de plafond, ou pas de sol. */
 const FAR = 1e3;
 /** Séparations d'étages que lit le nuanceur : quatre étages au plus. */
 const MAX_SPLITS = 3;
+/** Rayon suivi d'une lampe à un point d'une autre pièce : nombre et longueurs des pas, distance qui veut dire « dans le mur » (m). */
+const RAY = { steps: 24, min: 0.05, max: 0.3, wall: 0.01 };
 
 // ------------------------------------------------------------------ fichier
 
@@ -119,7 +124,7 @@ function stack(parts: Uint8Array[], [nx, ny, nz]: [number, number, number]) {
   return t;
 }
 
-/** Par zone, trois lignes : boîte de lecture (x, z), hauteurs et boîte de lecture (y), sol et plafond. */
+/** Par zone, trois lignes : boîte de lecture (x, z), hauteurs et boîte de lecture (y), sol, plafond et pièce. */
 export function zoneTable(zones: readonly Zone[], { size, step, origin }: Pick<LightFile, 'size' | 'step' | 'origin'>): Float32Array<ArrayBuffer> {
   /** Première et dernière sondes prises entre deux murs, en coordonnées de texture. */
   const probes = (axis: 0 | 1 | 2, from: number, to: number): [number, number] => {
@@ -130,11 +135,11 @@ export function zoneTable(zones: readonly Zone[], { size, step, origin }: Pick<L
     return first > last ? [toTexture(middle), toTexture(middle)] : [toTexture(first), toTexture(last)];
   };
   const table = new Float32Array(zones.length * 12);
-  zones.forEach(({ x0, y0, x1, y1, bottom, top, floor, ceiling }, i) => {
+  zones.forEach(({ x0, y0, x1, y1, bottom, top, floor, ceiling, room }, i) => {
     const x = probes(0, x0, x1), z = probes(2, -y1, -y0), y = probes(1, bottom, top);
     table.set([x[0], z[0], x[1], z[1]], i * 4);
     table.set([bottom, top, floor === null ? 0 : y[0], ceiling === null ? 1 : y[1]], (zones.length + i) * 4);
-    table.set([floor ?? -FAR, ceiling ?? FAR, 0, 0], (zones.length * 2 + i) * 4);
+    table.set([floor ?? -FAR, ceiling ?? FAR, room, 0], (zones.length * 2 + i) * 4);
   });
   return table;
 }
@@ -150,7 +155,7 @@ function flat(data: Uint8Array<ArrayBuffer>, width: number, height: number, filt
 /** Sans plan : lecture libre partout, aucun coin assombri. */
 const NO_ROOMS: RoomMap = {
   width: 1, height: 1, levels: 1, min: [0, 0], size: [1, 1], splits: [], zone: new Uint8Array([0]), wall: new Uint8Array([255]),
-  zones: [{ x0: 0, y0: 0, x1: 0, y1: 0, bottom: 1, top: 0, floor: null, ceiling: null }],
+  zones: [{ x0: 0, y0: 0, x1: 0, y1: 0, bottom: 1, top: 0, floor: null, ceiling: null, room: 0 }],
 };
 
 const PARS = /* glsl */ `
@@ -178,6 +183,32 @@ vec2 lvCell( vec3 p ) {
   return vec2( uv.x, ( level + clamp( uv.y, lvStack.y, 1.0 - lvStack.y ) ) / lvStack.x );
 }
 
+#if NUM_POINT_LIGHTS > 0
+uniform vec4 lvLamps[ NUM_POINT_LIGHTS ];
+
+// Une lampe éclaire sa pièce. Ailleurs, sa lumière ne passe que par une porte ou une fenêtre : on suit le rayon sur le plan.
+float lvSeen( vec4 lamp, vec3 p, vec4 ends, float glow ) {
+  if ( lamp.w > 0.5 ) {
+    if ( ends.z == lamp.w ) return 1.0;
+    if ( glow < 0.01 ) return 0.0;
+  } else {
+    glow = 1.0;
+  }
+  bool isOpen = ends.x < -${FAR / 2}.0 || ends.y > ${FAR / 2}.0;
+  if ( ! isOpen && step( lvSplit, vec3( p.y ) ) != step( lvSplit, vec3( lamp.y ) ) ) return 0.0;
+  vec2 way = p.xz - lamp.xz;
+  float whole = length( way ), gone = 0.0;
+  for ( int k = 0; k < ${RAY.steps}; k ++ ) {
+    vec2 at = lamp.xz + way * ( gone / whole );
+    float clear = texture( lvWalls, lvCell( vec3( at.x, p.y, at.y ) ) ).r * ${REACH};
+    if ( clear < ${RAY.wall} ) return 0.0;
+    gone += clamp( clear, ${RAY.min}, ${RAY.max} );
+    if ( gone >= whole ) break;
+  }
+  return glow;
+}
+#endif
+
 float lvCorner( float away ) {
   float near = 1.0 - clamp( away, 0.0, 1.0 );
   return 1.0 - ${CORNER} * near * near;
@@ -194,32 +225,43 @@ vec3 lvRead( vec3 uvw, vec3 n, float set, float tint ) {
 }
 `;
 
+/** Où est ce point : position, normales, zone du plan. */
+const PLACE = /* glsl */ `
+vec3 lvN = transformNormalByInverseViewMatrix( geometryNormal, viewMatrix );
+vec3 lvG = transformNormalByInverseViewMatrix( nonPerturbedNormal, viewMatrix );
+vec3 lvAt = ( ( vec4( geometryPosition, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).xyz;
+vec3 lvP = lvAt + lvG * ${SURFACE_OFFSET};
+int lvZone = int( texture( lvRooms, lvCell( lvP ) ).r * 255.0 + 0.5 );
+vec4 lvEnds = texelFetch( lvZones, ivec2( lvZone, 2 ), 0 );
+// Une façade ou un auvent n'est pas éclairé par les pièces qui sont derrière ; le pas de porte, lui, garde leur lueur.
+float lvGlow = lvZone == ${OUTSIDE} ? lvG.y * lvG.y * step( lvP.y, ${DOORSTEP} ) : 1.0;
+`;
+
+/** Boucle des lumières de Three.js, où une lampe posée n'éclaire plus à travers les murs. */
+export const LAMP_LOOP = ShaderChunk.lights_fragment_begin
+  .replace('IncidentLight directLight;', (found) => `${found}\n${PLACE}`)
+  .replace('getPointLightInfo( pointLight, geometryPosition, directLight );', (found) => `${found}
+		if ( directLight.visible ) directLight.color *= lvSeen( lvLamps[ i ], lvP, lvEnds, lvGlow );`);
+
 /** Remplace la lumière ambiante, l'hémisphère et la part diffuse de l'environnement ; les reflets suivent la clarté du lieu. */
 const APPLY = /* glsl */ `
 #include <lights_fragment_maps>
 {
-  vec3 lvN = transformNormalByInverseViewMatrix( geometryNormal, viewMatrix );
-  vec3 lvG = transformNormalByInverseViewMatrix( nonPerturbedNormal, viewMatrix );
-  vec3 lvAt = ( ( vec4( geometryPosition, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).xyz;
-  vec3 lvP = lvAt + lvG * ${SURFACE_OFFSET};
   vec3 lvUvw = ( lvP - lvMin ) / lvSize;
   vec3 lvBorder = smoothstep( vec3( 0.0 ), lvFade, lvUvw ) * smoothstep( vec3( 0.0 ), lvFade, 1.0 - lvUvw );
   float lvIn = lvBorder.x * lvBorder.y * lvBorder.z;
   // Dans une pièce, on ne lit que les sondes de cette pièce, et les coins s'assombrissent.
   float lvAo = 1.0;
-  int lvZone = int( texture( lvRooms, lvCell( lvP ) ).r * 255.0 + 0.5 );
   vec4 lvRise = texelFetch( lvZones, ivec2( lvZone, 1 ), 0 );
   if ( lvP.y > lvRise.x && lvP.y < lvRise.y ) {
     vec4 lvBox = texelFetch( lvZones, ivec2( lvZone, 0 ), 0 );
-    vec4 lvEnds = texelFetch( lvZones, ivec2( lvZone, 2 ), 0 );
     lvUvw = clamp( lvUvw, vec3( lvBox.x, lvRise.z, lvBox.y ), vec3( lvBox.z, lvRise.w, lvBox.w ) );
     lvIn = 1.0;
     float lvAside = texture( lvWalls, lvCell( vec3( lvAt.x + lvG.x * ${REACH}, lvP.y, lvAt.z + lvG.z * ${REACH} ) ) ).r;
     float lvAbove = min( lvAt.y - lvEnds.x, lvEnds.y - lvAt.y ) / ${REACH} + lvG.y * lvG.y;
     lvAo = lvCorner( lvAside ) * lvCorner( lvAbove );
-  } else if ( lvZone == ${OUTSIDE} ) {
-    // Une façade n'est pas éclairée par les pièces qui sont derrière elle ; le pas de porte, lui, garde leur lueur.
-    lvIn *= lvG.y * lvG.y;
+  } else {
+    lvIn *= lvGlow;
   }
   // En plein air : ciel au-dessus, sol clair en dessous. Sert dehors, et adoucit l'intérieur vu d'en haut (maquette).
   float lvSky = mix( 0.5, 0.9, lvN.y * 0.5 + 0.5 );
@@ -242,6 +284,7 @@ const APPLY = /* glsl */ `
 
 export class LightVolume {
   private readonly uniforms: Record<string, IUniform>;
+  private readonly rooms: RoomMap;
   private readonly patched = new WeakSet<MeshStandardMaterial>();
 
   constructor(readonly file: LightFile, plan: PlanData | null = null) {
@@ -250,7 +293,7 @@ export class LightVolume {
     const extent = new Vector3(size[0] * step[0], size[1] * step[1], size[2] * step[2]);
     // Un fichier sans jeu « soir » : on répète le jour, jamais lu tant que `lvNight` est nul.
     const two = (parts: Uint8Array[]) => (parts.length > 1 ? parts.slice(0, 2) : [parts[0], parts[0]]);
-    const rooms = plan ? roomMap(plan) : NO_ROOMS;
+    const rooms = this.rooms = plan ? roomMap(plan) : NO_ROOMS;
     const zones = new DataTexture(zoneTable(rooms.zones, file), rooms.zones.length, 3, RGBAFormat, FloatType);
     zones.needsUpdate = true;
     const splits = Array.from({ length: MAX_SPLITS }, (_, i) => rooms.splits[i] ?? FAR);
@@ -270,6 +313,7 @@ export class LightVolume {
       lvDay: { value: new Color(1, 1, 1) },
       lvNight: { value: new Color(0, 0, 0) },
       lvOpen: { value: 0 },
+      lvLamps: { value: Array.from({ length: MAX_LAMPS }, () => new Vector4()) },
     };
   }
 
@@ -294,6 +338,7 @@ export class LightVolume {
       Object.assign(shader.uniforms, this.uniforms);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', PARS)
+        .replace('#include <lights_fragment_begin>', LAMP_LOOP)
         .replace('#include <lights_fragment_maps>', APPLY);
     };
     material.customProgramCacheKey = () => 'light-volume';
@@ -306,6 +351,12 @@ export class LightVolume {
     (this.uniforms.lvDay.value as Color).copy(day);
     (this.uniforms.lvNight.value as Color).copy(night);
     this.uniforms.lvOpen.value = open;
+  }
+
+  /** Lampes posées, dans l'ordre des lumières de la scène : chacune reste dans sa pièce. */
+  setLamps(positions: readonly Vector3[]) {
+    const lamps = this.uniforms.lvLamps.value as Vector4[];
+    positions.slice(0, lamps.length).forEach(({ x, y, z }, i) => lamps[i].set(x, y, z, roomAt(this.rooms, x, -z, y)));
   }
 
   /** Clarté moyenne au point `p` (sert à adapter l'exposition au passage des portes). */
