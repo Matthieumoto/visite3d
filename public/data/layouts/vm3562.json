@@ -1954,16 +1954,16 @@
     },
     {
       "uid": "ch5_pouf",
-      "slot": "stool",
-      "model": "pouf_tricot",
-      "label": "Pouf",
+      "slot": "toy",
+      "model": "pouf_animal",
+      "label": "Pouf éléphant",
       "level": 1,
       "at": [
         4.6,
-        -4.4
+        -4.45
       ],
-      "rot": 0,
-      "why": "Repose-pieds, ou siège pour le grand frère."
+      "rot": 60,
+      "why": "Repose-pieds pour l'un, monture pour l'autre."
     },
     {
       "uid": "ch5_cheval",
@@ -3994,6 +3994,59 @@
       ],
       "rot": 0,
       "why": "Contre l'abri, à dix pas du potager qu'il arrose."
+    },
+    {
+      "uid": "sejour_chaise_haute",
+      "slot": "chair",
+      "model": "chaise_haute",
+      "label": "Chaise haute",
+      "level": 0,
+      "at": [
+        -3.4,
+        0.07
+      ],
+      "rot": 0,
+      "why": "En bout de table : le petit dernier mange avec tout le monde."
+    },
+    {
+      "uid": "ch4_toise",
+      "slot": "toy",
+      "model": "toise_murale",
+      "label": "Toise",
+      "level": 1,
+      "at": [
+        -0.773,
+        -0.93
+      ],
+      "rot": -90,
+      "why": "Près de la porte : on se mesure en passant."
+    },
+    {
+      "uid": "ch4_lampe",
+      "slot": "lamp_table",
+      "model": "lampe_lapin",
+      "label": "Lampe lapin",
+      "level": 1,
+      "at": [
+        -3.33,
+        -3.55
+      ],
+      "rot": 180,
+      "why": "Sur le bureau, elle veille toute la nuit."
+    },
+    {
+      "uid": "ch5_nuages",
+      "slot": "shelf",
+      "model": "etagere_nuages",
+      "label": "Étagères nuages",
+      "level": 1,
+      "at": [
+        3.083,
+        -4.63
+      ],
+      "rot": 90,
+      "z": 1.4,
+      "why": "Au-dessus du coin lecture : les histoires du soir à portée du fauteuil."
     }
   ]
 }
