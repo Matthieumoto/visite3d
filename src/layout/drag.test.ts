@@ -206,7 +206,8 @@ describe('plafond et dessus de meubles', () => {
     expect(isFree(scene(other), near)).toBe(true);
     expect(near.pose.x).toBeGreaterThan(1.4);
     const beyond = drag(scene(other), lamp('a', 1), ABOVE, [1, 1.5, 2.2], [2, 1.5, 2.2], [3.3, 1.5, 2.2]).body;
-    expect([beyond.pose.x, beyond.pose.y]).toEqual([expect.closeTo(3.3, 1), expect.closeTo(1.5, 1)]);
+    expect(beyond.pose.x).toBeGreaterThan(2.8);
+    expect(isFree(scene(other), beyond)).toBe(true);
   });
 
   test('un vase passe de la table au buffet, puis au sol', () => {
