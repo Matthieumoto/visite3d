@@ -46,6 +46,10 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | 22/12 | Heure par défaut : 19 h en été. La lumière du soir montre le mieux la maison ; le visiteur peut changer. | Claude |
 | 22/12 | Chambres : parents (ch1), ado (ch2), amis et bureau (ch3), enfants (ch4), bébé (ch5). | Claude, à valider |
 | 22/12 | Accueil : murs peints, plaque de maison, police National Park, vraie maison en 3D. Pas de dégradé, de verre dépoli, de cartes à icônes ni de chiffres inventés. | Claude |
+| 22/12 | Le jardin est planté : haies de 4 m, quatre arbres, massifs, potager, terrasse meublée. C'est une proposition, les photos de l'annonce ne montrent rien. | Claude, à valider |
+| 22/12 | Arbres et haies restent quand on vide la maison ou qu'on cache les meubles : ils font partie du terrain. | Claude |
+| 22/12 | Un arbre, une haie ou un meuble plus haut que le plafond ne se pose que dehors. | Claude |
+| 22/12 | L'aménagement d'une maison se fait sur le site, puis `npm run layout -- "<lien partagé>"`. Le lien ne porte que des identifiants connus du catalogue. | Claude |
 
 ## 3. Déjà corrigé (ne pas refaire)
 
@@ -101,6 +105,13 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Parasol, arbre | Tout leur ombrage bloquait le passage | Seul le pied bloque |
 | Poids | 17 Mo de meubles téléchargés, 2,5 Mo de sols | 2,3 Mo et 0,5 Mo, sans différence visible ; décodeur KTX2 retiré |
 | Catalogue | Faux liens de boutique, cotes IKEA inexactes, meubles générés dans le code | Retirés |
+| Canapé, bureau, banquette d'angle | Comptés comme des rectangles pleins : rien n'entrait dans le creux, un vase y flottait | Deux bras (`feet`) ; table basse et chaise proposées dans le creux |
+| Terrasse en bois, dalles | Les meubles s'y enfonçaient de 4 cm, les modules ne se touchaient pas | Tout ce qu'on pose dessus monte ; les modules s'aimantent bord à bord |
+| Parasol | Impossible de le mettre dans une table | Il entre dans le trou du milieu, et on le propose là d'abord |
+| Vu de dehors | Un massif planté dans le creux de la façade disparaissait | On cache ce qui est derrière les murs, pas ce qui est dans leur rectangle |
+| Ombres du soleil | Le fond du jardin n'en avait pas | Cadrées sur tout le terrain |
+| Accueil | Texte sur le toit, noms de pièces sur les portes du plan, menu coupé à 320 px | Texte en haut à gauche, noms écartés des portes et de l'escalier, menu sur une ligne |
+| Page des maisons | Ancien rendu gris, titre coupé dans les guillemets | Photo de la maison plantée, titre sans guillemets |
 
 ## 4. Erreurs retenues (pièges)
 
@@ -121,6 +132,9 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Mettre la nouvelle page d'accueil sans ses images | Page vide | `npm run photos` avant de publier |
 | Style d'une page qui reste après l'avoir quittée | L'accueil changeait la visite | Tout préfixer par la page |
 | Publier un lien ou une marque « d'exemple » | Des visiteurs auraient cliqué | Champ vide plutôt que faux |
+| Mesurer « dedans » avec le rectangle de la maison | La maison a un creux : ce qui y est planté comptait comme à l'intérieur | Toujours le contour des murs |
+| Corriger d'après un chiffre sans regarder | Les faces planes des meubles avaient 5° d'erreur de lumière. Corrigées sur 17 meubles : aucune différence visible dans le site | Comparer avant et après au même endroit, puis garder l'ancien si rien ne change |
+| Un identifiant inconnu dans `npm run furniture` | Toute la fabrication s'arrête, rien n'est refait | Lire la dernière ligne avant de juger le résultat |
 
 ## 5. Questions déjà posées, réponses
 

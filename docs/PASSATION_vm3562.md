@@ -1,5 +1,8 @@
 # Passation : démo VM3562 (branche `feat/demo-vm3562`)
 
+> **Historique, 20/12/2026.** Ce document décrit l'état du projet à cette date et n'est plus tenu à jour.
+> L'état actuel, les décisions et la suite sont dans [TRAME.md](TRAME.md).
+
 État au 20/12/2026. Le travail s'est arrêté en cours d'étape 2 du brief, la démo jouable. **Aucune PR n'est ouverte et rien n'a été fusionné dans `main`.**
 
 ## 1. Le brief d'origine (résumé)

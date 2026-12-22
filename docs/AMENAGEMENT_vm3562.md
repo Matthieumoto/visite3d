@@ -1,6 +1,31 @@
-# Aménagement du séjour vm3562 (option A, validée le 20/12/2026)
+# Aménagement de la maison vm3562
 
-Maison vide sur les photos : l'aménagement est un home staging plausible. Données : `public/data/layouts/vm3562.json`.
+La maison est vide sur les photos : tout le mobilier est une proposition. Données : `public/data/layouts/vm3562.json`.
+Chaque objet y a sa raison (`why`). `"fixed": true` : il reste quand on vide la maison (équipements vus sur les photos,
+placards du plan, arbres et haies).
+
+## Toute la maison
+
+| Lieu | Intention | Ce qui a décidé des places |
+|---|---|---|
+| Séjour | Salon côté jardin, repas côté rue | Option A, détaillée plus bas |
+| Entrée | On pose ses clés et ses chaussures | Rien dans l'axe de la porte, 90 cm de passage |
+| Cuisine | On cuisine à la lumière, on mange un morceau à l'îlot | Évier près de la porte vitrée ; 75 à 80 cm autour de l'îlot |
+| WC | Cuvette vue sur le plan, un petit meuble, deux cadres | Rien devant la porte |
+| Garage | Une voiture, l'atelier au fond, le linge | Portière et porte intérieure dégagées |
+| Chambre 1 | Les parents | Lit au centre du mur plein, un chevet de chaque côté |
+| Chambre 2 | Un ado : bureau sous la fenêtre, musique | Placard dans la niche du plan |
+| Chambre 3 | Les amis, et le télétravail | Lit banquette contre le mur, bureau à la fenêtre |
+| Chambre 4 | Deux enfants : lits superposés, tipi, circuit | Le milieu reste libre pour jouer |
+| Chambre 5 | Un bébé | Lit loin de la fenêtre et du radiateur |
+| Salles de bains | Douche, lavabo, sèche-serviettes | Équipements vus sur les photos |
+| Terrasse | Repas à la sortie de la cuisine, coin salon à la sortie du séjour | Un mètre libre devant chaque porte ; plancha loin des murs |
+| Jardin | Haies en limite, quatre arbres, potager, coin sieste | Arbres loin des murs ; le milieu reste une pelouse |
+
+Les places sont vérifiées par `npm test` (`src/layout/house.layout.test.ts`) : aucun meuble dans un mur, dans un autre, ou devant
+une porte, dans chaque style et chaque ambiance.
+
+## Le séjour (option A, validée le 20/12/2026)
 
 ![Schéma coté](captures/vm3562/schema-option-A.png)
 
@@ -43,8 +68,8 @@ la porte-fenêtre rue côté est.
 
 ## Vérification
 
-`npm run build && npm run smoke` : collisions murs et meubles dans les 3 styles, actions de la fiche, rechargement,
-captures dans `blender/exports/smoke/`.
+`npm test` pour les places, `npm run build && npm run smoke -- --gpu` pour la visite dans un vrai navigateur.
+Captures du 20/12/2026, avant la refonte :
 
 ![Avant / après](captures/vm3562/avant-apres-visite.jpg)
 ![Les 3 styles, vue de dessus](captures/vm3562/styles-dessus.jpg)

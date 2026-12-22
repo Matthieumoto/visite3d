@@ -1,5 +1,7 @@
 # Audit visite3d · bien VM3562 (Romilly-sur-Seine)
 
+> **Historique, 20/12/2026.** Constats faits avant la refonte. Ce qui a été corrigé depuis est dans [TRAME.md](TRAME.md).
+
 Date : 20/12/2026 · Base : `main` @ `8735d4e` · Annonce : <https://c-claire.fr/biens/maison-6-pieces-romilly-sur-seine-vm3562>
 · Visite en ligne : <https://matthieumoto.github.io/visite3d/#/bien/vm3562>
 
