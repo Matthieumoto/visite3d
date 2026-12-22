@@ -4,7 +4,7 @@
  * arrêtent meubles et tapis.
  */
 import type { Point2 } from '../types';
-import { bodyAt, isParasolTable, ROOTED, shifted, straddles, tucksUnder, type Body, type Shape } from './bodies';
+import { bodyAt, isParasolTable, ROOTED, shifted, solidFor, straddles, tucksUnder, type Body, type Shape } from './bodies';
 import { containsPoint, extentAlong, insideBounds, penetration, segmentHitsObb, toBox, type Obb, type Push } from './geometry';
 import { onFloor, type LevelSpace } from './level';
 
@@ -114,7 +114,7 @@ function eachObstacle({ space, others }: Scene, body: Body, visit: Visit) {
   body.feet.forEach((_, i) => {
     const foot = (b: Body) => b.feet[i];
     if (space && body.z1 >= TALL) for (const p of space.passages) visit('passage', p.name, p.box, TOLERANCE, foot);
-    for (const o of near) for (const other of o.feet) visit('furniture', o.uid, other, allowance(body, o), foot);
+    for (const o of near) for (const other of solidFor(body, o)) visit('furniture', o.uid, other, allowance(body, o), (b) => solidFor(o, b)[i]);
   });
 }
 

@@ -55,6 +55,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | 22/12 | Un lien reçu devient la maison du visiteur seulement s'il n'avait rien changé. Sinon un bandeau lui demande de choisir, et reste jusqu'à la réponse. | Claude |
 | 22/12 | À pied, les flèches gauche et droite tournent la tête. Pour marcher de côté : Q et D. | Claude |
 | 22/12 | Une crédence compte comme le revêtement du mur : on accroche par-dessus. Un luminaire ne traverse ni un autre luminaire ni un meuble haut. | Claude |
+| 22/12 | Fusionné dans `main` et mis en ligne à la demande de Matthieu (demande 6). La publication marche avec les droits réduits du workflow. | Matthieu |
 | 22/12 | Jeux d'enfants, vélo, potager équipé, boîte aux lettres au jardin : pour que la maison ait l'air habitée. C'est une proposition. | Claude, à valider |
 
 ## 3. Déjà corrigé (ne pas refaire)
@@ -160,6 +161,11 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Accueil sur écran bas ou petit téléphone | Bouton et teintes hors de l'écran, maison invisible | Tout tient dès 320 × 568 |
 | Pont de baignoire remplacé par des bougies | Elles restaient sur le bord, au-dessus de l'eau | Elles se posent à côté ; le pont tient aussi sur la baignoire arrondie |
 | Commencer la visite le soir | Une seconde de lumière fausse : l'œil était encore compté là-haut | Juste dès la première image |
+| Tabourets de l'îlot | Posés au bout, sur le chemin : on s'arrêtait net en allant de l'entrée au jardin | Avancés sous le débord de l'îlot ; un test marche tout droit de la porte au jardin |
+| Îlot à débord | Un tabouret ne pouvait pas s'avancer dessous | Il s'avance, de ce côté-là seulement (`legroom` au catalogue) |
+| Arrivée à pied | Rien ne disait comment marcher | Consigne jusqu'aux premiers pas |
+| Manette du téléphone | Posée sur la barre du meuble choisi | Elle passe au-dessus |
+| Bande des meubles de l'accueil | Impossible à tirer à la souris | Elle suit la souris, avec un peu d'élan |
 | Ombres au sol | Taches sombres sur le mur près d'un tapis d'éveil : l'ombre des meubles voisins montait à la hauteur de ses arches | Ce qui dépasse 5 cm ne compte plus comme un tapis où l'ombre se pose |
 
 ## 4. Erreurs retenues (pièges)
@@ -244,7 +250,7 @@ manette sur la barre du meuble, bande de l'accueil impossible à tirer, phrase f
    ces ajouts « de côté » (`AddedItem.away`), les cacher tant que la maison est vide (`state.ts`, `refit.ts`, `share.ts`, `sanitize.ts`).
 2. Vu d'en haut, un ajout part n'importe où (canapé au vestibule, table de jardin au garage, pergola sur la haie, trampoline refusé). Prévu :
    pièces conseillées seulement, jardin d'abord pour le dehors, toute l'emprise dans le terrain, jamais devant une porte (`spot.ts`, `suggest.ts`, `placement.ts`).
-3. Deux tabourets bas arrêtent net sur l'axe entrée → jardin. Tests écrits sur la branche `fix/contourner-petits-meubles` ; écarter aussi les tabourets.
+3. Un petit meuble bas pris de face arrête net (tabourets de la maison déjà écartés). Tests écrits sur la branche `fix/contourner-petits-meubles`.
 4. Un objet tiré au-delà du bord d'une table tombe derrière, hors de vue (`drag.ts`, `support.ts`).
 5. « D'en haut » puis « À pied » ramène au vestibule au lieu de l'endroit quitté.
 6. Le lien partagé et le rechargement oublient l'heure choisie.
@@ -255,7 +261,7 @@ Ensuite :
 
 1. `npm run shades` (les 41 derniers meubles n'ont pas d'ombre au sol), `npm run build`, `npm run photos`, `npm run build`, regarder l'accueil.
 2. Relire ce code (format du lien compris), relancer tous les essais, essayer sur un vrai téléphone, supprimer le dossier local `chantier/`.
-3. Fusionner : le changement de droits de `.github/workflows/pages.yml` n'est essayé qu'à la première publication depuis `main`.
+3. Fusionner ces corrections dans `main` (le reste y est depuis la demande 6).
 
 Corrigé le 22/12 : essayer plusieurs ambiances à la suite tournait le lit et déplaçait les chevets (un meuble que le visiteur n'a pas touché garde la place prévue par le style) ; miroirs avec de vrais reflets ; cheminée et consoles de l'auvent suivent le toit.
 

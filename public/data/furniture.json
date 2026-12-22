@@ -1324,6 +1324,7 @@
         "snack"
       ],
       "tint": "lacquer",
+      "legroom": 0.25,
       "surfaces": [
         0.91
       ]
@@ -17531,6 +17532,7 @@
         "tiroirs"
       ],
       "tint": "lacquer",
+      "legroom": 0.3,
       "surfaces": [
         0.91
       ]

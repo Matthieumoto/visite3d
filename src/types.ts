@@ -100,6 +100,8 @@ export interface FurnitureDef {
   surfaces?: number[];
   /** Ce qui gêne vraiment au sol : pieds d'un meuble dont le haut déborde (parasol, arbre), bras d'un meuble en L. [x, y, largeur, profondeur] dans son repère. */
   feet?: [number, number, number, number][];
+  /** Îlot : place des genoux sous le plateau, côté dos (m). Un tabouret s'y avance. */
+  legroom?: number;
   /** Luminaire : lumière allumée le soir. */
   light?: FurnitureLight;
   /** Mots-clés de recherche en plus du nom (français, minuscules). */

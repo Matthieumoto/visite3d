@@ -25,6 +25,8 @@ export interface Shape {
   readonly mountHeight?: number;
   /** Pieds, ou bras d'un meuble en L (voir FurnitureDef). */
   readonly footprint?: FurnitureDef['feet'];
+  /** Débord d'un îlot côté tabourets (m) : voir `solidFor`. */
+  readonly legroom?: number;
   /** Meuble de la maison qui peut aussi sortir : vélo, voiture, chien (voir OUTSIDE_TAGS). */
   readonly outside?: boolean;
 }
@@ -88,6 +90,13 @@ export const isLowTable = ({ slot, size }: Shape): boolean => TABLES.has(slot) &
 export const tucksUnder = (a: Shape, b: Shape): boolean =>
   SEATS.has(a.slot) ? TABLES.has(b.slot) && !isLowTable(b) : SEATS.has(b.slot) && TABLES.has(a.slot) && !isLowTable(a);
 
+/** Ce que `shape` ne traverse pas chez l'autre meuble. Un siège s'avance sous le débord d'un îlot : pour lui, seul le caisson compte. */
+export function solidFor(shape: Shape, { box, feet, legroom }: Body): readonly Obb[] {
+  if (!legroom || !SEATS.has(shape.slot)) return feet;
+  const cut = legroom / 2;
+  return [{ ...box, x: box.x + box.s * cut, y: box.y - box.c * cut, hd: box.hd - cut }];
+}
+
 /** Le mât d'un parasol droit passe par le trou du milieu d'une table de jardin ; une table basse n'en a pas. Dans les deux sens. */
 export function isParasolTable(a: Shape, b: Shape): boolean {
   if (a.slot === 'outdoor_table') return b.slot !== 'outdoor_table' && isParasolTable(b, a);
@@ -129,6 +138,7 @@ export function shapeOf(uid: string, level: number, def: FurnitureDef): Shape {
     uid, level, mount: mountOf(def), slot: def.slot, category: def.category, size: def.dimensions, surfaces: surfacesOf(def),
     ...(def.mountHeight === undefined ? {} : { mountHeight: def.mountHeight }),
     ...(def.feet?.length ? { footprint: def.feet } : {}),
+    ...(def.legroom ? { legroom: def.legroom } : {}),
     ...(def.tags?.some((tag) => OUTSIDE_TAGS.has(tag)) ? { outside: true } : {}),
   };
 }
@@ -140,7 +150,7 @@ export function bodyAt(shape: Shape, pose: Pose): Body {
     obb(pose.x + x * box.c - y * box.s, pose.y + x * box.s + y * box.c, width / 2, depth / 2, pose.rot));
   return {
     uid: shape.uid, level: shape.level, mount: shape.mount, slot: shape.slot, category: shape.category, size: shape.size,
-    surfaces: shape.surfaces, mountHeight: shape.mountHeight, footprint: shape.footprint, outside: shape.outside,
+    surfaces: shape.surfaces, mountHeight: shape.mountHeight, footprint: shape.footprint, legroom: shape.legroom, outside: shape.outside,
     pose, box, feet: feet ?? [box], z0: pose.z, z1: pose.z + h,
   };
 }

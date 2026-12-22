@@ -190,6 +190,18 @@ describe('meubles entre eux', () => {
     expect(isFree(scene(table), chairAt(1.1 - 0.25 + 0.34, 'armchair'))).toBe(false);
   });
 
+  test('un tabouret s’avance sous le débord d’un îlot, de ce côté-là seulement', () => {
+    const island = placed('ilot', [1.2, 0.91, 0.9], [2, 1.5], { slot: 'kitchen_base', legroom: 0.25 });
+    const stoolAt = (x: number, y: number, slot: 'stool' | 'armchair' = 'stool') => placed('t', [0.36, 0.66, 0.36], [x, y], { slot });
+    const behind = 1.5 + 0.45 + 0.18;
+    expect(isFree(scene(island), stoolAt(2, behind - 0.25))).toBe(true);
+    expect(isFree(scene(stoolAt(2, behind - 0.25)), island), 'quand c’est l’îlot qu’on déplace').toBe(true);
+    expect(isFree(scene(island), stoolAt(2, behind - 0.3)), 'trop loin').toBe(false);
+    expect(isFree(scene(island), stoolAt(2, 1.5 - 0.45 - 0.18 + 0.1)), 'côté tiroirs').toBe(false);
+    expect(isFree(scene(island), stoolAt(2 + 0.6 + 0.18 - 0.1, 1.5)), 'au bout').toBe(false);
+    expect(isFree(scene(island), stoolAt(2, behind - 0.2, 'armchair')), 'un fauteuil').toBe(false);
+  });
+
   test('un tapis passe sous tout, un lustre et un tableau ne gênent rien au sol', () => {
     const rug = placed('r', [3, 0.01, 2], [2, 1.5], { mount: 'rug', slot: 'rug' });
     const lamp = placed('l', [0.6, 0.5, 0.6], [2, 1.5], { mount: 'ceiling', slot: 'lamp_ceiling' }, { z: 2 });
