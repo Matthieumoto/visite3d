@@ -4192,6 +4192,32 @@
       ],
       "rot": 20,
       "why": "Au milieu du tapis rond, loin des meubles et face à la fenêtre."
+    },
+    {
+      "uid": "jardin_poulailler",
+      "slot": "outdoor_decor",
+      "model": "poulailler",
+      "label": "Poulailler",
+      "level": 0,
+      "at": [
+        3.95,
+        15.95
+      ],
+      "rot": 0,
+      "why": "Entre le potager et le compost, face à la maison."
+    },
+    {
+      "uid": "jardin_niche",
+      "slot": "outdoor_decor",
+      "model": "niche_chien",
+      "label": "Niche",
+      "level": 0,
+      "at": [
+        6.75,
+        4.95
+      ],
+      "rot": -90,
+      "why": "Au coin de la maison, tournée vers la terrasse."
     }
   ]
 }
