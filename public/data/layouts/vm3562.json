@@ -2535,6 +2535,140 @@
       "why": "Dos à la pelouse, il ferme le coin salon et laisse la sortie du séjour libre."
     },
     {
+      "uid": "terrasse_parasol",
+      "slot": "outdoor_decor",
+      "model": "parasol",
+      "variant": "terracotta",
+      "label": "Parasol",
+      "level": 0,
+      "at": [
+        0,
+        6.3
+      ],
+      "rot": 0,
+      "why": "Au milieu de la table, dans le trou prévu : on déjeune à l'ombre."
+    },
+    {
+      "uid": "terrasse_tapis",
+      "slot": "outdoor_decor",
+      "model": "tapis_exterieur_160",
+      "variant": "sauge",
+      "label": "Tapis d'extérieur",
+      "level": 0,
+      "at": [
+        -3.42,
+        6.2
+      ],
+      "rot": 0,
+      "why": "Sous la table basse : il dessine le coin salon."
+    },
+    {
+      "uid": "terrasse_plancha",
+      "slot": "outdoor_decor",
+      "model": "plancha_desserte",
+      "label": "Plancha",
+      "level": 0,
+      "at": [
+        -1.86,
+        7.16
+      ],
+      "rot": 0,
+      "why": "Au bord de la terrasse, loin des murs : on cuisine sans tourner le dos à la table."
+    },
+    {
+      "uid": "terrasse_jardiniere",
+      "slot": "outdoor_decor",
+      "model": "jardiniere_120",
+      "label": "Jardinière",
+      "level": 0,
+      "at": [
+        -1.3,
+        4.401
+      ],
+      "rot": 180,
+      "why": "Entre les deux portes, au soleil du matin."
+    },
+    {
+      "uid": "terrasse_citronnier",
+      "slot": "outdoor_decor",
+      "model": "pot_agrume",
+      "label": "Citronnier",
+      "level": 0,
+      "at": [
+        1.04,
+        4.593
+      ],
+      "rot": 180,
+      "why": "À droite de la porte de la cuisine : un citron pour le poisson."
+    },
+    {
+      "uid": "terrasse_rosier",
+      "slot": "outdoor_decor",
+      "model": "rosier_grimpant",
+      "label": "Rosier grimpant",
+      "level": 0,
+      "at": [
+        -4.41,
+        4.222
+      ],
+      "rot": 180,
+      "why": "Sur le mur, à gauche de la porte-fenêtre : on le sent depuis le canapé."
+    },
+    {
+      "uid": "terrasse_lanterne_1",
+      "slot": "outdoor_decor",
+      "model": "lanterne_jardin",
+      "label": "Lanterne",
+      "level": 0,
+      "at": [
+        -4.6,
+        5.1
+      ],
+      "rot": 10,
+      "why": "Au bout du canapé, pour les soirs d'été."
+    },
+    {
+      "uid": "terrasse_lanterne_2",
+      "slot": "outdoor_decor",
+      "model": "lanterne_jardin",
+      "label": "Lanterne",
+      "level": 0,
+      "at": [
+        1.28,
+        5.25
+      ],
+      "rot": -15,
+      "why": "Près de la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_guirlande",
+      "slot": "outdoor_decor",
+      "model": "guirlande_guinguette",
+      "label": "Guirlande guinguette",
+      "level": 0,
+      "at": [
+        -2.7,
+        7.78
+      ],
+      "rot": 0,
+      "why": "Au bord de la terrasse, plantée dans l'herbe : elle s'allume le soir."
+    },
+    {
+      "uid": "terrasse_bambous",
+      "slot": "hedge",
+      "model": "bambous_160",
+      "variant": "vert",
+      "label": "Écran de bambous",
+      "level": 0,
+      "at": [
+        -5.3,
+        6.35
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Derrière le canapé : il coupe le vent et le vis-à-vis."
+    },
+    {
       "uid": "haie_gauche_1",
       "slot": "hedge",
       "model": "haie_400",
@@ -3260,6 +3394,213 @@
       "rot": 450,
       "fixed": true,
       "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "erable_japon",
+      "slot": "outdoor_decor",
+      "model": "pot_grand",
+      "label": "Érable du Japon",
+      "level": 0,
+      "at": [
+        -5.5,
+        4.75
+      ],
+      "rot": 20,
+      "why": "À l'angle de la maison, à l'abri du vent."
+    },
+    {
+      "uid": "hibiscus_1",
+      "slot": "hedge",
+      "model": "arbuste_fleuri",
+      "variant": "mauve",
+      "label": "Hibiscus 1",
+      "level": 0,
+      "at": [
+        8.4,
+        8.3
+      ],
+      "rot": 70,
+      "fixed": true,
+      "why": "Devant la haie, en fleurs tout l'été."
+    },
+    {
+      "uid": "hibiscus_2",
+      "slot": "hedge",
+      "model": "arbuste_fleuri",
+      "variant": "blanc",
+      "label": "Hibiscus 2",
+      "level": 0,
+      "at": [
+        8.3,
+        10.2
+      ],
+      "rot": 140,
+      "fixed": true,
+      "why": "Devant la haie, en fleurs tout l'été."
+    },
+    {
+      "uid": "hibiscus_3",
+      "slot": "hedge",
+      "model": "arbuste_fleuri",
+      "variant": "rose",
+      "label": "Hibiscus 3",
+      "level": 0,
+      "at": [
+        -7.0,
+        7.9
+      ],
+      "rot": 210,
+      "fixed": true,
+      "why": "Devant la haie, en fleurs tout l'été."
+    },
+    {
+      "uid": "fougere_1",
+      "slot": "hedge",
+      "model": "fougere_jardin",
+      "variant": "tendre",
+      "label": "Fougère 1",
+      "level": 0,
+      "at": [
+        -6.05,
+        -2.7
+      ],
+      "rot": 110,
+      "fixed": true,
+      "why": "Au pied du pignon nord, à l'ombre toute la journée."
+    },
+    {
+      "uid": "fougere_2",
+      "slot": "hedge",
+      "model": "fougere_jardin",
+      "variant": "vert",
+      "label": "Fougère 2",
+      "level": 0,
+      "at": [
+        -6.1,
+        -0.9
+      ],
+      "rot": 220,
+      "fixed": true,
+      "why": "Au pied du pignon nord, à l'ombre toute la journée."
+    },
+    {
+      "uid": "fougere_3",
+      "slot": "hedge",
+      "model": "fougere_jardin",
+      "variant": "tendre",
+      "label": "Fougère 3",
+      "level": 0,
+      "at": [
+        -6.05,
+        0.9
+      ],
+      "rot": 330,
+      "fixed": true,
+      "why": "Au pied du pignon nord, à l'ombre toute la journée."
+    },
+    {
+      "uid": "borne_1",
+      "slot": "outdoor_decor",
+      "model": "borne_jardin",
+      "label": "Borne lumineuse 1",
+      "level": 0,
+      "at": [
+        1.22,
+        -6.1
+      ],
+      "rot": 0,
+      "why": "Le long de l'allée, en quinconce avec les lavandes : on rentre sans trébucher."
+    },
+    {
+      "uid": "borne_2",
+      "slot": "outdoor_decor",
+      "model": "borne_jardin",
+      "label": "Borne lumineuse 2",
+      "level": 0,
+      "at": [
+        -0.95,
+        -7.0
+      ],
+      "rot": 0,
+      "why": "Le long de l'allée, en quinconce avec les lavandes : on rentre sans trébucher."
+    },
+    {
+      "uid": "borne_3",
+      "slot": "outdoor_decor",
+      "model": "borne_jardin",
+      "label": "Borne lumineuse 3",
+      "level": 0,
+      "at": [
+        1.22,
+        -7.65
+      ],
+      "rot": 0,
+      "why": "Le long de l'allée, en quinconce avec les lavandes : on rentre sans trébucher."
+    },
+    {
+      "uid": "borne_4",
+      "slot": "outdoor_decor",
+      "model": "borne_jardin",
+      "label": "Borne lumineuse 4",
+      "level": 0,
+      "at": [
+        -0.95,
+        -8.4
+      ],
+      "rot": 0,
+      "why": "Le long de l'allée, en quinconce avec les lavandes : on rentre sans trébucher."
+    },
+    {
+      "uid": "pas_1",
+      "slot": "outdoor_decor",
+      "model": "pas_japonais",
+      "label": "Pas japonais 1",
+      "level": 0,
+      "at": [
+        2.05,
+        8.95
+      ],
+      "rot": 90,
+      "why": "De la terrasse au potager, sans marcher dans l'herbe mouillée."
+    },
+    {
+      "uid": "pas_2",
+      "slot": "outdoor_decor",
+      "model": "pas_japonais",
+      "label": "Pas japonais 2",
+      "level": 0,
+      "at": [
+        2.05,
+        11.6
+      ],
+      "rot": 90,
+      "why": "De la terrasse au potager, sans marcher dans l'herbe mouillée."
+    },
+    {
+      "uid": "potager_1",
+      "slot": "outdoor_decor",
+      "model": "bac_potager",
+      "label": "Carré potager 1",
+      "level": 0,
+      "at": [
+        1.2,
+        14.0
+      ],
+      "rot": 0,
+      "why": "Au soleil, à hauteur de main : tomates et herbes."
+    },
+    {
+      "uid": "potager_2",
+      "slot": "outdoor_decor",
+      "model": "bac_potager",
+      "label": "Carré potager 2",
+      "level": 0,
+      "at": [
+        2.9,
+        14.0
+      ],
+      "rot": 0,
+      "why": "Au soleil, à hauteur de main : tomates et herbes."
     },
     {
       "uid": "banc_entree",

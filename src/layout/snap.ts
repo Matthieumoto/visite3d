@@ -3,7 +3,7 @@
  * Ces fonctions proposent une place ; elles ne vérifient pas qu'elle est libre (voir placement.ts).
  */
 import type { Point2 } from '../types';
-import { isDeck, KITCHEN, type Body, type Pose, type Shape } from './bodies';
+import { isDeck, isParasolTable, KITCHEN, type Body, type Pose, type Shape } from './bodies';
 import { angleBetween, normalizeDeg, pointInPolygon, toBox } from './geometry';
 import { faceRotation, onFloor, type LevelSpace, type WallFace } from './level';
 import type { Scene } from './placement';
@@ -17,6 +17,8 @@ export const HANG_GAP = 0.004;
 export const KITCHEN_SNAP = 0.06;
 /** Deux modules de terrasse plus proches que ça se touchent (m) : ils sont grands, on les lâche de plus loin. */
 export const DECK_SNAP = 0.2;
+/** Un parasol lâché à moins de ça du milieu d'une table de jardin entre dans le trou (m). */
+export const MAST_SNAP = 0.35;
 /** Pas de rotation à la main (degrés). */
 export const TURN_STEP = 15;
 /** Écart d'angle maximal pour considérer que le dos regarde le mur (degrés). */
@@ -95,10 +97,12 @@ function edgeSnap(neighbours: readonly Body[], body: Body, pose: Pose, within: n
   return best;
 }
 
-/** Place aimantée : dos au mur pour un meuble au sol, puis bord à bord en cuisine et sur la terrasse. Rend la place de départ si rien n'attire. */
+/** Place aimantée : dos au mur pour un meuble au sol, puis bord à bord en cuisine et sur la terrasse, parasol au milieu de sa table. Rend la place de départ si rien n'attire. */
 export function snapPose({ space, others }: Scene, body: Body): Pose {
   const pose = (body.mount === 'floor' && space && wallSnap(space, body)) || body.pose;
   const beside = others.filter((o) => o.uid !== body.uid && o.mount === body.mount);
+  const mate = beside.find((o) => isParasolTable(o, body) && Math.hypot(o.box.x - pose.x, o.box.y - pose.y) < MAST_SNAP);
+  if (mate) return { ...pose, x: mate.box.x, y: mate.box.y };
   if (isDeck(body)) return edgeSnap(beside.filter(isDeck), body, pose, DECK_SNAP) ?? pose;
   return (KITCHEN.has(body.slot) && edgeSnap(beside.filter((o) => KITCHEN.has(o.slot)), body, pose, KITCHEN_SNAP)) || pose;
 }

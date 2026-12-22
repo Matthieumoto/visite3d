@@ -3,7 +3,7 @@
  * de l'endroit voulu. Seuls les objets `floor` se gênent entre eux ; tapis et meubles sont arrêtés par les murs.
  */
 import type { Point2 } from '../types';
-import { bodyAt, ROOTED, SEATS, shifted, TABLES, type Body, type Shape } from './bodies';
+import { bodyAt, isParasolTable, ROOTED, SEATS, shifted, TABLES, type Body, type Shape } from './bodies';
 import { containsPoint, insideBounds, penetration, segmentHitsObb, type Obb, type Push } from './geometry';
 import { onFloor, type LevelSpace } from './level';
 
@@ -15,6 +15,8 @@ export const SEAT_DEPTH = 0.35;
 export const TALL = 1.2;
 /** Décalage accepté pour qu'un meuble puisse pivoter (m). */
 const TURN_SHIFT = 0.35;
+/** Écart accepté entre le mât d'un parasol et le trou de la table (m). */
+const MAST_PLAY = 0.05;
 /** Un élément mural plus épais que ça gêne un meuble haut placé dessous (m). */
 const BULKY_WALL_UNIT = 0.15;
 const MAX_PUSHES = 12;
@@ -51,6 +53,7 @@ export interface PlacementWarning {
 
 /** Recouvrement permis entre deux meubles au sol. */
 function allowance(a: Body, b: Body): number {
+  if (isParasolTable(a, b) && Math.hypot(a.box.x - b.box.x, a.box.y - b.box.y) < MAST_PLAY) return Infinity;
   return (SEATS.has(a.slot) && TABLES.has(b.slot)) || (SEATS.has(b.slot) && TABLES.has(a.slot)) ? SEAT_DEPTH : TOLERANCE;
 }
 

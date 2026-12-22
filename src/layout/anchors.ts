@@ -3,7 +3,7 @@
  * le canapé, tapis sous la table basse. Ce sont des propositions : rien n'est vérifié ici (voir suggest.ts).
  */
 import type { FurnitureSlot } from '../types';
-import type { Body, Pose, Shape } from './bodies';
+import { isParasolTable, type Body, type Pose, type Shape } from './bodies';
 import { normalizeDeg } from './geometry';
 
 /** Une chaise rangée entre de 20 cm sous la table (m). */
@@ -66,6 +66,7 @@ const RULES: Partial<Record<FurnitureSlot, readonly [readonly FurnitureSlot[], P
 };
 
 export function anchorPoses(others: readonly Body[], shape: Shape): Pose[] {
+  if (shape.slot === 'outdoor_decor') return others.filter((o) => isParasolTable(shape, o)).map((o) => beside(o, 0, 0, 0));
   const rule = shape.slot && RULES[shape.slot];
   if (!rule) return [];
   const [anchors, places] = rule;

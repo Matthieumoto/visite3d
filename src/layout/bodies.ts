@@ -63,10 +63,22 @@ const SEAT_TOPS: Partial<Record<FurnitureSlot, number>> = { sofa: 0.4, armchair:
 /** À partir de cette hauteur, un meuble déborde au-dessus de ses pieds ; en dessous, ses morceaux sont les bras d'un L (m). Comme scripts/lib/feet.mjs. */
 const OVERHANG = 1.9;
 
+/** Table basse en dessous de cette hauteur ; pied de parasol compté au milieu en dessous de cet écart (m). */
+const LOW_TABLE = 0.5;
+const MAST_OFFSET = 0.05;
+
 export const mountOf = (def: FurnitureDef): Mount => def.mount ?? 'floor';
 
 /** Sol à poser (terrasse en bois, dalles) : il se pose comme un tapis, et des meubles se posent dessus. */
 export const isDeck = ({ mount, surfaces }: Shape): boolean => mount === 'rug' && surfaces.length > 0;
+
+/** Le mât d'un parasol droit passe par le trou du milieu d'une table de jardin ; une table basse n'en a pas. Dans les deux sens. */
+export function isParasolTable(a: Shape, b: Shape): boolean {
+  if (a.slot === 'outdoor_table') return b.slot !== 'outdoor_table' && isParasolTable(b, a);
+  const [foot, second] = a.footprint ?? [];
+  return b.slot === 'outdoor_table' && b.size[1] > LOW_TABLE
+    && a.slot === 'outdoor_decor' && a.size[1] >= OVERHANG && !!foot && !second && Math.hypot(foot[0], foot[1]) < MAST_OFFSET;
+}
 
 /** Meuble qui se range contre un mur (lit, canapé, rangement, cuisine, sanitaire). */
 export const isWallBacked = (slot: FurnitureSlot | undefined): boolean => WALL_BACKED.has(slot);
