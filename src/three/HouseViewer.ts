@@ -9,7 +9,6 @@ import {
   MathUtils, PerspectiveCamera, Raycaster, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer,
   type Mesh, type MeshStandardMaterial, type Object3D,
 } from 'three';
-import { mountOf } from '../layout/bodies';
 import { nearestRoom } from '../layout/rooms';
 import type { AppData, Layout, MaterialTarget, PlanData, Point2, Property, SurfaceFinish } from '../types';
 import { within } from '../patience';
@@ -21,7 +20,7 @@ import { SelectionFrame } from './SelectionFrame';
 import { WalkKeys } from './WalkKeys';
 import { furnitureRoot, levelOf } from './conventions';
 import { OUTSIDE } from './furniture/arrival';
-import { casterOf, groundKeyOf, rugOf } from './furniture/groundMarks';
+import { castersOf, groundKeyOf, rugsOf } from './furniture/groundMarks';
 import { canBeSeen, indoorsOf } from './furniture/visibility';
 import { loadHouseFiles, type HouseFiles } from './house/files';
 import { HouseModel } from './house/HouseModel';
@@ -329,7 +328,7 @@ export class HouseViewer {
     const shown = furnisher.items().filter((p) => this.isShown(p));
     for (const { index, group } of house.levels) {
       const here = shown.filter((p) => p.item.level === index);
-      this.contact.update(index, group, here.filter((p) => mountOf(p.def) === 'floor').map(casterOf), here.filter((p) => mountOf(p.def) === 'rug').map(rugOf));
+      this.contact.update(index, group, castersOf(here), rugsOf(here));
     }
     this.lib?.setLamps(this.lighting.lampLevel);
     this.lighting.setLamps(lampsOf(shown));
