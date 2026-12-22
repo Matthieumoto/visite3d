@@ -14,7 +14,7 @@ Objectif : annonce immobilière (photos + plan) → visite 3D en ligne. On modé
 ## 2. Écrire la fiche plan `blender/plans/<id>.json`
 Copier `blender/plans/maison-temoin.json` et adapter (schéma complet dans `blender/README.md`) :
 `footprint` (contour extérieur, sens anti-horaire, en mètres), `edges` (ouvertures des murs extérieurs, numérotés dans l'ordre
-du contour), `walls` (cloisons), `stairs`, `stairwell` (trémie), `rooms` (polygones pour surfaces/volumes), `furniture`.
+du contour), `walls` (cloisons), `stairs`, `stairwell` (trémie), `rooms` (polygones pour surfaces/volumes). Les meubles viennent après, sur le site.
 
 > **Astuce IA** : donner à Claude l'image du plan + `blender/plans/maison-temoin.json` + `blender/README.md` et demander :
 > « Produis la fiche plan JSON de cette maison. Échelle : <une cote connue> ». Vérifier les cotes principales à la main.
@@ -44,5 +44,13 @@ Ne **jamais** renommer les objets sans respecter `docs/CONVENTIONS.md`.
 3. `npm run build` puis envoyer `dist/` sur le serveur (voir README, section Déploiement).
 
 ## Mobilier
-- D'abord reproduire l'existant (photos) avec des meubles du catalogue (`furniture` dans la fiche).
-- Meubles réels CC0 : `npm run assets` (Poly Haven, liste dans `assets/sources.json`) → `public/models/furniture/*.glb`, utilisés automatiquement par `plan_to_house.py`.
+La maison sort vide de Blender. Les meubles vivent dans `public/data/layouts/<id>.json`.
+
+1. Ouvrir la maison sur le site (`npm run dev`), la meubler avec le catalogue, choisir couleurs et ambiance.
+2. Cliquer sur « Partager », copier le lien.
+3. `npm run layout -- "<lien>"` : l'aménagement devient celui de la maison, pour tous les visiteurs.
+4. Dans le fichier, mettre `"fixed": true` sur l'équipement vu sur les photos (évier, WC, douche, placards) :
+   il reste en place quand on vide la maison. Écrire une raison (`why`) par meuble.
+5. `npm test` vérifie portes, passages et murs.
+
+Nouveau modèle de meuble : `blender/furniture/README.md`, puis `npm run furniture -- <id>` et `npm run shades`.

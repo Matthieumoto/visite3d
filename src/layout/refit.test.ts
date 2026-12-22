@@ -1,0 +1,311 @@
+import { describe, expect, test } from 'vitest';
+import type { FurnitureDef, Layout, LayoutStateV2 } from '../types';
+import { boxPlan, placed } from './__fixtures__/boxPlan';
+import { fakeDef, realCatalog, realLayout, realPlan, realPresets } from './__fixtures__/realData';
+import { arrange } from './arrangement';
+import { levelSpace } from './level';
+import { blockersOf, isFree } from './placement';
+import { swapPose } from './bodies';
+import { adaptModels, refilled, refit } from './refit';
+import { addItem, initialState, layoutContext, moveItems, recolorItem, replaceItem, resolveItems, restoreItem, removeItems, withAmbiance, withEmptied, withStyle, type NewItem } from './state';
+
+const layout: Layout = {
+  version: 1, property: 'boite', zone: 'Test', defaultStyle: '',
+  items: [
+    { uid: 'canape', slot: 'sofa', model: 'canape', label: 'Canapé', level: 0, at: [2.6, 2.54], rot: 0 },
+    // Rangée trop loin sous la table par le fichier d'origine : on n'y touche pas.
+    { uid: 'table', slot: 'dining_table', model: 'table', label: 'Table', level: 0, at: [5.5, 1.5], rot: 0 },
+    { uid: 'chaise', slot: 'chair', model: 'chaise', label: 'Chaise', level: 0, at: [5.5, 1.35], rot: 180 },
+  ],
+};
+const catalog = {
+  version: 1,
+  items: [
+    fakeDef('canape', { slot: 'sofa', dimensions: [2, 0.8, 0.9] }),
+    fakeDef('canape_angle', { slot: 'sofa', dimensions: [2.6, 0.8, 1.5] }),
+    fakeDef('table', { slot: 'dining_table', dimensions: [1.4, 0.75, 0.8] }),
+    fakeDef('chaise', { slot: 'chair', dimensions: [0.45, 0.9, 0.5] }),
+    fakeDef('coffre', { dimensions: [0.8, 0.5, 0.5] }),
+    fakeDef('enorme', { slot: 'sofa', dimensions: [6, 0.8, 2.9] }),
+    fakeDef('etagere_murale', { slot: 'shelf', mount: 'wall', mountHeight: 1.4, dimensions: [0.8, 0.3, 0.2] }),
+    fakeDef('etagere_large', { slot: 'shelf', mount: 'wall', mountHeight: 1.4, dimensions: [1.2, 0.3, 0.2] }),
+    fakeDef('etagere_profonde', { slot: 'shelf', mount: 'wall', mountHeight: 1.4, dimensions: [0.8, 0.3, 0.3] }),
+    fakeDef('bibliotheque', { slot: 'shelf', dimensions: [0.8, 1.8, 0.35] }),
+    fakeDef('vase', { slot: 'shelf', mount: 'surface', dimensions: [0.2, 0.3, 0.2] }),
+    fakeDef('pont', { slot: 'bath_accessory', category: 'bathroom', mount: 'surface', dimensions: [0.75, 0.19, 0.21] }),
+    fakeDef('bougies', { slot: 'bath_accessory', category: 'bathroom', mount: 'surface', dimensions: [0.3, 0.13, 0.15] }),
+    fakeDef('baignoire', { slot: 'bathtub', dimensions: [1.7, 0.85, 0.86], surfaces: [0.75] }),
+  ] satisfies FurnitureDef[],
+};
+const ctx = layoutContext(layout, catalog, []);
+const space = levelSpace(boxPlan(), 0);
+const spaceOf = () => space;
+const start = initialState(ctx);
+
+const bodyOf = (state: LayoutStateV2, uid: string) => arrange(resolveItems(ctx, state), spaceOf).get(uid)!;
+const freeIn = (state: LayoutStateV2, uid: string) => {
+  const all = [...arrange(resolveItems(ctx, state), spaceOf).values()];
+  return isFree({ space, others: all.filter((b) => b.uid !== uid) }, all.find((b) => b.uid === uid)!);
+};
+
+describe('un meuble qui change ne reste pas dans un autre', () => {
+  test('sa place a été prise entre-temps : il se met juste à côté', () => {
+    const removed = removeItems(ctx, start, ['canape']);
+    const { state } = addItem(ctx, removed, { model: 'coffre', level: 0, at: [1.8, 2.7], rot: 0 });
+    const back = restoreItem(ctx, state, 'canape');
+    expect(freeIn(back, 'canape')).toBe(false);
+    const fixed = refit(ctx, back, ['canape'], spaceOf);
+    expect(freeIn(fixed, 'canape')).toBe(true);
+    expect(Math.hypot(bodyOf(fixed, 'canape').pose.x - 2.6, bodyOf(fixed, 'canape').pose.y - 2.54)).toBeLessThan(1.5);
+  });
+
+  test('remplacé par un plus grand : il recule jusqu’à tenir', () => {
+    const state = replaceItem(ctx, moveItems(ctx, start, { canape: { at: [1.05, 2.54] } }), 'canape', 'canape_angle');
+    expect(freeIn(state, 'canape')).toBe(false);
+    expect(freeIn(refit(ctx, state, ['canape'], spaceOf), 'canape')).toBe(true);
+  });
+
+  test('rien ne convient : il reste où il est, l’utilisateur pourra le déplacer', () => {
+    const state = replaceItem(ctx, start, 'canape', 'enorme');
+    expect(refit(ctx, state, ['canape'], spaceOf)).toBe(state);
+  });
+
+  test('l’aménagement d’origine n’est pas retouché tant que l’utilisateur n’y a rien changé', () => {
+    expect(freeIn(start, 'chaise')).toBe(false);
+    expect(refit(ctx, start, ['chaise', 'table', 'canape', 'inconnu'], spaceOf)).toBe(start);
+  });
+
+  test('vrai aménagement : changer de style ne déplace rien', () => {
+    const [real, plan] = [layoutContext(realLayout(), realCatalog(), realPresets().furnitureStyles ?? []), realPlan()];
+    const spaces = new Map(plan.levels.map((l) => [l.index, levelSpace(plan, l.index)]));
+    for (const style of real.styles.keys()) {
+      const state = withStyle(real, initialState(real), style);
+      expect(refit(real, state, [...real.origin.keys()], (level) => spaces.get(level) ?? null), style).toBe(state);
+    }
+  });
+});
+
+describe('vrai aménagement : les ambiances se succèdent', () => {
+  const plan = realPlan(), presets = realPresets();
+  const real = layoutContext(realLayout(), realCatalog(), presets.furnitureStyles ?? [], { ambiances: presets.ambiances ?? [], plan });
+  const spaces = new Map(plan.levels.map((l) => [l.index, levelSpace(plan, l.index)]));
+  const levels = (level: number) => spaces.get(level) ?? null;
+  const ids = [...real.ambiances.keys()];
+  const apply = (state: LayoutStateV2, id: string | null) => adaptModels(real, state, withAmbiance(real, state, id), levels);
+
+  test('le résultat ne dépend pas de celles qu’on a essayées avant, et on revient au point de départ', () => {
+    const tour = [...ids, ...[...ids].reverse()].reduce((state, id) => {
+      const next = apply(state, id);
+      expect(next, id).toEqual(withAmbiance(real, initialState(real), id));
+      return next;
+    }, initialState(real));
+    expect(apply(tour, null)).toEqual(initialState(real));
+  });
+
+  test('un meuble recoloré par le visiteur ne fait pas bouger ses voisins', () => {
+    const painted = ['ch1_chevet_o', 'ch1_chevet_e', 'ch1_lit'].reduce((s, uid) => recolorItem(real, s, uid, '#336699'), initialState(real));
+    for (const id of ids) expect(apply(painted, id).overrides, id).toEqual({});
+  });
+
+  test('un lit déplacé à la main garde sa tête contre le mur, d’une ambiance à l’autre', () => {
+    const bed = resolveItems(real, initialState(real)).find((r) => r.uid === 'ch1_lit')!;
+    const moved = moveItems(real, initialState(real), { ch1_lit: { at: [bed.at[0] - 0.05, bed.at[1]] } });
+    const head = (state: LayoutStateV2) => {
+      const { pose, size } = arrange(resolveItems(real, state), levels).get('ch1_lit')!;
+      expect(pose.rot).toBe(bed.rot);
+      return pose.y + size[2] / 2;
+    };
+    const wall = head(moved);
+    ids.reduce((state, id) => {
+      const next = apply(state, id);
+      expect(head(next), id).toBeCloseTo(wall, 2);
+      return next;
+    }, moved);
+  });
+});
+
+describe('remettre les meubles dans une maison vidée', () => {
+  const furnished: Layout = {
+    ...layout,
+    items: [
+      { uid: 'canape', slot: 'sofa', model: 'canape', label: 'Canapé', level: 0, at: [2.6, 2.54], rot: 0 },
+      { uid: 'table', slot: 'dining_table', model: 'table', label: 'Table', level: 0, at: [5.5, 1.5], rot: 0 },
+      { uid: 'chaise', slot: 'chair', model: 'chaise', label: 'Chaise', level: 0, at: [5.5, 0.95], rot: 180 },
+      { uid: 'vase', slot: 'shelf', model: 'vase', label: 'Vase', level: 0, at: [5.2, 1.5], rot: 0 },
+      { uid: 'cadre', slot: 'shelf', model: 'etagere_murale', label: 'Étagère', level: 0, at: [3.4, 0.104], rot: 180 },
+    ],
+  };
+  const home = layoutContext(furnished, catalog, []);
+  const empty = withEmptied(initialState(home), true);
+  const put = (...items: Omit<NewItem, 'level'>[]) => items.reduce((s, item) => addItem(home, s, { level: 0, ...item }).state, empty);
+  const bodies = (state: LayoutStateV2) => arrange(resolveItems(home, state), spaceOf);
+  const back = (state: LayoutStateV2) => refilled(home, state, spaceOf);
+  const left = (state: LayoutStateV2) => Object.keys(state.overrides).filter((uid) => state.overrides[uid].removed);
+
+  test('sans rien d’ajouté, chaque meuble revient exactement où il était', () => {
+    expect(back(empty)).toEqual(initialState(home));
+    const full = initialState(home);
+    expect(back(full)).toBe(full);
+  });
+
+  test('un meuble du visiteur loin des autres ne change rien pour eux', () => {
+    expect(back(put({ model: 'coffre', at: [0.6, 0.5], rot: 0 })).overrides).toEqual({});
+  });
+
+  test('un peu dessus : le meuble d’origine se décale, celui du visiteur ne bouge pas', () => {
+    const state = put({ model: 'coffre', at: [1.4, 2.7], rot: 0 });
+    const next = back(state);
+    expect([next.emptied, next.added, left(next)]).toEqual([false, state.added, []]);
+    const all = [...bodies(next).values()], sofa = bodies(next).get('canape')!;
+    expect(isFree({ space, others: all.filter((b) => b !== sofa) }, sofa)).toBe(true);
+    expect(Math.hypot(sofa.pose.x - 2.6, sofa.pose.y - 2.54)).toBeLessThanOrEqual(0.6);
+  });
+
+  test('en plein dedans : il reste retiré, les chaises et le vase viennent à la table du visiteur', () => {
+    const next = back(put({ model: 'table', at: [5.6, 1.6], rot: 0 }));
+    expect(left(next)).toEqual(['table']);
+    expect(bodies(next).get('chaise')!.pose).toMatchObject({ x: 5.5, y: 0.95 });
+    expect(bodies(next).get('vase')!.pose).toMatchObject({ x: 5.2, y: 1.5, z: 0.75 });
+  });
+
+  test('ce qui était posé reste retiré s’il n’y a plus de table, ou si le visiteur a déjà mis quelque chose là', () => {
+    expect(left(back(put({ model: 'bibliotheque', at: [5.3, 1.5], rot: 90 })))).toEqual(['table', 'vase']);
+    const laid = back(put({ model: 'table', at: [5.5, 1.5], rot: 0 }, { model: 'vase', at: [5.25, 1.5], rot: 0 }));
+    expect(left(laid)).toEqual(['table', 'vase']);
+  });
+
+  test('la baignoire du visiteur a pris la place de la table : le vase ne finit pas sur son bord', () => {
+    expect(left(back(put({ model: 'baignoire', at: [5.5, 1.5], rot: 0 })))).toEqual(['table', 'vase']);
+  });
+
+  test('ce qui est posé suit le meuble décalé', () => {
+    const next = back(put({ model: 'coffre', at: [6.45, 1.5], rot: 0 }));
+    expect(left(next)).toEqual([]);
+    const { table, vase } = { table: bodies(next).get('table')!, vase: bodies(next).get('vase')! };
+    expect(table.pose.x).toBeLessThan(5.4);
+    expect([vase.pose.x - table.pose.x, vase.pose.z]).toEqual([expect.closeTo(-0.3, 3), 0.75]);
+  });
+
+  test('un objet accroché laisse la place à celui du visiteur, au mur comme derrière une bibliothèque', () => {
+    expect(left(back(put({ model: 'etagere_murale', at: [3.2, 0.104], rot: 180, z: 1.3 })))).toEqual(['cadre']);
+    expect(left(back(put({ model: 'bibliotheque', at: [3.3, 0.185], rot: 180 })))).toEqual(['cadre']);
+  });
+
+  test('vrai aménagement : rien ne bouge sans ajout, dans aucun style ; meublée deux fois, rien ne se touche', () => {
+    const plan = realPlan(), presets = realPresets();
+    const real = layoutContext(realLayout(), realCatalog(), presets.furnitureStyles ?? [], { plan });
+    const spaces = new Map(plan.levels.map((l) => [l.index, levelSpace(plan, l.index)]));
+    const levels = (level: number) => spaces.get(level) ?? null;
+    for (const style of real.styles.keys()) {
+      const state = withStyle(real, initialState(real), style);
+      expect(refilled(real, withEmptied(state, true), levels), style).toEqual(state);
+    }
+    // Le visiteur repose la moitié des meubles, un peu décalés, dans la maison vide.
+    const vacated = withEmptied(initialState(real), true);
+    const mine = resolveItems(real, initialState(real)).filter((r, i) => i % 2 === 0 && !r.item.fixed && r.def.mount === undefined)
+      .reduce((s, r) => addItem(real, s, { model: r.def.id, level: r.level, at: [r.at[0] + 0.1, r.at[1]], rot: r.rot }).state, vacated);
+    const next = refilled(real, mine, levels);
+    const all = [...arrange(resolveItems(real, next), levels).values()];
+    const added = new Set(next.added.map((a) => a.uid));
+    const clashes = all.filter((b) => !added.has(b.uid) && b.mount === 'floor').flatMap((b) =>
+      blockersOf({ space: null, others: all.filter((o) => o.level === b.level && added.has(o.uid)) }, b).map((x) => `${b.uid} : ${x.name}`));
+    expect(clashes).toEqual([]);
+    expect(next.added).toEqual(mine.added);
+  });
+});
+
+describe('un modèle en remplace un autre', () => {
+  /** L'état avant et après « Remplacer », places adaptées. */
+  const swap = (state: LayoutStateV2, uid: string, model: string) => adaptModels(ctx, state, replaceItem(ctx, state, uid, model), spaceOf);
+  const hung = addItem(ctx, start, { model: 'etagere_murale', level: 0, at: [1.5, 2.895], rot: 0, z: 1.6 });
+
+  test('un canapé plus profond garde son dos contre le mur', () => {
+    const after = bodyOf(swap(start, 'canape', 'canape_angle'), 'canape');
+    expect(after.pose.y + after.size[2] / 2).toBeCloseTo(2.54 + 0.45, 3);
+  });
+
+  test('une étagère murale plus large ne recouvre pas sa voisine', () => {
+    const pair = addItem(ctx, hung.state, { model: 'etagere_murale', level: 0, at: [2.35, 2.895], rot: 0, z: 1.6 });
+    const wide = swap(pair.state, pair.uid, 'etagere_large');
+    expect(freeIn(wide, pair.uid)).toBe(true);
+    expect(bodyOf(wide, hung.uid).pose.x).toBe(1.5);
+  });
+
+  test('une étagère murale plus profonde garde son dos au mur et sa hauteur', () => {
+    const after = bodyOf(swap(hung.state, hung.uid, 'etagere_profonde'), hung.uid);
+    expect(after.pose.y).toBeCloseTo(2.845, 3);
+    expect(after.pose.z).toBe(1.6);
+  });
+
+  test('un objet qui tient autrement est reposé : du mur au sol, puis du sol au mur', () => {
+    const onFloor = swap(hung.state, hung.uid, 'bibliotheque');
+    expect(bodyOf(onFloor, hung.uid).pose.z).toBe(0);
+    expect(freeIn(onFloor, hung.uid)).toBe(true);
+    const back = bodyOf(swap(onFloor, hung.uid, 'etagere_murale'), hung.uid);
+    expect(back.pose.z).toBeCloseTo(1.4, 3);
+    expect(back.pose.y).toBeGreaterThan(2.88);
+  });
+
+  describe('sur une baignoire', () => {
+    const tub = addItem(ctx, start, { model: 'baignoire', level: 0, at: [1.6, 1.2], rot: 0 });
+    const on = (model: string, z?: number) => addItem(ctx, tub.state, { model, level: 0, at: [1.4, 1.2], rot: 90, z });
+
+    test('le pont remplacé par des bougies : elles quittent le bord, une place libre à côté', () => {
+      const tray = on('pont', 0.75), next = swap(tray.state, tray.uid, 'bougies');
+      expect(bodyOf(next, tray.uid).pose.z).toBe(0);
+      expect(next.added[1].z).toBe(0);
+      expect(freeIn(next, tray.uid)).toBe(true);
+    });
+
+    test('des bougies enregistrées sur le bord y restent si on ne change qu’autre chose ; un pont à leur place aussi', () => {
+      const old = on('bougies', 0.75);
+      expect(bodyOf(swap(old.state, 'canape', 'canape_angle'), old.uid).pose).toMatchObject({ x: 1.4, y: 1.2, z: 0.75 });
+      expect(bodyOf(swap(old.state, old.uid, 'pont'), old.uid).pose).toMatchObject({ x: 1.4, y: 1.2, z: 0.75 });
+    });
+
+    test('posé sur une table ou par terre, l’objet remplacé ne bouge pas', () => {
+      for (const [at, z] of [[[5.2, 1.5], 0.75], [[3.4, 0.5], 0]] as const) {
+        const { state, uid } = addItem(ctx, tub.state, { model: 'pont', level: 0, at: [...at], rot: 0, z });
+        expect(bodyOf(swap(state, uid, 'bougies'), uid).pose).toMatchObject({ x: at[0], y: at[1], z });
+      }
+    });
+  });
+
+  test('sans aucune place, l’objet reste là, à la bonne hauteur', () => {
+    const tiny = levelSpace({ ...boxPlan(), levels: [{ ...boxPlan().levels[0], rooms: [] }] }, 0)!;
+    const nowhere = () => ({ ...tiny, floors: [], ground: false });
+    const next = adaptModels(ctx, hung.state, replaceItem(ctx, hung.state, hung.uid, 'bibliotheque'), nowhere);
+    expect(next.added[0]).toMatchObject({ at: [1.5, 2.895], z: 0 });
+  });
+
+  test('changer de style ne déplace que les meubles placés par l’utilisateur', () => {
+    const styled = layoutContext({ ...layout, items: layout.items.map(({ model: _, ...i }) => i) }, catalog, [
+      { id: 'petit', name: 'Petit', tagline: '', swatch: [], slots: { sofa: 'canape' } },
+      { id: 'grand', name: 'Grand', tagline: '', swatch: [], slots: { sofa: 'canape_angle' } },
+    ]);
+    const small = withStyle(styled, initialState(styled), 'petit');
+    const untouched = withStyle(styled, small, 'grand');
+    expect(adaptModels(styled, small, untouched, spaceOf)).toBe(untouched);
+    const placedByHand = moveItems(styled, small, { canape: { at: [2.2, 2.54] } });
+    const grown = adaptModels(styled, placedByHand, withStyle(styled, placedByHand, 'grand'), spaceOf);
+    expect(grown.overrides.canape.at).toEqual([2.2, 2.24]);
+  });
+
+  test('rien n’a changé de modèle : le même état', () => {
+    const state = moveItems(ctx, start, { canape: { at: [2, 1] } });
+    expect(adaptModels(ctx, start, state, spaceOf)).toBe(state);
+  });
+});
+
+describe('place d’un meuble remplacé', () => {
+  test('un meuble adossé garde son dos au même endroit, un autre garde son centre', () => {
+    const sofa = placed('canape', [2, 0.8, 0.9], [2, 2.54], { slot: 'sofa' });
+    expect(swapPose(sofa, [2.4, 0.8, 1.1]).y).toBeCloseTo(2.44, 6);
+    const turned = placed('canape', [2, 0.8, 0.9], [0.46, 1.5], { slot: 'sofa' }, { rot: 90 });
+    expect(swapPose(turned, [2, 0.8, 0.7]).x).toBeCloseTo(0.36, 6);
+    const table = placed('table', [1.4, 0.75, 0.8], [2, 1.5], { slot: 'dining_table' });
+    expect(swapPose(table, [2, 0.75, 1])).toEqual(table.pose);
+    const picture = placed('cadre', [0.6, 0.8, 0.03], [2, 2.98], { mount: 'wall', slot: 'wall_art' }, { z: 1.1 });
+    expect(swapPose(picture, [0.6, 0.8, 0.13]).y).toBeCloseTo(2.93, 6);
+  });
+});

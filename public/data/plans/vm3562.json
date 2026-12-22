@@ -1,0 +1,1679 @@
+{
+ "version": 1,
+ "id": "vm3562",
+ "spawn": {
+  "at": [
+   0.13,
+   -3.3
+  ],
+  "yaw": 0
+ },
+ "levels": [
+  {
+   "index": 0,
+   "name": "Rez-de-chaussée",
+   "z": 0,
+   "height": 2.5,
+   "footprint": [
+    [
+     -5.15,
+     -4.15
+    ],
+    [
+     2.6,
+     -4.15
+    ],
+    [
+     2.6,
+     -5.52
+    ],
+    [
+     6.38,
+     -5.52
+    ],
+    [
+     6.38,
+     4.1
+    ],
+    [
+     -5.15,
+     4.1
+    ]
+   ],
+   "walls": [
+    {
+     "name": "ext_0",
+     "from": [
+      -5.15,
+      -3.95
+     ],
+     "to": [
+      2.6,
+      -3.95
+     ],
+     "thickness": 0.4,
+     "exterior": true,
+     "openings": [
+      {
+       "name": "sejour_rue",
+       "type": "window",
+       "at": [
+        -2.98,
+        -3.95
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 1.5,
+       "sill": 0.02,
+       "height": 2.15,
+       "thickness": 0.4
+      },
+      {
+       "name": "entree",
+       "type": "door",
+       "at": [
+        0.13,
+        -3.95
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 0.9,
+       "sill": 0,
+       "height": 2.15,
+       "thickness": 0.4,
+       "open": 75,
+       "leaves": 1
+      }
+     ]
+    },
+    {
+     "name": "ext_1",
+     "from": [
+      2.8,
+      -4.15
+     ],
+     "to": [
+      2.8,
+      -5.52
+     ],
+     "thickness": 0.4,
+     "exterior": true,
+     "openings": []
+    },
+    {
+     "name": "ext_2",
+     "from": [
+      2.6,
+      -5.32
+     ],
+     "to": [
+      6.38,
+      -5.32
+     ],
+     "thickness": 0.4,
+     "exterior": true,
+     "openings": [
+      {
+       "name": "garage",
+       "type": "garage",
+       "at": [
+        4.49,
+        -5.32
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 2.4,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.4
+      }
+     ]
+    },
+    {
+     "name": "ext_3",
+     "from": [
+      6.18,
+      -5.52
+     ],
+     "to": [
+      6.18,
+      4.1
+     ],
+     "thickness": 0.4,
+     "exterior": true,
+     "openings": []
+    },
+    {
+     "name": "ext_4",
+     "from": [
+      6.38,
+      3.9
+     ],
+     "to": [
+      -5.15,
+      3.9
+     ],
+     "thickness": 0.4,
+     "exterior": true,
+     "openings": [
+      {
+       "name": "cuisine_jardin",
+       "type": "door",
+       "at": [
+        0.125,
+        3.9
+       ],
+       "dir": [
+        -1,
+        0
+       ],
+       "width": 0.83,
+       "sill": 0,
+       "height": 2.15,
+       "thickness": 0.4,
+       "open": 75,
+       "leaves": 1,
+       "glazed": true
+      },
+      {
+       "name": "sejour_jardin",
+       "type": "window",
+       "at": [
+        -2.965,
+        3.9
+       ],
+       "dir": [
+        -1,
+        0
+       ],
+       "width": 1.5,
+       "sill": 0.02,
+       "height": 2.15,
+       "thickness": 0.4
+      }
+     ]
+    },
+    {
+     "name": "ext_5",
+     "from": [
+      -4.95,
+      4.1
+     ],
+     "to": [
+      -4.95,
+      -4.15
+     ],
+     "thickness": 0.4,
+     "exterior": true,
+     "openings": []
+    },
+    {
+     "name": "int_sejour",
+     "from": [
+      -0.642,
+      -3.75
+     ],
+     "to": [
+      -0.642,
+      0.99
+     ],
+     "thickness": 0.14,
+     "openings": [
+      {
+       "name": "sejour",
+       "type": "door",
+       "at": [
+        -0.642,
+        -2.07
+       ],
+       "dir": [
+        0,
+        1
+       ],
+       "width": 1.6,
+       "sill": 0,
+       "height": 2.15,
+       "thickness": 0.14,
+       "open": 75,
+       "leaves": 2,
+       "glazed": true
+      },
+      {
+       "name": "sejour_degagement",
+       "type": "door",
+       "at": [
+        -0.642,
+        0.34
+       ],
+       "dir": [
+        0,
+        1
+       ],
+       "width": 0.73,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.14,
+       "open": 75,
+       "leaves": 1
+      }
+     ]
+    },
+    {
+     "name": "int_sejour_retour",
+     "from": [
+      -1.62,
+      1.06
+     ],
+     "to": [
+      -0.572,
+      1.06
+     ],
+     "thickness": 0.14,
+     "openings": []
+    },
+    {
+     "name": "int_sejour_cuisine",
+     "from": [
+      -1.547,
+      3.7
+     ],
+     "to": [
+      -1.547,
+      0.99
+     ],
+     "thickness": 0.14,
+     "openings": []
+    },
+    {
+     "name": "int_cuisine_vestibule",
+     "from": [
+      -0.572,
+      -0.257
+     ],
+     "to": [
+      0.43,
+      -0.257
+     ],
+     "thickness": 0.14,
+     "openings": [
+      {
+       "name": "cuisine",
+       "type": "door",
+       "at": [
+        -0.102,
+        -0.257
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 0.83,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.14,
+       "open": -85,
+       "leaves": 1
+      }
+     ]
+    },
+    {
+     "name": "int_cuisine_escalier",
+     "from": [
+      0.38,
+      -0.257
+     ],
+     "to": [
+      0.38,
+      0.605
+     ],
+     "thickness": 0.1,
+     "openings": []
+    },
+    {
+     "name": "int_cuisine_sud",
+     "from": [
+      0.33,
+      0.605
+     ],
+     "to": [
+      2.41,
+      0.605
+     ],
+     "thickness": 0.14,
+     "openings": [
+      {
+       "name": "placard_escalier",
+       "type": "door",
+       "at": [
+        1.34,
+        0.605
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 0.6,
+       "sill": 0,
+       "height": 1.8,
+       "thickness": 0.14,
+       "open": 75,
+       "leaves": 1
+      }
+     ]
+    },
+    {
+     "name": "int_rangement_nord",
+     "from": [
+      1.78,
+      -1.23
+     ],
+     "to": [
+      2.41,
+      -1.23
+     ],
+     "thickness": 0.12,
+     "openings": []
+    },
+    {
+     "name": "int_placard_vestibule",
+     "from": [
+      1.85,
+      -1.23
+     ],
+     "to": [
+      1.85,
+      -2.71
+     ],
+     "thickness": 0.1,
+     "openings": [
+      {
+       "name": "placard_vestibule",
+       "type": "door",
+       "at": [
+        1.85,
+        -1.97
+       ],
+       "dir": [
+        0,
+        -1
+       ],
+       "width": 1.2,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.1,
+       "open": -85,
+       "leaves": 2
+      }
+     ]
+    },
+    {
+     "name": "int_rangement_sud",
+     "from": [
+      0.68,
+      -2.71
+     ],
+     "to": [
+      2.41,
+      -2.71
+     ],
+     "thickness": 0.12,
+     "openings": [
+      {
+       "name": "wc",
+       "type": "door",
+       "at": [
+        1.28,
+        -2.71
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 0.73,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.12,
+       "open": 75,
+       "leaves": 1
+      }
+     ]
+    },
+    {
+     "name": "int_rangement_ouest",
+     "from": [
+      0.75,
+      -3.75
+     ],
+     "to": [
+      0.75,
+      -2.71
+     ],
+     "thickness": 0.14,
+     "openings": []
+    },
+    {
+     "name": "int_garage",
+     "from": [
+      2.61,
+      -3.75
+     ],
+     "to": [
+      2.61,
+      3.7
+     ],
+     "thickness": 0.4,
+     "openings": [
+      {
+       "name": "garage_cuisine",
+       "type": "door",
+       "at": [
+        2.61,
+        1.375
+       ],
+       "dir": [
+        0,
+        1
+       ],
+       "width": 0.83,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.4,
+       "open": 75,
+       "leaves": 1
+      }
+     ]
+    }
+   ],
+   "rooms": [
+    {
+     "id": "sejour",
+     "name": "Séjour",
+     "polygon": [
+      [
+       -4.75,
+       -3.75
+      ],
+      [
+       -0.712,
+       -3.75
+      ],
+      [
+       -0.712,
+       0.99
+      ],
+      [
+       -1.617,
+       0.99
+      ],
+      [
+       -1.617,
+       3.7
+      ],
+      [
+       -4.75,
+       3.7
+      ]
+     ]
+    },
+    {
+     "id": "cuisine",
+     "name": "Cuisine",
+     "polygon": [
+      [
+       -1.477,
+       3.7
+      ],
+      [
+       -1.477,
+       1.13
+      ],
+      [
+       -0.572,
+       1.13
+      ],
+      [
+       -0.572,
+       -0.187
+      ],
+      [
+       0.33,
+       -0.187
+      ],
+      [
+       0.33,
+       0.675
+      ],
+      [
+       2.41,
+       0.675
+      ],
+      [
+       2.41,
+       3.7
+      ]
+     ]
+    },
+    {
+     "id": "entree",
+     "name": "Vestibule",
+     "polygon": [
+      [
+       -0.572,
+       -3.75
+      ],
+      [
+       0.68,
+       -3.75
+      ],
+      [
+       0.68,
+       -2.78
+      ],
+      [
+       1.8,
+       -2.78
+      ],
+      [
+       1.8,
+       -0.327
+      ],
+      [
+       -0.572,
+       -0.327
+      ]
+     ]
+    },
+    {
+     "id": "wc",
+     "name": "WC",
+     "habitable": false,
+     "polygon": [
+      [
+       0.82,
+       -3.75
+      ],
+      [
+       2.41,
+       -3.75
+      ],
+      [
+       2.41,
+       -2.78
+      ],
+      [
+       0.82,
+       -2.78
+      ]
+     ]
+    },
+    {
+     "id": "garage",
+     "name": "Garage",
+     "habitable": false,
+     "polygon": [
+      [
+       3,
+       -5.12
+      ],
+      [
+       5.98,
+       -5.12
+      ],
+      [
+       5.98,
+       3.7
+      ],
+      [
+       2.81,
+       3.7
+      ],
+      [
+       2.81,
+       -3.75
+      ],
+      [
+       3,
+       -3.75
+      ]
+     ]
+    }
+   ],
+   "railings": [],
+   "stairs": [
+    {
+     "name": "main",
+     "outer": [
+      [
+       0.44,
+       -1.16
+      ],
+      [
+       2.4,
+       -1.16
+      ],
+      [
+       2.4,
+       0.53
+      ],
+      [
+       0.44,
+       0.53
+      ]
+     ],
+     "walkline": [
+      [
+       0.44,
+       -0.77
+      ],
+      [
+       1.975,
+       -0.77
+      ],
+      [
+       1.975,
+       0.105
+      ],
+      [
+       0.44,
+       0.105
+      ]
+     ]
+    }
+   ],
+   "stairwells": []
+  },
+  {
+   "index": 1,
+   "name": "Étage",
+   "z": 2.7,
+   "height": 2.4,
+   "footprint": [
+    [
+     -5.15,
+     -4.15
+    ],
+    [
+     2.6,
+     -4.15
+    ],
+    [
+     2.6,
+     -5.52
+    ],
+    [
+     6.38,
+     -5.52
+    ],
+    [
+     6.38,
+     4.1
+    ],
+    [
+     -5.15,
+     4.1
+    ]
+   ],
+   "walls": [
+    {
+     "name": "ext_0",
+     "from": [
+      -5.15,
+      -3.95
+     ],
+     "to": [
+      2.6,
+      -3.95
+     ],
+     "thickness": 0.4,
+     "exterior": true,
+     "openings": [
+      {
+       "name": "ch4_rue",
+       "type": "window",
+       "at": [
+        -3.01,
+        -3.95
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 0.88,
+       "sill": 0.9,
+       "height": 1.25,
+       "thickness": 0.4
+      },
+      {
+       "name": "sdb_rue",
+       "type": "window",
+       "at": [
+        0.15,
+        -3.95
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 0.4,
+       "sill": 1.2,
+       "height": 0.6,
+       "thickness": 0.4
+      }
+     ]
+    },
+    {
+     "name": "ext_1",
+     "from": [
+      2.8,
+      -4.15
+     ],
+     "to": [
+      2.8,
+      -5.52
+     ],
+     "thickness": 0.4,
+     "exterior": true,
+     "openings": []
+    },
+    {
+     "name": "ext_2",
+     "from": [
+      2.6,
+      -5.32
+     ],
+     "to": [
+      6.38,
+      -5.32
+     ],
+     "thickness": 0.4,
+     "exterior": true,
+     "openings": [
+      {
+       "name": "ch5_rue",
+       "type": "window",
+       "at": [
+        4.565,
+        -5.32
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 0.87,
+       "sill": 0.9,
+       "height": 1.25,
+       "thickness": 0.4
+      }
+     ]
+    },
+    {
+     "name": "ext_3",
+     "from": [
+      6.18,
+      -5.52
+     ],
+     "to": [
+      6.18,
+      4.1
+     ],
+     "thickness": 0.4,
+     "exterior": true,
+     "openings": []
+    },
+    {
+     "name": "ext_4",
+     "from": [
+      6.38,
+      3.9
+     ],
+     "to": [
+      -5.15,
+      3.9
+     ],
+     "thickness": 0.4,
+     "exterior": true,
+     "openings": [
+      {
+       "name": "ch3_jardin",
+       "type": "window",
+       "at": [
+        3.155,
+        3.9
+       ],
+       "dir": [
+        -1,
+        0
+       ],
+       "width": 0.89,
+       "sill": 0.9,
+       "height": 1.25,
+       "thickness": 0.4
+      },
+      {
+       "name": "ch2_jardin",
+       "type": "window",
+       "at": [
+        0.055,
+        3.9
+       ],
+       "dir": [
+        -1,
+        0
+       ],
+       "width": 0.93,
+       "sill": 0.9,
+       "height": 1.25,
+       "thickness": 0.4
+      }
+     ]
+    },
+    {
+     "name": "ext_5",
+     "from": [
+      -4.95,
+      4.1
+     ],
+     "to": [
+      -4.95,
+      -4.15
+     ],
+     "thickness": 0.4,
+     "exterior": true,
+     "openings": [
+      {
+       "name": "ch1_pignon",
+       "type": "window",
+       "at": [
+        -4.95,
+        2.525
+       ],
+       "dir": [
+        0,
+        -1
+       ],
+       "width": 0.85,
+       "sill": 0.9,
+       "height": 1.25,
+       "thickness": 0.4
+      }
+     ]
+    },
+    {
+     "name": "int_ch1_est",
+     "from": [
+      -1.875,
+      3.7
+     ],
+     "to": [
+      -1.875,
+      -0.59
+     ],
+     "thickness": 0.14,
+     "openings": [
+      {
+       "name": "ch1",
+       "type": "door",
+       "at": [
+        -1.875,
+        0.075
+       ],
+       "dir": [
+        0,
+        -1
+       ],
+       "width": 0.75,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.14,
+       "open": 75,
+       "leaves": 1
+      }
+     ]
+    },
+    {
+     "name": "int_ch1_ch4",
+     "from": [
+      -4.75,
+      -0.59
+     ],
+     "to": [
+      -0.61,
+      -0.59
+     ],
+     "thickness": 0.14,
+     "openings": []
+    },
+    {
+     "name": "int_ch4_est",
+     "from": [
+      -0.675,
+      -0.52
+     ],
+     "to": [
+      -0.675,
+      -2.19
+     ],
+     "thickness": 0.14,
+     "openings": [
+      {
+       "name": "ch4",
+       "type": "door",
+       "at": [
+        -0.675,
+        -1.66
+       ],
+       "dir": [
+        0,
+        -1
+       ],
+       "width": 0.8,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.14,
+       "open": 75,
+       "leaves": 1
+      }
+     ]
+    },
+    {
+     "name": "int_palier_sud",
+     "from": [
+      -1.94,
+      -2.19
+     ],
+     "to": [
+      3.77,
+      -2.19
+     ],
+     "thickness": 0.14,
+     "openings": [
+      {
+       "name": "sdb",
+       "type": "door",
+       "at": [
+        0.135,
+        -2.19
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 0.8,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.14,
+       "open": -85,
+       "leaves": 1
+      },
+      {
+       "name": "rangement_etage",
+       "type": "door",
+       "at": [
+        2.035,
+        -2.19
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 0.8,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.14,
+       "open": 75,
+       "leaves": 1
+      },
+      {
+       "name": "ch5",
+       "type": "door",
+       "at": [
+        3.24,
+        -2.19
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 0.8,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.14,
+       "open": 75,
+       "leaves": 1
+      }
+     ]
+    },
+    {
+     "name": "int_sdb_ouest",
+     "from": [
+      -1.205,
+      -2.19
+     ],
+     "to": [
+      -1.205,
+      -3.75
+     ],
+     "thickness": 0.14,
+     "openings": []
+    },
+    {
+     "name": "int_sdb_est",
+     "from": [
+      1.5,
+      -2.19
+     ],
+     "to": [
+      1.5,
+      -3.75
+     ],
+     "thickness": 0.14,
+     "openings": []
+    },
+    {
+     "name": "int_ch5_ouest",
+     "from": [
+      2.76,
+      -2.19
+     ],
+     "to": [
+      2.76,
+      -3.75
+     ],
+     "thickness": 0.14,
+     "openings": []
+    },
+    {
+     "name": "int_ch2_sud",
+     "from": [
+      -1.875,
+      0.66
+     ],
+     "to": [
+      2.52,
+      0.66
+     ],
+     "thickness": 0.14,
+     "openings": [
+      {
+       "name": "ch2",
+       "type": "door",
+       "at": [
+        -0.145,
+        0.66
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 0.8,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.14,
+       "open": 75,
+       "leaves": 1
+      }
+     ]
+    },
+    {
+     "name": "int_ch2_ch3",
+     "from": [
+      2.52,
+      3.7
+     ],
+     "to": [
+      2.52,
+      0.66
+     ],
+     "thickness": 0.14,
+     "openings": []
+    },
+    {
+     "name": "int_ch3_sud",
+     "from": [
+      2.52,
+      0.66
+     ],
+     "to": [
+      5.98,
+      0.66
+     ],
+     "thickness": 0.14,
+     "openings": [
+      {
+       "name": "ch3",
+       "type": "door",
+       "at": [
+        3.1,
+        0.66
+       ],
+       "dir": [
+        1,
+        0
+       ],
+       "width": 0.75,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.14,
+       "open": 75,
+       "leaves": 1
+      }
+     ]
+    },
+    {
+     "name": "int_palier_est",
+     "from": [
+      3.7,
+      0.66
+     ],
+     "to": [
+      3.7,
+      -2.19
+     ],
+     "thickness": 0.14,
+     "openings": [
+      {
+       "name": "sdb2",
+       "type": "door",
+       "at": [
+        3.7,
+        -1.15
+       ],
+       "dir": [
+        0,
+        -1
+       ],
+       "width": 0.7,
+       "sill": 0,
+       "height": 2.1,
+       "thickness": 0.14,
+       "open": 75,
+       "leaves": 1
+      }
+     ]
+    },
+    {
+     "name": "int_placard_sud",
+     "from": [
+      3.7,
+      -0.655
+     ],
+     "to": [
+      4.3,
+      -0.655
+     ],
+     "thickness": 0.14,
+     "openings": []
+    },
+    {
+     "name": "int_placard_est",
+     "from": [
+      4.3,
+      -0.655
+     ],
+     "to": [
+      4.3,
+      0.105
+     ],
+     "thickness": 0.14,
+     "openings": []
+    },
+    {
+     "name": "int_sdb2_nord",
+     "from": [
+      4.3,
+      0.105
+     ],
+     "to": [
+      5.98,
+      0.105
+     ],
+     "thickness": 0.14,
+     "openings": []
+    },
+    {
+     "name": "int_ch5_nord",
+     "from": [
+      3.7,
+      -1.7
+     ],
+     "to": [
+      5.98,
+      -1.7
+     ],
+     "thickness": 0.14,
+     "openings": []
+    }
+   ],
+   "rooms": [
+    {
+     "id": "ch1",
+     "name": "Chambre 1",
+     "polygon": [
+      [
+       -4.75,
+       -0.52
+      ],
+      [
+       -1.945,
+       -0.52
+      ],
+      [
+       -1.945,
+       3.7
+      ],
+      [
+       -4.75,
+       3.7
+      ]
+     ]
+    },
+    {
+     "id": "ch2",
+     "name": "Chambre 2",
+     "polygon": [
+      [
+       -1.27,
+       0.73
+      ],
+      [
+       2.45,
+       0.73
+      ],
+      [
+       2.45,
+       3.7
+      ],
+      [
+       -1.27,
+       3.7
+      ]
+     ]
+    },
+    {
+     "id": "ch3",
+     "name": "Chambre 3",
+     "polygon": [
+      [
+       2.59,
+       0.73
+      ],
+      [
+       5.98,
+       0.73
+      ],
+      [
+       5.98,
+       3.7
+      ],
+      [
+       2.59,
+       3.7
+      ]
+     ]
+    },
+    {
+     "id": "ch4",
+     "name": "Chambre 4",
+     "polygon": [
+      [
+       -4.75,
+       -3.75
+      ],
+      [
+       -1.272,
+       -3.75
+      ],
+      [
+       -1.272,
+       -2.26
+      ],
+      [
+       -0.745,
+       -2.26
+      ],
+      [
+       -0.745,
+       -0.66
+      ],
+      [
+       -4.75,
+       -0.66
+      ]
+     ]
+    },
+    {
+     "id": "ch5",
+     "name": "Chambre 5",
+     "polygon": [
+      [
+       3,
+       -5.12
+      ],
+      [
+       5.98,
+       -5.12
+      ],
+      [
+       5.98,
+       -1.77
+      ],
+      [
+       3.77,
+       -1.77
+      ],
+      [
+       3.77,
+       -2.26
+      ],
+      [
+       2.83,
+       -2.26
+      ],
+      [
+       2.83,
+       -4.15
+      ],
+      [
+       3,
+       -4.15
+      ]
+     ]
+    },
+    {
+     "id": "sdb",
+     "name": "Salle de bains",
+     "polygon": [
+      [
+       -1.135,
+       -3.75
+      ],
+      [
+       1.43,
+       -3.75
+      ],
+      [
+       1.43,
+       -2.26
+      ],
+      [
+       -1.135,
+       -2.26
+      ]
+     ]
+    },
+    {
+     "id": "sdb2",
+     "name": "Salle de bains 2",
+     "polygon": [
+      [
+       3.77,
+       -1.63
+      ],
+      [
+       5.98,
+       -1.63
+      ],
+      [
+       5.98,
+       0.035
+      ],
+      [
+       4.37,
+       0.035
+      ],
+      [
+       4.37,
+       -0.725
+      ],
+      [
+       3.77,
+       -0.725
+      ]
+     ]
+    },
+    {
+     "id": "palier",
+     "name": "Palier",
+     "polygon": [
+      [
+       -0.605,
+       -2.12
+      ],
+      [
+       3.63,
+       -2.12
+      ],
+      [
+       3.63,
+       0.59
+      ],
+      [
+       -1.805,
+       0.59
+      ],
+      [
+       -1.805,
+       -0.52
+      ],
+      [
+       -0.605,
+       -0.52
+      ]
+     ]
+    },
+    {
+     "id": "rangement_etage",
+     "name": "Rangement",
+     "habitable": false,
+     "polygon": [
+      [
+       1.57,
+       -3.75
+      ],
+      [
+       2.69,
+       -3.75
+      ],
+      [
+       2.69,
+       -2.26
+      ],
+      [
+       1.57,
+       -2.26
+      ]
+     ]
+    }
+   ],
+   "railings": [
+    {
+     "name": "tremie_ouest",
+     "from": [
+      0.44,
+      -1.28
+     ],
+     "to": [
+      0.44,
+      -0.36
+     ]
+    },
+    {
+     "name": "tremie_sud",
+     "from": [
+      0.44,
+      -1.28
+     ],
+     "to": [
+      2.4,
+      -1.28
+     ]
+    },
+    {
+     "name": "tremie_est",
+     "from": [
+      2.4,
+      -1.28
+     ],
+     "to": [
+      2.4,
+      0.53
+     ]
+    }
+   ],
+   "stairs": [],
+   "stairwells": [
+    [
+     [
+      0.39,
+      -1.28
+     ],
+     [
+      2.41,
+      -1.28
+     ],
+     [
+      2.41,
+      0.59
+     ],
+     [
+      0.39,
+      0.59
+     ]
+    ]
+   ]
+  }
+ ],
+ "yard": {
+  "rect": [
+   -8.6,
+   -11,
+   9.9,
+   18.1
+  ],
+  "ground": -0.15,
+  "areas": [
+   {
+    "name": "marche_sejour_rue",
+    "polygon": [
+     [
+      -3.98,
+      -4.163
+     ],
+     [
+      -3.98,
+      -5.113
+     ],
+     [
+      -1.98,
+      -5.113
+     ],
+     [
+      -1.98,
+      -4.163
+     ]
+    ],
+    "top": -0.025
+   },
+   {
+    "name": "marche_entree",
+    "polygon": [
+     [
+      -0.57,
+      -4.163
+     ],
+     [
+      -0.57,
+      -5.113
+     ],
+     [
+      0.83,
+      -5.113
+     ],
+     [
+      0.83,
+      -4.163
+     ]
+    ],
+    "top": -0.025
+   },
+   {
+    "name": "terrasse",
+    "polygon": [
+     [
+      -4.9,
+      4.11
+     ],
+     [
+      1.5,
+      4.11
+     ],
+     [
+      1.5,
+      7.5
+     ],
+     [
+      -4.9,
+      7.5
+     ]
+    ],
+    "top": -0.03
+   },
+   {
+    "name": "allee_garage",
+    "polygon": [
+     [
+      3.1,
+      -11
+     ],
+     [
+      5.9,
+      -11
+     ],
+     [
+      5.9,
+      -5.53
+     ],
+     [
+      3.1,
+      -5.53
+     ]
+    ],
+    "top": -0.13,
+    "slope": [
+     -5.53,
+     -0.012,
+     -6.9,
+     -0.13
+    ]
+   },
+   {
+    "name": "allee_entree",
+    "polygon": [
+     [
+      -0.57,
+      -11
+     ],
+     [
+      0.83,
+      -11
+     ],
+     [
+      0.83,
+      -5.08
+     ],
+     [
+      -0.57,
+      -5.08
+     ]
+    ],
+    "top": -0.13
+   }
+  ]
+ }
+}

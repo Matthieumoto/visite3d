@@ -1,5 +1,8 @@
 # Prompt de reprise (à coller dans Claude Code)
 
+> **Historique, 20/12/2026.** Le travail demandé ci-dessous est terminé. Pour reprendre aujourd'hui, il suffit d'écrire :
+> « Lis `docs/TRAME.md`, puis continue à la partie *Où reprendre*. »
+
 ```text
 Tu reprends le projet visite3d (Vite + React + TS + Three.js, pipeline Blender) : https://github.com/Matthieumoto/visite3d
 Travaille sur la branche feat/demo-vm3562 (jamais sur main, pas de force push, ne touche pas aux .env).

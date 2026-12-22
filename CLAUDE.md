@@ -1,12 +1,21 @@
 # Projet : visite 3D de maisons (Vite + React + TS + Three.js, pipeline Blender)
 
-Lire d'abord : `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/NOUVELLE_MAISON.md`, `docs/ROADMAP.md`. Langue du projet : français.
+**Avant toute question ou tout code : lire `docs/TRAME.md`** (décisions prises, corrections faites, erreurs retenues,
+questions déjà tranchées). Ne pas reposer une question qui y a sa réponse. Après chaque correction ou décision, y ajouter une ligne.
+
+Lire ensuite : `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/NOUVELLE_MAISON.md`, `docs/ROADMAP.md`. Langue du projet : français.
 
 ## Commandes
-- `npm run dev` / `npm run build` (tsc + vite) / `npm run typecheck`
-- `npm run house -- blender/plans/<id>.json` : plan JSON → Blender → GLB Draco → validation (`public/models/<id>.glb`)
+- `npm run dev` / `npm run build` (tsc + vite) / `npm run typecheck` / `npm test` (vitest : règles de pose, collisions, partage, aménagement)
+- `npm run house -- blender/plans/<id>.json` : plan JSON → Blender → GLB Draco → validation → plan léger → lumière intérieure (`--no-light`, `--no-preview` pour aller vite)
+- `npm run light -- <id>` : lumière intérieure seule, quand un mur, une fenêtre ou une porte change
+- `npm run layout -- "<lien partagé>"` : l'aménagement du lien devient celui de la maison (`public/data/layouts/<id>.json`)
+- `npm run furniture -- <id ou motif>` : fabrique des meubles (`blender/furniture/README.md`), puis `npm run shades` pour leurs ombres au sol
+- `npm run photos [-- <groupe>]` : images de l'accueil et vignettes des ambiances. `npm run build` avant et après
 - `npm run optimize:glb -- f.glb` · `npm run validate:glb -- f.glb`
-- `npm run build && npm run smoke [-- <id>]` : test navigateur sans GPU (desktop + mobile 375 px : collisions des 3 styles, actions sur les meubles, captures dans `blender/exports/smoke/`)
+- `npm run build && npm run smoke -- --gpu` : visite dans un vrai navigateur, ordinateur et mobile 375 px (sans `--gpu` : rendu logiciel, lent)
+- `npm run smoke:walk` : traverse chaque porte dans les deux sens, monte et descend l'escalier
+- `npm run smoke:ui -- --gpu [--only souris|tactile|accueil|clavier|liens|pannes|lent|moteur]` : 15 tailles d'écran, clavier, liens reçus, pannes, réseau lent
 - `npm run plan:check -- blender/plans/<id>.json` : vérifie la fiche + aperçu PNG/SVG du plan (`blender/exports/<id>.plan.png`)
 - `npm run listing -- <url annonce> [--add]` : récupère annonce, pièces, photos HD → `blender/listings/<ref>/`
 - `npm run assets` : télécharge meubles + textures CC0 Poly Haven (`assets/sources.json`), à lancer sur un poste avec Internet

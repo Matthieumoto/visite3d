@@ -1,69 +1,83 @@
-# Visite 3D de maisons — MVP
+# Visite 3D de maisons
 
-Application web pour **visiter des maisons en 3D** dans le navigateur (agents immobiliers et acheteurs) : maquette orbitable,
-vue éclatée par étages, plan, **visite à la première personne**, maison vide ou meublée, ambiances prédéfinies, changement de
-couleurs/matériaux, fiche meuble avec **lien d'affiliation**. Les maisons sont modélisées dans **Blender** à partir des plans d'annonces,
-exportées en `.glb` et affichées avec **Three.js**.
+Un site pour **visiter une maison à vendre avant de se déplacer**. On part de l'annonce (plan coté et photos), on construit
+la maison en 3D aux vraies dimensions, on la meuble, et chacun s'y promène dans son navigateur, sans rien installer.
 
-Stack : Vite · React 19 · TypeScript · three. Style « verre dépoli » façon Apple.
+- En ligne : <https://matthieumoto.github.io/visite3d/>
+- Première maison : vm3562, à Romilly-sur-Seine.
+- **À lire avant toute question : [docs/TRAME.md](docs/TRAME.md)** (décisions, corrections, erreurs retenues).
 
-## Installation
+## Ce qu'on peut faire sur le site
+
+| Page | Contenu |
+|---|---|
+| Accueil `#/` | Ce que c'est, une maison à ouvrir étage par étage, le tour des pièces, avant et après meubles, les ambiances |
+| Les maisons `#/biens` | Les biens, rangés par agent |
+| Visite `#/bien/vm3562` | La maison, vue d'en haut ou à pied |
+
+Dans la visite :
+
+1. **Se promener** : flèches ou ZQSD et souris ; manette tactile sur téléphone. Les portes s'ouvrent seules.
+2. **Meubler** : catalogue de meubles à la vraie taille, à poser, glisser, tourner, dupliquer, retirer. Tout se fait aussi au clavier.
+3. **Choisir une ambiance** (neuf), puis changer chaque couleur : pièce par pièce, meuble par meuble.
+4. **Changer l'heure et la saison** : le soleil suit la position réelle de la maison.
+5. **Partager** : un lien contient tout l'aménagement. Rien n'est envoyé à un serveur.
+
+## Installer
+
 ```bash
-git clone <url-du-depot> && cd visite3d
+git clone https://github.com/Matthieumoto/visite3d.git && cd visite3d
 npm install
 npm run dev          # http://localhost:5173
 ```
-Prérequis : Node ≥ 20. Pour fabriquer des maisons : Blender ≥ 4.2 (voir `blender/README.md`).
 
-## Parcourir l'appli
-- `#/` accueil (présentation, hero 3D) · `#/biens` biens classés **par agent** · `#/bien/maison-temoin` la visite.
-- En visite : *Maquette / Visite* (ZQSD ou WASD + souris, Maj pour courir, Échap pour revenir), *Normale / Éclatée / Plan*,
-  *Meublée / Vide*, panneau **Ambiance** (styles), **Murs / Sols / Toiture**, **Niveaux**. Clic sur un meuble = fiche + variantes + lien affilié.
-- Après une visite, le panneau « Autres biens » propose les biens du même agent / secteur (`properties.json`).
+Node 22 ou plus. Blender 4.2 ou plus, seulement pour fabriquer une maison ou un meuble (voir [blender/README.md](blender/README.md)).
+
+## Commandes
+
+| Commande | Effet |
+|---|---|
+| `npm run dev` · `npm run build` | Site en local · version à publier dans `dist/` |
+| `npm test` | Tests automatiques : pose des meubles, collisions, partage, aménagement de la maison |
+| `npm run smoke -- --gpu` · `npm run smoke:walk` | Visite dans un vrai navigateur · toutes les portes et l'escalier à pied (après `npm run build`) |
+| `npm run smoke:ui -- --gpu` | Petits écrans, clavier, liens reçus et pannes, dans un vrai navigateur (après `npm run build`) |
+| `npm run house -- blender/plans/<id>.json` | Fiche plan → maison 3D, plan léger et lumière intérieure |
+| `npm run plan:check -- blender/plans/<id>.json` | Vérifie la fiche plan et la dessine |
+| `npm run light -- <id>` | Recalcule la lumière intérieure seule |
+| `npm run layout -- "<lien partagé>"` | L'aménagement d'un lien devient celui de la maison |
+| `npm run furniture -- <id>` · `npm run shades` | Fabrique un meuble · ses ombres au sol |
+| `npm run photos` | Refait les images de l'accueil et les vignettes des ambiances (après `npm run build`) |
+| `npm run listing -- <url>` | Récupère les informations d'une annonce |
+| `npm run assets` | Télécharge les matières et modèles libres de `assets/sources.json` |
 
 ## Organisation
+
 ```
-src/            code (pages/, ui/, three/ = viewer, types.ts, data.ts, config.ts = nom de marque)
-public/data/    materials.json · furniture.json · presets.json · properties.json   (éditables sans recompiler)
-public/models/  .glb des maisons          public/textures/  banque PBR (voir son README)
-blender/        plan_to_house.py (plan JSON → maison), export_manual.py, plans/ (fiches plan)
-scripts/        make-house, optimize-glb, validate-glb
-docs/           ARCHITECTURE · CONVENTIONS (nommage Blender) · NOUVELLE_MAISON (recette) · ROADMAP
+src/layout/     règles de pose, historique, partage : aucun affichage, tout est testé
+src/three/      la maison en 3D : marche, portes, lumière, meubles
+src/ui/ pages/  l'interface (React)
+public/data/    ce qui change souvent : biens, meubles, matières, ambiances, aménagements (layouts/)
+public/models/  maisons et meubles (.glb)      public/textures/  matières
+blender/        fiches plan → maison ; furniture/ fabrique les meubles ; surface_textures.py les matières
+scripts/        les commandes ci-dessus
+docs/           trame, architecture, conventions, nouvelle maison
 ```
 
-## Workflow Blender → web (résumé)
-1. `blender/plans/<id>.json` d'après le plan de l'annonce (modèle : `maison-temoin.json`).
-2. `npm run house -- blender/plans/<id>.json` → `public/models/<id>.glb` (compressé, validé).
-3. Ajouter le bien à `public/data/properties.json` → `npm run dev`.
-Détails : `docs/NOUVELLE_MAISON.md`. **Convention de nommage** (`level_0`, `wall_*`, `floor_*`, `roof_*`, `furniture_<id>`…) : `docs/CONVENTIONS.md`.
+Ajouter une maison : [docs/NOUVELLE_MAISON.md](docs/NOUVELLE_MAISON.md). Fabriquer un meuble :
+[blender/furniture/README.md](blender/furniture/README.md). Comprendre le code : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Données évolutives
-- `materials.json` : banque de matériaux (couleur, rugosité, textures PBR optionnelles) + palettes de murs.
-- `furniture.json` : catalogue (id, nom, catégorie, `file`, dimensions, variantes de couleur, **`affiliateUrl`**, prix, marque).
-- `presets.json` : styles (Moderne, Sobre, Chaleureux, Végétalisé, Bleu nuit…) = matériaux + variantes de meubles + plantes + lumière.
-- `properties.json` : agents et biens (étages, pièces, surfaces/volumes, modèle 3D).
+## Publier
 
-## Déploiement (sous-domaine ou sous-dossier)
-```bash
-npm run build        # -> dist/ (~2,5 Mo, base relative './')
-```
-Copier le contenu de `dist/` dans le dossier voulu du serveur (ex. `/var/www/site/visite3d/`). Aucune réécriture d'URL nécessaire (routage par `#`).
-Les `.glb` et `public/data/*.json` peuvent être remplacés à chaud sans rebuild. Poids : viser < 5 Mo par maison.
+Chaque fusion dans `main` publie le site sur GitHub Pages (`.github/workflows/pages.yml`). Pour un autre hébergeur :
+`npm run build`, puis copier `dist/` où l'on veut. Les adresses passent par `#`, aucun réglage de serveur n'est nécessaire.
 
-## Mettre le dépôt sur GitHub et inviter Titox
-```bash
-cd ~/Downloads/visite3d
-gh auth login                                   # une fois
-gh repo create visite3d --private --source=. --push
-gh api -X PUT repos/<ton-pseudo>/visite3d/collaborators/<pseudo-de-titox> -f permission=push
-```
-Sans `gh` : créer le dépôt vide sur github.com, puis `git remote add origin https://github.com/<ton-pseudo>/visite3d.git && git push -u origin main`,
-et inviter Titox dans Settings → Collaborators.
+## Travailler à deux
 
-## Collaboration Git
-Branche `main` protégée à la main : travailler par branches (`feat/...`), pull requests, relecture par l'autre.
-Ne pas committer : `node_modules/`, `dist/`, `*.blend`, `blender/exports/`.
+Une branche par sujet (`feat/…`, `fix/…`), une pull request, l'autre relit. Jamais directement sur `main`.
+Ne pas versionner : `node_modules/`, `dist/`, `*.blend`, `blender/exports/`, les photos des annonces.
 
-## Licence des assets
-Textures/modèles externes : privilégier **CC0** (Poly Haven, ambientCG, Kenney, Quaternius) et noter la source dans `docs/CREDITS.md` si ajoutés.
-Les liens d'affiliation du catalogue sont des **exemples** (`example.com`).
+## Droits
+
+- Meubles et matières fabriqués par le projet. Le reste vient de Poly Haven (CC0). Sources : `assets/sources.json`, reprises
+  dans la visite, onglet « Le bien », bouton « Crédits ».
+- Les photos des annonces appartiennent aux agences : elles restent hors du dépôt.

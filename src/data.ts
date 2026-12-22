@@ -1,4 +1,4 @@
-import type { AppData } from './types';
+import type { AppData, Layout, PlanData } from './types';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -22,9 +22,17 @@ export async function loadData(): Promise<AppData> {
 export const formatPrice = (n: number | null) =>
   n === null ? 'Prix sur demande' : new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
 
-/** Aménagement d'origine d'un bien (public/data/layouts/<id>.json) ; null s'il n'y en a pas. */
-export async function loadLayout(propertyId: string): Promise<import('./types').Layout | null> {
-  const res = await fetch(`${BASE}data/layouts/${propertyId}.json`);
-  if (!res.ok) return null;
-  return res.json();
+/** Fichier propre à un bien ; null s'il n'existe pas (le serveur de développement répond alors par la page du site). */
+async function optional<T>(file: string): Promise<T | null> {
+  const res = await fetch(`${BASE}data/${file}`);
+  // En panne n'est pas absent.
+  if (res.status >= 500) throw new Error(`Impossible de charger ${file} (${res.status})`);
+  if (!res.ok || /text\/html/.test(res.headers.get('content-type') ?? '')) return null;
+  return res.json() as Promise<T>;
 }
+
+/** Aménagement d'origine d'un bien. */
+export const loadLayout = (propertyId: string) => optional<Layout>(`layouts/${propertyId}.json`);
+
+/** Plan d'un bien : murs, portes, pièces. */
+export const loadPlan = (propertyId: string) => optional<PlanData>(`plans/${propertyId}.json`);

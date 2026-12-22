@@ -1,36 +1,26 @@
-# Reste à faire (priorisé)
+# Suite possible
 
-État : MVP fonctionnel (viewer, UI, données, pipeline plan→GLB testé avec Blender 5.3 via `bpy`).
-Pipeline v2 (déc. 2026) : formes courb## Fait (v2)
-- Murs courbes, fenêtres cintrées/rondes, toits croupe/pignon/appentis/plat multi-parties, lucarnes, cheminées, auvents, garage annexe, escalier hélicoïdal, sous-sol.
-- `plan:check` (validation + aperçu du plan, superposition d'image), `listing` (annonce → fiche), `assets` (Poly Haven CC0), skill « nouvelle maison ».
-- Viewer : façade séparée des murs intérieurs, barre des niveaux (masque toit et étages), paramètres d'URL.
+Ce qui est fait et décidé est dans [TRAME.md](TRAME.md). Ici, seulement ce qui reste, par ordre d'utilité.
 
-## P0 — Prochaines étapes
-1. **Vrai plan de VM3562** : le modèle actuel est approximatif (photos + surfaces). Avec le plan : corriger `blender/plans/vm3562.json`, `npm run house`.
-2. **Lancer `npm run assets` sur un poste normal** (hôtes bloqués en sandbox) puis régénérer les maisons : meubles et textures réels.
-3. **Escalier quart tournant** (celui de VM3562), balcons, garde-corps de terrasse.
-4. **Plan image → JSON semi-automatique** : aujourd'hui Claude lit l'image et écrit la fiche, `plan:check` superpose pour vérifier. Étape suivante : détection des murs (OpenCV).
-5. Viewer : charger les meubles .glb à la volée (catalogue) pour changer un meuble sans régénérer la maison.
+## Pour la maison vm3562
 
-r `public/textures/README.md`) : parquets, carrelages, crépis, tuiles, granit, métal.
+1. Confirmer sur place ce que le plan ne dit pas (TRAME, partie 6) : sens des portes, volets, mur de l'évier, placards, terrain.
+2. Essayer sur de vrais téléphones, pas seulement en émulation.
 
-## P1 — Qualité de rendu
-- Ombres douces / AO baked ; éclairage jour/soir ; fenêtres avec lumière entrante ; skybox légère.
-- Mode « photo » (capture PNG) et partage de lien avec état (style + vue) dans l'URL.
-- Instancing des meubles dupliqués, LOD, chargement progressif (barre de progression).
-- Mobile : tester la visite à pied (joystick), géré mais non testé sur appareil réel.
+## Pour vendre le service
 
-## P2 — Produit
-- Page agent / lien « autres biens du même secteur » enrichi (filtre par secteur, carte).
-- Vignettes des biens générées automatiquement (capture du viewer) pour `Listings`.
-- Back-office léger (formulaire → `properties.json`), ou CMS headless.
-- Affiliation : redirection traquée (`/go/<id>`), mentions légales, bandeau cookies si analytics.
-- Analytics respectueux (Plausible) : meubles cliqués, styles préférés (argument commercial pour les agents).
-- Tests : Playwright sur le viewer (le chargement WebGL logiciel via SwiftShader fonctionne en CI).
+1. Une adresse de contact dans `src/config.ts` : le bouton « Nous écrire » apparaît alors sur l'accueil.
+2. Une deuxième maison réelle, pour mesurer le temps de fabrication.
+3. Une page par agent, avec ses biens et son secteur.
+4. Une mesure d'audience respectueuse : pièces visitées, meubles choisis.
 
-## Dette connue
-- Maison procédurale et `plan_to_house.py` dupliquent la même maison (2 implémentations) — la démo pourrait être supprimée une fois un bien réel en ligne.
-- Collisions par rayons axe par axe : correct pour murs orthogonaux, approximatif pour murs obliques.
-- Surfaces/volumes `properties.json` : issus de polygones saisis dans la fiche, pas mesurés sur le mesh.
-- Le chunk `three` pèse ~680 Ko (170 Ko gzip) ; les décodeurs Draco (≈1,3 Mo non gzip) ne sont chargés qu'à la demande.
+## Pour fabriquer plus vite
+
+1. Lire les murs d'une image de plan automatiquement. Aujourd'hui la fiche s'écrit à la main et `plan:check` la superpose au plan.
+2. Lancer les tests à chaque pull request, avant de publier.
+
+## Limites connues
+
+- Les surfaces par pièce viennent de la fiche plan, pas d'une mesure sur le modèle.
+- Le mobilier et le jardin sont une proposition : la maison est vide sur les photos.
+- La lumière intérieure est calculée maison vide : un grand meuble n'assombrit pas la pièce autour de lui.

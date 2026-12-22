@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 // base: './' => le build fonctionne à la racine, dans un sous-domaine
@@ -6,6 +6,11 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: './',
   plugins: [react()],
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'],
+    coverage: { provider: 'v8', include: ['src/layout/**', 'src/three/walk/**', 'src/three/render/**'], reporter: ['text-summary', 'text'] },
+  },
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 900,

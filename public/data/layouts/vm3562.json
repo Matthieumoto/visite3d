@@ -1,9 +1,16 @@
 {
   "version": 1,
   "property": "vm3562",
-  "zone": "Séjour et chambres",
+  "zone": "Toute la maison",
   "defaultStyle": "scandinave",
-  "_comment": "Home staging (maison vide sur les photos). Option A validée par Matt le 20/12/2026 : salon côté jardin, repas côté rue. Schéma coté : voir docs/AMENAGEMENT_vm3562.md. Coordonnées du plan blender/plans/vm3562.json : X droite, Y vers le jardin, rot en degrés (sens trigo), 0 = face avant vers la rue (-Y), 90 = vers l'est.",
+  "_comment": "Home staging (maison vide sur les photos). Séjour : option A validée par Matt le 20/12/2026, salon côté jardin, repas côté rue. Schéma coté : voir docs/AMENAGEMENT_vm3562.md. `fixed` = équipement vu sur les photos de l'annonce, il reste quand on vide la maison. Coordonnées du plan blender/plans/vm3562.json : X droite, Y vers le jardin, rot en degrés (sens trigo), 0 = face avant vers la rue (-Y), 90 = vers l'est. Un meuble sans `model` suit le style choisi ; `at` vaut pour le modèle du style de départ.",
+  "finishes": {
+    "garage": {
+      "floor": {
+        "materialId": "floor-concrete"
+      }
+    }
+  },
   "items": [
     {
       "uid": "sejour_media",
@@ -11,7 +18,7 @@
       "label": "Meuble TV",
       "level": 0,
       "at": [
-        -4.43,
+        -4.54,
         2.05
       ],
       "rot": 90,
@@ -38,7 +45,7 @@
         -3.13,
         1.95
       ],
-      "rot": 0,
+      "rot": 90,
       "why": "À 30 cm du canapé, à portée de main ; laisse 0,75 à 0,95 m entre elle et le meuble TV pour rejoindre la porte-fenêtre jardin."
     },
     {
@@ -119,119 +126,4150 @@
       "label": "Plante",
       "level": 0,
       "at": [
-        -1.15,
-        -3.35
+        -1.16,
+        -3.31
       ],
       "rot": 0,
       "why": "Dans l'angle libre entre la porte-fenêtre rue et la double porte, à la lumière, sans gêner aucun passage."
     },
     {
-      "uid": "ch1_chevet_o",
-      "slot": "nightstand",
-      "label": "Chevet chambre 1",
+      "uid": "sejour_tapis",
+      "slot": "rug",
+      "label": "Tapis du salon",
+      "level": 0,
+      "at": [
+        -3.12,
+        1.95
+      ],
+      "rot": 0,
+      "why": "Réunit le canapé, la table basse et le meuble TV ; plat, on marche dessus."
+    },
+    {
+      "uid": "sejour_tv",
+      "slot": "decor",
+      "model": "television_55",
+      "label": "Télévision",
+      "level": 0,
+      "at": [
+        -4.585,
+        2.05
+      ],
+      "rot": 90,
+      "why": "Posée sur le meuble TV, face au canapé."
+    },
+    {
+      "uid": "sejour_bibliotheque",
+      "slot": "shelf",
+      "label": "Bibliothèque",
+      "level": 0,
+      "at": [
+        -4.535,
+        0.6
+      ],
+      "rot": 90,
+      "why": "Entre le repas et le salon, contre le pignon : sépare les deux coins sans rien couper."
+    },
+    {
+      "uid": "sejour_console",
+      "slot": "console",
+      "label": "Console",
+      "level": 0,
+      "at": [
+        -0.895,
+        -0.65
+      ],
+      "rot": -90,
+      "why": "Entre les deux portes, sur 1 m de mur libre ; peu profonde, elle laisse le passage."
+    },
+    {
+      "uid": "sejour_miroir",
+      "slot": "mirror",
+      "label": "Miroir",
+      "level": 0,
+      "at": [
+        -0.73,
+        -0.65
+      ],
+      "rot": -90,
+      "why": "Au-dessus de la console, il renvoie la lumière de la baie côté rue."
+    },
+    {
+      "uid": "sejour_console_lampe",
+      "slot": "lamp_table",
+      "label": "Lampe de la console",
+      "level": 0,
+      "at": [
+        -0.9,
+        -0.95
+      ],
+      "rot": -90,
+      "why": "Une lumière douce à hauteur des yeux, le soir."
+    },
+    {
+      "uid": "sejour_console_vase",
+      "slot": "decor",
+      "model": "vase_branches",
+      "label": "Vase et eucalyptus",
+      "level": 0,
+      "at": [
+        -0.9,
+        -0.42
+      ],
+      "rot": -90,
+      "why": "Donne de la hauteur à la console."
+    },
+    {
+      "uid": "sejour_tableau",
+      "slot": "wall_art",
+      "label": "Tableau du salon",
+      "level": 0,
+      "at": [
+        -1.632,
+        1.95
+      ],
+      "rot": -90,
+      "z": 1.2,
+      "why": "Centré au-dessus du canapé."
+    },
+    {
+      "uid": "sejour_cadres",
+      "slot": "wall_art",
+      "model": "mur_de_cadres",
+      "label": "Mur de cadres",
+      "level": 0,
+      "at": [
+        -4.735,
+        -1.1
+      ],
+      "rot": 90,
+      "why": "Face à la table, sur le grand mur du repas."
+    },
+    {
+      "uid": "sejour_rideaux_rue",
+      "slot": "curtain",
+      "label": "Rideaux côté rue",
+      "level": 0,
+      "at": [
+        -2.98,
+        -3.68
+      ],
+      "rot": 180,
+      "why": "Ouverts de chaque côté de la porte-fenêtre, qui reste libre."
+    },
+    {
+      "uid": "sejour_rideaux_jardin",
+      "slot": "curtain",
+      "label": "Rideaux côté jardin",
+      "level": 0,
+      "at": [
+        -2.965,
+        3.63
+      ],
+      "rot": 0,
+      "why": "Ouverts de chaque côté de la porte-fenêtre, qui reste libre."
+    },
+    {
+      "uid": "sejour_suspension_repas",
+      "slot": "lamp_ceiling",
+      "label": "Suspension du repas",
+      "level": 0,
+      "at": [
+        -3.4,
+        -1.1
+      ],
+      "rot": 0,
+      "why": "À l'aplomb de la table (point lumineux d'origine de ce côté)."
+    },
+    {
+      "uid": "sejour_suspension_salon",
+      "slot": "lamp_ceiling",
+      "label": "Suspension du salon",
+      "level": 0,
+      "at": [
+        -3.13,
+        1.95
+      ],
+      "rot": 0,
+      "why": "À l'aplomb de la table basse (second point lumineux d'origine)."
+    },
+    {
+      "uid": "sejour_lampadaire",
+      "slot": "lamp_floor",
+      "label": "Lampadaire",
+      "level": 0,
+      "at": [
+        -4.42,
+        -3.42
+      ],
+      "rot": 0,
+      "why": "Derrière le fauteuil, pour lire le soir."
+    },
+    {
+      "uid": "sejour_bout",
+      "slot": "side_table",
+      "label": "Bout de canapé",
+      "level": 0,
+      "at": [
+        -3.42,
+        -2.78
+      ],
+      "rot": 0,
+      "why": "À portée de main du fauteuil, en retrait de la porte-fenêtre."
+    },
+    {
+      "uid": "sejour_fruits",
+      "slot": "worktop_decor",
+      "model": "corbeille_fruits",
+      "label": "Corbeille de fruits",
+      "level": 0,
+      "at": [
+        -3.4,
+        -1.1
+      ],
+      "rot": 25,
+      "why": "Au milieu de la table."
+    },
+    {
+      "uid": "sejour_plante_tv",
+      "slot": "plant",
+      "model": "plante_sansevieria",
+      "label": "Sansevieria",
+      "level": 0,
+      "at": [
+        -4.53,
+        3.42
+      ],
+      "rot": 0,
+      "why": "Dans l'angle près de la baie jardin, à côté de la télévision."
+    },
+    {
+      "uid": "sejour_livres_bout",
+      "slot": "decor",
+      "model": "livres_poses",
+      "label": "Livres",
+      "level": 0,
+      "at": [
+        -3.42,
+        -2.78
+      ],
+      "rot": 20,
+      "why": "Le livre en cours, à côté du fauteuil."
+    },
+    {
+      "uid": "sejour_plateau",
+      "slot": "decor",
+      "model": "plateau_the",
+      "label": "Plateau à thé",
+      "level": 0,
+      "at": [
+        -3.13,
+        1.95
+      ],
+      "rot": 90,
+      "why": "Au milieu de la table basse, prêt pour les invités."
+    },
+    {
+      "uid": "sejour_plaids",
+      "slot": "decor",
+      "model": "panier_plaids",
+      "label": "Panier de plaids",
+      "level": 0,
+      "at": [
+        -1.88,
+        3.32
+      ],
+      "rot": -90,
+      "why": "Au bout du canapé, dans l'angle."
+    },
+    {
+      "uid": "cuisine_evier",
+      "slot": "kitchen_base",
+      "model": "evier_140",
+      "label": "Évier",
+      "level": 0,
+      "at": [
+        1.3,
+        3.39
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Évier inox deux bacs sur meuble blanc trois portes (≈1,40 m), vu sur les photos ; ici près de la porte vitrée du jardin, à la lumière."
+    },
+    {
+      "uid": "cuisine_bas_40",
+      "slot": "kitchen_base",
+      "model": "bas_40",
+      "label": "Meuble bas 40",
+      "level": 0,
+      "at": [
+        2.2,
+        3.39
+      ],
+      "rot": 0,
+      "why": "Termine le plan de travail jusqu'au mur du garage."
+    },
+    {
+      "uid": "cuisine_credence_1",
+      "slot": "kitchen_wall",
+      "model": "credence_120",
+      "label": "Crédence",
+      "level": 0,
+      "at": [
+        1.2,
+        3.687
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Faïence beige 15 × 15, comme sur les photos."
+    },
+    {
+      "uid": "cuisine_credence_2",
+      "slot": "kitchen_wall",
+      "model": "credence_60",
+      "label": "Crédence",
+      "level": 0,
+      "at": [
+        2.1,
+        3.691
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Faïence beige 15 × 15, comme sur les photos."
+    },
+    {
+      "uid": "cuisine_haut_80",
+      "slot": "kitchen_wall",
+      "model": "haut_80",
+      "label": "Placard deux portes",
+      "level": 0,
+      "at": [
+        2.0,
+        3.522
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Placard mural deux portes, vu sur les photos."
+    },
+    {
+      "uid": "cuisine_etagere",
+      "slot": "kitchen_wall",
+      "model": "etagere_cuisine",
+      "label": "Étagère à bocaux",
+      "level": 0,
+      "at": [
+        1.1,
+        3.585
+      ],
+      "rot": 0,
+      "why": "Au-dessus de l'évier : bols, bocaux et tasses à portée de main."
+    },
+    {
+      "uid": "cuisine_frigo",
+      "slot": "appliance",
+      "model": "frigo_60",
+      "label": "Réfrigérateur",
+      "level": 0,
+      "at": [
+        -1.167,
+        1.6
+      ],
+      "rot": 90,
+      "why": "Au bout de la rangée, le premier meuble en entrant dans la cuisine."
+    },
+    {
+      "uid": "cuisine_colonne",
+      "slot": "kitchen_tall",
+      "model": "colonne_60",
+      "label": "Colonne",
+      "level": 0,
+      "at": [
+        -1.168,
+        2.2
+      ],
+      "rot": 90,
+      "why": "Garde-manger entre le réfrigérateur et la cuisson."
+    },
+    {
+      "uid": "cuisine_four",
+      "slot": "kitchen_base",
+      "model": "four_plaque_60",
+      "label": "Four et plaque",
+      "level": 0,
+      "at": [
+        -1.167,
+        2.8
+      ],
+      "rot": 90,
+      "why": "À trois pas de l'évier, avec un plan de travail à gauche."
+    },
+    {
+      "uid": "cuisine_bas_60",
+      "slot": "kitchen_base",
+      "model": "bas_60_tiroirs",
+      "label": "Meuble à tiroirs",
+      "level": 0,
+      "at": [
+        -1.167,
+        3.39
+      ],
+      "rot": 90,
+      "why": "Plan de travail à côté de la plaque."
+    },
+    {
+      "uid": "cuisine_hotte",
+      "slot": "kitchen_wall",
+      "model": "hotte_60",
+      "label": "Hotte",
+      "level": 0,
+      "at": [
+        -1.231,
+        2.8
+      ],
+      "rot": 90,
+      "why": "Juste au-dessus de la plaque."
+    },
+    {
+      "uid": "cuisine_credence_3",
+      "slot": "kitchen_wall",
+      "model": "credence_60",
+      "label": "Crédence",
+      "level": 0,
+      "at": [
+        -1.468,
+        2.8
+      ],
+      "rot": 90,
+      "why": "Protège le mur derrière la plaque."
+    },
+    {
+      "uid": "cuisine_credence_4",
+      "slot": "kitchen_wall",
+      "model": "credence_60",
+      "label": "Crédence",
+      "level": 0,
+      "at": [
+        -1.468,
+        3.39
+      ],
+      "rot": 90,
+      "why": "Protège le mur derrière le plan de travail."
+    },
+    {
+      "uid": "cuisine_haut_60",
+      "slot": "kitchen_wall",
+      "model": "haut_60",
+      "label": "Meuble haut 60",
+      "level": 0,
+      "at": [
+        -1.299,
+        3.39
+      ],
+      "rot": 90,
+      "why": "Au-dessus du plan de travail, à côté de la hotte."
+    },
+    {
+      "uid": "cuisine_ilot",
+      "slot": "kitchen_base",
+      "model": "ilot_120",
+      "label": "Îlot",
+      "level": 0,
+      "at": [
+        0.95,
+        1.89
+      ],
+      "rot": 180,
+      "why": "Au centre, à 75 cm de l'évier et du mur : on prépare en discutant, et il reste 80 cm vers le jardin et vers le garage."
+    },
+    {
+      "uid": "cuisine_tabouret_1",
+      "slot": "stool",
+      "model": "tabouret_haut",
+      "label": "Tabouret 1",
+      "level": 0,
+      "at": [
+        0.13,
+        1.68
+      ],
+      "rot": 90,
+      "why": "Au bout de l'îlot, sans couper le chemin vers le jardin."
+    },
+    {
+      "uid": "cuisine_tabouret_2",
+      "slot": "stool",
+      "model": "tabouret_haut",
+      "label": "Tabouret 2",
+      "level": 0,
+      "at": [
+        0.13,
+        2.1
+      ],
+      "rot": 90,
+      "why": "Au bout de l'îlot, sans couper le chemin vers le jardin."
+    },
+    {
+      "uid": "cuisine_suspension",
+      "slot": "lamp_ceiling",
+      "model": "suspension_trois",
+      "label": "Suspension de l'îlot",
+      "level": 0,
+      "at": [
+        0.95,
+        1.89
+      ],
+      "rot": 0,
+      "why": "Trois cônes alignés au-dessus de l'îlot."
+    },
+    {
+      "uid": "cuisine_convecteur",
+      "slot": "radiator",
+      "model": "convecteur_100",
+      "label": "Convecteur",
+      "level": 0,
+      "at": [
+        2.354,
+        2.45
+      ],
+      "rot": -90,
+      "fixed": true,
+      "why": "Chauffage électrique vu sur les photos."
+    },
+    {
+      "uid": "cuisine_horloge",
+      "slot": "decor",
+      "model": "horloge",
+      "label": "Horloge",
+      "level": 0,
+      "at": [
+        2.389,
+        2.45
+      ],
+      "rot": -90,
+      "why": "Se voit de l'évier comme de l'îlot."
+    },
+    {
+      "uid": "cuisine_cadre",
+      "slot": "wall_art",
+      "model": "cadre_botanique",
+      "label": "Affiche",
+      "level": 0,
+      "at": [
+        0.316,
+        0.22
+      ],
+      "rot": -90,
+      "why": "Habille le petit couloir qui mène au séjour."
+    },
+    {
+      "uid": "cuisine_cafetiere",
+      "slot": "worktop_decor",
+      "model": "cafetiere",
+      "label": "Cafetière",
+      "level": 0,
+      "at": [
+        -1.28,
+        3.52
+      ],
+      "rot": 90,
+      "why": "Sur le plan de travail, côté tiroirs."
+    },
+    {
+      "uid": "cuisine_ustensiles",
+      "slot": "worktop_decor",
+      "model": "pot_ustensiles",
+      "label": "Pot d'ustensiles",
+      "level": 0,
+      "at": [
+        -1.33,
+        3.2
+      ],
+      "rot": 90,
+      "why": "À portée de main de la plaque."
+    },
+    {
+      "uid": "cuisine_egouttoir",
+      "slot": "worktop_decor",
+      "model": "egouttoir_vaisselle",
+      "label": "Égouttoir",
+      "level": 0,
+      "at": [
+        1.7,
+        3.42
+      ],
+      "rot": 0,
+      "why": "Sur la paillasse de l'évier."
+    },
+    {
+      "uid": "cuisine_bouilloire",
+      "slot": "worktop_decor",
+      "model": "bouilloire",
+      "label": "Bouilloire",
+      "level": 0,
+      "at": [
+        2.2,
+        3.5
+      ],
+      "rot": -30,
+      "why": "Sur le petit plan de travail."
+    },
+    {
+      "uid": "cuisine_planche",
+      "slot": "worktop_decor",
+      "model": "planche_pain",
+      "label": "Planche et pain",
+      "level": 0,
+      "at": [
+        0.72,
+        1.86
+      ],
+      "rot": 15,
+      "why": "Sur l'îlot, le petit-déjeuner est prêt."
+    },
+    {
+      "uid": "cuisine_plante",
+      "slot": "worktop_decor",
+      "model": "plante_aromatique",
+      "label": "Basilic",
+      "level": 0,
+      "at": [
+        1.33,
+        2.08
+      ],
+      "rot": 0,
+      "why": "Sur l'îlot, à la lumière de la porte vitrée."
+    },
+    {
+      "uid": "entree_chaussures",
+      "slot": "dresser",
+      "model": "meuble_chaussures",
+      "label": "Meuble à chaussures",
+      "level": 0,
+      "at": [
+        -0.452,
+        -3.31
+      ],
+      "rot": 90,
+      "why": "Seul mur libre à côté de la porte d'entrée ; 22 cm de profondeur, il ne gêne pas le passage."
+    },
+    {
+      "uid": "entree_vide_poche",
+      "slot": "decor",
+      "model": "vide_poche",
+      "label": "Vide-poche",
+      "level": 0,
+      "at": [
+        -0.46,
+        -3.45
+      ],
+      "rot": 90,
+      "why": "Pour les clés, en rentrant."
+    },
+    {
+      "uid": "entree_miroir",
+      "slot": "mirror",
+      "model": "miroir_rond_60",
+      "label": "Miroir",
+      "level": 0,
+      "at": [
+        -0.554,
+        -3.31
+      ],
+      "rot": 90,
+      "z": 1.3,
+      "why": "Un dernier coup d'œil avant de sortir."
+    },
+    {
+      "uid": "entree_paillasson",
+      "slot": "rug",
+      "model": "paillasson",
+      "label": "Paillasson",
+      "level": 0,
+      "at": [
+        0.13,
+        -3.42
+      ],
+      "rot": 180,
+      "why": "Devant la porte d'entrée."
+    },
+    {
+      "uid": "entree_tapis",
+      "slot": "rug",
+      "model": "tapis_couloir_80",
+      "label": "Tapis de couloir",
+      "level": 0,
+      "at": [
+        0.02,
+        -1.75
+      ],
+      "rot": 0,
+      "why": "Guide de l'entrée vers la cuisine, sans toucher la première marche."
+    },
+    {
+      "uid": "entree_cadre",
+      "slot": "wall_art",
+      "model": "cadre_paysage",
+      "label": "Affiche",
+      "level": 0,
+      "at": [
+        -0.557,
+        -0.8
+      ],
+      "rot": 90,
+      "why": "Entre la double porte et la cuisine."
+    },
+    {
+      "uid": "entree_plafonnier",
+      "slot": "lamp_ceiling",
+      "model": "plafonnier_lin",
+      "label": "Plafonnier",
+      "level": 0,
+      "at": [
+        0.63,
+        -1.55
+      ],
+      "rot": 0,
+      "why": "Au point lumineux du vestibule, au ras du plafond."
+    },
+    {
+      "uid": "entree_portant",
+      "slot": "wardrobe",
+      "model": "portant_vetements",
+      "label": "Portant à vêtements",
+      "level": 0,
+      "at": [
+        2.14,
+        -1.97
+      ],
+      "rot": -90,
+      "why": "Dans le placard du vestibule : les manteaux, à l'abri derrière les deux portes."
+    },
+    {
+      "uid": "wc_cuvette",
+      "slot": "toilet",
+      "model": "wc_sol",
+      "label": "WC",
+      "level": 0,
+      "at": [
+        2.058,
+        -3.27
+      ],
+      "rot": -90,
+      "fixed": true,
+      "why": "Au fond de la pièce, face à la porte qui s'ouvre sans le toucher."
+    },
+    {
+      "uid": "wc_etagere",
+      "slot": "bath_accessory",
+      "model": "pont_wc",
+      "label": "Étagère",
+      "level": 0,
+      "at": [
+        2.249,
+        -3.27
+      ],
+      "rot": -90,
+      "why": "À cheval sur la cuvette : la réserve de papier sans perdre de place au sol."
+    },
+    {
+      "uid": "wc_balai",
+      "slot": "bath_accessory",
+      "model": "balai_wc",
+      "label": "Brosse",
+      "level": 0,
+      "at": [
+        2.33,
+        -2.855
+      ],
+      "rot": 0,
+      "why": "Dans l'autre angle, derrière la cuvette."
+    },
+    {
+      "uid": "wc_papier",
+      "slot": "bath_accessory",
+      "model": "derouleur_papier",
+      "label": "Dérouleur",
+      "level": 0,
+      "at": [
+        1.62,
+        -3.683
+      ],
+      "rot": 180,
+      "why": "À portée de main, sur le mur de gauche."
+    },
+    {
+      "uid": "wc_cadre",
+      "slot": "wall_art",
+      "model": "cadre_formes",
+      "label": "Affiche",
+      "level": 0,
+      "at": [
+        0.841,
+        -3.27
+      ],
+      "rot": 90,
+      "why": "Face à la cuvette."
+    },
+    {
+      "uid": "wc_affiche",
+      "slot": "wall_art",
+      "model": "cadre_lignes",
+      "label": "Petit cadre",
+      "level": 0,
+      "at": [
+        1.42,
+        -3.732
+      ],
+      "rot": 180,
+      "z": 1.3,
+      "why": "Face à la porte, visible en entrant."
+    },
+    {
+      "uid": "wc_plafonnier",
+      "slot": "lamp_ceiling",
+      "model": "plafonnier_rond",
+      "label": "Plafonnier",
+      "level": 0,
+      "at": [
+        1.62,
+        -3.25
+      ],
+      "rot": 0,
+      "why": "Au centre de la pièce."
+    },
+    {
+      "uid": "garage_voiture",
+      "slot": "utility",
+      "model": "voiture",
+      "label": "Voiture",
+      "level": 0,
+      "at": [
+        4.5,
+        -2.55
+      ],
+      "rot": 0,
+      "why": "Garée à 75 cm de la porte ; il reste 77 cm pour longer la voiture côté maison."
+    },
+    {
+      "uid": "garage_etabli",
+      "slot": "utility",
+      "model": "etabli",
+      "label": "Établi",
+      "level": 0,
+      "at": [
+        4.58,
+        3.307
+      ],
+      "rot": 0,
+      "why": "Au fond du garage, sur le mur du jardin."
+    },
+    {
+      "uid": "garage_outils",
+      "slot": "utility",
+      "model": "panneau_outils",
+      "label": "Panneau à outils",
+      "level": 0,
+      "at": [
+        4.58,
+        3.643
+      ],
+      "rot": 0,
+      "why": "Au-dessus de l'établi."
+    },
+    {
+      "uid": "garage_lave_linge",
+      "slot": "appliance",
+      "model": "lave_linge",
+      "label": "Lave-linge",
+      "level": 0,
+      "at": [
+        3.127,
+        3.33
+      ],
+      "rot": 90,
+      "why": "Coin buanderie, contre le mur de la cuisine où passe l'eau."
+    },
+    {
+      "uid": "garage_ballon",
+      "slot": "utility",
+      "model": "ballon_eau_chaude",
+      "label": "Ballon d'eau chaude",
+      "level": 0,
+      "at": [
+        3.105,
+        3.33
+      ],
+      "rot": 90,
+      "why": "Au-dessus du lave-linge, sur le même mur."
+    },
+    {
+      "uid": "garage_poubelles",
+      "slot": "utility",
+      "model": "poubelles",
+      "label": "Poubelles",
+      "level": 0,
+      "at": [
+        3.125,
+        2.42
+      ],
+      "rot": 90,
+      "why": "Près de la porte de la cuisine, sans la gêner."
+    },
+    {
+      "uid": "garage_etagere",
+      "slot": "shelf",
+      "model": "etagere_metal",
+      "label": "Étagère métallique",
+      "level": 0,
+      "at": [
+        5.768,
+        1.64
+      ],
+      "rot": -90,
+      "why": "Rangement le long du mur extérieur."
+    },
+    {
+      "uid": "garage_velo",
+      "slot": "utility",
+      "model": "velo",
+      "label": "Vélo",
+      "level": 0,
+      "at": [
+        5.62,
+        0.25
+      ],
+      "rot": 90,
+      "why": "Le long du mur, derrière la voiture."
+    },
+    {
+      "uid": "garage_tondeuse",
+      "slot": "utility",
+      "model": "tondeuse",
+      "label": "Tondeuse",
+      "level": 0,
+      "at": [
+        5.66,
+        3.0
+      ],
+      "rot": 180,
+      "why": "Dans l'angle, à côté de l'établi ; le lave-linge reste accessible."
+    },
+    {
+      "uid": "garage_cartons",
+      "slot": "utility",
+      "model": "cartons",
+      "label": "Cartons",
+      "level": 0,
+      "at": [
+        3.05,
+        0.5
+      ],
+      "rot": 90,
+      "why": "Contre le mur, avant la porte de la cuisine."
+    },
+    {
+      "uid": "garage_caisse",
+      "slot": "utility",
+      "model": "caisse_outils",
+      "label": "Caisse à outils",
+      "level": 0,
+      "at": [
+        3.66,
+        3.42
+      ],
+      "rot": 90,
+      "why": "Entre le lave-linge et l'établi."
+    },
+    {
+      "uid": "garage_plafonnier_1",
+      "slot": "lamp_ceiling",
+      "model": "plafonnier_rond",
+      "label": "Plafonnier",
+      "level": 0,
+      "at": [
+        4.41,
+        1.48
+      ],
+      "rot": 0,
+      "why": "Au-dessus du coin établi."
+    },
+    {
+      "uid": "garage_plafonnier_2",
+      "slot": "lamp_ceiling",
+      "model": "plafonnier_rond",
+      "label": "Plafonnier",
+      "level": 0,
+      "at": [
+        4.41,
+        -2.82
+      ],
+      "rot": 0,
+      "why": "Au-dessus de la voiture."
+    },
+    {
+      "uid": "ch1_lit",
+      "slot": "bed",
+      "label": "Lit des parents",
       "level": 1,
       "at": [
-        -4.46,
-        3.44
+        -3.348,
+        2.614
+      ],
+      "rot": 0,
+      "why": "Tête contre le mur plein, la fenêtre sur le côté ; on en fait le tour, et on ne le voit pas depuis le palier."
+    },
+    {
+      "uid": "ch1_chevet_o",
+      "slot": "nightstand",
+      "label": "Chevet côté fenêtre",
+      "level": 1,
+      "at": [
+        -4.515,
+        3.493
       ],
       "rot": 0,
       "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
+    },
+    {
+      "uid": "ch1_lampe_o",
+      "slot": "lamp_table",
+      "label": "Lampe côté fenêtre",
+      "level": 1,
+      "at": [
+        -4.515,
+        3.5
+      ],
+      "rot": 0,
+      "why": "Lampe de chevet."
     },
     {
       "uid": "ch1_chevet_e",
       "slot": "nightstand",
-      "label": "Chevet chambre 1",
+      "label": "Chevet côté porte",
       "level": 1,
       "at": [
-        -2.23,
-        3.44
+        -2.18,
+        3.493
       ],
       "rot": 0,
       "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
     },
     {
-      "uid": "ch2_chevet_s",
-      "slot": "nightstand",
-      "label": "Chevet chambre 2",
+      "uid": "ch1_lampe_e",
+      "slot": "lamp_table",
+      "label": "Lampe côté porte",
       "level": 1,
       "at": [
-        2.12,
-        1.11
+        -2.18,
+        3.5
       ],
-      "rot": -90,
-      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
+      "rot": 0,
+      "why": "Lampe de chevet."
     },
     {
-      "uid": "ch2_chevet_n",
-      "slot": "nightstand",
-      "label": "Chevet chambre 2",
+      "uid": "ch1_armoire",
+      "slot": "wardrobe",
+      "label": "Armoire",
       "level": 1,
       "at": [
-        2.12,
-        3.29
+        -3.73,
+        -0.2
       ],
-      "rot": -90,
-      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
+      "rot": 180,
+      "why": "Occupe le mur du fond, face au lit ; la porte s'ouvre à côté."
     },
     {
-      "uid": "ch3_chevet_s",
-      "slot": "nightstand",
-      "label": "Chevet chambre 3",
+      "uid": "ch1_miroir",
+      "slot": "mirror",
+      "model": "miroir_arche",
+      "label": "Grand miroir",
       "level": 1,
       "at": [
-        5.72,
-        1.11
-      ],
-      "rot": -90,
-      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
-    },
-    {
-      "uid": "ch3_chevet_n",
-      "slot": "nightstand",
-      "label": "Chevet chambre 3",
-      "level": 1,
-      "at": [
-        5.72,
-        3.29
-      ],
-      "rot": -90,
-      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
-    },
-    {
-      "uid": "ch4_chevet",
-      "slot": "nightstand",
-      "label": "Chevet chambre 4",
-      "level": 1,
-      "at": [
-        -4.49,
-        -3.29
+        -4.655,
+        0.72
       ],
       "rot": 90,
-      "why": "Un seul chevet, côté rue : de l'autre côté du lit, le conduit de cheminée occupe l'angle."
+      "why": "En pied, à côté de l'armoire : on s'habille devant, et l'allée côté fenêtre reste libre."
     },
     {
-      "uid": "ch5_chevet_s",
-      "slot": "nightstand",
-      "label": "Chevet chambre 5",
+      "uid": "ch1_tapis",
+      "slot": "rug",
+      "model": "tapis_raye_160",
+      "label": "Tapis",
+      "level": 1,
+      "at": [
+        -3.35,
+        1.75
+      ],
+      "rot": 90,
+      "why": "Dépasse des deux côtés du lit : on pose le pied sur du doux."
+    },
+    {
+      "uid": "ch1_banc",
+      "slot": "bench",
+      "model": "banc_bout_de_lit",
+      "label": "Banc de bout de lit",
+      "level": 1,
+      "at": [
+        -3.35,
+        1.23
+      ],
+      "rot": 0,
+      "why": "Pour s'habiller, au pied du lit."
+    },
+    {
+      "uid": "ch1_tableau",
+      "slot": "wall_art",
+      "label": "Tableau",
+      "level": 1,
+      "at": [
+        -3.348,
+        3.685
+      ],
+      "rot": 0,
+      "z": 1.42,
+      "why": "Centré au-dessus de la tête de lit."
+    },
+    {
+      "uid": "ch1_rideaux",
+      "slot": "curtain",
+      "model": "rideaux_courts_100",
+      "label": "Rideaux",
+      "level": 1,
+      "at": [
+        -4.684,
+        2.525
+      ],
+      "rot": 90,
+      "why": "De part et d'autre de la fenêtre du pignon."
+    },
+    {
+      "uid": "ch1_plante",
+      "slot": "plant",
+      "model": "plante_caoutchouc",
+      "label": "Caoutchouc",
+      "level": 1,
+      "at": [
+        -2.25,
+        0.95
+      ],
+      "rot": 0,
+      "why": "Dans l'angle, à côté de la porte, à la lumière."
+    },
+    {
+      "uid": "ch1_suspension",
+      "slot": "lamp_ceiling",
+      "label": "Suspension",
+      "level": 1,
+      "at": [
+        -3.35,
+        1.95
+      ],
+      "rot": 0,
+      "why": "Au-dessus du lit, au centre de la chambre."
+    },
+    {
+      "uid": "ch2_lit",
+      "slot": "bed",
+      "model": "lit_140_coffre",
+      "variant": "bleu",
+      "label": "Lit à tiroirs",
+      "level": 1,
+      "at": [
+        1.339,
+        2.75
+      ],
+      "rot": -90,
+      "why": "Dans l'angle, tête contre le mur : libère le centre de la chambre."
+    },
+    {
+      "uid": "ch2_bureau",
+      "slot": "desk",
+      "model": "bureau_120",
+      "label": "Bureau",
+      "level": 1,
+      "at": [
+        -0.5,
+        3.373
+      ],
+      "rot": 0,
+      "why": "Sous la fenêtre du jardin, la lumière arrive de face."
+    },
+    {
+      "uid": "ch2_chaise",
+      "slot": "desk_chair",
+      "model": "chaise_bureau_tissu",
+      "label": "Chaise de bureau",
+      "level": 1,
+      "at": [
+        -0.44,
+        2.75
+      ],
+      "rot": 180,
+      "why": "Devant le bureau."
+    },
+    {
+      "uid": "ch2_lampe",
+      "slot": "lamp_table",
+      "model": "lampe_bureau",
+      "label": "Lampe de bureau",
+      "level": 1,
+      "at": [
+        -0.93,
+        3.52
+      ],
+      "rot": 20,
+      "why": "Sur le bureau, à gauche."
+    },
+    {
+      "uid": "ch2_ordinateur",
+      "slot": "decor",
+      "model": "ordinateur_portable",
+      "label": "Ordinateur",
+      "level": 1,
+      "at": [
+        -0.5,
+        3.38
+      ],
+      "rot": 0,
+      "why": "Prêt pour les devoirs."
+    },
+    {
+      "uid": "ch2_cactus",
+      "slot": "plant",
+      "model": "cactus",
+      "label": "Cactus",
+      "level": 1,
+      "at": [
+        -0.02,
+        3.5
+      ],
+      "rot": 0,
+      "why": "Le seul qui survit sans arrosage."
+    },
+    {
+      "uid": "ch2_placard",
+      "slot": "wardrobe",
+      "model": "placard_coulissant_300",
+      "label": "Placard coulissant",
+      "level": 1,
+      "at": [
+        -1.532,
+        2.215
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Dans le renfoncement du plan (53 cm) : placard à trois vantaux, comme sur les photos."
+    },
+    {
+      "uid": "ch2_etageres",
+      "slot": "shelf",
+      "model": "bibliotheque_murale",
+      "label": "Étagères murales",
+      "level": 1,
+      "at": [
+        1.54,
+        3.556
+      ],
+      "rot": 0,
+      "z": 1.0,
+      "why": "Le long du lit : livres et souvenirs à portée de main."
+    },
+    {
+      "uid": "ch2_commode",
+      "slot": "dresser",
+      "model": "commode_3_tiroirs",
+      "label": "Commode",
+      "level": 1,
+      "at": [
+        1.95,
+        0.95
+      ],
+      "rot": 180,
+      "why": "Face au lit, sert aussi de meuble pour la platine."
+    },
+    {
+      "uid": "ch2_platine",
+      "slot": "decor",
+      "model": "platine_vinyle",
+      "label": "Platine vinyle",
+      "level": 1,
+      "at": [
+        1.95,
+        0.95
+      ],
+      "rot": 180,
+      "why": "Sur la commode, avec l'enceinte juste à côté."
+    },
+    {
+      "uid": "ch2_enceinte",
+      "slot": "decor",
+      "model": "enceinte",
+      "label": "Enceinte",
+      "level": 1,
+      "at": [
+        1.25,
+        0.915
+      ],
+      "rot": 180,
+      "why": "À côté de la platine."
+    },
+    {
+      "uid": "ch2_affiche",
+      "slot": "wall_art",
+      "model": "affiche_suspendue",
+      "label": "Affiche",
+      "level": 1,
+      "at": [
+        1.95,
+        0.742
+      ],
+      "rot": 180,
+      "z": 1.35,
+      "why": "Au-dessus de la platine."
+    },
+    {
+      "uid": "ch2_guirlande",
+      "slot": "decor",
+      "model": "guirlande_lumineuse",
+      "label": "Guirlande lumineuse",
+      "level": 1,
+      "at": [
+        2.407,
+        2.35
+      ],
+      "rot": -90,
+      "why": "Au-dessus de la tête de lit."
+    },
+    {
+      "uid": "ch2_tapis",
+      "slot": "rug",
+      "model": "tapis_damier_160",
+      "label": "Tapis à damier",
+      "level": 1,
+      "at": [
+        0,
+        2.0
+      ],
+      "rot": 0,
+      "why": "Au centre de la chambre, entre le bureau et le lit."
+    },
+    {
+      "uid": "ch2_rideaux",
+      "slot": "curtain",
+      "model": "rideaux_courts_100",
+      "label": "Rideaux",
+      "level": 1,
+      "at": [
+        0.055,
+        3.635
+      ],
+      "rot": 0,
+      "why": "De part et d'autre de la fenêtre, au-dessus du bureau."
+    },
+    {
+      "uid": "ch2_plafonnier",
+      "slot": "lamp_ceiling",
+      "model": "plafonnier_rotin",
+      "label": "Plafonnier",
+      "level": 1,
+      "at": [
+        0.63,
+        2.23
+      ],
+      "rot": 0,
+      "why": "Au centre de la chambre, au ras du plafond."
+    },
+    {
+      "uid": "ch3_lit",
+      "slot": "bed",
+      "model": "lit_banquette_90",
+      "label": "Lit banquette",
+      "level": 1,
+      "at": [
+        5.46,
+        2.45
+      ],
+      "rot": -90,
+      "why": "Canapé la journée, lit d'appoint pour les amis ; en longueur contre le mur."
+    },
+    {
+      "uid": "ch3_bureau",
+      "slot": "desk",
+      "model": "bureau_treteaux_140",
+      "label": "Bureau sur tréteaux",
+      "level": 1,
+      "at": [
+        3.45,
+        3.34
+      ],
+      "rot": 0,
+      "why": "Sous la fenêtre du jardin, pour travailler à la maison."
+    },
+    {
+      "uid": "ch3_fauteuil",
+      "slot": "desk_chair",
+      "model": "fauteuil_bureau_cuir",
+      "label": "Fauteuil de bureau",
+      "level": 1,
+      "at": [
+        3.45,
+        2.6
+      ],
+      "rot": 180,
+      "why": "Devant le bureau, avec 1 m pour reculer."
+    },
+    {
+      "uid": "ch3_ordinateur",
+      "slot": "decor",
+      "model": "ordinateur_portable",
+      "label": "Ordinateur",
+      "level": 1,
+      "at": [
+        3.45,
+        3.32
+      ],
+      "rot": 0,
+      "why": "Sur le bureau."
+    },
+    {
+      "uid": "ch3_lampe",
+      "slot": "lamp_table",
+      "model": "lampe_globe",
+      "label": "Lampe",
+      "level": 1,
+      "at": [
+        4.0,
+        3.45
+      ],
+      "rot": 0,
+      "why": "Sur le bureau, à droite."
+    },
+    {
+      "uid": "ch3_bibliotheque_1",
+      "slot": "shelf",
+      "model": "bibliotheque_haute_80",
+      "label": "Bibliothèque",
+      "level": 1,
+      "at": [
+        3.95,
+        0.922
+      ],
+      "rot": 180,
+      "why": "Contre le mur du palier, à côté de la porte."
+    },
+    {
+      "uid": "ch3_bibliotheque_2",
+      "slot": "shelf",
+      "model": "bibliotheque_haute_80",
+      "label": "Bibliothèque",
+      "level": 1,
+      "at": [
+        4.76,
+        0.922
+      ],
+      "rot": 180,
+      "why": "Prolonge la première : un vrai mur de livres."
+    },
+    {
+      "uid": "ch3_liseuse",
+      "slot": "lamp_floor",
+      "model": "liseuse",
+      "label": "Liseuse",
+      "level": 1,
+      "at": [
+        5.68,
+        1.1
+      ],
+      "rot": 180,
+      "why": "Au bout de la banquette, pour lire."
+    },
+    {
+      "uid": "ch3_tapis",
+      "slot": "rug",
+      "model": "tapis_kilim_160",
+      "label": "Tapis kilim",
+      "level": 1,
+      "at": [
+        4.1,
+        2.1
+      ],
+      "rot": 0,
+      "why": "Entre le bureau et la banquette."
+    },
+    {
+      "uid": "ch3_plante",
+      "slot": "plant",
+      "model": "plante_ficus_lyre",
+      "label": "Ficus lyre",
+      "level": 1,
+      "at": [
+        4.55,
+        3.34
+      ],
+      "rot": 0,
+      "why": "Entre le bureau et la banquette, près de la fenêtre."
+    },
+    {
+      "uid": "ch3_tableau",
+      "slot": "wall_art",
+      "model": "tableau_100x70",
+      "label": "Tableau",
+      "level": 1,
+      "at": [
+        2.612,
+        2.2
+      ],
+      "rot": 90,
+      "why": "Sur le mur libre, face à la banquette."
+    },
+    {
+      "uid": "ch3_cadre_1",
+      "slot": "wall_art",
+      "model": "cadre_paysage",
+      "label": "Affiche",
+      "level": 1,
+      "at": [
+        5.965,
+        2.05
+      ],
+      "rot": -90,
+      "z": 1.25,
+      "why": "Au-dessus de la banquette."
+    },
+    {
+      "uid": "ch3_cadre_2",
+      "slot": "wall_art",
+      "model": "cadre_lignes",
+      "label": "Affiche",
+      "level": 1,
+      "at": [
+        5.962,
+        2.85
+      ],
+      "rot": -90,
+      "z": 1.25,
+      "why": "Au-dessus de la banquette."
+    },
+    {
+      "uid": "ch3_store",
+      "slot": "curtain",
+      "model": "store_bateau_90",
+      "label": "Store bateau",
+      "level": 1,
+      "at": [
+        3.155,
+        3.636
+      ],
+      "rot": 0,
+      "why": "Replié en haut de la fenêtre."
+    },
+    {
+      "uid": "ch3_plafonnier",
+      "slot": "lamp_ceiling",
+      "model": "plafonnier_lin",
+      "label": "Plafonnier",
+      "level": 1,
+      "at": [
+        4.39,
+        2.23
+      ],
+      "rot": 0,
+      "why": "Au centre de la pièce."
+    },
+    {
+      "uid": "ch4_lits",
+      "slot": "bed",
+      "model": "lits_superposes_90",
+      "label": "Lits superposés",
+      "level": 1,
+      "at": [
+        -3.72,
+        -1.202
+      ],
+      "rot": 0,
+      "why": "En longueur dans l'angle, loin de la fenêtre : tout le reste est pour jouer."
+    },
+    {
+      "uid": "ch4_bureau",
+      "slot": "desk",
+      "model": "bureau_enfant",
+      "label": "Bureau d'enfant",
+      "level": 1,
+      "at": [
+        -3.05,
+        -3.353
+      ],
+      "rot": 180,
+      "why": "Sous la fenêtre côté rue."
+    },
+    {
+      "uid": "ch4_coffre",
+      "slot": "toy",
+      "model": "coffre_jouets",
+      "label": "Coffre à jouets",
+      "level": 1,
+      "at": [
+        -2.485,
+        -1.18
+      ],
+      "rot": 90,
+      "why": "Au bout des lits superposés, à hauteur d'enfant."
+    },
+    {
+      "uid": "ch4_livres",
+      "slot": "shelf",
+      "model": "etagere_livres_enfant",
+      "label": "Bibliothèque à albums",
+      "level": 1,
+      "at": [
+        -1.86,
+        -0.82
+      ],
+      "rot": 0,
+      "why": "Entre le coffre et la porte, les couvertures bien visibles."
+    },
+    {
+      "uid": "ch4_tipi",
+      "slot": "toy",
+      "model": "tipi",
+      "label": "Tipi",
+      "level": 1,
+      "at": [
+        -4.15,
+        -2.99
+      ],
+      "rot": 90,
+      "why": "Dans l'angle à côté de la fenêtre."
+    },
+    {
+      "uid": "ch4_tapis",
+      "slot": "rug",
+      "model": "tapis_circuit",
+      "label": "Tapis circuit",
+      "level": 1,
+      "at": [
+        -2.79,
+        -2.4
+      ],
+      "rot": 90,
+      "why": "Au milieu de la chambre, sur la surface libre."
+    },
+    {
+      "uid": "ch4_train",
+      "slot": "toy",
+      "model": "train_bois",
+      "label": "Train en bois",
+      "level": 1,
+      "at": [
+        -2.62,
+        -2.4
+      ],
+      "rot": 0,
+      "why": "Sur le tapis, on passe par-dessus."
+    },
+    {
+      "uid": "ch4_placard",
+      "slot": "wardrobe",
+      "model": "placard_coulissant_150",
+      "label": "Placard coulissant",
+      "level": 1,
+      "at": [
+        -1.61,
+        -3.005
+      ],
+      "rot": -90,
+      "fixed": true,
+      "why": "Dans la niche du plan, entre le mur de la salle de bains et la rue : placard à deux vantaux, comme sur les photos."
+    },
+    {
+      "uid": "ch4_fanions",
+      "slot": "decor",
+      "model": "guirlande_fanions",
+      "label": "Fanions",
+      "level": 1,
+      "at": [
+        -4.731,
+        -2.7
+      ],
+      "rot": 90,
+      "why": "Sur le pignon, au-dessus du tipi."
+    },
+    {
+      "uid": "ch4_ours",
+      "slot": "toy",
+      "model": "peluche_ours",
+      "label": "Ours en peluche",
+      "level": 1,
+      "at": [
+        -3.42,
+        -2.62
+      ],
+      "rot": 40,
+      "z": 0,
+      "why": "Assis par terre, il attend."
+    },
+    {
+      "uid": "ch4_voiture",
+      "slot": "toy",
+      "model": "voiture_bois",
+      "label": "Petite voiture",
+      "level": 1,
+      "at": [
+        -3.3,
+        -2.05
+      ],
+      "rot": 200,
+      "z": 0,
+      "why": "Sur la route du tapis."
+    },
+    {
+      "uid": "ch4_rideaux",
+      "slot": "curtain",
+      "model": "rideaux_courts_100",
+      "label": "Rideaux",
+      "level": 1,
+      "at": [
+        -3.01,
+        -3.684
+      ],
+      "rot": 180,
+      "why": "De part et d'autre de la fenêtre."
+    },
+    {
+      "uid": "ch4_cadre",
+      "slot": "wall_art",
+      "model": "cadre_formes",
+      "label": "Affiche",
+      "level": 1,
+      "at": [
+        -1.86,
+        -0.681
+      ],
+      "rot": 0,
+      "z": 1.2,
+      "why": "Au-dessus des albums."
+    },
+    {
+      "uid": "ch4_suspension",
+      "slot": "lamp_ceiling",
+      "model": "suspension_papier",
+      "label": "Boule en papier",
+      "level": 1,
+      "at": [
+        -2.75,
+        -2.15
+      ],
+      "rot": 0,
+      "why": "Au centre de la chambre."
+    },
+    {
+      "uid": "ch5_lit",
+      "slot": "bed",
+      "model": "lit_bebe_60",
+      "label": "Lit de bébé",
+      "level": 1,
+      "at": [
+        5.627,
+        -3.4
+      ],
+      "rot": -90,
+      "why": "Contre le mur, loin de la fenêtre et du courant d'air de la porte."
+    },
+    {
+      "uid": "ch5_mobile",
+      "slot": "toy",
+      "model": "mobile_bebe",
+      "label": "Mobile",
+      "level": 1,
+      "at": [
+        5.62,
+        -3.4
+      ],
+      "rot": 0,
+      "why": "Au-dessus du lit."
+    },
+    {
+      "uid": "ch5_langer",
+      "slot": "dresser",
+      "model": "table_a_langer",
+      "label": "Commode à langer",
+      "level": 1,
+      "at": [
+        5.3,
+        -2.053
+      ],
+      "rot": 0,
+      "why": "À un pas du lit, sur le mur du fond."
+    },
+    {
+      "uid": "ch5_armoire",
+      "slot": "wardrobe",
+      "model": "armoire_cannage",
+      "label": "Armoire en cannage",
+      "level": 1,
+      "at": [
+        3.103,
+        -3.6
+      ],
+      "rot": 90,
+      "why": "Dans le renfoncement, à côté de la porte."
+    },
+    {
+      "uid": "ch5_fauteuil",
+      "slot": "armchair",
+      "model": "fauteuil_bascule",
+      "label": "Fauteuil à bascule",
+      "level": 1,
+      "at": [
+        3.75,
+        -4.4
+      ],
+      "rot": 120,
+      "why": "Près de la fenêtre, tourné vers le lit."
+    },
+    {
+      "uid": "ch5_lampadaire",
+      "slot": "lamp_floor",
+      "model": "lampadaire_papier",
+      "label": "Lampadaire en papier",
+      "level": 1,
+      "at": [
+        3.21,
+        -4.94
+      ],
+      "rot": 0,
+      "why": "Une lumière douce pour la nuit."
+    },
+    {
+      "uid": "ch5_tapis",
+      "slot": "rug",
+      "model": "tapis_rond_uni_160",
+      "label": "Tapis rond",
+      "level": 1,
+      "at": [
+        4.45,
+        -3.5
+      ],
+      "rot": 0,
+      "why": "Au centre de la chambre."
+    },
+    {
+      "uid": "ch5_pouf",
+      "slot": "toy",
+      "model": "pouf_animal",
+      "label": "Pouf éléphant",
+      "level": 1,
+      "at": [
+        4.6,
+        -4.45
+      ],
+      "rot": 60,
+      "why": "Repose-pieds pour l'un, monture pour l'autre."
+    },
+    {
+      "uid": "ch5_cheval",
+      "slot": "toy",
+      "model": "cheval_bascule",
+      "label": "Cheval à bascule",
+      "level": 1,
+      "at": [
+        5.5,
+        -4.62
+      ],
+      "rot": -50,
+      "why": "Dans l'angle près de la fenêtre, en attendant qu'il grandisse."
+    },
+    {
+      "uid": "ch5_lapin",
+      "slot": "toy",
+      "model": "peluche_lapin",
+      "label": "Lapin en peluche",
+      "level": 1,
+      "at": [
+        3.84,
+        -3.02
+      ],
+      "rot": 215,
+      "z": 0,
+      "why": "Assis au bord du tapis."
+    },
+    {
+      "uid": "ch5_cubes",
+      "slot": "toy",
+      "model": "cubes_bois",
+      "label": "Cubes",
+      "level": 1,
+      "at": [
+        4.28,
+        -2.82
+      ],
+      "rot": 15,
+      "z": 0,
+      "why": "Sur le tapis, à portée de main."
+    },
+    {
+      "uid": "ch5_fanions",
+      "slot": "decor",
+      "model": "guirlande_fanions",
+      "variant": "terracotta",
+      "label": "Fanions",
+      "level": 1,
+      "at": [
+        5.961,
+        -3.4
+      ],
+      "rot": -90,
+      "z": 1.6,
+      "why": "Au-dessus du lit."
+    },
+    {
+      "uid": "ch5_rideaux",
+      "slot": "curtain",
+      "model": "rideaux_courts_100",
+      "label": "Rideaux",
+      "level": 1,
+      "at": [
+        4.565,
+        -5.054
+      ],
+      "rot": 180,
+      "why": "De part et d'autre de la fenêtre côté rue."
+    },
+    {
+      "uid": "ch5_cadre",
+      "slot": "wall_art",
+      "model": "cadre_botanique",
+      "label": "Affiche",
+      "level": 1,
+      "at": [
+        5.3,
+        -1.784
+      ],
+      "rot": 0,
+      "z": 1.25,
+      "why": "Au-dessus de la commode à langer."
+    },
+    {
+      "uid": "ch5_plafonnier",
+      "slot": "lamp_ceiling",
+      "model": "plafonnier_lin",
+      "label": "Plafonnier",
+      "level": 1,
+      "at": [
+        4.43,
+        -3.62
+      ],
+      "rot": 0,
+      "why": "Au centre de la chambre."
+    },
+    {
+      "uid": "sdb_douche",
+      "slot": "shower",
+      "model": "douche_80",
+      "label": "Cabine de douche",
+      "level": 1,
+      "at": [
+        -0.713,
+        -3.34
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Cabine à porte dépolie, comme sur les photos."
+    },
+    {
+      "uid": "sdb_lavabo",
+      "slot": "washbasin",
+      "model": "lavabo_colonne",
+      "label": "Lavabo",
+      "level": 1,
+      "at": [
+        1.05,
+        -3.5
+      ],
+      "rot": 180,
+      "fixed": true,
+      "why": "Lavabo sur colonne, comme sur les photos."
+    },
+    {
+      "uid": "sdb_miroir",
+      "slot": "mirror",
+      "model": "armoire_toilette",
+      "label": "Armoire de toilette",
+      "level": 1,
+      "at": [
+        1.05,
+        -3.655
+      ],
+      "rot": 180,
+      "why": "Au-dessus du lavabo."
+    },
+    {
+      "uid": "sdb_linge",
+      "slot": "bath_accessory",
+      "model": "panier_linge",
+      "label": "Panier à linge",
+      "level": 1,
+      "at": [
+        0.3,
+        -3.511
+      ],
+      "rot": 180,
+      "why": "Sous la petite fenêtre."
+    },
+    {
+      "uid": "sdb_radiateur",
+      "slot": "radiator",
+      "model": "seche_serviettes",
+      "label": "Sèche-serviettes",
+      "level": 1,
+      "at": [
+        1.0,
+        -2.316
+      ],
+      "rot": 0,
+      "why": "À côté de la porte, à portée de main du lavabo."
+    },
+    {
+      "uid": "sdb_serviettes",
+      "slot": "bath_accessory",
+      "model": "porte_serviettes",
+      "label": "Porte-serviettes",
+      "level": 1,
+      "at": [
+        -0.65,
+        -2.317
+      ],
+      "rot": 0,
+      "why": "En face de la douche."
+    },
+    {
+      "uid": "sdb_tapis",
+      "slot": "rug",
+      "model": "tapis_bain_rond",
+      "label": "Tapis de bain",
+      "level": 1,
+      "at": [
+        0.36,
+        -2.93
+      ],
+      "rot": 0,
+      "why": "Entre la douche et le lavabo."
+    },
+    {
+      "uid": "sdb_peignoir",
+      "slot": "bath_accessory",
+      "model": "peignoir_patere",
+      "label": "Peignoir",
+      "level": 1,
+      "at": [
+        -1.028,
+        -2.62
+      ],
+      "rot": 90,
+      "why": "À portée de bras en sortant de la douche."
+    },
+    {
+      "uid": "sdb_plafonnier",
+      "slot": "lamp_ceiling",
+      "model": "plafonnier_rond",
+      "label": "Plafonnier",
+      "level": 1,
+      "at": [
+        0.16,
+        -2.95
+      ],
+      "rot": 0,
+      "why": "Au centre de la pièce."
+    },
+    {
+      "uid": "sdb2_douche",
+      "slot": "shower",
+      "model": "douche_80",
+      "label": "Cabine de douche",
+      "level": 1,
+      "at": [
+        5.57,
+        -0.387
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Cabine à porte dépolie, comme sur les photos."
+    },
+    {
+      "uid": "sdb2_lavabo",
+      "slot": "washbasin",
+      "model": "lavabo_colonne",
+      "label": "Lavabo",
+      "level": 1,
+      "at": [
+        4.76,
+        -0.215
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Lavabo sur colonne, comme sur les photos."
+    },
+    {
+      "uid": "sdb2_miroir",
+      "slot": "mirror",
+      "model": "miroir_rond_60",
+      "label": "Miroir",
+      "level": 1,
+      "at": [
+        4.76,
+        0.017
+      ],
+      "rot": 0,
+      "why": "Au-dessus du lavabo."
+    },
+    {
+      "uid": "sdb2_radiateur",
+      "slot": "radiator",
+      "model": "seche_serviettes",
+      "label": "Sèche-serviettes",
+      "level": 1,
+      "at": [
+        5.05,
+        -1.574
+      ],
+      "rot": 180,
+      "why": "Face à la douche."
+    },
+    {
+      "uid": "sdb2_applique",
+      "slot": "lamp_wall",
+      "model": "applique_bain",
+      "label": "Applique",
+      "level": 1,
+      "at": [
+        4.76,
+        -0.024
+      ],
+      "rot": 0,
+      "why": "Au-dessus du miroir : la pièce n'a pas de fenêtre."
+    },
+    {
+      "uid": "sdb2_balance",
+      "slot": "bath_accessory",
+      "model": "balance_personne",
+      "label": "Pèse-personne",
+      "level": 1,
+      "at": [
+        4.6,
+        -1.42
+      ],
+      "rot": 180,
+      "why": "Contre le mur, hors du passage de la porte."
+    },
+    {
+      "uid": "sdb2_linge",
+      "slot": "bath_accessory",
+      "model": "panier_linge",
+      "label": "Panier à linge",
       "level": 1,
       "at": [
         5.72,
-        -4.49
+        -1.39
       ],
-      "rot": -90,
-      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
+      "rot": 0,
+      "why": "Dans l'angle libre."
     },
     {
-      "uid": "ch5_chevet_n",
-      "slot": "nightstand",
-      "label": "Chevet chambre 5",
+      "uid": "sdb2_tapis",
+      "slot": "rug",
+      "model": "tapis_bain",
+      "label": "Tapis de bain",
       "level": 1,
       "at": [
-        5.72,
-        -2.31
+        4.95,
+        -0.82
+      ],
+      "rot": 0,
+      "why": "Devant le lavabo et la douche."
+    },
+    {
+      "uid": "sdb2_plafonnier",
+      "slot": "lamp_ceiling",
+      "model": "plafonnier_rond",
+      "label": "Plafonnier",
+      "level": 1,
+      "at": [
+        5.17,
+        -0.83
+      ],
+      "rot": 0,
+      "why": "Au centre de la pièce."
+    },
+    {
+      "uid": "palier_tapis",
+      "slot": "rug",
+      "model": "tapis_couloir_80",
+      "label": "Tapis de couloir",
+      "level": 1,
+      "at": [
+        3.02,
+        -0.55
+      ],
+      "rot": 0,
+      "why": "Le long du garde-corps, vers les chambres du fond."
+    },
+    {
+      "uid": "palier_placard",
+      "slot": "wardrobe",
+      "model": "facade_placard_110",
+      "label": "Placard coulissant",
+      "level": 1,
+      "at": [
+        3.574,
+        -0.02
       ],
       "rot": -90,
-      "why": "Chevet de part et d'autre de la tête de lit, contre le mur plein ; ne touche ni la porte ni la fenêtre."
+      "fixed": true,
+      "why": "Ferme le placard du plan, à côté de la salle de bains 2 : deux vantaux, comme sur les photos."
+    },
+    {
+      "uid": "palier_sellette",
+      "slot": "side_table",
+      "model": "sellette",
+      "label": "Sellette",
+      "level": 1,
+      "at": [
+        -0.83,
+        0.43
+      ],
+      "rot": 0,
+      "why": "Entre les portes des chambres 1 et 2, sur les 55 cm de mur libre."
+    },
+    {
+      "uid": "palier_lierre",
+      "slot": "plant",
+      "model": "plante_retombante",
+      "label": "Lierre",
+      "level": 1,
+      "at": [
+        -0.83,
+        0.43
+      ],
+      "rot": 0,
+      "why": "Sur la sellette."
+    },
+    {
+      "uid": "palier_cadre_1",
+      "slot": "wall_art",
+      "model": "cadre_paysage",
+      "label": "Affiche",
+      "level": 1,
+      "at": [
+        0.82,
+        -2.105
+      ],
+      "rot": 180,
+      "why": "Entre la salle de bains et le rangement."
+    },
+    {
+      "uid": "palier_cadre_2",
+      "slot": "wall_art",
+      "model": "cadre_lignes",
+      "label": "Affiche",
+      "level": 1,
+      "at": [
+        1.36,
+        -2.102
+      ],
+      "rot": 180,
+      "why": "Entre la salle de bains et le rangement."
+    },
+    {
+      "uid": "palier_cadres",
+      "slot": "wall_art",
+      "model": "mur_de_cadres",
+      "label": "Mur de cadres",
+      "level": 1,
+      "at": [
+        -1.2,
+        -0.505
+      ],
+      "rot": 180,
+      "why": "Face à l'arrivée de l'escalier."
+    },
+    {
+      "uid": "palier_suspension",
+      "slot": "lamp_ceiling",
+      "model": "suspension_papier",
+      "label": "Suspension de l'escalier",
+      "level": 1,
+      "at": [
+        1.2,
+        -0.72
+      ],
+      "rot": 0,
+      "why": "Dans le vide de l'escalier : éclaire les deux étages."
+    },
+    {
+      "uid": "rangement_cases",
+      "slot": "shelf",
+      "model": "etagere_cubes",
+      "label": "Étagère à cases",
+      "level": 1,
+      "at": [
+        2.13,
+        -3.513
+      ],
+      "rot": 180,
+      "why": "Linge de maison, au fond du rangement."
+    },
+    {
+      "uid": "rangement_serviettes",
+      "slot": "bath_accessory",
+      "model": "pile_serviettes",
+      "label": "Serviettes",
+      "level": 1,
+      "at": [
+        1.95,
+        -3.5
+      ],
+      "rot": 180,
+      "why": "Pile propre, au-dessus des cases."
+    },
+    {
+      "uid": "rangement_plafonnier",
+      "slot": "lamp_ceiling",
+      "model": "plafonnier_rond",
+      "label": "Plafonnier",
+      "level": 1,
+      "at": [
+        2.17,
+        -2.95
+      ],
+      "rot": 0,
+      "why": "Pièce sans fenêtre."
+    },
+    {
+      "uid": "terrasse_table",
+      "slot": "outdoor_table",
+      "model": "table_jardin_180",
+      "label": "Table de jardin",
+      "level": 0,
+      "at": [
+        0,
+        6.3
+      ],
+      "rot": 0,
+      "why": "À la sortie de la cuisine : on passe les plats par la porte."
+    },
+    {
+      "uid": "terrasse_chaise_1",
+      "slot": "outdoor_seat",
+      "model": "chaise_jardin",
+      "label": "Chaise de jardin 1",
+      "level": 0,
+      "at": [
+        -0.45,
+        5.57
+      ],
+      "rot": 180,
+      "why": "Autour de la table, un mètre libre devant la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_chaise_2",
+      "slot": "outdoor_seat",
+      "model": "chaise_jardin",
+      "label": "Chaise de jardin 2",
+      "level": 0,
+      "at": [
+        0.45,
+        5.57
+      ],
+      "rot": 180,
+      "why": "Autour de la table, un mètre libre devant la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_chaise_3",
+      "slot": "outdoor_seat",
+      "model": "chaise_jardin",
+      "label": "Chaise de jardin 3",
+      "level": 0,
+      "at": [
+        -0.45,
+        7.03
+      ],
+      "rot": 0,
+      "why": "Autour de la table, un mètre libre devant la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_chaise_4",
+      "slot": "outdoor_seat",
+      "model": "chaise_jardin",
+      "label": "Chaise de jardin 4",
+      "level": 0,
+      "at": [
+        0.45,
+        7.03
+      ],
+      "rot": 0,
+      "why": "Autour de la table, un mètre libre devant la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_chaise_5",
+      "slot": "outdoor_seat",
+      "model": "chaise_jardin",
+      "label": "Chaise de jardin 5",
+      "level": 0,
+      "at": [
+        -1.17,
+        6.3
+      ],
+      "rot": 90,
+      "why": "Autour de la table, un mètre libre devant la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_chaise_6",
+      "slot": "outdoor_seat",
+      "model": "chaise_jardin",
+      "label": "Chaise de jardin 6",
+      "level": 0,
+      "at": [
+        1.17,
+        6.3
+      ],
+      "rot": -90,
+      "why": "Autour de la table, un mètre libre devant la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_canape",
+      "slot": "outdoor_seat",
+      "model": "salon_jardin",
+      "label": "Canapé de jardin",
+      "level": 0,
+      "at": [
+        -4.38,
+        6.35
+      ],
+      "rot": 90,
+      "why": "Au bout de la terrasse, tourné vers la table : on se parle."
+    },
+    {
+      "uid": "terrasse_table_basse",
+      "slot": "outdoor_table",
+      "model": "table_basse_jardin",
+      "label": "Table basse de jardin",
+      "level": 0,
+      "at": [
+        -3.3,
+        5.9
+      ],
+      "rot": 90,
+      "why": "À portée de main du canapé, à 30 cm."
+    },
+    {
+      "uid": "terrasse_fauteuil",
+      "slot": "outdoor_seat",
+      "model": "fauteuil_jardin",
+      "label": "Fauteuil de jardin",
+      "level": 0,
+      "at": [
+        -2.98,
+        7.08
+      ],
+      "rot": 15,
+      "why": "Dos à la pelouse, il ferme le coin salon et laisse la sortie du séjour libre."
+    },
+    {
+      "uid": "terrasse_parasol",
+      "slot": "outdoor_decor",
+      "model": "parasol",
+      "variant": "terracotta",
+      "label": "Parasol",
+      "level": 0,
+      "at": [
+        0,
+        6.3
+      ],
+      "rot": 0,
+      "why": "Au milieu de la table, dans le trou prévu : on déjeune à l'ombre."
+    },
+    {
+      "uid": "terrasse_tapis",
+      "slot": "outdoor_decor",
+      "model": "tapis_exterieur_160",
+      "variant": "sauge",
+      "label": "Tapis d'extérieur",
+      "level": 0,
+      "at": [
+        -3.4,
+        6.05
+      ],
+      "rot": 0,
+      "why": "Sous la table basse : il dessine le coin salon."
+    },
+    {
+      "uid": "terrasse_plancha",
+      "slot": "outdoor_decor",
+      "model": "plancha_desserte",
+      "label": "Plancha",
+      "level": 0,
+      "at": [
+        -1.86,
+        7.16
+      ],
+      "rot": 0,
+      "why": "Au bord de la terrasse, loin des murs : on cuisine sans tourner le dos à la table."
+    },
+    {
+      "uid": "terrasse_jardiniere",
+      "slot": "outdoor_decor",
+      "model": "jardiniere_120",
+      "label": "Jardinière",
+      "level": 0,
+      "at": [
+        -1.3,
+        4.401
+      ],
+      "rot": 180,
+      "why": "Entre les deux portes, au soleil du matin."
+    },
+    {
+      "uid": "terrasse_citronnier",
+      "slot": "outdoor_decor",
+      "model": "pot_agrume",
+      "label": "Citronnier",
+      "level": 0,
+      "at": [
+        1.04,
+        4.593
+      ],
+      "rot": 180,
+      "why": "À droite de la porte de la cuisine : un citron pour le poisson."
+    },
+    {
+      "uid": "terrasse_rosier",
+      "slot": "outdoor_decor",
+      "model": "rosier_grimpant",
+      "label": "Rosier grimpant",
+      "level": 0,
+      "at": [
+        -4.41,
+        4.222
+      ],
+      "rot": 180,
+      "why": "Sur le mur, à gauche de la porte-fenêtre : on le sent depuis le canapé."
+    },
+    {
+      "uid": "terrasse_lanterne_1",
+      "slot": "outdoor_decor",
+      "model": "lanterne_jardin",
+      "label": "Lanterne",
+      "level": 0,
+      "at": [
+        -4.6,
+        5.1
+      ],
+      "rot": 10,
+      "why": "Au bout du canapé, pour les soirs d'été."
+    },
+    {
+      "uid": "terrasse_lanterne_2",
+      "slot": "outdoor_decor",
+      "model": "lanterne_jardin",
+      "label": "Lanterne",
+      "level": 0,
+      "at": [
+        1.28,
+        5.25
+      ],
+      "rot": -15,
+      "why": "Près de la porte de la cuisine."
+    },
+    {
+      "uid": "terrasse_guirlande",
+      "slot": "outdoor_decor",
+      "model": "guirlande_guinguette",
+      "label": "Guirlande guinguette",
+      "level": 0,
+      "at": [
+        -2.7,
+        7.78
+      ],
+      "rot": 0,
+      "why": "Au bord de la terrasse, plantée dans l'herbe : elle s'allume le soir."
+    },
+    {
+      "uid": "terrasse_bambous",
+      "slot": "hedge",
+      "model": "bambous_160",
+      "variant": "vert",
+      "label": "Écran de bambous",
+      "level": 0,
+      "at": [
+        -5.3,
+        6.35
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Derrière le canapé : il coupe le vent et le vis-à-vis."
+    },
+    {
+      "uid": "haie_gauche_1",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 1",
+      "level": 0,
+      "at": [
+        -8.24,
+        -8.645
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_1",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 8",
+      "level": 0,
+      "at": [
+        9.54,
+        -8.645
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_gauche_2",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 2",
+      "level": 0,
+      "at": [
+        -8.24,
+        -4.645
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_2",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 9",
+      "level": 0,
+      "at": [
+        9.54,
+        -4.645
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_gauche_3",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 3",
+      "level": 0,
+      "at": [
+        -8.24,
+        -0.645
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_3",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 10",
+      "level": 0,
+      "at": [
+        9.54,
+        -0.645
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_gauche_4",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 4",
+      "level": 0,
+      "at": [
+        -8.24,
+        3.355
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_4",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 11",
+      "level": 0,
+      "at": [
+        9.54,
+        3.355
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_gauche_5",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 5",
+      "level": 0,
+      "at": [
+        -8.24,
+        7.355
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_5",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 12",
+      "level": 0,
+      "at": [
+        9.54,
+        7.355
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_gauche_6",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 6",
+      "level": 0,
+      "at": [
+        -8.24,
+        11.355
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_6",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 13",
+      "level": 0,
+      "at": [
+        9.54,
+        11.355
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_gauche_7",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 7",
+      "level": 0,
+      "at": [
+        -8.24,
+        15.355
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté gauche : on ne voit pas chez le voisin."
+    },
+    {
+      "uid": "haie_droite_7",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 14",
+      "level": 0,
+      "at": [
+        9.54,
+        15.355
+      ],
+      "rot": 90,
+      "fixed": true,
+      "why": "Limite de parcelle, côté droit."
+    },
+    {
+      "uid": "haie_fond_1",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 15",
+      "level": 0,
+      "at": [
+        -6.35,
+        17.74
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Fond du jardin."
+    },
+    {
+      "uid": "haie_fond_2",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 16",
+      "level": 0,
+      "at": [
+        -2.35,
+        17.74
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Fond du jardin."
+    },
+    {
+      "uid": "haie_fond_3",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 17",
+      "level": 0,
+      "at": [
+        1.65,
+        17.74
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Fond du jardin."
+    },
+    {
+      "uid": "haie_fond_4",
+      "slot": "hedge",
+      "model": "haie_400",
+      "label": "Haie 18",
+      "level": 0,
+      "at": [
+        5.65,
+        17.74
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Fond du jardin."
+    },
+    {
+      "uid": "haie_fond_5",
+      "slot": "hedge",
+      "model": "haie_200",
+      "label": "Haie 19",
+      "level": 0,
+      "at": [
+        8.65,
+        17.74
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Fond du jardin, dernier morceau."
+    },
+    {
+      "uid": "bordure_1",
+      "slot": "hedge",
+      "model": "haie_basse_200",
+      "label": "Bordure 1",
+      "level": 0,
+      "at": [
+        -6.7,
+        -10.72
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
+    },
+    {
+      "uid": "bordure_2",
+      "slot": "hedge",
+      "model": "haie_basse_200",
+      "label": "Bordure 2",
+      "level": 0,
+      "at": [
+        -4.7,
+        -10.72
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
+    },
+    {
+      "uid": "bordure_3",
+      "slot": "hedge",
+      "model": "haie_basse_200",
+      "label": "Bordure 3",
+      "level": 0,
+      "at": [
+        -2.7,
+        -10.72
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
+    },
+    {
+      "uid": "bordure_4",
+      "slot": "hedge",
+      "model": "haie_basse_200",
+      "label": "Bordure 4",
+      "level": 0,
+      "at": [
+        1.97,
+        -10.72
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
+    },
+    {
+      "uid": "bordure_5",
+      "slot": "hedge",
+      "model": "haie_basse_200",
+      "label": "Bordure 5",
+      "level": 0,
+      "at": [
+        7.0,
+        -10.72
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Bordure basse côté rue : elle marque l'entrée sans cacher la maison."
+    },
+    {
+      "uid": "bordure_6",
+      "slot": "hedge",
+      "model": "haie_basse_100",
+      "label": "Bordure 6",
+      "level": 0,
+      "at": [
+        -1.2,
+        -10.72
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Jusqu'à l'allée de la porte d'entrée."
+    },
+    {
+      "uid": "bordure_7",
+      "slot": "hedge",
+      "model": "haie_basse_100",
+      "label": "Bordure 7",
+      "level": 0,
+      "at": [
+        8.5,
+        -10.72
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Jusqu'à la haie."
+    },
+    {
+      "uid": "erable",
+      "slot": "tree",
+      "model": "arbre_erable",
+      "label": "Érable",
+      "level": 0,
+      "at": [
+        6.1,
+        12.6
+      ],
+      "rot": 20,
+      "fixed": true,
+      "why": "Au fond à droite : il fait de l'ombre l'après-midi, loin des murs."
+    },
+    {
+      "uid": "bouleau",
+      "slot": "tree",
+      "model": "arbre_bouleau",
+      "label": "Bouleau",
+      "level": 0,
+      "at": [
+        -6.0,
+        15.1
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Dans l'angle du fond, dans l'axe de la vue du séjour."
+    },
+    {
+      "uid": "pommier",
+      "slot": "tree",
+      "model": "arbre_fruitier",
+      "label": "Pommier",
+      "level": 0,
+      "at": [
+        -5.6,
+        10.4
+      ],
+      "rot": 30,
+      "fixed": true,
+      "why": "À quelques pas de la terrasse, on le voit depuis le canapé."
+    },
+    {
+      "uid": "olivier",
+      "slot": "tree",
+      "model": "arbre_olivier",
+      "label": "Olivier",
+      "level": 0,
+      "at": [
+        -5.9,
+        -7.3
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Devant la maison, côté rue, sans cacher la porte-fenêtre."
+    },
+    {
+      "uid": "hortensia_1",
+      "slot": "hedge",
+      "model": "hortensia",
+      "label": "Hortensia",
+      "level": 0,
+      "at": [
+        -4.62,
+        -4.86
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Au pied de la façade, à gauche de la porte-fenêtre."
+    },
+    {
+      "uid": "hortensia_2",
+      "slot": "hedge",
+      "model": "hortensia",
+      "variant": "blanc",
+      "label": "Hortensia",
+      "level": 0,
+      "at": [
+        -1.28,
+        -4.86
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Entre la porte-fenêtre et l'entrée."
+    },
+    {
+      "uid": "lavande_1",
+      "slot": "hedge",
+      "model": "lavande",
+      "label": "Lavande 1",
+      "level": 0,
+      "at": [
+        -0.98,
+        -6.3
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Le long de l'allée, elle sent bon quand on rentre."
+    },
+    {
+      "uid": "lavande_2",
+      "slot": "hedge",
+      "model": "lavande",
+      "label": "Lavande 2",
+      "level": 0,
+      "at": [
+        -0.98,
+        -7.7
+      ],
+      "rot": 35,
+      "fixed": true,
+      "why": "Le long de l'allée, elle sent bon quand on rentre."
+    },
+    {
+      "uid": "lavande_3",
+      "slot": "hedge",
+      "model": "lavande",
+      "label": "Lavande 3",
+      "level": 0,
+      "at": [
+        -0.98,
+        -9.1
+      ],
+      "rot": 70,
+      "fixed": true,
+      "why": "Le long de l'allée, elle sent bon quand on rentre."
+    },
+    {
+      "uid": "lavande_4",
+      "slot": "hedge",
+      "model": "lavande",
+      "label": "Lavande 4",
+      "level": 0,
+      "at": [
+        1.25,
+        -6.9
+      ],
+      "rot": 105,
+      "fixed": true,
+      "why": "Le long de l'allée, elle sent bon quand on rentre."
+    },
+    {
+      "uid": "lavande_5",
+      "slot": "hedge",
+      "model": "lavande",
+      "label": "Lavande 5",
+      "level": 0,
+      "at": [
+        1.25,
+        -8.4
+      ],
+      "rot": 140,
+      "fixed": true,
+      "why": "Le long de l'allée, elle sent bon quand on rentre."
+    },
+    {
+      "uid": "massif_1",
+      "slot": "hedge",
+      "model": "massif_fleurs_150",
+      "label": "Massif de fleurs",
+      "level": 0,
+      "at": [
+        2.75,
+        4.62
+      ],
+      "rot": 180,
+      "fixed": true,
+      "why": "Au pied du mur du garage, côté jardin."
+    },
+    {
+      "uid": "massif_2",
+      "slot": "hedge",
+      "model": "massif_fleurs_150",
+      "variant": "blanc",
+      "label": "Massif de fleurs",
+      "level": 0,
+      "at": [
+        4.75,
+        4.62
+      ],
+      "rot": 180,
+      "fixed": true,
+      "why": "Au pied du mur du garage, côté jardin."
+    },
+    {
+      "uid": "graminees_1",
+      "slot": "hedge",
+      "model": "graminees",
+      "label": "Graminées",
+      "level": 0,
+      "at": [
+        7.35,
+        2.6
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Contre le pignon aveugle, elles bougent avec la lumière."
+    },
+    {
+      "uid": "graminees_2",
+      "slot": "hedge",
+      "model": "graminees",
+      "variant": "blond",
+      "label": "Graminées",
+      "level": 0,
+      "at": [
+        7.3,
+        -2.4
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Contre le pignon aveugle."
+    },
+    {
+      "uid": "herbe_1",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "tendre",
+      "label": "Touffe d'herbe 1",
+      "level": 0,
+      "at": [
+        5.55,
+        13.05
+      ],
+      "rot": 0,
+      "fixed": true,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_2",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "vert",
+      "label": "Touffe d'herbe 2",
+      "level": 0,
+      "at": [
+        6.75,
+        12.15
+      ],
+      "rot": 50,
+      "fixed": true,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_3",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "tendre",
+      "label": "Touffe d'herbe 3",
+      "level": 0,
+      "at": [
+        -6.85,
+        14.3
+      ],
+      "rot": 100,
+      "fixed": true,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_4",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "vert",
+      "label": "Touffe d'herbe 4",
+      "level": 0,
+      "at": [
+        -4.6,
+        16.9
+      ],
+      "rot": 150,
+      "fixed": true,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_5",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "tendre",
+      "label": "Touffe d'herbe 5",
+      "level": 0,
+      "at": [
+        -7.35,
+        11.9
+      ],
+      "rot": 200,
+      "fixed": true,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_6",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "vert",
+      "label": "Touffe d'herbe 6",
+      "level": 0,
+      "at": [
+        2.6,
+        16.9
+      ],
+      "rot": 250,
+      "fixed": true,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_7",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "tendre",
+      "label": "Touffe d'herbe 7",
+      "level": 0,
+      "at": [
+        -1.6,
+        16.9
+      ],
+      "rot": 300,
+      "fixed": true,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_8",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "vert",
+      "label": "Touffe d'herbe 8",
+      "level": 0,
+      "at": [
+        8.7,
+        6.4
+      ],
+      "rot": 350,
+      "fixed": true,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_9",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "tendre",
+      "label": "Touffe d'herbe 9",
+      "level": 0,
+      "at": [
+        -7.35,
+        5.2
+      ],
+      "rot": 400,
+      "fixed": true,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "herbe_10",
+      "slot": "hedge",
+      "model": "touffe_herbe",
+      "variant": "vert",
+      "label": "Touffe d'herbe 10",
+      "level": 0,
+      "at": [
+        -7.35,
+        -4.6
+      ],
+      "rot": 450,
+      "fixed": true,
+      "why": "Là où la tondeuse ne passe pas : au pied des arbres et des haies."
+    },
+    {
+      "uid": "erable_japon",
+      "slot": "outdoor_decor",
+      "model": "pot_grand",
+      "label": "Érable du Japon",
+      "level": 0,
+      "at": [
+        -5.5,
+        4.75
+      ],
+      "rot": 20,
+      "why": "À l'angle de la maison, à l'abri du vent."
+    },
+    {
+      "uid": "hibiscus_1",
+      "slot": "hedge",
+      "model": "arbuste_fleuri",
+      "variant": "mauve",
+      "label": "Hibiscus 1",
+      "level": 0,
+      "at": [
+        8.4,
+        8.3
+      ],
+      "rot": 70,
+      "fixed": true,
+      "why": "Devant la haie, en fleurs tout l'été."
+    },
+    {
+      "uid": "hibiscus_2",
+      "slot": "hedge",
+      "model": "arbuste_fleuri",
+      "variant": "blanc",
+      "label": "Hibiscus 2",
+      "level": 0,
+      "at": [
+        8.3,
+        10.2
+      ],
+      "rot": 140,
+      "fixed": true,
+      "why": "Devant la haie, en fleurs tout l'été."
+    },
+    {
+      "uid": "hibiscus_3",
+      "slot": "hedge",
+      "model": "arbuste_fleuri",
+      "variant": "rose",
+      "label": "Hibiscus 3",
+      "level": 0,
+      "at": [
+        -7.0,
+        7.9
+      ],
+      "rot": 210,
+      "fixed": true,
+      "why": "Devant la haie, en fleurs tout l'été."
+    },
+    {
+      "uid": "fougere_1",
+      "slot": "hedge",
+      "model": "fougere_jardin",
+      "variant": "tendre",
+      "label": "Fougère 1",
+      "level": 0,
+      "at": [
+        -6.05,
+        -2.7
+      ],
+      "rot": 110,
+      "fixed": true,
+      "why": "Au pied du pignon nord, à l'ombre toute la journée."
+    },
+    {
+      "uid": "fougere_2",
+      "slot": "hedge",
+      "model": "fougere_jardin",
+      "variant": "vert",
+      "label": "Fougère 2",
+      "level": 0,
+      "at": [
+        -6.1,
+        -0.9
+      ],
+      "rot": 220,
+      "fixed": true,
+      "why": "Au pied du pignon nord, à l'ombre toute la journée."
+    },
+    {
+      "uid": "fougere_3",
+      "slot": "hedge",
+      "model": "fougere_jardin",
+      "variant": "tendre",
+      "label": "Fougère 3",
+      "level": 0,
+      "at": [
+        -6.05,
+        0.9
+      ],
+      "rot": 330,
+      "fixed": true,
+      "why": "Au pied du pignon nord, à l'ombre toute la journée."
+    },
+    {
+      "uid": "borne_1",
+      "slot": "outdoor_decor",
+      "model": "borne_jardin",
+      "label": "Borne lumineuse 1",
+      "level": 0,
+      "at": [
+        1.22,
+        -6.1
+      ],
+      "rot": 0,
+      "why": "Le long de l'allée, en quinconce avec les lavandes : on rentre sans trébucher."
+    },
+    {
+      "uid": "borne_2",
+      "slot": "outdoor_decor",
+      "model": "borne_jardin",
+      "label": "Borne lumineuse 2",
+      "level": 0,
+      "at": [
+        -0.95,
+        -7.0
+      ],
+      "rot": 0,
+      "why": "Le long de l'allée, en quinconce avec les lavandes : on rentre sans trébucher."
+    },
+    {
+      "uid": "borne_3",
+      "slot": "outdoor_decor",
+      "model": "borne_jardin",
+      "label": "Borne lumineuse 3",
+      "level": 0,
+      "at": [
+        1.22,
+        -7.65
+      ],
+      "rot": 0,
+      "why": "Le long de l'allée, en quinconce avec les lavandes : on rentre sans trébucher."
+    },
+    {
+      "uid": "borne_4",
+      "slot": "outdoor_decor",
+      "model": "borne_jardin",
+      "label": "Borne lumineuse 4",
+      "level": 0,
+      "at": [
+        -0.95,
+        -8.4
+      ],
+      "rot": 0,
+      "why": "Le long de l'allée, en quinconce avec les lavandes : on rentre sans trébucher."
+    },
+    {
+      "uid": "pas_1",
+      "slot": "outdoor_decor",
+      "model": "pas_japonais",
+      "label": "Pas japonais 1",
+      "level": 0,
+      "at": [
+        2.05,
+        8.95
+      ],
+      "rot": 90,
+      "why": "De la terrasse au potager, sans marcher dans l'herbe mouillée."
+    },
+    {
+      "uid": "pas_2",
+      "slot": "outdoor_decor",
+      "model": "pas_japonais",
+      "label": "Pas japonais 2",
+      "level": 0,
+      "at": [
+        2.05,
+        11.6
+      ],
+      "rot": 90,
+      "why": "De la terrasse au potager, sans marcher dans l'herbe mouillée."
+    },
+    {
+      "uid": "potager_1",
+      "slot": "outdoor_decor",
+      "model": "bac_potager",
+      "label": "Carré potager 1",
+      "level": 0,
+      "at": [
+        1.2,
+        14.0
+      ],
+      "rot": 0,
+      "why": "Au soleil, à hauteur de main : tomates et herbes."
+    },
+    {
+      "uid": "potager_2",
+      "slot": "outdoor_decor",
+      "model": "bac_potager",
+      "label": "Carré potager 2",
+      "level": 0,
+      "at": [
+        2.9,
+        14.0
+      ],
+      "rot": 0,
+      "why": "Au soleil, à hauteur de main : tomates et herbes."
+    },
+    {
+      "uid": "banc_entree",
+      "slot": "outdoor_seat",
+      "model": "banc_jardin",
+      "label": "Banc",
+      "level": 0,
+      "at": [
+        1.72,
+        -4.52
+      ],
+      "rot": 0,
+      "why": "Sous l'auvent, pour enlever ses bottes."
+    },
+    {
+      "uid": "transat_1",
+      "slot": "outdoor_seat",
+      "model": "transat",
+      "label": "Transat",
+      "level": 0,
+      "at": [
+        3.6,
+        9.3
+      ],
+      "rot": 25,
+      "why": "Au soleil le matin, à l'ombre de l'érable l'après-midi."
+    },
+    {
+      "uid": "transat_2",
+      "slot": "outdoor_seat",
+      "model": "transat",
+      "variant": "terracotta",
+      "label": "Transat",
+      "level": 0,
+      "at": [
+        4.6,
+        9.7
+      ],
+      "rot": 10,
+      "why": "À côté du premier."
+    },
+    {
+      "uid": "hamac",
+      "slot": "outdoor_seat",
+      "model": "hamac",
+      "label": "Hamac",
+      "level": 0,
+      "at": [
+        -2.4,
+        13.6
+      ],
+      "rot": 15,
+      "why": "Au calme, au fond du jardin."
+    },
+    {
+      "uid": "boite_lettres",
+      "slot": "outdoor_decor",
+      "model": "boite_lettres",
+      "label": "Boîte aux lettres",
+      "level": 0,
+      "at": [
+        1.13,
+        -10.15
+      ],
+      "rot": -90,
+      "why": "Au bord de l'allée, à deux pas de la rue, tournée vers celui qui arrive."
+    },
+    {
+      "uid": "plaque_maison",
+      "slot": "outdoor_decor",
+      "model": "plaque_maison",
+      "label": "Plaque de la maison",
+      "level": 0,
+      "at": [
+        0.93,
+        -4.163
+      ],
+      "rot": 0,
+      "why": "À droite de la porte d'entrée, à hauteur des yeux."
+    },
+    {
+      "uid": "velo_enfant",
+      "slot": "outdoor_decor",
+      "model": "velo_enfant",
+      "label": "Petit vélo",
+      "level": 0,
+      "at": [
+        2.25,
+        -6.3
+      ],
+      "rot": 125,
+      "why": "Laissé là en rentrant de l'école, à côté de l'allée du garage."
+    },
+    {
+      "uid": "fontaine",
+      "slot": "outdoor_decor",
+      "model": "fontaine_boule",
+      "label": "Fontaine",
+      "level": 0,
+      "at": [
+        2.2,
+        -8.7
+      ],
+      "rot": 0,
+      "why": "Entre l'allée et le garage : on entend l'eau en rentrant."
+    },
+    {
+      "uid": "tuyau_arrosage",
+      "slot": "outdoor_decor",
+      "model": "tuyau_enrouleur",
+      "label": "Tuyau d'arrosage",
+      "level": 0,
+      "at": [
+        1.74,
+        4.179
+      ],
+      "rot": 180,
+      "why": "Au bout de la terrasse, entre les pots et le massif qu'il arrose."
+    },
+    {
+      "uid": "outils_jardin",
+      "slot": "outdoor_decor",
+      "model": "outils_jardin",
+      "label": "Outils de jardin",
+      "level": 0,
+      "at": [
+        6.449,
+        0.3
+      ],
+      "rot": 90,
+      "why": "Sur le pignon du garage, à l'abri des pieds nus."
+    },
+    {
+      "uid": "nichoir",
+      "slot": "outdoor_decor",
+      "model": "nichoir",
+      "label": "Nichoir",
+      "level": 0,
+      "at": [
+        -5.275,
+        1.95
+      ],
+      "rot": -90,
+      "why": "À deux mètres du sol, hors de portée des chats, sur le mur le plus calme."
+    },
+    {
+      "uid": "bain_oiseaux",
+      "slot": "outdoor_decor",
+      "model": "bain_oiseaux",
+      "label": "Bain d'oiseaux",
+      "level": 0,
+      "at": [
+        6.9,
+        6.3
+      ],
+      "rot": 0,
+      "why": "Assez loin pour ne pas les faire fuir, assez près pour les voir depuis la table."
+    },
+    {
+      "uid": "arrosoir",
+      "slot": "outdoor_decor",
+      "model": "arrosoir",
+      "label": "Arrosoir",
+      "level": 0,
+      "at": [
+        0.18,
+        13.62
+      ],
+      "rot": 40,
+      "why": "Au pied du potager, plein."
+    },
+    {
+      "uid": "brouette",
+      "slot": "outdoor_decor",
+      "model": "brouette",
+      "label": "Brouette",
+      "level": 0,
+      "at": [
+        4.4,
+        14.35
+      ],
+      "rot": 65,
+      "why": "À côté du potager, avec le terreau."
+    },
+    {
+      "uid": "balancoire",
+      "slot": "outdoor_decor",
+      "model": "balancoire",
+      "label": "Balançoire",
+      "level": 0,
+      "at": [
+        -0.2,
+        10.6
+      ],
+      "rot": 0,
+      "why": "Au milieu de la pelouse, face à la terrasse : on les voit depuis la table. Deux mètres libres devant et derrière."
+    },
+    {
+      "uid": "bac_a_sable",
+      "slot": "outdoor_decor",
+      "model": "bac_a_sable",
+      "label": "Bac à sable",
+      "level": 0,
+      "at": [
+        -3.4,
+        9.1
+      ],
+      "rot": 0,
+      "why": "À trois pas du coin salon : on garde un œil dessus."
+    },
+    {
+      "uid": "cabane",
+      "slot": "outdoor_decor",
+      "model": "cabane_enfant",
+      "label": "Cabane",
+      "level": 0,
+      "at": [
+        -6.6,
+        13.02
+      ],
+      "rot": 90,
+      "why": "Entre le pommier et le bouleau, la porte vers la pelouse."
+    },
+    {
+      "uid": "palier_panorama",
+      "slot": "wall_art",
+      "model": "panorama_brume",
+      "label": "Grand tableau",
+      "level": 1,
+      "at": [
+        1.42,
+        0.579
+      ],
+      "rot": 0,
+      "z": 1.3,
+      "why": "Sur le grand mur nu au-dessus de l'escalier."
+    },
+    {
+      "uid": "palier_applique_1",
+      "slot": "lamp_wall",
+      "model": "applique_laiton",
+      "label": "Applique",
+      "level": 1,
+      "at": [
+        0.52,
+        0.497
+      ],
+      "rot": 0,
+      "why": "De part et d'autre du tableau : l'escalier reste éclairé le soir."
+    },
+    {
+      "uid": "palier_applique_2",
+      "slot": "lamp_wall",
+      "model": "applique_laiton",
+      "label": "Applique",
+      "level": 1,
+      "at": [
+        2.32,
+        0.497
+      ],
+      "rot": 0,
+      "why": "De part et d'autre du tableau : l'escalier reste éclairé le soir."
+    },
+    {
+      "uid": "ch2_skate",
+      "slot": "decor",
+      "model": "skateboard",
+      "label": "Skateboard",
+      "level": 1,
+      "at": [
+        0.8,
+        0.877
+      ],
+      "rot": 180,
+      "why": "Posé contre le mur, à côté de l'enceinte."
+    },
+    {
+      "uid": "sejour_console_jeux",
+      "slot": "toy",
+      "model": "console_manettes",
+      "label": "Console de jeux",
+      "level": 0,
+      "at": [
+        -4.5,
+        2.66
+      ],
+      "rot": 90,
+      "why": "Sur le meuble TV, les manettes à portée de main."
+    },
+    {
+      "uid": "garage_affiche",
+      "slot": "wall_art",
+      "model": "plan_velo",
+      "label": "Affiche",
+      "level": 0,
+      "at": [
+        5.966,
+        0.2
+      ],
+      "rot": -90,
+      "z": 1.35,
+      "why": "Au-dessus du vélo, évidemment."
+    },
+    {
+      "uid": "ch2_guitare",
+      "slot": "decor",
+      "model": "guitare_murale",
+      "label": "Guitare",
+      "level": 1,
+      "at": [
+        0.85,
+        0.798
+      ],
+      "rot": 180,
+      "why": "Au mur, au-dessus du skate : on la décroche depuis le lit."
+    },
+    {
+      "uid": "abri_jardin",
+      "slot": "outdoor_decor",
+      "model": "abri_jardin_200",
+      "label": "Abri de jardin",
+      "level": 0,
+      "at": [
+        8.1,
+        16.5
+      ],
+      "rot": 0,
+      "why": "Au fond à droite, la porte vers la maison : la tondeuse et les outils ne traversent plus le garage."
+    },
+    {
+      "uid": "composteur",
+      "slot": "outdoor_decor",
+      "model": "composteur",
+      "label": "Composteur",
+      "level": 0,
+      "at": [
+        5.85,
+        16.9
+      ],
+      "rot": 0,
+      "why": "Derrière le potager, loin de la terrasse."
+    },
+    {
+      "uid": "recuperateur_eau",
+      "slot": "outdoor_decor",
+      "model": "recuperateur_eau",
+      "label": "Récupérateur d'eau",
+      "level": 0,
+      "at": [
+        6.68,
+        16.85
+      ],
+      "rot": 0,
+      "why": "Contre l'abri, à dix pas du potager qu'il arrose."
+    },
+    {
+      "uid": "sejour_chaise_haute",
+      "slot": "chair",
+      "model": "chaise_haute",
+      "label": "Chaise haute",
+      "level": 0,
+      "at": [
+        -3.4,
+        0.07
+      ],
+      "rot": 0,
+      "why": "En bout de table : le petit dernier mange avec tout le monde."
+    },
+    {
+      "uid": "ch4_toise",
+      "slot": "toy",
+      "model": "toise_murale",
+      "label": "Toise",
+      "level": 1,
+      "at": [
+        -0.773,
+        -0.93
+      ],
+      "rot": -90,
+      "why": "Près de la porte : on se mesure en passant."
+    },
+    {
+      "uid": "ch4_lampe",
+      "slot": "lamp_table",
+      "model": "lampe_lapin",
+      "label": "Lampe lapin",
+      "level": 1,
+      "at": [
+        -3.33,
+        -3.55
+      ],
+      "rot": 180,
+      "why": "Sur le bureau, elle veille toute la nuit."
+    },
+    {
+      "uid": "ch5_nuages",
+      "slot": "shelf",
+      "model": "etagere_nuages",
+      "label": "Étagères nuages",
+      "level": 1,
+      "at": [
+        3.083,
+        -4.63
+      ],
+      "rot": 90,
+      "z": 1.4,
+      "why": "Au-dessus du coin lecture : les histoires du soir à portée du fauteuil."
+    },
+    {
+      "uid": "entree_lanterne",
+      "slot": "outdoor_decor",
+      "model": "applique_exterieure",
+      "label": "Lanterne de l'entrée",
+      "level": 0,
+      "at": [
+        1.5,
+        -4.27
+      ],
+      "rot": 0,
+      "why": "Sous l'auvent : elle éclaire la porte et le banc quand on rentre."
+    },
+    {
+      "uid": "terrasse_lanterne_mur",
+      "slot": "outdoor_decor",
+      "model": "applique_exterieure",
+      "label": "Lanterne de la terrasse",
+      "level": 0,
+      "at": [
+        -1.25,
+        4.22
+      ],
+      "rot": 180,
+      "z": 1.9,
+      "why": "Entre la porte de la cuisine et celle du séjour, pour dîner dehors."
+    },
+    {
+      "uid": "terrasse_lampe",
+      "slot": "lamp_table",
+      "model": "lampe_portable",
+      "label": "Lampe nomade",
+      "level": 0,
+      "at": [
+        0.38,
+        6.28
+      ],
+      "rot": 0,
+      "why": "Sur la table du jardin : on la sort le soir, sans fil."
+    },
+    {
+      "uid": "terrasse_salade",
+      "slot": "worktop_decor",
+      "model": "bol_salade",
+      "label": "Saladier",
+      "level": 0,
+      "at": [
+        -0.38,
+        6.3
+      ],
+      "rot": 0,
+      "why": "Le dîner est presque prêt."
+    },
+    {
+      "uid": "feu_brasero",
+      "slot": "outdoor_decor",
+      "model": "brasero",
+      "label": "Brasero",
+      "level": 0,
+      "at": [
+        5.7,
+        7.25
+      ],
+      "rot": 0,
+      "why": "Pour rester dehors quand la nuit tombe."
+    },
+    {
+      "uid": "feu_fauteuil_1",
+      "slot": "outdoor_seat",
+      "model": "fauteuil_adirondack",
+      "label": "Fauteuil Adirondack 1",
+      "level": 0,
+      "at": [
+        4.35,
+        7.0
+      ],
+      "rot": 80,
+      "why": "Trois assises autour du feu, face à la maison et au soleil couchant."
+    },
+    {
+      "uid": "feu_fauteuil_2",
+      "slot": "outdoor_seat",
+      "model": "fauteuil_adirondack",
+      "label": "Fauteuil Adirondack 2",
+      "level": 0,
+      "at": [
+        5.95,
+        8.62
+      ],
+      "rot": -10,
+      "why": "Trois assises autour du feu."
+    },
+    {
+      "uid": "feu_fauteuil_3",
+      "slot": "outdoor_seat",
+      "model": "fauteuil_adirondack",
+      "label": "Fauteuil Adirondack 3",
+      "level": 0,
+      "at": [
+        7.1,
+        7.62
+      ],
+      "rot": -80,
+      "why": "Trois assises autour du feu."
+    },
+    {
+      "uid": "jardin_linge",
+      "slot": "outdoor_decor",
+      "model": "etendoir_jardin",
+      "label": "Séchoir à linge",
+      "level": 0,
+      "at": [
+        0.35,
+        16.05
+      ],
+      "rot": 25,
+      "why": "Au fond, au soleil et à l'écart des jeux ; le linge du jour sèche."
+    },
+    {
+      "uid": "garage_draisienne",
+      "slot": "toy",
+      "model": "draisienne",
+      "label": "Draisienne",
+      "level": 0,
+      "at": [
+        4.93,
+        0.2
+      ],
+      "rot": 84,
+      "why": "À côté du grand vélo, prête à sortir."
+    },
+    {
+      "uid": "ch5_eveil",
+      "slot": "toy",
+      "model": "tapis_eveil",
+      "variant": "moutarde",
+      "label": "Tapis d'éveil",
+      "level": 1,
+      "at": [
+        4.62,
+        -3.52
+      ],
+      "rot": 20,
+      "why": "Au milieu du tapis rond, loin des meubles et face à la fenêtre."
+    },
+    {
+      "uid": "jardin_poulailler",
+      "slot": "outdoor_decor",
+      "model": "poulailler",
+      "label": "Poulailler",
+      "level": 0,
+      "at": [
+        3.95,
+        15.95
+      ],
+      "rot": 0,
+      "why": "Entre le potager et le compost, face à la maison."
+    },
+    {
+      "uid": "jardin_niche",
+      "slot": "outdoor_decor",
+      "model": "niche_chien",
+      "label": "Niche",
+      "level": 0,
+      "at": [
+        6.75,
+        4.95
+      ],
+      "rot": -90,
+      "why": "Au coin de la maison, tournée vers la terrasse."
+    },
+    {
+      "uid": "sejour_chat",
+      "slot": "decor",
+      "model": "coussin_chat",
+      "label": "Chat sur son coussin",
+      "level": 0,
+      "at": [
+        -4.03,
+        3.27
+      ],
+      "rot": 15,
+      "why": "Au soleil, à côté de la porte-fenêtre sans la gêner."
+    },
+    {
+      "uid": "terrasse_chien",
+      "slot": "decor",
+      "model": "chien_assis",
+      "label": "Chien",
+      "level": 0,
+      "at": [
+        -3.98,
+        5.22
+      ],
+      "rot": 25,
+      "why": "Assis près du canapé, il guette la porte du séjour."
+    },
+    {
+      "uid": "cuisine_gamelles",
+      "slot": "decor",
+      "model": "gamelles",
+      "label": "Gamelles du chat et du chien",
+      "level": 0,
+      "at": [
+        -0.58,
+        3.565
+      ],
+      "rot": 0,
+      "why": "Contre le mur, à côté de la porte du jardin : par là que le chien rentre, et hors du passage."
+    },
+    {
+      "uid": "ch4_poisson",
+      "slot": "decor",
+      "model": "bocal_poisson",
+      "label": "Bocal du poisson rouge",
+      "level": 1,
+      "at": [
+        -2.76,
+        -3.33
+      ],
+      "rot": 180,
+      "why": "Sur le bureau des enfants, loin du bord et à l'opposé de la lampe."
     }
   ]
 }

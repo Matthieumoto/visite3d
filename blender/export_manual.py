@@ -12,8 +12,8 @@ import sys
 
 import bpy
 
-PREFIX = re.compile(r"^(wall|floor|ceiling|roof|door|window|stairs|railing|furniture|terrain|spawn)_", re.I)
-LEVEL = re.compile(r"^level_\d+$", re.I)
+PREFIX = re.compile(r"^(wall|floor|ceiling|roof|door|window|stairs|railing|terrain|spawn)_", re.I)
+LEVEL = re.compile(r"^level_-?\d+$", re.I)
 
 
 def lint():
@@ -32,9 +32,7 @@ def lint():
 
     for o in bpy.data.objects:
         if o.type == "MESH" and not kind_ok(o):
-            problems.append(f"Objet « {o.name} » : préfixe inconnu (wall_, floor_, roof_, furniture_…).")
-        if o.type == "MESH" and o.name.lower().startswith("furniture_") and "furnitureId" not in o:
-            problems.append(f"Meuble « {o.name} » : ajoutez la propriété personnalisée furnitureId (ex. sofa_01).")
+            problems.append(f"Objet « {o.name} » : préfixe inconnu (wall_, floor_, roof_…). Les meubles ne vont pas dans la maison : ils se posent sur le site.")
         if o.type == "MESH" and any(abs(s - 1) > 1e-4 for s in o.scale):
             problems.append(f"Objet « {o.name} » : échelle non appliquée (Ctrl+A > Scale).")
     if not any(o.name.lower().startswith("spawn_") for o in bpy.data.objects):

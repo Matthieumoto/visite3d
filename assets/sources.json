@@ -1,5 +1,5 @@
 {
-  "_comment": "Sources des modèles et textures téléchargés par `npm run assets` (Poly Haven, licence CC0 : usage commercial libre, attribution non obligatoire mais affichée dans l'app, écran « Crédits »). `author` et `url` sont recopiés dans public/data/*.json au téléchargement. Ids vérifiés sur api.polyhaven.com le 20/12/2026. Les meubles `procedural` sont générés dans le code (src/three/proceduralFurniture.ts) : aucune licence tierce. Sketchfab CC-BY : non utilisé (téléchargement soumis à un compte + jeton API). fileRotation (degrés) corrige l'orientation si le meuble ne regarde pas vers -Y Blender (+Z Three.js). maxTris : simplification meshoptimizer au-delà.",
+  "_comment": "Sources des modèles et textures téléchargés par `npm run assets` (Poly Haven, licence CC0 : usage commercial libre, attribution non obligatoire mais affichée dans l'app, écran « Crédits »). `author` et `url` sont recopiés dans public/data/*.json au téléchargement. Ids vérifiés sur api.polyhaven.com le 20/12/2026. Tous les autres meubles et matières sont fabriqués par le projet (blender/furniture/, blender/surface_textures.py) : aucune licence tierce. Sketchfab CC-BY : non utilisé (téléchargement soumis à un compte + jeton API). fileRotation (degrés) corrige l'orientation si le meuble ne regarde pas vers -Y Blender (+Z Three.js). maxTris : simplification meshoptimizer au-delà.",
   "furniture": [
     {
       "id": "armchair_scandi",
@@ -38,14 +38,6 @@
       "author": "Kuutti Siitonen"
     },
     {
-      "id": "plant_monstera",
-      "polyhaven": "potted_plant_02",
-      "maxTris": 12000,
-      "url": "https://polyhaven.com/a/potted_plant_02",
-      "license": "CC0-1.0",
-      "author": "Rico Cilliers"
-    },
-    {
       "id": "sofa_indus",
       "polyhaven": "sofa_02",
       "url": "https://polyhaven.com/a/sofa_02",
@@ -82,14 +74,6 @@
       "url": "https://polyhaven.com/a/dining_chair_02",
       "license": "CC0-1.0",
       "author": "James Ray Cock"
-    },
-    {
-      "id": "plant_ficus",
-      "polyhaven": "potted_plant_01",
-      "maxTris": 12000,
-      "url": "https://polyhaven.com/a/potted_plant_01",
-      "license": "CC0-1.0",
-      "author": "Rico Cilliers"
     },
     {
       "id": "sofa_classique",

@@ -15,7 +15,7 @@
       "id": "vm3562",
       "status": "ready",
       "modelConfidence": "plan",
-      "title": "« Myosotis » — maison familiale 6 pièces",
+      "title": "Myosotis, maison familiale 6 pièces",
       "reference": "VM3562",
       "city": "Romilly-sur-Seine",
       "postalCode": "10100",
@@ -31,17 +31,35 @@
       "builtYear": 1985,
       "energyClass": "D",
       "sourceUrl": "https://c-claire.fr/biens/maison-6-pieces-romilly-sur-seine-vm3562",
-      "summary": "Maison familiale de 1985 dans un quartier calme : séjour traversant, cuisine, cinq chambres, deux salles d'eau et grand garage double intégré. Modèle 3D reconstitué depuis l'annonce, en attente du plan coté.",
+      "summary": "Maison familiale de 1985 dans un quartier calme : séjour traversant, cuisine, cinq chambres, deux salles d'eau et grand garage double intégré. Modèle 3D construit d'après le plan coté.",
       "model": "vm3562.glb",
-      "thumbnail": "models/thumbs/vm3562.jpg",
+      "thumbnail": "accueil/maison-origine-0.webp",
       "look": {
         "facade": "facade-roughcast-beige",
         "roof": "roof-tiles-brown",
         "floor": "floor-tiles-vm3562",
-        "wall": "wall-paint-plaster",
+        "wall": "wall-plain-white",
         "wallColor": "#ebe4d8",
         "floorByLevel": {
           "1": "floor-laminate-light"
+        },
+        "woodwork": {
+          "door": {
+            "materialId": "wood-oak-honey",
+            "color": "#a27850"
+          },
+          "front_door": {
+            "materialId": "wood-oak-honey",
+            "color": "#8f6238"
+          },
+          "garage_door": {
+            "materialId": "wood-painted",
+            "color": "#7a3b2e"
+          },
+          "stairs": {
+            "materialId": "wood-oak-honey",
+            "color": "#b99468"
+          }
         }
       },
       "levels": [
@@ -60,8 +78,8 @@
             {
               "id": "cuisine",
               "name": "Cuisine",
-              "area": 12.4,
-              "volume": 31
+              "area": 12.1,
+              "volume": 30.3
             },
             {
               "id": "entree",
@@ -79,8 +97,8 @@
             {
               "id": "garage",
               "name": "Garage",
-              "area": 26.3,
-              "volume": 65.7,
+              "area": 27.7,
+              "volume": 69.2,
               "habitable": false
             }
           ]
@@ -130,8 +148,8 @@
             {
               "id": "sdb2",
               "name": "Salle de bains 2",
-              "area": 3.3,
-              "volume": 8
+              "area": 3.2,
+              "volume": 7.7
             },
             {
               "id": "palier",

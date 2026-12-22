@@ -1,75 +1,57 @@
-import { useEffect, useRef } from 'react';
 import { SITE } from '../config';
-import { HouseViewer } from '../three/HouseViewer';
+import { isOffered } from '../layout/catalog';
 import { href } from '../router';
 import type { AppData } from '../types';
-import { Nav } from '../ui/Nav';
+import { Icon } from '../ui/icons';
+import { Compare } from '../ui/home/Compare';
+import { Lineup } from '../ui/home/Lineup';
+import { Making } from '../ui/home/Making';
+import { Repaint } from '../ui/home/Repaint';
+import { RoomTour } from '../ui/home/RoomTour';
+import { Stage } from '../ui/home/Stage';
+import '../styles/home.css';
 
-const STEPS = [
-  { n: '01', t: 'On modélise', d: 'À partir des plans de l’annonce, chaque bien est reconstruit en 3D, à l’échelle réelle.' },
-  { n: '02', t: 'Vous visitez', d: 'Faites le tour de la maquette, éclatez les étages ou marchez pièce par pièce.' },
-  { n: '03', t: 'Vous vous projetez', d: 'Vide ou meublée, moderne ou chaleureuse : changez murs, sols et ambiance en un clic.' },
-];
-
-export function Home({ data }: { data: AppData }) {
-  const mount = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!mount.current) return;
-    const v = new HouseViewer(mount.current);
-    v.load(null, data).then(() => {
-      const p = data.presets.presets.find((x) => x.id === 'sobre') ?? data.presets.presets[0];
-      v.applyPreset(p);
-      v.setAutoRotate(true);
-    });
-    return () => v.dispose();
-  }, [data]);
-
-  const first = data.properties.properties.find((p) => p.status === 'ready' && p.model);
-
+/** L'accueil s'affiche tout de suite ; ce qui dépend des données arrive quand elles sont là. */
+export function Home({ data }: { data: AppData | null }) {
+  const property = data?.properties.properties.find((p) => p.id === SITE.featured) ?? null;
+  const furniture = data?.furniture.items.filter(isOffered) ?? [];
   return (
-    <>
-      <Nav active="home" overlay />
+    <div className="accueil">
+      <title>{`${SITE.brand}, visitez une maison en 3D avant d’y aller`}</title>
       <main>
-        <section className="hero">
-          <div className="hero-text">
-            <p className="eyebrow">Visite 3D immobilière</p>
-            <h1>Entrez dans la maison<br />avant de la visiter.</h1>
-            <p className="lead">{SITE.baseline} Volumes réels, mobilier, ambiances : l’acheteur se projette, l’agent gagne du temps.</p>
-            <div className="cta">
-              {first && <a className="btn primary" href={href.visit(first.id)}>Essayer la visite 3D</a>}
-              <a className="btn" href={href.listings}>Voir les biens</a>
-            </div>
-          </div>
-          <div ref={mount} className="hero-canvas" aria-hidden />
-        </section>
-
-        <section className="band">
-          <h2>Comment ça marche</h2>
-          <div className="steps">
-            {STEPS.map((s) => (
-              <article key={s.n} className="glass step">
-                <span>{s.n}</span>
-                <h3>{s.t}</h3>
-                <p>{s.d}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="band about">
-          <div className="glass about-card">
-            <h2>Qui sommes-nous ?</h2>
+        <Stage data={data} property={property} />
+        {data && property && (
+          <>
+            <RoomTour property={property} />
+            <Compare />
+            <Lineup items={furniture} count={furniture.length} />
+            <Repaint ambiances={data.presets.ambiances} />
+            <Making propertyId={property.id} />
+          </>
+        )}
+        <section className="nous" id="nous">
+          <h2>Un plan à plat ne montre ni les volumes, ni la lumière, ni ce qu’on pourrait en faire.</h2>
+          <div>
             <p>
-              Nous sommes deux étudiants en MMI à Troyes. Nous construisons des visites 3D pour que les acheteurs
-              comprennent un bien en quelques minutes, et pour que les agents immobiliers se démarquent. {/* TODO : texte à personnaliser */}
+              On est deux étudiants en MMI à Troyes. On fait ces visites pour que les acheteurs comprennent une maison en
+              quelques minutes, et pour que les agents immobiliers se démarquent.
             </p>
-            <p className="muted">Pourquoi ? Parce qu’un plan à plat ne montre ni les volumes, ni la lumière, ni ce que l’on pourrait en faire.</p>
+            {SITE.contactEmail && <a className="btn encre" href={`mailto:${SITE.contactEmail}`}>Nous écrire<Icon name="arrow" /></a>}
           </div>
         </section>
-
-        <footer className="footer">© {new Date().getFullYear()} {SITE.brand} · Maquettes 3D indicatives, non contractuelles.</footer>
+        {property && (
+          <section className="nuitee">
+            <img src={`${import.meta.env.BASE_URL}accueil/nuit.webp`} alt="La maison le soir, fenêtres allumées" loading="lazy" decoding="async" />
+            <h2>La lumière est allumée.</h2>
+            <a className="btn fort grand" href={href.visit(property.id, { piece: 'entree' })}><Icon name="door" />Entrer dans la maison</a>
+          </section>
+        )}
       </main>
-    </>
+      <footer className="pied">
+        <span className="plaque">{SITE.brand}</span>
+        <a href={href.listings}>Les maisons</a>
+        <p>© {new Date().getFullYear()} {SITE.brand}. Maquettes 3D indicatives, non contractuelles.</p>
+      </footer>
+    </div>
   );
 }

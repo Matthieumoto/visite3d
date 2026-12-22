@@ -1,40 +1,50 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Mini routeur par hash (#/, #/biens, #/bien/<id>).
+ * Mini routeur par hash (#/, #/biens, #/bien/<id>?piece=sejour).
  * Le hash évite toute configuration serveur (sous-dossier, Apache, Nginx…).
  */
-export type Route = { name: 'home' } | { name: 'listings' } | { name: 'visit'; id: string };
+export type Route = { name: 'home' } | { name: 'listings' } | { name: 'visit'; id: string; params: URLSearchParams };
 
-function parse(hash: string): Route {
-  const path = hash.replace(/^#/, '').split('?')[0];
+/** Un lien abîmé (« %E0 ») ne doit pas casser la page. */
+function decode(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
+export function parseRoute(hash: string): Route {
+  const [path = '', query = ''] = hash.replace(/^#/, '').split('?');
   const visit = /^\/bien\/([^/]+)/.exec(path);
-  if (visit) return { name: 'visit', id: decodeURIComponent(visit[1]) };
+  if (visit) return { name: 'visit', id: decode(visit[1]!), params: new URLSearchParams(query) };
   if (path.startsWith('/biens')) return { name: 'listings' };
   return { name: 'home' };
 }
 
-export function useRoute(): Route {
-  const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
+/** `nth` compte les navigations : rouvrir le même lien partagé est une nouvelle visite. */
+export function useRoute(): { route: Route; nth: number } {
+  const [current, setCurrent] = useState(() => ({ route: parseRoute(window.location.hash), nth: 0 }));
   useEffect(() => {
     const on = () => {
-      setRoute(parse(window.location.hash));
-      window.scrollTo(0, 0);
+      setCurrent(({ nth }) => ({ route: parseRoute(window.location.hash), nth: nth + 1 }));
+      window.scrollTo({ top: 0, behavior: 'instant' });
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  return route;
+  return current;
 }
 
-/** Paramètres après « ? » dans le hash (ex. #/bien/vm3562?niveau=0). */
-export function hashParams(): URLSearchParams {
-  const q = window.location.hash.split('?')[1] ?? '';
-  return new URLSearchParams(q);
-}
+/** Réglages d'un lien de visite : pièce de départ, étage ouvert, aménagement partagé… */
+export type VisitParams = Partial<Record<'piece' | 'niveau' | 'toit' | 'meubles' | 'a', string>>;
 
 export const href = {
   home: '#/',
   listings: '#/biens',
-  visit: (id: string) => `#/bien/${encodeURIComponent(id)}`,
+  visit: (id: string, params: VisitParams = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return `#/bien/${encodeURIComponent(id)}${query && `?${query}`}`;
+  },
 };

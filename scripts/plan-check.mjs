@@ -12,7 +12,8 @@
  *   Plusieurs images : "underlay": [ {...level 0...}, {...level 1...} ].
  *
  * Contrôles : contour anti-horaire, ouvertures dans les murs et sans chevauchement, hauteurs cohérentes,
- * pièces dans le contour, meubles connus du catalogue, surfaces calculées vs `expectedArea` (annonce).
+ * pièces dans le contour, surfaces calculées vs `expectedArea` (annonce). Les meubles de l'aménagement
+ * (public/data/layouts/<id>.json) sont dessinés en vert ; leurs places sont vérifiées par `npm test`.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -26,7 +27,10 @@ if (!planPath) {
 }
 const root = resolve(import.meta.dirname, '..');
 const plan = JSON.parse(readFileSync(planPath, 'utf8'));
-const catalog = JSON.parse(readFileSync(resolve(root, 'public/data/furniture.json'), 'utf8')).items;
+const readData = (file) => { const path = resolve(root, 'public/data', file); return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null; };
+const catalog = new Map((readData('furniture.json')?.items ?? []).map((i) => [i.id, i]));
+/** Meubles posés au sol dans l'aménagement du site. */
+const furniture = (readData(`layouts/${plan.id}.json`)?.items ?? []).filter((i) => (catalog.get(i.model)?.mount ?? 'floor') === 'floor' && catalog.has(i.model));
 const errors = [];
 const warnings = [];
 const E = (m) => errors.push(m);
@@ -147,9 +151,6 @@ const levelsOut = [];
     if (outside.length) W(`${tag}, pièce « ${r.name} » : ${outside.length} sommet(s) hors du contour.`);
     return { ...r, area: a, center: c };
   });
-  for (const f of lv.furniture ?? []) {
-    if (!catalog.some((c) => c.id === f.id)) E(`${tag} : meuble « ${f.id} » absent de public/data/furniture.json.`);
-  }
   for (const s of lv.stairs ?? []) {
     if (s.type === 'winder') {
       const n = s.outer?.length;
@@ -243,7 +244,10 @@ const panels = levelsOut.map((L) => {
     else if (s.type === 'winder') g.push(`<polygon points="${[...s.outer, ...[...s.inner].reverse()].map((p) => `${X(p[0])},${Y(p[1])}`).join(' ')}" class="stairs" stroke-width="2"/><polyline points="${s.walkline.map((p) => `${X(p[0])},${Y(p[1])}`).join(' ')}" fill="none" stroke="#b99468" stroke-dasharray="4 3"/>`);
     else g.push(`<line x1="${X(s.from[0])}" y1="${Y(s.from[1])}" x2="${X(s.to[0])}" y2="${Y(s.to[1])}" class="stairs" stroke-width="${(s.width ?? 0.95) * S}"/>`);
   }
-  for (const f of L.lv.furniture ?? []) g.push(`<circle cx="${X(f.at[0])}" cy="${Y(f.at[1])}" r="5" class="furn"/><text x="${+X(f.at[0]) + 7}" y="${+Y(f.at[1]) + 4}" class="fid">${esc(f.id)}</text>`);
+  for (const { model, at, rot } of furniture.filter((f) => f.level === L.li - ground)) {
+    const [w, , d] = catalog.get(model).dimensions;
+    g.push(`<rect x="${(-w / 2) * S}" y="${(-d / 2) * S}" width="${w * S}" height="${d * S}" transform="translate(${X(at[0])} ${Y(at[1])}) rotate(${-rot})" class="furn"/>`);
+  }
   if (L.li === ground && plan.spawn) g.push(`<circle cx="${X(plan.spawn.at[0])}" cy="${Y(plan.spawn.at[1])}" r="7" class="spawn"/>`);
   g.push(`<text x="10" y="26" class="title">${esc(plan.id)} — ${esc(L.lv.name ?? `Niveau ${L.li}`)} (h ${L.lh} m)</text>`);
   g.push(`<line x1="${PW - 70}" y1="24" x2="${PW - 20}" y2="24" class="scale"/><text x="${PW - 70}" y="18" class="fid">1 m</text>`);
@@ -252,7 +256,7 @@ const panels = levelsOut.map((L) => {
 
 const css = `.grid{stroke:#e6e8eb;stroke-width:1}.axis{stroke:#b9c3d0;stroke-width:1.5}.fp{fill:#f7f4ee;stroke:none}.annex{fill:#eef1f4;stroke:#9aa3ad;stroke-dasharray:6 4}
 .roomp{fill:rgba(10,132,255,.06);stroke:rgba(10,132,255,.35);stroke-dasharray:4 3}.wext{fill:none;stroke:#2b2d30;stroke-linecap:square}.wint{fill:none;stroke:#6b6f76;stroke-linecap:square}
-.op-window{stroke:#38a0ff}.op-door{stroke:#c58a4a}.op-garage{stroke:#b4553a}.stairs{fill:none;stroke:rgba(185,148,104,.55)}.furn{fill:#5e9e5a}.spawn{fill:#ff375f}
+.op-window{stroke:#38a0ff}.op-door{stroke:#c58a4a}.op-garage{stroke:#b4553a}.stairs{fill:none;stroke:rgba(185,148,104,.55)}.furn{fill:#5e9e5a;fill-opacity:.28;stroke:#3f7a3c}.spawn{fill:#ff375f}
 text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}.room{font-size:13px;font-weight:600;text-anchor:middle;fill:#1d1d1f}.area{font-size:11px;text-anchor:middle;fill:#555}
 .fid{font-size:10px;fill:#555}.edge{font-size:12px;font-weight:700;fill:#ff375f;text-anchor:middle}.title{font-size:16px;font-weight:700}.scale{stroke:#000;stroke-width:3}`;
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PW * levelsOut.length}" height="${PH}" viewBox="0 0 ${PW * levelsOut.length} ${PH}"><style>${css}</style><rect width="100%" height="100%" fill="#fff"/>${panels

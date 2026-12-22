@@ -1,0 +1,117 @@
+/*
+ * Socle du site. Le nom de la première maison, « Myosotis », donne les couleurs : le bleu de la fleur, son cœur jaune,
+ * sa feuille. National Park est dessinée d'après des lettres gravées dans le bois, comme les plaques de nom des maisons.
+ */
+@font-face { font-family: 'National Park'; src: url('../assets/fonts/national-park-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'National Park'; src: url('../assets/fonts/national-park-bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+:root {
+  --encre: #16203a;
+  --encre-douce: #56607a;
+  --trait: rgba(22, 32, 58, 0.14);
+  --craie: #fff;
+  --brume: #eef3fb;
+  --myosotis: #8fb4e6;
+  --myosotis-pale: #d6e4f7;
+  --myosotis-fonce: #2a5da8;
+  --coeur: #ffd23f;
+  --coeur-fonce: #f2b705;
+  --feuille: #2f7a55;
+  --brique: #bf3f27;
+
+  --rayon: 12px;
+  --rayon-grand: 18px;
+  --ombre: 0 1px 2px rgba(22, 32, 58, 0.1), 0 8px 24px rgba(22, 32, 58, 0.14);
+  --sortie: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Bords des pages : assez larges pour l'encoche d'un téléphone couché. */
+  --marge: max(clamp(20px, 4.4vw, 72px), env(safe-area-inset-left), env(safe-area-inset-right));
+
+  font-family: 'National Park', ui-rounded, system-ui, sans-serif;
+  font-synthesis: none;
+  color: var(--encre);
+  accent-color: var(--myosotis-fonce);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--myosotis) transparent; scroll-behavior: smooth; }
+html, body, #root { margin: 0; min-height: 100%; }
+body { background: var(--craie); line-height: 1.5; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.05; letter-spacing: -0.015em; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: 0.09em; text-underline-offset: 0.2em; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+button:disabled { cursor: default; }
+img { display: block; max-width: 100%; }
+::selection { background: var(--coeur); color: var(--encre); }
+:focus-visible { outline: 3px solid var(--myosotis-fonce); outline-offset: 2px; border-radius: 6px; }
+.icon { display: block; flex: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Plaque de nom : la marque du site et le nom des maisons, vissés comme sur un portail. */
+.plaque { display: inline-flex; align-items: center; gap: 0.55em; padding: 0.42em 0.62em 0.4em; border-radius: 0.5em; background: var(--encre); color: var(--craie); font-weight: 700; line-height: 1; letter-spacing: 0.01em; text-decoration: none; }
+.plaque::before, .plaque::after { content: ''; width: 0.28em; height: 0.28em; border-radius: 50%; background: var(--myosotis); }
+
+/* En-tête de l'accueil et de la page des maisons */
+.entete-site { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: clamp(14px, 2vw, 26px) var(--marge); }
+.entete-site .plaque { font-size: 1.25rem; }
+.entete-site nav { display: flex; gap: clamp(14px, 2.4vw, 34px); }
+.entete-site nav :is(a, button) { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.entete-site nav :is(a, button):hover { text-decoration: underline; }
+.entete-site nav [aria-current] { text-decoration: underline; text-decoration-thickness: 0.14em; }
+/* Très petit téléphone : « Qui on est » n'est qu'un raccourci dans la page, il laisse la place. */
+@media (max-width: 350px) { .entete-site nav button { display: none; } }
+
+/* Boutons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 48px; padding: 0.55em 1.25em; border-radius: var(--rayon); font-weight: 700; text-decoration: none; background: var(--craie); color: var(--encre); transition: background-color 0.18s, transform 0.18s var(--sortie); }
+.btn:hover { background: var(--brume); }
+.btn:active { transform: scale(0.98); }
+.btn.fort { background: var(--coeur); }
+.btn.fort:hover { background: var(--coeur-fonce); }
+.btn.encre { background: var(--encre); color: var(--craie); }
+.btn.encre:hover { background: #24315a; }
+.btn.ligne { background: none; box-shadow: inset 0 0 0 2px currentColor; }
+.btn.ligne:hover { background: rgba(22, 32, 58, 0.08); }
+
+.rond { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--rayon); transition: background-color 0.15s; }
+.rond:hover:not(:disabled) { background: var(--brume); }
+.rond:disabled { opacity: 0.34; }
+.rond.danger { color: var(--brique); }
+
+/* Choix unique */
+.choix { display: flex; gap: 3px; padding: 3px; border-radius: var(--rayon); background: var(--brume); }
+.choix button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 4px 12px; border-radius: 9px; font-size: 15px; white-space: nowrap; color: var(--encre-douce); transition: background-color 0.15s, color 0.15s; }
+.choix button:hover { color: var(--encre); }
+.choix button[aria-checked='true'] { background: var(--craie); color: var(--encre); font-weight: 700; box-shadow: 0 1px 3px rgba(22, 32, 58, 0.18); }
+
+/* Champs */
+.champ { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: var(--rayon); background: var(--brume); box-shadow: inset 0 0 0 1px transparent; }
+.champ:focus-within { box-shadow: inset 0 0 0 2px var(--myosotis-fonce); background: var(--craie); }
+.champ input { flex: 1; min-width: 0; border: 0; background: none; outline: none; caret-color: var(--myosotis-fonce); }
+.champ input::placeholder { color: var(--encre-douce); opacity: 1; }
+.liste { appearance: none; width: 100%; min-height: 44px; padding: 0 38px 0 12px; border: 0; border-radius: var(--rayon); font-weight: 700; background: var(--brume) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2316203a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 9.5 12 16l6.5-6.5'/%3E%3C/svg%3E") no-repeat right 10px center; }
+input[type='range'] { appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--piste, var(--myosotis-pale)); }
+input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: var(--piste, var(--myosotis-pale)); }
+input[type='range']::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; border: 5px solid var(--encre); background: var(--coeur); }
+input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; border: 5px solid var(--encre); background: var(--coeur); }
+
+.bascule { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; text-align: left; }
+.bascule i { flex: none; position: relative; width: 46px; height: 28px; border-radius: 14px; background: #a9b3c8; transition: background-color 0.18s; }
+.bascule i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--craie); transition: transform 0.22s var(--sortie); }
+.bascule[aria-checked='true'] i { background: var(--feuille); }
+.bascule[aria-checked='true'] i::after { transform: translateX(18px); }
+
+.discret { color: var(--encre-douce); font-size: 15px; }
+
+/* Attente et erreurs */
+.attente { min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; background: var(--myosotis); }
+.porte { width: 46px; height: 72px; border: 4px solid var(--encre); border-bottom-width: 0; border-radius: 6px 6px 0 0; perspective: 160px; }
+.porte::before { content: ''; display: block; height: 100%; border-radius: 2px 2px 0 0; background: var(--coeur); transform-origin: left; animation: ouvrir 1.7s var(--sortie) infinite alternate; }
+@keyframes ouvrir { from { transform: rotateY(0); } to { transform: rotateY(-68deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

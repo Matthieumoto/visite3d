@@ -1,204 +1,168 @@
 /**
- * HouseViewer : toute la partie Three.js, sans dépendance à React.
- * L'UI appelle les méthodes publiques (setFurnished, applyPreset, setMode…).
+ * HouseViewer : la maison en 3D, sans dépendance à React. L'interface appelle les méthodes publiques.
+ *
+ * Il assemble des pièces indépendantes : HouseModel (étages, visibilité), Surfaces (peintures, sols, façade, boiseries),
+ * Lighting (soleil, lampes, lumière intérieure), WalkController et DoorSystem (visite à pied), OrbitView (vue d'en haut),
+ * FurnitureManager (meubles), Pointer et WalkKeys (souris, doigt, clavier).
  */
 import {
-  ACESFilmicToneMapping,
-  Box3,
-  Color,
-  DirectionalLight,
-  Euler,
-  HemisphereLight,
-  MathUtils,
-  Mesh,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  Object3D,
-  PCFShadowMap,
-  PMREMGenerator,
-  PerspectiveCamera,
-  Plane,
-  PlaneGeometry,
-  Quaternion,
-  Raycaster,
-  RepeatWrapping,
-  SRGBColorSpace,
-  Scene,
-  Texture,
-  TextureLoader,
-  Vector2,
-  Vector3,
-  WebGLRenderer,
+  MathUtils, PerspectiveCamera, Raycaster, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer,
+  type Mesh, type MeshStandardMaterial, type Object3D,
 } from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import type { AppData, Layout, MaterialDef, MaterialTarget, Preset } from '../types';
-import { FurnitureManager, disposeSharedLoaders, sharedLoaders } from './FurnitureManager';
-import { furnitureIdOf, furnitureRoot, kindOf, levelIndexOf, levelOf as levelOfNode, resolveKind } from './conventions';
-import { buildDemoHouse } from './demoHouse';
-import { proceduralTexture } from './procedural';
+import { nearestRoom } from '../layout/rooms';
+import type { AppData, Layout, MaterialTarget, PlanData, Point2, Property, SurfaceFinish } from '../types';
+import { within } from '../patience';
+import type { NavMode, Place, Touched, UiInset, ViewMode, ViewerEvents, ViewerOptions } from './viewerTypes';
+import { FurnitureManager, type PlacedItem, type Standpoint } from './FurnitureManager';
+import { OrbitView } from './OrbitView';
+import { Pointer } from './Pointer';
+import { SelectionFrame } from './SelectionFrame';
+import { WalkKeys } from './WalkKeys';
+import { furnitureRoot, levelOf } from './conventions';
+import { OUTSIDE } from './furniture/arrival';
+import { castersOf, groundKeyOf, rugsOf } from './furniture/groundMarks';
+import { canBeSeen, indoorsOf } from './furniture/visibility';
+import { loadHouseFiles, type HouseFiles } from './house/files';
+import { HouseModel } from './house/HouseModel';
+import { Surfaces } from './house/Surfaces';
+import { lookOf } from './house/look';
+import { mergeStatic } from './house/mergeStatic';
+import { stairsCenter } from './house/stairs';
+import { blocksSun } from './render/blocksSun';
+import { ContactShadows } from './render/contactShadows';
+import type { SunSite } from './render/daylight';
+import { LibMaterials } from './render/libMaterials';
+import { Lighting, lampsOf, type LampMode } from './render/lighting';
+import { Mirrors } from './render/mirrors';
+import { loadPicture } from './render/pictures';
+import { doorsOf, viewpointOf } from './viewpoint';
+import { WalkController, collisionWorldFromScene, doorsFromScene, type DoorSystem } from './walk';
 
-export type NavMode = 'orbit' | 'walk';
-export type ViewMode = 'model' | 'exploded' | 'plan';
-
-export interface ViewerEvents {
-  /** `uid` : emplacement de l'aménagement (meubles posés à l'exécution), absent pour les meubles du .glb. */
-  onSelectFurniture?: (furnitureId: string | null, uid?: string) => void;
-  /** L'aménagement a changé (retrait, remplacement, déplacement, style…). */
-  onLayoutChange?: () => void;
-  onModeChange?: (mode: NavMode) => void;
-}
-
-interface LevelEntry {
-  index: number;
-  group: Object3D;
-  baseY: number;
-  offset: number;
-}
-
-interface FurnitureEntry {
-  node: Object3D;
-  id: string | null;
-  isPlant: boolean;
-  tintMaterials: MeshStandardMaterial[];
-  allMaterials: MeshStandardMaterial[];
-  uid?: string;
-}
+export type { NavMode, Place, Touched, UiInset, ViewMode, ViewerEvents, ViewerOptions } from './viewerTypes';
 
 const BASE = import.meta.env.BASE_URL;
-const EYE = 1.62;
-const BODY_RADIUS = 0.28;
-/** Descente maximale d'un pas (une marche fait 18 cm). */
-const MAX_STEP_DOWN = 0.35;
-const FOOT_SAMPLES: [number, number][] = [[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]];
-const EXPLODE_GAP = 3.4;
-const HIGHLIGHT = new Color('#0a84ff');
-const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const coarsePointer = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+/** Champ de vision vertical pendant la visite : plus ouvert sur un écran en hauteur. */
+const WALK_FOV = { landscape: 66, portrait: 80 };
+const MAX_PITCH = 1.35;
+/** Une porte s'ouvre au clic ou à la touche E jusqu'à cette distance (m). */
+const DOOR_REACH = { click: 8, key: 2.4 };
+const MAX_FRAME = 0.05;
+/** Dans l'épaisseur d'une porte, on est encore dans une pièce (m). */
+const DOORWAY = 0.5;
+/** Vitesse à laquelle la vue se recentre quand un panneau s'ouvre (1/s), et la tête tourne avec les flèches (rad/s). */
+const RECENTER_RATE = 9;
+const TURN_RATE = 1.7;
+/** Ce qu'on voit autour d'un meuble cadré seul, au jardin (m). */
+const ITEM_AROUND = 2.2;
+/** Place toujours comptée pour la maison, même si un panneau couvre tout un petit écran (part de sa hauteur). */
+const MIN_FREE = 0.2;
+/** Autour de l'escalier (m), on voit les deux étages : leurs meubles restent affichés. */
+const STAIR_VIEW = 3.2;
+/** Finesse de ce qu'on dessine par les fenêtres de la maison fermée, et pas (m) auquel on revoit ce choix en bougeant. */
+const DETAIL = { desktop: 30, phone: 18, step: 1 };
+/** Les images de la maison en retard de plus de ça se poseront plus tard, sur une couleur unie (ms). */
+const PICTURES = 8000;
+/** Miroirs calculés à la fois, et finesse de leur reflet. */
+const REFLECTIONS = { desktop: { count: 2, scale: 0.75 }, phone: { count: 1, scale: 0.45 } };
+
+const media = (query: string) => typeof window !== 'undefined' && window.matchMedia(query).matches;
+const reducedMotion = () => media('(prefers-reduced-motion: reduce)');
+const coarsePointer = media('(pointer: coarse)');
 
 export class HouseViewer {
   readonly renderer: WebGLRenderer;
-  private scene = new Scene();
-  private camera = new PerspectiveCamera(42, 1, 0.05, 300);
-  private orbit: OrbitControls;
-  private sun = new DirectionalLight('#fff6ea', 2.6);
-  private hemi = new HemisphereLight('#ffffff', '#c9ccd2', 0.55);
-  private raycaster = new Raycaster();
-  private resizeObserver: ResizeObserver;
-  private raf = 0;
-  private lastTime = performance.now();
-  private disposed = false;
-
-  private house: Object3D | null = null;
-  private levels: LevelEntry[] = [];
-  private roofNodes: { node: Object3D; baseY: number }[] = [];
-  private ceilingNodes: Object3D[] = [];
-  private furniture: FurnitureEntry[] = [];
-  private spawn = new Vector3(0, 0, 0);
-  private spawnYaw = 0;
-  private bounds = new Box3();
-  /** Cibles de matériau : les 4 du preset + `floor@N` (sol propre à un niveau, ex. stratifié à l'étage). */
-  private mats: Record<string, MeshStandardMaterial> = {
-    wall: new MeshStandardMaterial({ name: 'web_wall' }),
-    facade: new MeshStandardMaterial({ name: 'web_facade' }),
-    floor: new MeshStandardMaterial({ name: 'web_floor' }),
-    roof: new MeshStandardMaterial({ name: 'web_roof' }),
-  };
-  private textureCache = new Map<string, Promise<Texture>>();
-  private textureLoader = new TextureLoader();
-  private matRequest: Record<string, string> = {};
-  /** Dalles de sol par niveau, pour les sols propres à un niveau (`setLevelFloor`). */
-  private floorMeshes = new Map<number, Mesh[]>();
-  private furnisher: FurnitureManager | null = null;
-  private drag: { uid: string; plane: Plane; grab: Vector3; pointerId: number } | null = null;
-  /** Empreinte au sol du meuble sélectionné (1 × 1 m, mise à l'échelle). */
-  private footprint = (() => {
-    const geo = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    const m = new Mesh(geo, new MeshBasicMaterial({ color: HIGHLIGHT, transparent: true, opacity: 0.28, depthWrite: false }));
-    m.position.y = 0.006;
-    m.renderOrder = 1;
-    m.raycast = () => {}; // jamais cliquable ni obstacle
-    return m;
-  })();
+  readonly camera = new PerspectiveCamera(42, 1, 0.05, 400);
+  private readonly scene = new Scene();
+  private readonly lighting: Lighting;
+  private readonly mirrors: Mirrors;
+  /** La vue d'en haut : l'interface la tourne et l'approche au clavier. */
+  readonly orbit: OrbitView;
+  private readonly pointer: Pointer;
+  private readonly keys: WalkKeys;
+  private readonly selection = new SelectionFrame();
+  private readonly contact = new ContactShadows();
+  private readonly raycaster = new Raycaster();
+  private readonly resizeObserver: ResizeObserver;
 
   private data: AppData | null = null;
+  private property: Property | null = null;
+  private plan: PlanData | null = null;
+  private house: HouseModel | null = null;
+  private surfaces: Surfaces | null = null;
+  private lib: LibMaterials | null = null;
+  private furnisher: FurnitureManager | null = null;
+  private walker: WalkController | null = null;
+  /** Portes de la maison (état, ouverture, écoute des changements). */
+  doors: DoorSystem | null = null;
+
   private mode: NavMode = 'orbit';
   private view: ViewMode = 'model';
-  private furnished = true;
-  private plants = true;
-  private roofVisible = true;
-  private ambient = 0.55;
-  /** Niveau « coupé » (maison de poupée) : on masque ce qui est au-dessus, toit compris. null = tout. */
   private focusLevel: number | null = null;
-  private hiddenLevels = new Set<number>();
-  private terrainNodes: Object3D[] = [];
-  private levelMinY = new Map<number, number>();
-  private roofLift = 0;
-  private selected: FurnitureEntry | null = null;
+  private readonly hiddenLevels = new Set<number>();
+  private roofVisible = true;
+  private furnished = true;
+  private readonly stairs = new Vector3(Infinity, 0, Infinity);
+  /** Étages dont on montre les meubles pendant la visite. */
+  private shownLevels = '';
+  /** D'où l'on a choisi les meubles à dessiner. */
+  private readonly lookedFrom = new Vector3();
+  /** Le toit ou un étage se soulève, se repose ou s'écarte. */
+  private lifting = false;
+  private standpoint: Standpoint = OUTSIDE;
+  /** Dernier étage et dernière pièce annoncés. */
+  private whereabouts = '';
+  private doorNear: string | null = null;
 
-  // Visite à pied
-  private feet = new Vector3();
   private yaw = 0;
   private pitch = 0;
-  private keys = new Set<string>();
-  private moveInput = new Vector2();
-  /** Portes battantes : clic (ou touche E en visite) pour ouvrir / fermer. Fermées, elles bloquent le passage. */
-  private doors: { root: Object3D; openY: number; closedY: number; open: boolean }[] = [];
-  private wallColliders: Object3D[] = [];
-  private groundColliders: Object3D[] = [];
-  private savedOrbit: { pos: Vector3; target: Vector3 } | null = null;
+  private selectedUid: string | null = null;
+  private dragged: string | null = null;
+  /** Bords recouverts par des panneaux (px), et décalage de la vue qui en découle. */
+  private inset: UiInset = { left: 0, right: 0, bottom: 0 };
+  private readonly shift = new Vector2();
+  /** Où sont les meubles : rien à recalculer au sol quand seule une couleur change. */
+  private groundKey = '';
 
-  // Pointeur
-  private pointerDown: { x: number; y: number; moved: boolean } | null = null;
+  private raf = 0;
+  private lastTime = performance.now();
+  private active = true;
+  /** Rien ne se dessine avant `warmUp` : préparer deux fois les matières ralentirait l'arrivée. */
+  private warm = false;
+  private disposed = false;
 
-  // Transition caméra
-  private tween: { fromPos: Vector3; toPos: Vector3; fromTarget: Vector3; toTarget: Vector3; t: number } | null = null;
-
-  constructor(private container: HTMLElement, private events: ViewerEvents = {}) {
+  constructor(private readonly container: HTMLElement, private readonly events: ViewerEvents = {}, { showcase = false }: ViewerOptions = {}) {
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    // Profil mobile : moins de pixels et une ombre plus légère (le GPU d'un téléphone est vite saturé).
+    // Téléphone : moins de pixels et une ombre plus légère, sa carte graphique est vite saturée.
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, coarsePointer ? 1.5 : 2));
     this.renderer.outputColorSpace = SRGBColorSpace;
-    this.renderer.toneMapping = ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.92;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = PCFShadowMap;
     this.renderer.setClearColor(0x000000, 0);
-    container.appendChild(this.renderer.domElement);
-    this.renderer.domElement.style.touchAction = 'none';
-
-    const pmrem = new PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.35;
-    pmrem.dispose();
-
-    this.sun.position.set(9, 16, 7);
-    this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(coarsePointer ? 1024 : 2048, coarsePointer ? 1024 : 2048);
-    this.sun.shadow.bias = -0.0004;
-    this.sun.shadow.normalBias = 0.04;
-    const sc = this.sun.shadow.camera;
-    sc.left = sc.bottom = -16;
-    sc.right = sc.top = 16;
-    sc.near = 1;
-    sc.far = 60;
-    this.scene.add(this.sun, this.sun.target, this.hemi);
-
-    this.camera.rotation.order = 'YXZ';
-    this.orbit = new OrbitControls(this.camera, this.renderer.domElement);
-    this.orbit.enableDamping = true;
-    this.orbit.dampingFactor = 0.08;
-    this.orbit.maxPolarAngle = Math.PI / 2 - 0.03;
-    this.orbit.minDistance = 4;
-    this.orbit.maxDistance = 60;
-
     const el = this.renderer.domElement;
-    el.addEventListener('pointerdown', this.onPointerDown);
-    el.addEventListener('pointermove', this.onPointerMove);
-    el.addEventListener('pointerup', this.onPointerUp);
-    window.addEventListener('keydown', this.onKeyDown);
-    window.addEventListener('keyup', this.onKeyUp);
-    window.addEventListener('blur', this.onBlur);
+    container.appendChild(el);
+
+    this.lighting = new Lighting(this.renderer, this.scene, { light: coarsePointer });
+    this.mirrors = new Mirrors(this.renderer, this.scene, { ...(coarsePointer ? REFLECTIONS.phone : REFLECTIONS.desktop), patch: this.lighting.patch });
+    this.camera.rotation.order = 'YXZ';
+    this.orbit = new OrbitView(this.camera, el, reducedMotion);
+    this.pointer = new Pointer(el, {
+      isWalking: () => this.mode === 'walk',
+      look: (yaw, pitch) => this.look(yaw, pitch),
+      click: (ndc) => { if (!showcase) this.pick(ndc); },
+      grab: (ndc) => !showcase && this.grab(ndc),
+      drag: (ndc) => this.drag(ndc),
+      release: (cancelled) => this.release(cancelled),
+    });
+    this.keys = new WalkKeys({
+      active: () => this.mode === 'walk',
+      leave: () => {
+        if (this.selectedUid) this.choose(null);
+        else this.setMode('orbit');
+      },
+      door: () => this.toggleNearestDoor(),
+    });
+    if (showcase) {
+      this.orbit.controls.enableZoom = this.orbit.controls.enablePan = false;
+      el.style.touchAction = 'pan-y';
+    }
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
@@ -208,863 +172,629 @@ export class HouseViewer {
 
   // ------------------------------------------------------------------ chargement
 
-  /** Charge un .glb (chemin relatif à public/models/) ou la maison témoin si `model` est null. */
-  async load(model: string | null, data: AppData): Promise<void> {
-    this.data = data;
-    let root: Object3D;
-    if (model) {
-      const gltf = await sharedLoaders(this.renderer).gltf.loadAsync(`${BASE}models/${model}`);
-      root = gltf.scene;
-      root.traverse((o) => {
-        if ((o as Mesh).isMesh) {
-          o.castShadow = true;
-          o.receiveShadow = true;
-        }
-      });
-    } else {
-      root = buildDemoHouse();
+  /** Charge la maison d'un bien, sa lumière et ses matières. Les meubles viennent ensuite (`openLayout`) : ils retarderaient tout. */
+  async load(property: Property, data: AppData, plan: PlanData | null = null): Promise<void> {
+    if (!property.model) throw new Error(`Le bien ${property.id} n’a pas encore de modèle 3D.`);
+    const [files] = await Promise.all([loadHouseFiles(BASE, property, plan), this.contact.load(BASE)]);
+    if (this.disposed) {
+      files.volume?.dispose();
+      return;
     }
-    if (this.disposed) return;
-    this.ingest(root);
+    this.data = data;
+    this.property = property;
+    this.plan = plan;
+    this.build(files);
+    await within(Promise.all([this.surfaces!.ready(), this.lib?.ready()]), PICTURES);
   }
 
-  /** Indexe la scène d'après la convention de nommage. */
-  private ingest(root: Object3D) {
-    if (this.house) this.scene.remove(this.house);
-    this.furnisher?.dispose();
-    this.furnisher = null;
-    this.house = root;
+  /** Prépare les matières, puis montre la maison : la première image ne saccade pas. */
+  async warmUp(): Promise<void> {
+    const { renderer, scene, camera } = this;
+    if (this.surfaces) await within(this.surfaces.ready(), PICTURES);
+    if (this.disposed) return;
+    await renderer.compileAsync(scene, camera);
+    if (this.disposed) return;
+    renderer.render(scene, camera);
+    this.warm = true;
+  }
+
+  /** Hors de l'écran, rien ne tourne. */
+  setActive(active: boolean): void {
+    this.active = active;
+  }
+
+  private build({ root, volume, library }: HouseFiles): void {
+    this.clear();
+    this.lighting.setVolume(volume);
+    const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    this.lib = library && new LibMaterials(library, { base: BASE, patch: this.lighting.patch, anisotropy });
+    this.surfaces = new Surfaces(this.data?.materials.materials ?? [], {
+      lib: this.lib, patch: this.lighting.patch, anisotropy, loadTexture: (path) => loadPicture(`${BASE}textures/${path}`),
+    });
+
+    // Collisions et portes se lisent sur la maison d'origine, avant la fusion des maillages.
+    const world = collisionWorldFromScene(root);
+    this.doors = doorsFromScene(root, { initial: 'open', duration: reducedMotion() ? 0 : undefined });
+    root.traverse((o) => {
+      if (!(o as Mesh).isMesh) return;
+      o.castShadow = blocksSun((o as Mesh).material);
+      o.receiveShadow = true;
+    });
+    this.stairs.copy(stairsCenter(root));
+    mergeStatic(root);
+
+    this.house = new HouseModel(root);
+    this.surfaces.attach(root);
+    this.paintHouse();
     this.scene.add(root);
-    this.levels = [];
-    this.doors = [];
-    this.roofNodes = [];
-    this.ceilingNodes = [];
-    this.furniture = [];
-    const catalog = this.data?.furniture.items ?? [];
-    const furnitureRoots: Object3D[] = [];
-    let spawn: Object3D | null = null;
-
-    root.traverse((o) => {
-      const idx = levelIndexOf(o.name);
-      if (idx !== null) this.levels.push({ index: idx, group: o, baseY: o.position.y, offset: 0 });
-      const own = kindOf(o.name);
-      if (own === 'furniture' && !furnitureRoot(o.parent ?? new Object3D())) furnitureRoots.push(o);
-      if (own === 'spawn' && !spawn) spawn = o;
-      if (own === 'door' && o.children.some((c) => c.name === `${o.name}_leaf`)) {
-        const deg = Number(o.userData?.openDeg ?? 75);
-        this.doors.push({ root: o, openY: o.rotation.y, closedY: o.rotation.y - MathUtils.degToRad(deg), open: true });
-      }
-
-      const mesh = o as Mesh;
-      if (!mesh.isMesh) return;
-      const kind = resolveKind(o);
-      if (o.userData?.keepMaterial) return;
-      if (kind === 'wall') {
-        const name = (mesh.material as MeshStandardMaterial).name ?? '';
-        mesh.material = /^facade/i.test(name) ? this.mats.facade : this.mats.wall;
-      } else if (kind === 'floor' || kind === 'roof') {
-        mesh.material = this.mats[kind];
-        if (kind === 'floor') {
-          const lv = levelOfNode(o) ?? 0;
-          this.floorMeshes.set(lv, [...(this.floorMeshes.get(lv) ?? []), mesh]);
-        }
-      }
-    });
-
-    // Toit et plafonds : on prend le nœud le plus haut portant le préfixe.
-    root.traverse((o) => {
-      const k = kindOf(o.name);
-      if (k === 'roof' && kindOf(o.parent?.name ?? '') !== 'roof') this.roofNodes.push({ node: o, baseY: o.position.y });
-      if (k === 'ceiling' && kindOf(o.parent?.name ?? '') !== 'ceiling') this.ceilingNodes.push(o);
-    });
-    this.levels.sort((a, b) => a.index - b.index);
-    this.terrainNodes = [];
-    root.traverse((o) => { if (kindOf(o.name) === 'terrain') this.terrainNodes.push(o); });
-    root.updateMatrixWorld(true);
-    this.levelMinY.clear();
-    for (const l of this.levels) {
-      const b = new Box3();
-      l.group.traverse((o) => { if ((o as Mesh).isMesh && resolveKind(o) === 'floor') b.expandByObject(o, true); });
-      if (!b.isEmpty()) this.levelMinY.set(l.index, b.max.y);
-    }
-
-    for (const node of furnitureRoots) {
-      const id = furnitureIdOf(node, catalog);
-      const def = catalog.find((f) => f.id === id);
-      const cloned = new Map<MeshStandardMaterial, MeshStandardMaterial>();
-      node.traverse((o) => {
-        const mesh = o as Mesh;
-        if (!mesh.isMesh) return;
-        const src = mesh.material as MeshStandardMaterial;
-        if (!cloned.has(src)) {
-          const c = src.clone();
-          c.name = src.name;
-          cloned.set(src, c);
-        }
-        mesh.material = cloned.get(src)!;
-      });
-      const all = [...cloned.values()];
-      this.furniture.push({
-        node,
-        id,
-        isPlant: def ? def.category === 'plant' : /plant/i.test(node.name),
-        tintMaterials: all.filter((m) => /^tint/i.test(m.name)),
-        allMaterials: all,
-      });
-    }
-
-    // Emprise de la maison (sans le terrain) pour cadrer la caméra.
-    this.bounds.makeEmpty();
-    root.updateMatrixWorld(true);
-    root.traverse((o) => {
-      const m = o as Mesh;
-      if (m.isMesh && resolveKind(o) !== 'terrain') this.bounds.expandByObject(o, true);
-    });
-
-    if (spawn) {
-      (spawn as Object3D).getWorldPosition(this.spawn);
-      this.spawnYaw = new Euler().setFromQuaternion((spawn as Object3D).getWorldQuaternion(new Quaternion()), 'YXZ').y;
-    }
-    else this.bounds.getCenter(this.spawn).setY(this.bounds.min.y + 0.2);
-
-    this.applyVisibility();
+    this.walker = new WalkController({ world, doors: this.doors, obstacles: () => this.furnisher?.obstacles({ fixedOnly: !this.furnished }) ?? [] });
+    this.lighting.frame(this.house.site);
+    this.refreshView();
     this.frame(false);
   }
 
-  // ------------------------------------------------------------------ API publique
-
-  getLevelIndexes(): number[] {
-    return this.levels.map((l) => l.index);
+  private clear(): void {
+    this.select(null);
+    this.mirrors.collect([]);
+    this.furnisher?.dispose();
+    this.furnisher = null;
+    this.surfaces?.dispose();
+    this.lib?.dispose();
+    const root = this.house?.root;
+    if (!root) return;
+    root.removeFromParent();
+    root.traverse((o) => { if ((o as Mesh).isMesh) (o as Mesh).geometry.dispose(); });
+    this.house = null;
   }
 
-  // --- Aménagement modifiable (meubles posés à l'exécution)
+  // ------------------------------------------------------------------ aménagement
 
-  /** Pose l'aménagement d'origine du bien (et les modifications sauvegardées de l'acheteur). */
-  async loadLayout(layout: Layout) {
-    if (!this.data || !this.house) return;
-    const levelOf = (i: number) => this.levels.find((l) => l.index === i) ?? null;
-    const f = new FurnitureManager(this.renderer, this.data, layout, {
-      levelGroup: (i) => levelOf(i)?.group ?? null,
-      floorLocalY: (i) => (this.levelMinY.get(i) ?? 0) - (levelOf(i)?.baseY ?? 0),
-      onChange: () => this.syncLayout(),
-    });
+  /**
+   * Ouvre l'aménagement du bien, avec les modifications enregistrées. Les meubles arrivent quand on appelle ensuite `init`, ou
+   * `importState` pour un lien reçu. `keep: false` : rien n'est lu ni enregistré.
+   */
+  openLayout(layout: Layout, { keep = true }: { keep?: boolean } = {}): FurnitureManager | null {
+    const { data, house } = this;
+    if (!data || !house) return null;
+    const f = new FurnitureManager(data, layout, {
+      levelGroup: (i) => house.level(i)?.group ?? null,
+      floorLocalY: (i) => house.floorY(i) - (house.level(i)?.baseY ?? 0),
+      libMaterial: (name, color) => this.lib?.get(name, { color }) ?? null,
+      dress: async (names) => { await this.lib?.ready(names); },
+      decorate: (placed) => placed.materials.forEach(this.lighting.patch),
+      onChange: () => this.refreshLayout(),
+      onArrival: (arrival) => this.events.onArrival?.(arrival),
+    }, this.plan, keep ? {} : { storage: null });
+    f.favour(this.standpoint);
     this.furnisher = f;
-    await f.init();
-    if (this.furnisher !== f) return;
-    if (f.state.emptied) this.furnished = false;
-    this.syncLayout();
+    this.paintHouse();
+    return f;
   }
 
   /** Gestionnaire de l'aménagement (null si le bien n'en a pas). */
-  get layout() {
+  get layout(): FurnitureManager | null {
     return this.furnisher;
   }
 
-  /** « Vider » / « Remeubler » : vide tout, ou remet l'aménagement d'origine dans le style courant. */
-  async setEmptied(empty: boolean) {
-    if (empty) {
-      this.furnisher?.setEmptied(true);
-      this.setFurnished(false);
-    } else {
-      this.setFurnished(true);
-      await this.furnisher?.refurnish();
-    }
+  /** Montre ou cache les meubles, sans rien enregistrer. */
+  setFurnished(on: boolean): void {
+    this.furnished = on;
+    if (!on) this.choose(null);
+    this.refreshLayout();
   }
 
-  /** Meuble sélectionné (uid d'emplacement) : null si rien, ou un meuble du .glb. */
-  getSelectedUid() {
-    return this.selected?.uid ?? null;
-  }
-
-  private syncLayout() {
-    const f = this.furnisher;
-    if (!f) return;
-    const selectedUid = this.selected?.uid;
-    if (selectedUid) this.select(null);
-    this.furniture = this.furniture.filter((e) => !e.uid);
-    for (const p of f.items())
-      this.furniture.push({
-        node: p.node,
-        id: p.def.id,
-        isPlant: p.def.category === 'plant',
-        tintMaterials: p.tintMaterials,
-        allMaterials: p.materials,
-        uid: p.uid,
-      });
-    const again = selectedUid ? this.furniture.find((e) => e.uid === selectedUid) : undefined;
-    if (again && !f.isHidden(again.uid!)) this.select(again.id, again);
-    else if (selectedUid) this.events.onSelectFurniture?.(null);
-    this.applyVisibility();
+  /** Tout ce qui dépend des meubles : visibilité, ombres au sol, lampes, peintures de pièce, sélection. */
+  private refreshLayout(): void {
+    this.showFurniture();
+    this.mirrors.collect((this.furnisher?.items() ?? []).map((p) => p.node));
+    this.paintHouse();
+    this.refreshChoice();
+    const ground = (this.furnisher?.items() ?? []).filter((p) => this.isShown(p)).map(groundKeyOf).join();
+    if (ground !== this.groundKey) this.refreshGround();
+    this.groundKey = ground;
     this.events.onLayoutChange?.();
   }
 
-  setFurnished(on: boolean) {
-    this.furnished = on;
-    if (this.furnisher && this.furnisher.state.emptied === on) this.furnisher.setEmptied(!on);
-    if (!on) this.select(null);
-    this.applyVisibility();
+  /** Ce que le visiteur a sous les yeux change : si des meubles arrivent encore, ceux-là passent devant. */
+  private favour(level: number | null, room: string | null = null): void {
+    this.standpoint = { level, room };
+    this.furnisher?.favour(this.standpoint);
   }
 
-  setPlants(on: boolean) {
-    this.plants = on;
-    this.applyVisibility();
+  private isShown(p: PlacedItem): boolean {
+    if (this.furnisher?.isHidden(p.uid)) return false;
+    return this.furnished || !!p.item.fixed;
   }
 
-  setLevelVisible(index: number, visible: boolean) {
+  private showFurniture(): void {
+    const levels = this.shownLevels ? new Set(this.shownLevels.split(',').map(Number)) : null;
+    const sight = {
+      levels, indoors: this.fromOutside && this.house ? indoorsOf(this.plan, this.house.bounds) : null,
+      eye: this.lookedFrom.copy(this.camera.position), finest: coarsePointer ? DETAIL.phone : DETAIL.desktop,
+    };
+    for (const p of this.furnisher?.items() ?? []) p.node.visible = this.isShown(p) && canBeSeen(p, sight);
+  }
+
+  /** Vrai quand on regarde la maison fermée de dehors : du jardin, ou d'en haut avec son toit. */
+  private get fromOutside(): boolean {
+    if (this.mode === 'walk') return this.whereabouts.endsWith(':null');
+    return this.view === 'model' && this.focusLevel === null && this.roofVisible && !this.hiddenLevels.size && !this.lifting;
+  }
+
+  /** Ombres de contact, ombres portées et lampes : à refaire dès qu'un meuble bouge. */
+  private refreshGround(): void {
+    const { house, furnisher } = this;
+    if (!house || !furnisher) return;
+    const shown = furnisher.items().filter((p) => this.isShown(p));
+    for (const { index, group } of house.levels) {
+      const here = shown.filter((p) => p.item.level === index);
+      this.contact.update(index, group, castersOf(here), rugsOf(here));
+    }
+    this.lib?.setLamps(this.lighting.lampLevel);
+    this.lighting.setLamps(lampsOf(shown));
+    this.lighting.requestShadows();
+  }
+
+  /** null si le meuble est retiré, caché, ou parti avec son étage. */
+  private visibleItem(uid: string): PlacedItem | null {
+    const p = this.furnisher?.get(uid);
+    return p && this.isShown(p) && this.house?.level(p.item.level)?.lid.wanted ? p : null;
+  }
+
+  /** Ce qu'on ne voit plus n'est plus choisi. */
+  private refreshChoice(): void {
+    const item = this.selectedUid ? this.visibleItem(this.selectedUid) : null;
+    if (this.selectedUid && !item) this.choose(null);
+    else this.selection.show(item);
+  }
+
+  // ------------------------------------------------------------------ vue
+
+  getLevelIndexes(): number[] {
+    return this.house?.levels.map((l) => l.index) ?? [];
+  }
+
+  setLevelVisible(index: number, visible: boolean): void {
     if (visible) this.hiddenLevels.delete(index);
     else this.hiddenLevels.add(index);
-    this.applyVisibility();
+    this.refreshView();
   }
 
-  /** Maison de poupée : affiche les niveaux jusqu'à `index` inclus, sans toit. null = toute la maison. */
-  setFocusLevel(index: number | null) {
+  /** Maison de poupée : montre les étages jusqu'à `index`, sans toit. null = toute la maison. */
+  setFocusLevel(index: number | null): void {
     this.focusLevel = index;
-    this.applyVisibility();
+    this.favour(index);
+    this.refreshView();
   }
 
-  getFocusLevel() {
+  getFocusLevel(): number | null {
     return this.focusLevel;
   }
 
-  /** true si le niveau est sous le terrain (sous-sol). */
-  isBelowGround(index: number) {
-    return (this.levelMinY.get(index) ?? 0) < -0.3;
+  isBelowGround(index: number): boolean {
+    return this.house?.isBelowGround(index) ?? false;
   }
 
-  setRoofVisible(visible: boolean) {
+  setRoofVisible(visible: boolean): void {
     this.roofVisible = visible;
-    this.applyVisibility();
+    this.refreshView();
   }
 
-  setView(view: ViewMode) {
+  setView(view: ViewMode): void {
     this.view = view;
-    this.applyVisibility();
+    this.refreshView();
     if (this.mode === 'orbit') this.frame(true);
   }
 
-  setMode(mode: NavMode) {
-    if (mode === this.mode) return;
+  getView(): ViewMode {
+    return this.view;
+  }
+
+  setAutoRotate(on: boolean): void {
+    this.orbit.setAutoRotate(on);
+  }
+
+  setMode(mode: NavMode): void {
+    if (mode === this.mode || !this.house) return;
     this.mode = mode;
-    this.tween = null;
-    if (mode === 'walk') {
-      this.savedOrbit = { pos: this.camera.position.clone(), target: this.orbit.target.clone() };
-      this.orbit.enabled = false;
-      this.view = 'model';
-      this.snapOffsets();
-      this.applyVisibility();
-      this.feet.copy(this.spawn);
-      this.yaw = this.spawnYaw;
-      this.pitch = 0;
-      this.camera.fov = 68;
-      // À l'intérieur, plafonds visibles : sans appoint la pièce serait sombre (pas de lampes modélisées).
-      this.scene.environmentIntensity = 0.9;
-      this.hemi.intensity = this.ambient * 1.5;
-    } else {
-      this.keys.clear();
-      this.orbit.enabled = true;
-      this.camera.fov = 42;
-      this.scene.environmentIntensity = 0.35;
-      this.hemi.intensity = this.ambient;
-      this.applyVisibility();
-      if (this.savedOrbit) {
-        this.camera.position.copy(this.savedOrbit.pos);
-        this.orbit.target.copy(this.savedOrbit.target);
-      }
-      this.frame(true);
-    }
-    this.camera.updateProjectionMatrix();
+    this.pointer.cancel();
+    this.keys.reset();
+    if (mode === 'walk') this.startWalk();
+    else this.endWalk();
+    this.fitCamera();
     this.events.onModeChange?.(mode);
   }
 
-  /** Entrée du joystick tactile : x = latéral, y = avant/arrière, de -1 à 1. */
-  setMoveInput(x: number, y: number) {
-    this.moveInput.set(x, y);
+  private startWalk(): void {
+    const { house } = this;
+    this.orbit.leave();
+    this.view = 'model';
+    house!.snap();
+    this.refreshView();
+    this.doors?.closeAll({ instant: true });
+    this.doors?.setAuto(true);
+    this.teleport(house!.spawn.x, house!.spawn.y, house!.spawn.z, house!.spawnYaw);
+    this.lighting.setWalking(true, this.camera.position);
   }
 
-  /**
-   * Sol propre à un niveau (ex. carrelage au RDC, stratifié à l'étage). Ce niveau ne suit plus
-   * le choix « Sol » général ; `null` le remet sur le sol général.
-   */
-  setLevelFloor(level: number, materialId: string | null) {
-    const key = `floor@${level}` as const;
-    const meshes = this.floorMeshes.get(level) ?? [];
-    if (!materialId) {
-      meshes.forEach((m) => { m.material = this.mats.floor; });
-      delete this.matRequest[key];
+  getMode(): NavMode {
+    return this.mode;
+  }
+
+  /** Emmène dans une pièce : debout près de sa porte pendant la visite, au-dessus d'elle sinon. */
+  goTo(roomId: string): void {
+    const level = this.plan?.levels.find((l) => l.rooms.some((r) => r.id === roomId));
+    const room = level?.rooms.find((r) => r.id === roomId);
+    if (!level || !room || !this.house) return;
+    const floor = this.house.floorY(level.index);
+    if (this.mode === 'walk') {
+      const { at, yaw } = viewpointOf(room, doorsOf(room.polygon, level.walls.flatMap((w) => w.openings)));
+      this.teleport(at[0], floor, -at[1], yaw, -0.06);
       return;
     }
-    this.mats[key] ??= new MeshStandardMaterial({ name: `web_floor_${level}` });
-    meshes.forEach((m) => { m.material = this.mats[key]; });
-    this.setMaterial(key, materialId);
+    this.setFocusLevel(level.index);
+    this.favour(level.index, roomId);
+    const xs = room.polygon.map((p) => p[0]), ys = room.polygon.map((p) => p[1]);
+    this.orbit.room({ floor: [Math.min(...xs), Math.max(...xs), -Math.max(...ys), -Math.min(...ys)], y: floor, free: this.freeArea });
   }
 
-  setMaterial(target: MaterialTarget | `floor@${number}`, materialId: string, colorOverride?: string) {
-    const def = this.data?.materials.materials.find((m) => m.id === materialId);
-    if (!def) return;
-    const m = this.mats[target];
-    const tile = def.tileSizeM ?? 1;
-    const prep = (t: Texture | null, srgb: boolean) => {
-      if (!t) return null;
-      t.wrapS = t.wrapT = RepeatWrapping;
-      t.repeat.set(1 / tile, 1 / tile);
-      if (srgb) t.colorSpace = SRGBColorSpace;
-      t.needsUpdate = true;
-      return t;
-    };
-    const request = `${materialId}|${colorOverride ?? ''}`;
-    this.matRequest[target] = request;
-    const finish = (map: Texture | null, normal: Texture | null, rough: Texture | null, ao: Texture | null, color: string) => {
-      if (this.matRequest[target] !== request) return; // un autre choix est arrivé entre-temps
-      m.map = prep(map, true);
-      m.normalMap = prep(normal, false);
-      m.roughnessMap = prep(rough, false);
-      m.aoMap = prep(ao, false);
-      m.color.set(color);
-      m.roughness = def.roughness;
-      m.metalness = def.metalness;
-      m.needsUpdate = true;
-    };
-    const maps = def.maps;
-    if (maps?.map || maps?.normalMap) {
-      const load = (path?: string) => (path ? this.fileTexture(def, path) : Promise.resolve(null));
-      Promise.all([load(maps.map), load(maps.normalMap), load(maps.roughnessMap), load(maps.aoMap)])
-        .then(([a, b, c, d]) => finish(a, b, c, d, colorOverride ?? (a ? '#ffffff' : def.color)))
-        .catch((e) => {
-          console.warn(`Texture ${def.id} indisponible, repli procédural`, e);
-          finish(this.proceduralFor(def), null, null, null, colorOverride ?? def.color);
-        });
-    } else {
-      finish(this.proceduralFor(def), null, null, null, colorOverride ?? def.color);
+  /** Place du visiteur, lue à chaque image par la carte. */
+  get place(): Place {
+    const { feet } = this;
+    return { level: this.house?.levelAt(feet.y) ?? 0, at: [feet.x, -feet.z], yaw: this.yaw };
+  }
+
+  /** D'où l'on regarde (rad), 0 = depuis la rue, sens trigonométrique vu de dessus. */
+  get azimuth(): number {
+    return this.mode === 'walk' ? this.yaw : this.orbit.azimuth;
+  }
+
+  /** Étage et point du plan sous le pointeur : où poser un meuble lâché sur la maison. */
+  planPointAt(clientX: number, clientY: number): { level: number; at: Point2 } | null {
+    const hit = this.hitUnder(this.pointer.ndc({ clientX, clientY }));
+    const level = hit && levelOf(hit.object);
+    if (level === null || !this.house) return null;
+    const local = this.house.level(level)!.group.worldToLocal(hit!.point.clone());
+    return this.furnisher ? { level, at: this.furnisher.toPlan(level, local.x, local.z) } : null;
+  }
+
+  /** Montre un meuble : tourne la tête vers lui pendant la visite, cadre ses abords sinon. */
+  lookAt(uid: string): void {
+    const item = this.furnisher?.get(uid);
+    if (!item) return;
+    const { x, y, z } = item.node.getWorldPosition(new Vector3());
+    if (this.mode === 'walk') {
+      const eye = this.camera.position;
+      this.yaw = Math.atan2(eye.x - x, eye.z - z);
+      this.pitch = 0;
+      this.look(0, Math.atan2(y + item.height / 2 - eye.y, Math.hypot(x - eye.x, z - eye.z)));
+      return;
     }
+    const reach = Math.hypot(...item.half) + ITEM_AROUND;
+    this.orbit.room({ floor: [x - reach, x + reach, z - reach, z + reach], y, free: this.freeArea });
   }
 
-  private proceduralTextures = new Map<string, Texture>();
-
-  private proceduralFor(def: MaterialDef): Texture | null {
-    let tex = this.proceduralTextures.get(def.id) ?? null;
-    if (!tex) {
-      const src = proceduralTexture(def.procedural);
-      if (src) {
-        tex = src.clone();
-        this.proceduralTextures.set(def.id, tex);
-      }
-    }
-    return tex;
+  private endWalk(): void {
+    this.shownLevels = '';
+    this.whereabouts = '';
+    this.favour(this.focusLevel);
+    this.announceDoor(null);
+    this.doors?.setAuto(false);
+    this.doors?.openAll();
+    this.lighting.setWalking(false, this.camera.position);
+    this.refreshView();
+    this.orbit.back();
+    this.frame(true);
   }
 
-  setFurnitureVariant(furnitureId: string, variantId: string) {
-    const def = this.data?.furniture.items.find((f) => f.id === furnitureId);
-    const variant = def?.variants.find((v) => v.id === variantId);
-    if (!variant) return;
-    for (const f of this.furniture)
-      if (f.id === furnitureId) for (const m of f.tintMaterials) m.color.set(variant.color);
+  /** Pose le visiteur (coordonnées de la scène) sur la place libre la plus proche. */
+  teleport(x: number, y: number, z: number, yaw = this.yaw, pitch = 0): void {
+    this.walker?.teleport(x, y, z);
+    this.yaw = yaw;
+    this.pitch = pitch;
+    this.placeEye();
   }
 
-  private sunBase = 2.6;
-  private sunState: { date: Date; site: SunSite } | null = null;
-
-  /**
-   * Soleil réel : position calculée pour la date / l'heure et le lieu, maison orientée par
-   * `northDeg` (angle du nord dans le repère du plan, compté depuis +Y vers la gauche).
-   */
-  setSun(date: Date, site: SunSite) {
-    this.sunState = { date, site };
-    const { alt, az } = solarPosition(date, site.lat, site.lon);
-    const n = MathUtils.degToRad(site.northDeg);
-    const N = [-Math.sin(n), Math.cos(n)], E = [Math.cos(n), Math.sin(n)];
-    const h = Math.cos(alt);
-    const px = h * (Math.sin(az) * E[0] + Math.cos(az) * N[0]);
-    const py = h * (Math.sin(az) * E[1] + Math.cos(az) * N[1]);
-    const c = this.bounds.isEmpty() ? new Vector3() : this.bounds.getCenter(new Vector3());
-    this.sun.position.set(c.x + px * 30, c.y + Math.sin(alt) * 30, c.z - py * 30);
-    this.sun.target.position.copy(c);
-    this.sun.target.updateMatrixWorld();
-    const up = Math.max(0, Math.sin(alt));
-    this.sun.intensity = this.sunBase * Math.min(1, up * 2.2);
-    this.sun.color.setHSL(0.09, 0.9 - 0.6 * Math.min(1, up * 2), 0.75 + 0.2 * Math.min(1, up * 2));
-    this.sun.castShadow = up > 0.02;
-    return { altitude: MathUtils.radToDeg(alt), azimuth: MathUtils.radToDeg(az) };
+  /** Position des pieds du visiteur. */
+  get feet(): Vector3 {
+    return this.walker?.feet ?? new Vector3();
   }
 
-  applyPreset(preset: Preset) {
-    // Ambiance = intérieur seulement : la façade et le toit gardent l'aspect réel du bien.
-    this.setMaterial('wall', preset.wall.materialId, preset.wall.color);
-    this.setMaterial('floor', preset.floor.materialId);
-    for (const [id, variant] of Object.entries(preset.furnitureVariants)) this.setFurnitureVariant(id, variant);
-    this.setPlants(preset.plants);
-    this.sunBase = preset.lighting.sun;
-    this.sun.intensity = preset.lighting.sun;
-    this.sun.color.set(preset.lighting.sunColor);
-    if (this.sunState) this.setSun(this.sunState.date, this.sunState.site);
-    this.ambient = preset.lighting.ambient;
-    this.hemi.intensity = this.mode === 'walk' ? this.ambient * 1.5 : this.ambient;
+  /** Bords de l'écran recouverts par des panneaux (px) : la vue se centre dans ce qui reste. */
+  setUiInset(inset: UiInset): void {
+    this.inset = inset;
+    if (this.orbit.framed) this.frame(true);
   }
 
-  select(furnitureId: string | null, entry?: FurnitureEntry) {
-    if (this.selected) for (const m of this.selected.allMaterials) m.emissive.set(0x000000);
-    this.footprint.removeFromParent();
-    this.selected = furnitureId ? entry ?? this.furniture.find((f) => f.id === furnitureId) ?? null : null;
-    const placed = this.selected?.uid ? this.furnisher?.get(this.selected.uid) : null;
-    if (placed) {
-      // Meuble déplaçable : empreinte au sol (lisible même sur un meuble sombre) et léger reflet.
-      this.footprint.scale.set(placed.half[0] * 2 + 0.12, 1, placed.half[1] * 2 + 0.12);
-      placed.node.add(this.footprint);
-    }
-    if (this.selected)
-      for (const m of this.selected.allMaterials) {
-        m.emissive.copy(HIGHLIGHT);
-        m.emissiveIntensity = placed ? 0.05 : 0.14;
-      }
+  private get freeArea(): [number, number] {
+    const w = this.container.clientWidth || 1, h = this.container.clientHeight || 1;
+    const { left = 0, right = 0, bottom = 0 } = this.inset;
+    return [Math.max(MIN_FREE, (w - left - right) / h), Math.max(MIN_FREE, (h - bottom) / h)];
   }
 
-  /** Rotation lente automatique (vitrine de la page d'accueil). */
-  setAutoRotate(on: boolean) {
-    this.orbit.autoRotate = on && !reducedMotion();
-    this.orbit.autoRotateSpeed = 0.7;
+  /** Fait glisser la vue vers le centre de la partie visible. */
+  private recenter(dt: number): void {
+    const { left = 0, right = 0, bottom = 0 } = this.inset;
+    const wanted = new Vector2((right - left) / 2, bottom / 2);
+    if (wanted.distanceTo(this.shift) < 0.5) return;
+    this.shift.lerp(wanted, reducedMotion() ? 1 : 1 - Math.exp(-RECENTER_RATE * dt));
+    if (wanted.distanceTo(this.shift) < 0.5) this.shift.copy(wanted);
+    this.fitCamera();
   }
 
-  dispose() {
-    this.disposed = true;
-    cancelAnimationFrame(this.raf);
-    this.resizeObserver.disconnect();
-    const el = this.renderer.domElement;
-    el.removeEventListener('pointerdown', this.onPointerDown);
-    el.removeEventListener('pointermove', this.onPointerMove);
-    el.removeEventListener('pointerup', this.onPointerUp);
-    window.removeEventListener('keydown', this.onKeyDown);
-    window.removeEventListener('keyup', this.onKeyUp);
-    window.removeEventListener('blur', this.onBlur);
-    this.orbit.dispose();
-    this.scene.traverse((o) => {
-      const mesh = o as Mesh;
-      if (mesh.isMesh) mesh.geometry.dispose();
-    });
-    for (const t of this.textureCache.values()) t.then((x) => x.dispose(), () => undefined);
-    for (const t of this.proceduralTextures.values()) t.dispose();
-    this.furnisher?.dispose();
-    disposeSharedLoaders();
-    this.renderer.dispose();
-    el.remove();
+  private refreshView(): void {
+    this.house?.show({
+      walking: this.mode === 'walk', exploded: this.view === 'exploded', plan: this.view === 'plan',
+      focus: this.focusLevel, roof: this.roofVisible, hidden: this.hiddenLevels,
+    }, this.mode === 'orbit' && !reducedMotion());
+    this.lifting = this.mode === 'orbit';
+    this.showFurniture();
+    this.refreshChoice();
+    this.lighting.requestShadows();
   }
 
-  // ------------------------------------------------------------------ interne
-
-  /** Texture de public/textures (KTX2 compressée ou image), une instance par matériau (répétition propre). */
-  private fileTexture(def: MaterialDef, path: string): Promise<Texture> {
-    const key = `file:${def.id}:${path}`;
-    let t = this.textureCache.get(key);
-    if (!t) {
-      const url = `${BASE}textures/${path}`;
-      t = /\.ktx2$/i.test(path) ? sharedLoaders(this.renderer).ktx2.loadAsync(url) : this.textureLoader.loadAsync(url);
-      this.textureCache.set(key, t);
-      t.catch(() => this.textureCache.delete(key));
-    }
-    return t;
+  private frame(animate: boolean): void {
+    const { house } = this;
+    if (!house) return;
+    this.orbit.frame({ bounds: house.bounds, plan: this.view === 'plan', extra: this.view === 'exploded' ? house.explodedExtra : 0, free: this.freeArea }, animate);
   }
 
-  private applyVisibility() {
-    const walking = this.mode === 'walk';
-    for (const f of this.furniture)
-      f.node.visible =
-        this.furnished && (!f.isPlant || this.plants) && !(f.uid && this.furnisher?.isHidden(f.uid));
-    // En vue extérieure les plafonds sont masqués pour voir l'intérieur d'en haut.
-    for (const c of this.ceilingNodes) c.visible = walking;
-    const focus = walking ? null : this.focusLevel;
-    for (const l of this.levels) l.group.visible = walking || ((focus === null || l.index <= focus) && !this.hiddenLevels.has(l.index));
-    const topVisible = this.levels.filter((l) => l.group.visible).map((l) => l.index);
-    const roofLevelShown = topVisible.includes(this.levels[this.levels.length - 1]?.index ?? 0);
-    for (const r of this.roofNodes)
-      r.node.visible = walking || (focus === null && roofLevelShown && this.roofVisible && this.view !== 'plan');
-    // Sous-sol : on retire le terrain pour le voir en maquette.
-    const underground = focus !== null && this.isBelowGround(focus);
-    for (const t of this.terrainNodes) t.visible = walking || !underground;
-    this.rebuildColliders();
-  }
-
-  private rebuildColliders() {
-    this.wallColliders = [];
-    this.groundColliders = [];
-    if (!this.house) return;
-    const visible = (o: Object3D) => {
-      for (let p: Object3D | null = o; p; p = p.parent) if (!p.visible) return false;
-      return true;
-    };
-    this.house.traverse((o) => {
-      if (!(o as Mesh).isMesh || !visible(o)) return;
-      const k = resolveKind(o);
-      if (k === 'wall' || k === 'window' || k === 'railing' || k === 'furniture' || k === 'door') this.wallColliders.push(o);
-      else if (k === 'floor' || k === 'stairs' || k === 'terrain') this.groundColliders.push(o);
-    });
-  }
-
-  private targetOffset(l: LevelEntry) {
-    return this.view === 'exploded' && this.mode === 'orbit' ? this.levels.indexOf(l) * EXPLODE_GAP : 0;
-  }
-
-  private snapOffsets() {
-    for (const l of this.levels) {
-      l.offset = 0;
-      l.group.position.y = l.baseY;
-    }
-    this.roofLift = 0;
-    for (const r of this.roofNodes) r.node.position.y = r.baseY;
-    this.house?.updateMatrixWorld(true);
-  }
-
-  /** Cadre la maison selon la vue courante. */
-  private frame(animate: boolean) {
-    if (this.bounds.isEmpty()) return;
-    const center = this.bounds.getCenter(new Vector3());
-    const size = this.bounds.getSize(new Vector3());
-    const extra = this.view === 'exploded' ? (this.levels.length - 1) * EXPLODE_GAP + 2 : 0;
-    const radius = Math.max(size.x, size.z, size.y + extra) * 0.5;
-    const aspect = this.camera.aspect || 1;
-    const fit = radius / Math.tan(MathUtils.degToRad(this.camera.fov / 2)) / Math.min(1, aspect * 0.9);
-    const target = center.clone();
-    target.y += extra / 2;
-    let pos: Vector3;
-    if (this.view === 'plan') {
-      target.y = this.bounds.min.y;
-      pos = target.clone().add(new Vector3(0, fit * 1.7, 0.01));
-    } else {
-      pos = target.clone().add(new Vector3(0.75, 0.62, 1).normalize().multiplyScalar(fit * 1.8));
-    }
-    if (animate && !reducedMotion()) {
-      this.tween = { fromPos: this.camera.position.clone(), toPos: pos, fromTarget: this.orbit.target.clone(), toTarget: target, t: 0 };
-    } else {
-      this.camera.position.copy(pos);
-      this.orbit.target.copy(target);
-      this.orbit.update();
-    }
-  }
-
-  private resize() {
-    const w = this.container.clientWidth || 1;
-    const h = this.container.clientHeight || 1;
+  private resize(): void {
+    const w = this.container.clientWidth || 1, h = this.container.clientHeight || 1;
     this.renderer.setSize(w, h, false);
-    this.renderer.domElement.style.width = '100%';
-    this.renderer.domElement.style.height = '100%';
+    Object.assign(this.renderer.domElement.style, { width: '100%', height: '100%', display: 'block' });
     this.camera.aspect = w / h;
-    this.applyInset(w, h);
+    this.fitCamera();
+    if (this.orbit.framed && this.mode === 'orbit') this.frame(false);
+  }
+
+  private fitCamera(): void {
+    const w = this.container.clientWidth || 1, h = this.container.clientHeight || 1;
+    this.camera.fov = this.mode === 'walk' ? (w >= h ? WALK_FOV.landscape : WALK_FOV.portrait) : this.orbit.fov;
+    if (this.shift.lengthSq()) this.camera.setViewOffset(w, h, this.shift.x, this.shift.y, w, h);
+    else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
   }
 
-  private uiInset = 0;
+  // ------------------------------------------------------------------ surfaces et lumière
 
-  /** Décale le centre de la vue vers la gauche quand un panneau recouvre le bord droit (en px). */
-  setUiInset(rightPx: number) {
-    this.uiInset = rightPx;
-    this.resize();
+  /** Peint une surface de toute la maison, sans rien enregistrer. */
+  setMaterial(target: MaterialTarget, materialId: string, color?: string): void {
+    this.surfaces?.set(target, { materialId, color });
   }
 
-  private applyInset(w: number, h: number) {
-    if (this.uiInset > 0) this.camera.setViewOffset(w, h, this.uiInset / 2, 0, w, h);
-    else this.camera.clearViewOffset();
+  /** Ce qui habille une surface en ce moment. */
+  surfaceOf({ target, room, level }: Touched): SurfaceFinish | null {
+    return this.surfaces?.choiceFor(target, room, level) ?? null;
   }
 
-  private loop = () => {
-    if (this.disposed) return;
-    this.raf = requestAnimationFrame(this.loop);
-    const now = performance.now();
-    const dt = Math.min(0.05, (now - this.lastTime) / 1000);
-    this.lastTime = now;
-    this.update(dt);
-    this.renderer.render(this.scene, this.camera);
-  };
+  /** L'aspect réel du bien, puis les choix du visiteur : toute la maison, puis pièce par pièce. L'ambiance colore aussi le jour. */
+  private paintHouse(): void {
+    const { surfaces, property, furnisher } = this;
+    if (!surfaces) return;
+    surfaces.setHouse({ ...lookOf(property), ...furnisher?.houseFinishes() });
+    for (const [level, id] of Object.entries(property?.look?.floorByLevel ?? {})) surfaces.setLevelFloor(Number(level), id);
+    surfaces.setRooms(furnisher?.finishes() ?? {});
+    this.lighting.setMood(furnisher?.ambiances().find((a) => a.id === furnisher.ambiance)?.light ?? null);
+  }
 
-  /** Avance la simulation (exposé pour les tests : `viewer.update(dt)`). */
-  update(dt: number) {
-    // Vue éclatée : interpolation douce des niveaux et du toit.
-    const k = reducedMotion() ? 1 : 1 - Math.exp(-dt * 7);
-    for (const l of this.levels) {
-      l.offset += (this.targetOffset(l) - l.offset) * k;
-      l.group.position.y = l.baseY + l.offset;
-    }
-    const lift = this.view === 'exploded' && this.mode === 'orbit' ? 1.6 : 0;
-    this.roofLift += (lift - this.roofLift) * k;
-    for (const r of this.roofNodes) r.node.position.y = r.baseY + this.roofLift;
+  /** Lampes : allumées quand le jour baisse, toujours, ou jamais. */
+  setLampMode(mode: LampMode): void {
+    this.lighting.setLampMode(mode);
+    this.lib?.setLamps(this.lighting.lampLevel);
+  }
 
-    for (const d of this.doors) {
-      const target = d.open ? d.openY : d.closedY;
-      const r = d.root.rotation;
-      r.y += (target - r.y) * (reducedMotion() ? 1 : Math.min(1, dt * 8));
-    }
-    if (this.mode === 'walk') {
-      this.updateWalk(dt);
+  /** Soleil réel à cette date et cette heure. Le soir, les lampes s'allument. */
+  setSun(date: Date, site: SunSite): { altitude: number; azimuth: number } {
+    const position = this.lighting.setSun(date, site);
+    this.lib?.setLamps(this.lighting.lampLevel);
+    return position;
+  }
+
+  // ------------------------------------------------------------------ sélection
+
+  getSelectedUid(): string | null {
+    return this.selectedUid;
+  }
+
+  /** Choisit un meuble depuis l'interface (sans la prévenir en retour). */
+  selectUid(uid: string | null): void {
+    this.select(uid);
+  }
+
+  private choose(uid: string | null): void {
+    this.select(uid);
+    this.events.onSelectFurniture?.(uid);
+  }
+
+  private select(uid: string | null): void {
+    const item = uid ? this.visibleItem(uid) : null;
+    this.selectedUid = item?.uid ?? null;
+    this.selection.show(item);
+    this.selection.setBlocked(false);
+  }
+
+  /** Clic : pendant la visite une porte s'ouvre ou se ferme ; un meuble se choisit ; un mur, un sol, une porte se peint. */
+  pick(ndc: Vector2): void {
+    const hit = this.hitUnder(ndc);
+    const door = hit && this.mode === 'walk' ? this.doors?.byNode(hit.object) ?? null : null;
+    if (door && hit!.distance < DOOR_REACH.click) {
+      this.doors!.toggle(door);
       return;
     }
-    if (this.tween) {
-      const tw = this.tween;
-      tw.t = Math.min(1, tw.t + dt / 0.9);
-      const e = 1 - Math.pow(1 - tw.t, 3);
-      this.camera.position.lerpVectors(tw.fromPos, tw.toPos, e);
-      this.orbit.target.lerpVectors(tw.fromTarget, tw.toTarget, e);
-      if (tw.t >= 1) this.tween = null;
-    }
-    this.orbit.update();
+    const uid = (hit && furnitureRoot(hit.object)?.userData.uid as string | undefined) ?? null;
+    this.choose(uid);
+    this.events.onSelectSurface?.(uid || !hit ? null : this.surfaces?.at(hit.object) ?? null);
   }
 
-  // --- Visite à la première personne
-
-  private hitDistance(origin: Vector3, dir: Vector3, far: number): number | null {
-    this.raycaster.set(origin, dir);
-    this.raycaster.near = 0;
-    this.raycaster.far = far;
-    const hit = this.raycaster.intersectObjects(this.wallColliders, false)[0];
-    return hit ? hit.distance : null;
-  }
-
-  private blocked(from: Vector3, dir: Vector3, dist: number): boolean {
-    const origin = new Vector3();
-    for (const h of [0.5, 1.3]) {
-      origin.set(from.x, from.y + h, from.z);
-      if (this.hitDistance(origin, dir, dist + BODY_RADIUS) !== null) return true;
-    }
-    return false;
-  }
-
-  private groundAt(x: number, y: number, z: number): number | null {
-    this.raycaster.set(new Vector3(x, y + 0.7, z), new Vector3(0, -1, 0));
-    this.raycaster.near = 0;
-    this.raycaster.far = 6;
-    const hit = this.raycaster.intersectObjects(this.groundColliders, false)[0];
-    return hit ? hit.point.y : null;
-  }
-
-  /**
-   * Sol sous le corps (centre + 4 points à 12 cm) : on garde le plus haut, pour ne pas
-   * tomber dans une fente de quelques centimètres (jonction marche / palier, seuils).
-   */
-  private groundUnder(x: number, y: number, z: number): number | null {
-    let best: number | null = null;
-    for (const [dx, dz] of FOOT_SAMPLES) {
-      const g = this.groundAt(x + dx, y, z + dz);
-      if (g !== null && (best === null || g > best)) best = g;
-    }
-    return best;
-  }
-
-  /**
-   * Un pas est permis s'il y a un sol et qu'il ne descend pas de plus d'une marche :
-   * on ne tombe ni dans la trémie, ni entre les volées, ni par-dessus un garde-corps.
-   */
-  private canStep(x: number, z: number): boolean {
-    const g = this.groundUnder(x, this.feet.y, z);
-    return g !== null && g >= this.feet.y - MAX_STEP_DOWN;
-  }
-
-  private updateWalk(dt: number) {
-    const k = this.keys;
-    const fwd = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) + this.moveInput.y;
-    const side = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) + this.moveInput.x;
-    const speed = k.has('ShiftLeft') || k.has('ShiftRight') ? 3.4 : 1.9;
-    const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
-    const move = new Vector3(-sin * fwd + cos * side, 0, -cos * fwd - sin * side);
-    if (move.lengthSq() > 1) move.normalize();
-    move.multiplyScalar(speed * dt);
-
-    // Collision axe par axe : on glisse le long des murs.
-    if (move.x !== 0 && !this.blocked(this.feet, new Vector3(Math.sign(move.x), 0, 0), Math.abs(move.x))) {
-      if (this.canStep(this.feet.x + move.x, this.feet.z)) this.feet.x += move.x;
-    }
-    if (move.z !== 0 && !this.blocked(this.feet, new Vector3(0, 0, Math.sign(move.z)), Math.abs(move.z))) {
-      if (this.canStep(this.feet.x, this.feet.z + move.z)) this.feet.z += move.z;
-    }
-
-    const ground = this.groundUnder(this.feet.x, this.feet.y, this.feet.z);
-    if (ground !== null) {
-      if (ground >= this.feet.y) this.feet.y += (ground - this.feet.y) * Math.min(1, dt * 14);
-      else this.feet.y = Math.max(ground, this.feet.y - 6 * dt);
-    }
-
-    this.camera.position.set(this.feet.x, this.feet.y + EYE, this.feet.z);
-    this.camera.rotation.set(this.pitch, this.yaw, 0);
-  }
-
-  // --- Événements
-
-  private ndcOf(e: PointerEvent) {
-    const rect = this.renderer.domElement.getBoundingClientRect();
-    return new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-  }
-
-  /** Premier objet visible et opaque sous le pointeur. */
+  /** Premier objet visible sous le pointeur. On clique à travers les fenêtres, pas à travers une porte vitrée. */
   private hitUnder(ndc: Vector2) {
     if (!this.house) return null;
     this.raycaster.setFromCamera(ndc, this.camera);
-    this.raycaster.near = 0;
-    this.raycaster.far = 200;
-    for (const hit of this.raycaster.intersectObject(this.house, true)) {
-      let visible = true;
-      for (let o: Object3D | null = hit.object; o; o = o.parent) if (!o.visible) visible = false;
-      if (!visible) continue;
-      const mat = (hit.object as Mesh).material as MeshStandardMaterial;
-      if (mat?.transparent && mat.opacity < 0.5) continue; // on clique à travers les vitres
-      return hit;
-    }
-    return null;
+    return this.raycaster.intersectObject(this.house.root, true).find(({ object }) => {
+      for (let o: Object3D | null = object; o; o = o.parent) if (!o.visible) return false;
+      const { transparent, opacity } = (object as Mesh).material as MeshStandardMaterial;
+      return !(transparent && opacity < 0.5) || !!this.doors?.byNode(object);
+    }) ?? null;
   }
 
-  /** Glisser un meuble sélectionné : on l'attrape là où on a cliqué, sur le plan de son sol. */
-  private startDrag(e: PointerEvent): boolean {
-    const sel = this.selected;
-    if (!sel?.uid || !this.furnisher) return false;
-    const hit = this.hitUnder(this.ndcOf(e));
-    if (!hit || furnitureRoot(hit.object) !== sel.node) return false;
-    const floor = sel.node.getWorldPosition(new Vector3());
-    const plane = new Plane(new Vector3(0, 1, 0), -floor.y);
-    const at = this.raycaster.ray.intersectPlane(plane, new Vector3());
-    if (!at) return false;
-    this.drag = { uid: sel.uid, plane, grab: at.sub(floor), pointerId: e.pointerId };
-    this.orbit.enabled = false;
-    this.renderer.domElement.setPointerCapture(e.pointerId);
+  // ------------------------------------------------------------------ glisser un meuble
+
+  private grab(ndc: Vector2): boolean {
+    const uid = this.selectedUid;
+    if (!uid || !this.furnisher) return false;
+    const hit = this.hitUnder(ndc);
+    if (!hit || furnitureRoot(hit.object)?.userData.uid !== uid) return false;
+    this.furnisher.beginGesture();
+    this.furnisher.dragTo(uid, this.raycaster);
+    this.dragged = uid;
+    this.orbit.held = true;
     this.renderer.domElement.style.cursor = 'grabbing';
     return true;
   }
 
-  private updateDrag(e: PointerEvent) {
-    const d = this.drag!;
-    const sel = this.selected;
-    if (!sel?.node.parent) return;
-    this.raycaster.setFromCamera(this.ndcOf(e), this.camera);
-    const at = this.raycaster.ray.intersectPlane(d.plane, new Vector3());
-    if (!at) return;
-    const local = sel.node.parent.worldToLocal(at.sub(d.grab));
-    this.furnisher?.moveTo(d.uid, local.x, local.z, false);
+  private drag(ndc: Vector2): void {
+    if (!this.dragged || !this.furnisher) return;
+    this.orbit.enabled = false;
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const free = this.furnisher.dragTo(this.dragged, this.raycaster);
+    this.selection.setBlocked(!free);
+    this.refreshGround();
   }
 
-  private endDrag() {
-    const d = this.drag;
-    if (!d) return;
-    this.drag = null;
+  private release(cancelled: boolean): void {
+    this.dragged = null;
+    this.orbit.held = false;
     this.orbit.enabled = this.mode === 'orbit';
     this.renderer.domElement.style.cursor = '';
-    this.furnisher?.saveMove(d.uid);
+    if (cancelled) this.furnisher?.cancelGesture();
+    else this.furnisher?.endGesture();
+    this.selection.setBlocked(false);
+    this.refreshGround();
   }
 
-  private onPointerDown = (e: PointerEvent) => {
-    this.pointerDown = { x: e.clientX, y: e.clientY, moved: false };
-    if (e.button === 0 && this.startDrag(e)) {
-      this.pointerDown.moved = true; // un glisser n'est pas un clic de sélection
+  /** Pousse le meuble choisi de (dx, dz) mètres, comme s'il glissait. Faux s'il est bloqué. `layout.saveMove` termine la série. */
+  pushSelected(dx: number, dz: number): boolean {
+    const item = this.selectedUid ? this.furnisher?.get(this.selectedUid) : null;
+    if (!item) return false;
+    const { x, z } = item.node.position;
+    const moved = this.furnisher!.moveTo(item.uid, x + dx, z + dz, false);
+    this.refreshGround();
+    return moved;
+  }
+
+  // ------------------------------------------------------------------ visite à pied
+
+  /** Joystick tactile : x = côté, y = avant / arrière, de -1 à 1. */
+  readonly setMoveInput = (x: number, y: number): void => this.keys.setStick(x, y);
+
+  /** Ouvre ou ferme la porte la plus proche devant soi (touche E). */
+  toggleNearestDoor(): void {
+    const id = this.nearestDoor();
+    if (id) this.doors!.toggle(id);
+  }
+
+  private nearestDoor(): string | null {
+    return (this.walker && this.doors?.nearest({ ...this.walker.player, yaw: this.yaw }, DOOR_REACH.key)) ?? null;
+  }
+
+  /** Prévient l'interface quand la porte à portée de main, ou son état, change. */
+  private announceDoor(id: string | null): void {
+    const open = id !== null && this.doors!.get(id)!.state.startsWith('open');
+    const key = id && `${id}:${open}`;
+    if (key === this.doorNear) return;
+    this.doorNear = key;
+    this.events.onDoorNear?.(id ? { open } : null);
+  }
+
+  setDoorsOpen(open: boolean): void {
+    if (open) this.doors?.openAll();
+    else this.doors?.closeAll();
+  }
+
+  private look(yaw: number, pitch: number): void {
+    this.yaw += yaw;
+    this.pitch = MathUtils.clamp(this.pitch + pitch, -MAX_PITCH, MAX_PITCH);
+  }
+
+  private placeEye(): void {
+    const { walker } = this;
+    if (!walker) return;
+    this.camera.position.set(walker.feet.x, walker.eyeY, walker.feet.z);
+    this.camera.rotation.set(this.pitch, this.yaw, 0);
+    this.showNearLevels();
+  }
+
+  /** Pendant la visite, les meubles de l'autre étage ne se voient que depuis l'escalier : ailleurs on les cache. */
+  private showNearLevels(): void {
+    const { house, walker } = this;
+    if (!house || !walker) return;
+    const here = house.levelAt(walker.feet.y);
+    const room = nearestRoom(this.plan, here, [walker.feet.x, -walker.feet.z], DOORWAY)?.id ?? null;
+    const moved = `${here}:${room}` !== this.whereabouts;
+    if (moved) {
+      this.whereabouts = `${here}:${room}`;
+      this.favour(room ? here : null, room);
+      this.events.onRoomChange?.(here, room);
+    }
+    const nearStairs = Math.hypot(walker.feet.x - this.stairs.x, walker.feet.z - this.stairs.z) < STAIR_VIEW;
+    const levels = nearStairs ? house.levels.map((l) => l.index) : [here];
+    const key = levels.join(',');
+    if (key === this.shownLevels && !moved) return;
+    this.shownLevels = key;
+    this.showFurniture();
+  }
+
+  // ------------------------------------------------------------------ boucle
+
+  private loop = (): void => {
+    if (this.disposed) return;
+    this.raf = requestAnimationFrame(this.loop);
+    const now = performance.now();
+    if (!this.active) {
+      this.lastTime = now;
       return;
     }
-    if (this.mode === 'walk') this.renderer.domElement.setPointerCapture(e.pointerId);
+    this.update(Math.min(MAX_FRAME, (now - this.lastTime) / 1000));
+    this.lastTime = now;
+    if (!this.warm) return;
+    this.mirrors.render(this.camera, this.mode === 'walk');
+    this.renderer.render(this.scene, this.camera);
   };
 
-  private onPointerMove = (e: PointerEvent) => {
-    if (this.drag) {
-      if (e.pointerId === this.drag.pointerId) this.updateDrag(e);
-      return;
+  /** Avance la simulation de `dt` secondes (exposé pour les tests). */
+  update(dt: number): void {
+    const walking = this.mode === 'walk';
+    this.recenter(dt);
+    const lifting = this.house?.animate(dt, this.view === 'exploded' && !walking, reducedMotion()) ?? false;
+    if (walking && this.walker) {
+      this.look(this.keys.turn * TURN_RATE * dt, 0);
+      this.walker.update(dt, this.keys.input, this.yaw);
+      this.placeEye();
+      this.announceDoor(this.nearestDoor());
+    } else this.orbit.update(dt);
+    const swinging = this.doors?.update(dt, walking && this.walker ? this.walker.player : null) ?? false;
+    if (lifting || swinging) this.lighting.requestShadows();
+    if (lifting !== this.lifting || (this.fromOutside && this.camera.position.distanceTo(this.lookedFrom) > DETAIL.step)) {
+      this.lifting = lifting;
+      this.showFurniture();
     }
-    const p = this.pointerDown;
-    if (!p) return;
-    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 5) p.moved = true;
-    if (this.mode === 'walk') {
-      this.yaw -= e.movementX * 0.0042;
-      this.pitch = MathUtils.clamp(this.pitch - e.movementY * 0.0042, -1.35, 1.35);
-    }
-  };
-
-  private onPointerUp = (e: PointerEvent) => {
-    if (this.drag) this.endDrag();
-    const p = this.pointerDown;
-    this.pointerDown = null;
-    if (!p || p.moved) return;
-    this.pick(this.ndcOf(e));
-  };
-
-  /** Sélection d'un meuble (coordonnées normalisées -1..1). */
-  pick(ndc: Vector2) {
-    const hit = this.hitUnder(ndc);
-    const door = hit ? this.doorOf(hit.object) : null;
-    if (door && hit!.distance < 8) {
-      door.open = !door.open;
-      return;
-    }
-    const rootNode = hit ? furnitureRoot(hit.object) : null;
-    const entry = rootNode ? this.furniture.find((f) => f.node === rootNode) : undefined;
-    if (entry?.id) {
-      this.select(entry.id, entry);
-      this.events.onSelectFurniture?.(entry.id, entry.uid);
-    } else {
-      this.select(null);
-      this.events.onSelectFurniture?.(null);
-    }
+    this.lighting.update(dt, this.camera.position);
   }
 
-  private doorOf(o: Object3D | null) {
-    for (let p = o; p; p = p.parent) {
-      const d = this.doors.find((x) => x.root === p);
-      if (d) return d;
-    }
-    return null;
+  dispose(): void {
+    this.disposed = true;
+    cancelAnimationFrame(this.raf);
+    this.resizeObserver.disconnect();
+    this.pointer.dispose();
+    this.keys.dispose();
+    this.orbit.dispose();
+    this.clear();
+    this.selection.dispose();
+    this.contact.dispose();
+    this.mirrors.dispose();
+    this.lighting.dispose();
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
   }
-
-  /** Ouvre ou ferme la porte la plus proche devant soi (touche E en visite). */
-  toggleNearestDoor() {
-    const fwd = new Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
-    let best: (typeof this.doors)[number] | null = null, bestD = 2.2;
-    for (const d of this.doors) {
-      const p = d.root.getWorldPosition(new Vector3()).sub(this.feet);
-      p.y = 0;
-      const dist = p.length();
-      if (dist < bestD && p.normalize().dot(fwd) > 0.2) { best = d; bestD = dist; }
-    }
-    if (best) best.open = !best.open;
-  }
-
-  /** Ouvre (true) ou ferme (false) toutes les portes. */
-  setDoorsOpen(open: boolean) {
-    for (const d of this.doors) d.open = open;
-  }
-
-  /** Sélectionne un emplacement de l'aménagement (depuis l'UI). */
-  selectUid(uid: string | null) {
-    const entry = uid ? this.furniture.find((f) => f.uid === uid) : undefined;
-    this.select(entry?.id ?? null, entry);
-  }
-
-  private onKeyDown = (e: KeyboardEvent) => {
-    if (this.mode !== 'walk') return;
-    if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
-    if (e.code === 'Escape') {
-      this.setMode('orbit');
-      return;
-    }
-    if (e.code === 'KeyE') {
-      this.toggleNearestDoor();
-      return;
-    }
-    if (e.code.startsWith('Arrow')) e.preventDefault();
-    this.keys.add(e.code);
-  };
-
-  private onKeyUp = (e: KeyboardEvent) => {
-    this.keys.delete(e.code);
-  };
-
-  private onBlur = () => {
-    this.keys.clear();
-    this.endDrag();
-  };
-}
-
-
-
-export interface SunSite { lat: number; lon: number; northDeg: number }
-
-/** Position du soleil (approximation NOAA, ± 1°) : altitude et azimut (depuis le nord, sens horaire), en radians. */
-export function solarPosition(date: Date, lat: number, lon: number) {
-  const rad = Math.PI / 180;
-  const start = Date.UTC(date.getUTCFullYear(), 0, 0);
-  const day = Math.floor((date.getTime() - start) / 86400000);
-  const utcMin = date.getUTCHours() * 60 + date.getUTCMinutes();
-  const decl = 23.44 * rad * Math.sin((2 * Math.PI * (284 + day)) / 365);
-  const B = (2 * Math.PI * (day - 81)) / 364;
-  const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-  const H = ((utcMin + 4 * lon + eot) / 4 - 180) * rad;
-  const phi = lat * rad;
-  const alt = Math.asin(Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(H));
-  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(decl) * Math.cos(phi)) + Math.PI;
-  return { alt, az };
 }
