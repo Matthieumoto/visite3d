@@ -41,12 +41,12 @@ export const DEFAULT_SITE = { lat: 48.3, lon: 4.07, northDeg: 0 };
 
 const wait = (ms: number) => new Promise<void>((done) => { window.setTimeout(done, ms); });
 
-/** Ouvre l'aménagement d'un lien partagé, sans l'enregistrer. */
+/** Ouvre l'aménagement d'un lien partagé. Il remplace celui du visiteur s'il n'avait rien changé ; sinon il reste à l'essai. */
 async function openShared(viewer: HouseViewer, code: string, layout: Layout, plan: PlanData | null, data: AppData): Promise<ShareResult> {
   const result = await decodeShare(code, {
     catalog: data.furniture, plan, layout, styles: data.presets.furnitureStyles, ambiances: data.presets.ambiances, materials: data.materials.materials,
   });
-  if (result.ok) await viewer.layout?.importState(result.state, { persist: false });
+  if (result.ok) await viewer.layout?.importState(result.state, { persist: viewer.layout.untouched });
   return result;
 }
 

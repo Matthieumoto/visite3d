@@ -15,27 +15,37 @@ const TABS: readonly { id: Tab; label: string; icon: IconName }[] = [
 interface Props {
   tab: Tab | null;
   onTab: (tab: Tab | null) => void;
+  /** Échap dans le volet : revient d'un cran, ou le ferme. */
+  onEscape: () => void;
   children: ReactNode;
   /** Mesuré par la page, pour centrer la maison dans la place qui reste. */
   ref?: Ref<HTMLElement>;
 }
 
-export function Rail({ tab, onTab, children, ref }: Props) {
+export function Rail({ tab, onTab, onEscape, children, ref }: Props) {
   const title = TABS.find((t) => t.id === tab)?.label;
   return (
     <aside className="outils" aria-label="Aménager la maison" ref={ref}>
       {tab && (
-        <section className="volet" aria-label={title}>
+        <section
+          className="volet" aria-label={title}
+          onKeyDown={(e) => {
+            // Un dialogue ouvert depuis le volet se ferme tout seul.
+            if (e.key !== 'Escape' || (e.target as Element).closest('dialog')) return;
+            e.stopPropagation();
+            onEscape();
+          }}
+        >
           <header>
-            <h2>{title}</h2>
+            <h2 tabIndex={-1}>{title}</h2>
             <button className="rond" onClick={() => onTab(null)} aria-label="Fermer le volet"><Icon name="close" /></button>
           </header>
           {children}
         </section>
       )}
-      <nav className="rail">
+      <nav className="rail" aria-label="Outils">
         {TABS.map((t) => (
-          <button key={t.id} aria-expanded={t.id === tab} onClick={() => onTab(t.id === tab ? null : t.id)}>
+          <button key={t.id} data-onglet={t.id} aria-expanded={t.id === tab} onClick={() => onTab(t.id === tab ? null : t.id)}>
             <Icon name={t.icon} size={24} />
             {t.label}
           </button>

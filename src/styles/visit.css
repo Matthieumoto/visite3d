@@ -1,29 +1,57 @@
-/* La visite : la maison occupe tout l'écran, les outils tiennent dans une colonne à droite (en bas sur téléphone). */
+/*
+ * La visite : la maison occupe tout l'écran. Les outils tiennent dans une colonne à droite, ou en bas sur téléphone et
+ * tablette debout ; le reste (`.dessus`) se range dans la place libre et s'adapte à sa largeur, volet ouvert ou non.
+ */
 
-.visite { --rail: 92px; --volet: 348px; --bord: 16px; --droite: var(--rail); position: fixed; inset: 0; overflow: hidden; background: var(--myosotis-pale); transition: background-color 0.8s; }
+.visite { --rail: 92px; --volet: 348px; --bord: 16px; --bas: 62px; position: fixed; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; overflow: hidden; background: var(--myosotis-pale); transition: background-color 0.8s; }
 .visite[data-ciel='couchant'] { background-color: #f8dcc6; }
 .visite[data-ciel='nuit'] { background-color: #1d2a4d; }
-.visite.ouvert { --droite: calc(var(--rail) + var(--volet)); }
 .scene { position: absolute; inset: 0; touch-action: none; }
+.scene:focus-visible { outline: none; }
+.scene:focus-visible::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px var(--myosotis-fonce); pointer-events: none; }
 .scene canvas { outline: none; }
+
+.dessus { container: dessus / inline-size; position: relative; z-index: 3; min-width: 0; min-height: 0; padding: max(var(--bord), env(safe-area-inset-top)) var(--bord) max(var(--bord), env(safe-area-inset-bottom)) max(var(--bord), env(safe-area-inset-left)); display: grid; gap: 10px; grid-template: 'haut haut haut' auto 'etat etat etat' auto 'mot mot mot' auto '. . .' minmax(0, 1fr) 'coin milieu .' auto / minmax(min-content, 1fr) auto minmax(0, 1fr); pointer-events: none; }
+.dessus :is(.entete, .gestes, .bandeau, .message, .miniature, .mini-plan, .barre-meuble, .quai, .ouvrir-porte, .manette) { pointer-events: auto; }
+.haut { grid-area: haut; }
+.etat { grid-area: etat; justify-self: center; }
+.passage { grid-area: mot; justify-self: center; }
+.miniature, .mini-plan { grid-area: coin; place-self: end start; }
+.milieu { grid-area: milieu; align-self: end; display: grid; justify-items: center; gap: 10px; }
+:is(.etat, .passage):empty { display: none; }
 
 /* --------------------------------------------------------------- haut */
 
-.entete { position: absolute; z-index: 3; top: var(--bord); left: var(--bord); display: flex; align-items: center; gap: 10px; max-width: calc(100% - var(--droite) - 2 * var(--bord)); }
-.entete .plaque { font-size: 19px; }
-.entete .retour-accueil { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--rayon); background: var(--craie); box-shadow: var(--ombre); }
+.haut { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.entete { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.entete .plaque { min-width: 0; font-size: 19px; }
+.entete .plaque span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+.entete .retour-accueil { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--rayon); background: var(--craie); box-shadow: var(--ombre); }
 .entete .retour-accueil:hover { background: var(--brume); }
 .entete .prix { font-weight: 700; padding: 9px 13px; border-radius: var(--rayon); background: var(--craie); box-shadow: var(--ombre); white-space: nowrap; }
 
-.gestes { position: absolute; z-index: 3; top: var(--bord); right: calc(var(--droite) + var(--bord)); display: flex; gap: 2px; padding: 3px; border-radius: 14px; background: var(--craie); box-shadow: var(--ombre); }
+.gestes { flex: none; display: flex; gap: 2px; padding: 3px; border-radius: 14px; background: var(--craie); box-shadow: var(--ombre); }
 .gestes .rond { height: 40px; }
-.gestes .partager { display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px 0 11px; border-radius: 11px; font-weight: 700; background: var(--coeur); }
+.gestes .partager { display: flex; align-items: center; gap: 7px; min-width: 44px; height: 40px; padding: 0 14px 0 11px; border-radius: 11px; font-weight: 700; background: var(--coeur); }
 .gestes .partager:hover { background: var(--coeur-fonce); }
+
+.bandeau { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; max-width: 760px; padding: 8px 8px 8px 18px; border-radius: 16px; background: var(--craie); box-shadow: 0 0 0 3px var(--encre), var(--ombre); line-height: 1.3; animation: poser 0.4s var(--sortie); }
+.bandeau span { flex: 1 1 260px; }
+.bandeau button { min-height: 44px; padding: 0 14px; border-radius: 11px; font-weight: 700; box-shadow: inset 0 0 0 2px var(--trait); }
+.bandeau button:hover { background: var(--brume); }
+.bandeau .principal { background: var(--coeur); box-shadow: none; }
+.bandeau .principal:hover { background: var(--coeur-fonce); }
+.bandeau .fermer { padding: 0 10px; box-shadow: none; }
+
+.message { display: flex; align-items: center; gap: 12px; max-width: 480px; padding: 11px 12px 11px 17px; border-radius: 14px; background: var(--encre); color: var(--craie); box-shadow: var(--ombre); font-size: 15px; line-height: 1.35; animation: poser 0.4s var(--sortie); }
+.message button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 9px; background: var(--coeur); color: var(--encre); font-weight: 700; }
+.message .fermer { background: none; color: inherit; padding: 0 6px; }
+@keyframes poser { from { translate: 0 12px; opacity: 0; } }
 
 /* --------------------------------------------------------------- outils */
 
-.outils { position: absolute; z-index: 5; inset: 0 0 0 auto; display: flex; }
-.rail { width: var(--rail); padding: 12px 6px; display: flex; flex-direction: column; gap: 6px; background: var(--encre); color: var(--craie); }
+.outils { position: relative; z-index: 5; min-height: 0; display: flex; }
+.rail { width: calc(var(--rail) + env(safe-area-inset-right)); padding: 12px calc(6px + env(safe-area-inset-right)) 12px 6px; display: flex; flex-direction: column; gap: 6px; background: var(--encre); color: var(--craie); }
 .rail button { display: grid; justify-items: center; gap: 5px; padding: 11px 2px 9px; border-radius: var(--rayon); font-size: 13.5px; line-height: 1.1; transition: background-color 0.16s, color 0.16s; }
 .rail button:hover { background: rgba(255, 255, 255, 0.12); }
 .rail button[aria-expanded='true'] { background: var(--coeur); color: var(--encre); font-weight: 700; }
@@ -34,6 +62,7 @@
 .volet > header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 10px 8px 20px; }
 .volet h2 { font-size: 26px; }
 .volet h3 { font-size: 17px; margin: 22px 0 9px; }
+.volet h4 { margin: 14px 0 2px; font-size: 15px; }
 .volet > :not(header) { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 28px; scrollbar-width: thin; }
 .pied-volet { display: grid; gap: 8px; margin-top: 24px; }
 .retour { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; margin-left: -4px; font-weight: 700; color: var(--myosotis-fonce); }
@@ -41,6 +70,16 @@
 
 /* --------------------------------------------------------------- meubles */
 
+.inventaire { margin-top: 10px; }
+.inventaire summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; cursor: pointer; list-style: none; }
+.inventaire summary::-webkit-details-marker { display: none; }
+.inventaire summary::after { content: ''; width: 9px; height: 9px; margin: -5px 6px 0 auto; border: solid currentColor; border-width: 0 2.4px 2.4px 0; rotate: 45deg; transition: rotate 0.2s var(--sortie); }
+.inventaire[open] summary::after { rotate: 225deg; margin-top: 4px; }
+.inventaire summary:hover { color: var(--myosotis-fonce); }
+.inventaire ul { columns: 2; column-gap: 16px; margin: 0 0 8px; padding: 0; list-style: none; }
+.inventaire li { break-inside: avoid; }
+.inventaire button { width: 100%; min-height: 36px; padding: 5px 0; font-size: 15px; line-height: 1.2; text-align: left; border-bottom: 1px solid var(--trait); }
+.inventaire button:hover { color: var(--myosotis-fonce); }
 .familles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
 .familles button { display: grid; justify-items: center; align-content: start; gap: 5px; padding: 12px 4px 9px; border-radius: var(--rayon); background: var(--brume); font-size: 14px; line-height: 1.15; transition: background-color 0.16s; }
 .familles button:hover { background: var(--myosotis-pale); }
@@ -57,14 +96,20 @@
 .tuile small { color: var(--encre-douce); font-size: 13px; margin-top: 2px; }
 .fantome { position: fixed; z-index: 50; width: 132px; height: 132px; margin: -84px 0 0 -66px; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(22, 32, 58, 0.3)); }
 .nom { font-size: 21px !important; margin: 8px 0 4px !important; }
+.deplacer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 16px; padding: 6px 6px 6px 14px; border-radius: var(--rayon); background: var(--brume); }
+.deplacer h3 { margin: 0; }
+.deplacer small { font-size: 13px; }
+.deplacer .fleches { display: flex; }
+.deplacer .rond:hover { background: var(--myosotis-pale); }
 .remarques { display: grid; gap: 6px; margin: 14px 0 0; padding: 10px 12px; list-style: none; border-radius: var(--rayon); background: #fff3cc; font-size: 15px; line-height: 1.35; }
 .remarques li { display: flex; gap: 8px; }
 .retires { display: grid; gap: 4px; padding: 0; margin: 0; list-style: none; }
 .retires button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 40px; padding: 0 4px 0 0; font-size: 15px; text-align: left; }
 .retires button:hover { color: var(--myosotis-fonce); }
 
-.barre-meuble { position: absolute; z-index: 4; left: calc((100% - var(--droite)) / 2); bottom: 88px; transform: translateX(-50%); display: flex; align-items: center; gap: 1px; padding: 4px; border-radius: 15px; background: var(--craie); box-shadow: var(--ombre); }
-.barre-meuble strong { max-width: 190px; padding: 0 10px 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.barre-meuble { max-width: 100%; display: flex; align-items: center; gap: 1px; padding: 4px; border-radius: 15px; background: var(--craie); box-shadow: var(--ombre); }
+.barre-meuble .rond { flex: 0 1 44px; min-width: 34px; }
+.barre-meuble strong { flex: 0 1 190px; min-width: 0; padding: 0 10px 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 
 /* --------------------------------------------------------------- couleurs */
 
@@ -145,14 +190,14 @@
 
 /* --------------------------------------------------------------- bas */
 
-.quai { position: absolute; z-index: 3; left: calc((100% - var(--droite)) / 2); bottom: var(--bord); transform: translateX(-50%); display: flex; gap: 8px; }
+.quai { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .quai .choix { background: var(--craie); box-shadow: var(--ombre); padding: 4px; border-radius: 15px; }
 .quai .choix button { min-height: 46px; padding: 0 16px; border-radius: 11px; }
 .quai .choix button[aria-checked='true'] { background: var(--encre); color: var(--craie); box-shadow: none; }
 .quai .vues button { padding: 0 12px; }
 .vues-telephone { display: none; margin-bottom: 14px; }
 
-.miniature { position: absolute; z-index: 3; left: var(--bord); bottom: var(--bord); width: 136px; display: grid; filter: drop-shadow(0 6px 14px rgba(22, 32, 58, 0.2)); }
+.miniature { width: 136px; display: grid; filter: drop-shadow(0 6px 14px rgba(22, 32, 58, 0.2)); }
 .miniature button { height: 40px; margin: 0 9px 2px; background: var(--craie); font-size: 14.5px; transition: background-color 0.16s, opacity 0.2s; }
 .miniature button:last-child { border-radius: 0 0 8px 8px; margin-bottom: 0; }
 .miniature button:hover { background: var(--myosotis-pale); }
@@ -168,7 +213,7 @@
 .miniature .etage[aria-checked='true'] { background: var(--coeur); font-weight: 700; }
 .miniature .etage.ouvert { background: rgba(255, 255, 255, 0.55); }
 
-.mini-plan { position: absolute; z-index: 3; left: var(--bord); bottom: var(--bord); width: 232px; margin: 0; padding: 8px 10px 10px; border-radius: var(--rayon-grand); background: var(--craie); box-shadow: var(--ombre); }
+.mini-plan { width: 232px; margin: 0; padding: 8px 10px 10px; border-radius: var(--rayon-grand); background: var(--craie); box-shadow: var(--ombre); }
 .mini-plan figcaption { font-weight: 700; font-size: 15px; margin: 0 2px 4px; }
 .mini-plan svg { display: block; width: 100%; height: auto; }
 .mini-plan .murs { fill: var(--encre); }
@@ -181,70 +226,102 @@
 .mini-plan .moi circle { fill: var(--encre); stroke: var(--coeur); stroke-width: 0.14; }
 .mini-plan .moi { pointer-events: none; }
 
-.touches { position: absolute; z-index: 2; left: calc((100% - var(--droite)) / 2); bottom: 88px; transform: translateX(-50%); padding: 9px 15px; border-radius: var(--rayon); background: var(--encre); color: var(--craie); font-size: 15px; text-align: center; animation: poser 0.4s var(--sortie); }
-@keyframes poser { from { translate: 0 12px; opacity: 0; } }
+.touches { max-width: 100%; padding: 9px 15px; border-radius: var(--rayon); background: var(--encre); color: var(--craie); font-size: 15px; text-align: center; animation: poser 0.4s var(--sortie); }
 
-.message { position: absolute; z-index: 6; top: 76px; left: calc((100% - var(--droite)) / 2); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: min(480px, calc(100% - var(--droite) - 32px)); padding: 11px 12px 11px 17px; border-radius: 14px; background: var(--encre); color: var(--craie); box-shadow: var(--ombre); font-size: 15px; line-height: 1.35; animation: poser 0.4s var(--sortie); }
-.message button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 9px; background: var(--coeur); color: var(--encre); font-weight: 700; }
-.message .fermer { background: none; color: inherit; padding: 0 6px; }
-
-.manette { position: absolute; z-index: 4; left: 20px; bottom: 100px; width: 116px; height: 116px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); border: 3px solid var(--craie); touch-action: none; }
+.manette { position: absolute; left: max(20px, env(safe-area-inset-left)); bottom: calc(max(var(--bord), env(safe-area-inset-bottom)) + var(--bas) + 14px); width: 116px; height: 116px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); border: 3px solid var(--craie); touch-action: none; }
 .manette i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: var(--encre); border: 5px solid var(--coeur); }
-.ouvrir-porte { position: absolute; z-index: 4; left: calc((100% - var(--droite)) / 2); bottom: 88px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 14px 0 12px; border-radius: 14px; background: var(--coeur); font-weight: 700; white-space: nowrap; box-shadow: var(--ombre); }
+.ouvrir-porte { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 14px 0 12px; border-radius: 14px; background: var(--coeur); font-weight: 700; white-space: nowrap; box-shadow: var(--ombre); }
 .ouvrir-porte kbd { min-width: 26px; padding: 2px 7px; border-radius: 7px; background: var(--encre); color: var(--craie); font: inherit; font-size: 14px; text-align: center; }
 .mesure { position: absolute; z-index: 9; top: 70px; left: var(--bord); padding: 3px 9px; border-radius: 7px; background: var(--encre); color: var(--craie); font-size: 14px; font-variant-numeric: tabular-nums; }
 .chargement { position: absolute; inset: 0; z-index: 9; min-height: 0; transition: opacity 0.5s, visibility 0.5s; }
 .chargement.fini { opacity: 0; visibility: hidden; }
 
-/* --------------------------------------------------------------- téléphone et petite fenêtre */
+/* --------------------------------------------------------------- selon la place libre */
 
-@media (max-width: 1080px) and (min-width: 821px) {
+@container dessus (max-width: 800px) {
   .quai .vues button { font-size: 0; gap: 0; }
-  .visite { --volet: 312px; }
+}
+@container dessus (max-width: 620px) {
+  .entete .prix, .gestes .partager span { display: none; }
+  .gestes .partager { justify-content: center; padding: 0; }
+  .barre-meuble strong { display: none; }
+}
+@container dessus (max-width: 330px) {
+  .entete .plaque::before, .entete .plaque::after { display: none; }
+}
+/* Presque rien à côté du volet : le nom de la maison ne se lit plus qu'à voix haute, la barre du meuble passe sur deux rangs. */
+@container dessus (max-width: 290px) {
+  .entete .plaque { position: absolute; clip-path: inset(50%); }
+  .barre-meuble { flex-wrap: wrap; justify-content: center; }
 }
 
-@media (max-width: 820px) {
-  .visite, .visite.ouvert { --rail: 0px; --volet: 100%; --droite: 0px; --bord: 10px; --barre: calc(66px + env(safe-area-inset-bottom)); }
-  .outils { inset: auto 0 0 0; flex-direction: column; }
-  .rail { width: 100%; height: var(--barre); padding: 5px 5px env(safe-area-inset-bottom); flex-direction: row; gap: 2px; }
-  .rail button { flex: 1; align-content: center; padding: 5px 0; gap: 3px; font-size: 12.5px; }
-  .volet { width: 100%; height: min(54dvh, 480px); border-radius: var(--rayon-grand) var(--rayon-grand) 0 0; box-shadow: 0 -8px 24px rgba(22, 32, 58, 0.16); animation-name: monter; }
-  @keyframes monter { from { transform: translateY(40px); opacity: 0; } }
-  .volet > header { padding: 8px 8px 4px 16px; }
+/* Au doigt, la manette prend le coin du bas : le plan passe en haut à droite. */
+@media (pointer: coarse) {
+  .visite[data-mode='walk'] .dessus { grid-template: 'haut haut' auto 'etat etat' auto 'mot coin' auto '. .' minmax(0, 1fr) 'milieu milieu' auto / minmax(0, 1fr) auto; }
+  .mini-plan { place-self: start end; }
+  .touches { margin-bottom: 130px; }
+}
+
+/* --------------------------------------------------------------- petit écran */
+
+@media (max-width: 960px) {
+  .visite { --bord: 10px; }
   .volet h2 { font-size: 22px; }
+  .volet > header { padding: 8px 8px 4px 16px; }
   .volet > :not(header) { padding: 2px 16px 24px; }
   .titre-liste { margin-inline: -16px; }
-  .familles { grid-template-columns: repeat(4, 1fr); }
-  .tuiles { grid-template-columns: repeat(3, 1fr); }
-  .echantillons { grid-template-columns: repeat(5, 1fr); }
   .entete .plaque { font-size: 16px; }
-  .entete .prix { display: none; }
-  .gestes .partager { padding: 0 11px; }
-  .gestes .partager span { display: none; }
-  .quai { bottom: calc(var(--barre) + 10px); left: 50%; }
-  .quai .choix button { min-height: 42px; padding: 0 12px; }
   .quai .vues { display: none; }
   .vues-telephone { display: block; }
-  .miniature { width: 96px; bottom: calc(var(--barre) + 68px); }
+  .quai .choix button { min-height: 42px; padding: 0 12px; }
+  .miniature { width: 96px; }
   .miniature button { height: 36px; margin-inline: 6px; font-size: 13px; }
   .miniature .toit { height: 28px; margin: 0 0 2px; }
   .miniature .toit span { font-size: 12px; bottom: 1px; }
-  .barre-meuble { left: 50%; bottom: calc(var(--barre) + 66px); }
-  .barre-meuble strong { display: none; }
-  .visite:has(.barre-meuble) .miniature { display: none; }
-  .mini-plan { left: auto; right: var(--bord); top: 66px; bottom: auto; width: 138px; padding: 5px 7px 7px; border-radius: var(--rayon); }
+  .mini-plan { width: 138px; padding: 5px 7px 7px; border-radius: var(--rayon); }
   .mini-plan figcaption { font-size: 13px; }
   .mini-plan text { display: none; }
-  .touches { bottom: calc(var(--barre) + 66px); width: max-content; max-width: 92vw; }
-  .manette { bottom: calc(var(--barre) + 74px); }
-  .ouvrir-porte { left: auto; right: 20px; bottom: calc(var(--barre) + 92px); width: 64px; height: 64px; padding: 0; border-radius: 50%; transform: none; }
+  .ouvrir-porte { position: absolute; right: 20px; bottom: calc(var(--bord) + var(--bas) + 30px); width: 64px; height: 64px; padding: 0; border-radius: 50%; }
   .ouvrir-porte span, .ouvrir-porte kbd { display: none; }
-  .visite.ouvert .quai, .visite.ouvert .miniature, .visite.ouvert .touches, .visite.ouvert .manette, .visite.ouvert .ouvrir-porte { display: none; }
-  .visite.ouvert .barre-meuble { bottom: calc(var(--barre) + min(54dvh, 480px) + 10px); }
-  .message { top: 64px; max-width: calc(100% - 20px); width: max-content; }
+  /* Volet ouvert, la place qui reste est pour la maison et le meuble choisi. */
+  .visite.ouvert :is(.quai, .miniature, .mini-plan, .touches, .manette, .ouvrir-porte, .bandeau) { display: none; }
 }
 
-@media (max-height: 620px) and (min-width: 821px) {
+/* Debout : le volet monte du bas, au-dessus de la barre d'outils. */
+@media (max-width: 960px) and (min-height: 501px) {
+  .visite { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .dessus { padding-right: max(var(--bord), env(safe-area-inset-right)); padding-bottom: var(--bord); grid-template: 'haut' auto 'etat' auto 'mot' auto '.' minmax(0, 1fr) 'coin' auto 'milieu' auto / minmax(0, 1fr); }
+  .visite[data-mode='walk'] .dessus { grid-template: 'haut' auto 'etat' auto 'coin' auto 'mot' auto '.' minmax(0, 1fr) 'milieu' auto / minmax(0, 1fr); }
+  .mini-plan { place-self: start end; }
+  .outils { flex-direction: column; min-width: 0; }
+  .rail { width: 100%; padding: 5px max(5px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left)); flex-direction: row; gap: 2px; }
+  .rail button { flex: 1; align-content: center; min-height: 56px; padding: 5px 0; gap: 3px; font-size: 12.5px; }
+  .volet { width: 100%; height: min(54dvh, 480px, 100dvh - 290px); border-radius: var(--rayon-grand) var(--rayon-grand) 0 0; box-shadow: 0 -8px 24px rgba(22, 32, 58, 0.16); animation-name: monter; }
+  @keyframes monter { from { transform: translateY(40px); opacity: 0; } }
+  .familles { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  .tuiles { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .echantillons { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); }
+  .inventaire ul { columns: 160px; }
+}
+
+/* Petit téléphone debout : tant qu'une question est posée, sa réponse passe avant le plan. */
+@media (max-width: 960px) and (min-height: 501px) and (max-height: 640px) {
+  .visite:has(.bandeau) .mini-plan { display: none; }
+}
+
+/* Couché, ou fenêtre très agrandie : la colonne reste à droite, resserrée. */
+@media (max-width: 960px) and (max-height: 500px) {
+  .visite { --rail: 68px; --volet: min(280px, 100vw - 68px); }
+  .dessus, .visite[data-mode='walk'] .dessus { grid-template: 'haut haut' auto 'coin etat' auto 'coin mot' auto 'coin .' minmax(0, 1fr) 'milieu milieu' auto / auto minmax(0, 1fr); }
+  .miniature, .mini-plan { place-self: start; }
+  .rail { gap: 2px; padding-block: 4px; }
+  .rail button { flex: 1; align-content: center; padding: 0; gap: 2px; font-size: 12px; }
+  .manette { width: 100px; height: 100px; bottom: var(--bord); }
+  .ouvrir-porte { bottom: var(--bord); }
+  .touches { margin-bottom: 0; }
+}
+
+@media (max-height: 620px) and (min-width: 961px) {
   .rail { gap: 2px; padding-block: 6px; }
   .rail button { padding-block: 7px 5px; }
 }

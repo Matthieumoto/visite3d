@@ -20,6 +20,8 @@ const SHAPES = {
   info: <><circle cx="12" cy="12" r="8" /><path d="M12 11.2V16M12 8.1v.1" /></>,
   arrow: <path d="M4.5 12h15m0 0L14 6.5m5.5 5.5L14 17.5" />,
   left: <path d="M14.5 5.5 8 12l6.5 6.5" />,
+  right: <path d="M9.5 5.5 16 12l-6.5 6.5" />,
+  up: <path d="M5.5 14.5 12 8l6.5 6.5" />,
   down: <path d="M5.5 9.5 12 16l6.5-6.5" />,
   eye: <><path d="M2.8 12S6 6 12 6s9.2 6 9.2 6-3.2 6-9.2 6-9.2-6-9.2-6Z" /><circle cx="12" cy="12" r="2.6" /></>,
 

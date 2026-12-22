@@ -1,5 +1,6 @@
 /** Raccourcis clavier de l'aménagement. Rien ne se passe pendant qu'on écrit dans un champ. */
 import { useEffect, useRef } from 'react';
+import { arrowOf, STEP, type Direction } from './nudge';
 
 export interface Shortcuts {
   undo: () => void;
@@ -8,12 +9,21 @@ export interface Shortcuts {
   remove?: () => void;
   duplicate?: () => void;
   rotate?: (degrees: number) => void;
-  /** Échap : ne plus choisir le meuble. Pendant la visite à pied, c'est la marche qui s'en occupe (WalkKeys). */
+  /** Flèches, avec un meuble choisi : le pousse de `size` mètres. */
+  push?: (direction: Direction, size: number) => void;
+  /** Flèches, sans meuble choisi : tourne autour de la maison. Absent pendant la visite à pied (WalkKeys). */
+  look?: (direction: Direction) => void;
+  zoom?: (factor: number) => void;
+  /** Échap : ne plus choisir le meuble, ou fermer le volet. À pied, c'est la marche qui s'en occupe (WalkKeys). */
   close?: () => void;
 }
 
 /** Un quart de tour ; avec Majuscule, un cran de 15°. */
 const TURN = { full: 90, fine: 15 };
+/** Un appui sur + rapproche d'autant. */
+const CLOSER = 0.85;
+/** Là, les flèches servent à parcourir le volet ou un choix. */
+const OWN_ARROWS = '.outils, [role="radiogroup"], a, details';
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
@@ -25,7 +35,7 @@ export function useShortcuts(shortcuts: Shortcuts): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(e.target)) return;
-      const { undo, redo, remove, duplicate, rotate, close } = latest.current;
+      const { undo, redo, remove, duplicate, rotate, push, look, zoom, close } = latest.current;
       const key = e.key.toLowerCase();
       const act = (run: (() => void) | undefined) => {
         if (!run) return;
@@ -38,7 +48,13 @@ export function useShortcuts(shortcuts: Shortcuts): void {
         else if (key === 'd') act(duplicate);
         return;
       }
-      if (key === 'escape') act(close);
+      const arrow = arrowOf(e.key);
+      if (arrow) {
+        if (e.altKey || (e.target instanceof Element && e.target.closest(OWN_ARROWS))) return;
+        act(push ? () => push(arrow, e.shiftKey ? STEP.fine : STEP.full) : look && (() => look(arrow)));
+      } else if (key === '+' || key === '=') act(zoom && (() => zoom(CLOSER)));
+      else if (key === '-') act(zoom && (() => zoom(1 / CLOSER)));
+      else if (key === 'escape') act(close);
       else if (key === 'delete' || key === 'backspace') act(remove);
       else if (key === 'r') act(rotate && (() => rotate(e.shiftKey ? TURN.fine : TURN.full)));
     };

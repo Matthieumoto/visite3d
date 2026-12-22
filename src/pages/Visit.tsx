@@ -17,12 +17,17 @@ import { FurnitureTab } from '../ui/visit/FurnitureTab';
 import { HouseTab } from '../ui/visit/HouseTab';
 import { ItemBar } from '../ui/visit/ItemBar';
 import { Joystick } from '../ui/visit/Joystick';
+import { LayoutNotice } from '../ui/visit/LayoutNotice';
 import { DEFAULT_MOMENT, LightTab, dateOf, type Moment } from '../ui/visit/LightTab';
 import { Message, useNote } from '../ui/visit/Message';
 import { MiniMap } from '../ui/visit/MiniMap';
+import { roomOf } from '../ui/visit/inventory';
+import { stepToward, STEP, type Direction } from '../ui/visit/nudge';
 import { PaintTab, type Painting } from '../ui/visit/PaintTab';
 import { Rail, type Tab } from '../ui/visit/Rail';
+import { TopBar } from '../ui/visit/TopBar';
 import { WalkHint } from '../ui/visit/WalkHint';
+import { catchFocus, focusSoon } from '../ui/visit/focus';
 import { parsePlace, placeGroups, placeOf, roomPlace, type Place } from '../ui/visit/places';
 import { wishFor } from '../ui/visit/placing';
 import { sendLink, shareLink } from '../ui/visit/shareLink';
@@ -37,9 +42,15 @@ const LOW_SUN = 12;
 /** Couleur du fond autour de la maquette, d'après la hauteur du soleil. */
 const skyOf = (altitude = 90) => (altitude <= 0 ? 'nuit' : altitude < LOW_SUN ? 'couchant' : 'jour');
 
-const PHONE = '(max-width: 820px)';
+/** Volet en bas de l'écran, par-dessus la maison (visit.css). */
+const SHEET = '(max-width: 960px) and (min-height: 501px)';
 const TOUCH = '(pointer: coarse)';
 const matches = (query: string) => window.matchMedia(query).matches;
+
+/** Un appui sur une flèche tourne d'autant autour de la maison : à côté, puis au-dessus (rad). */
+const LOOK: Record<Direction, [number, number]> = { left: [0.2, 0], right: [-0.2, 0], up: [0, 0.12], down: [0, -0.12] };
+/** Sans nouvel appui pendant ce temps, le déplacement est terminé (ms). */
+const PUSH_PAUSE = 400;
 
 const VIEWS = [
   { value: 'model', label: 'Maquette', icon: 'model' },
@@ -84,10 +95,9 @@ export function Visit({ data, property, params }: Props) {
     onShared: (result, { layout: opened }) => {
       window.history.replaceState(null, '', href.visit(property.id));
       if (!result.ok) return say(result.error);
-      say({
-        text: 'Voici la maison telle qu’on vous l’a envoyée.', sticky: true,
-        actions: [{ label: 'La garder', run: () => opened?.persist() }, { label: 'Revenir à la mienne', run: () => { opened?.undo(); } }],
-      });
+      // S'il avait déjà changé des choses, le visiteur choisit d'abord entre les deux (LayoutNotice).
+      if (!opened?.isDraft) say({ text: 'Voici la maison telle qu’on vous l’a envoyée.', actions: [{ label: 'Voir celle d’origine', run: () => { opened?.undo(); } }] });
+      if (result.dropped) say({ text: `${result.dropped > 1 ? `${result.dropped} retouches n’ont` : 'Une retouche n’a'} pas pu être reprise${result.dropped > 1 ? 's' : ''} : la maison a changé depuis.`, later: true });
     },
   });
   const { viewer, plan, mode } = house;
@@ -117,6 +127,9 @@ export function Visit({ data, property, params }: Props) {
   }, [viewer, property]);
   usePanelInset(tools, viewer);
 
+  // En changeant de façon de voir, on retrouve toute la maison.
+  useEffect(() => setViewedRoom(null), [mode]);
+
   // Une fois la maison chargée : sa lumière, puis ce que demande l'adresse.
   useEffect(() => {
     if (!viewer) return;
@@ -138,7 +151,29 @@ export function Visit({ data, property, params }: Props) {
     setEditing(true);
     setTab('meubles');
   }
+  function letGo() {
+    choose(null);
+    setEditing(false);
+    catchFocus();
+  }
+  function pickFromList(uid: string) {
+    if (!furnished) showFurniture(true);
+    const item = layout?.presentItems().find((i) => i.uid === uid);
+    const room = item && roomOf(item, plan);
+    if (walking) viewer?.lookAt(uid);
+    else if (room) {
+      if (room.id !== viewedRoom) goTo(room.id);
+    } else if (item) {
+      setViewedRoom(null);
+      openLevel(item.level);
+      viewer?.lookAt(uid);
+    }
+    choose(uid);
+    editItem();
+    focusSoon('.fiche .nom');
+  }
   function openTab(next: Tab | null) {
+    focusSoon(next ? '.volet h2' : `.rail [data-onglet="${tab}"]`);
     setTab(next);
     setEditing(false);
     // Des murs à peindre ne se voient pas dans une maison fermée.
@@ -173,7 +208,7 @@ export function Visit({ data, property, params }: Props) {
     choose(uid);
     setEditing(false);
     if (!walking && focus === null) openLevel(item.level);
-    if (matches(PHONE)) setTab(null);
+    if (matches(SHEET)) setTab(null);
     const room = roomAt(plan, item.level, item.at)?.name.toLowerCase();
     say({ text: room ? `${def.name} : c’est posé (${room}).` : `${def.name} : c’est posé.`, actions: [undo] });
   }
@@ -186,9 +221,18 @@ export function Visit({ data, property, params }: Props) {
     if (!placed) return;
     layout?.remove(placed.uid);
     say({ text: `${placed.def.name} : retiré.`, actions: [undo] });
+    catchFocus();
   }
   function rotate(degrees: number) {
     if (placed && !layout?.rotate(placed.uid, degrees)) say(layout?.refusal ?? 'Pas la place de le tourner ici.');
+  }
+  const pushing = useRef(0);
+  function push(direction: Direction, size = STEP.full) {
+    if (!viewer || !placed) return;
+    if (!viewer.pushSelected(...stepToward(direction, viewer.azimuth, size))) say('Ça bloque de ce côté.');
+    // Plusieurs pas de suite ne font qu'une étape à annuler.
+    window.clearTimeout(pushing.current);
+    pushing.current = window.setTimeout(() => layout?.saveMove(placed.uid), PUSH_PAUSE);
   }
   async function share() {
     try {
@@ -204,64 +248,69 @@ export function Visit({ data, property, params }: Props) {
   const canRotate = !!placed && !['wall', 'ceiling'].includes(placed.def.mount ?? 'floor');
   useShortcuts({
     undo: undo.run, redo: () => { layout?.redo(); },
-    ...(placed && { remove, duplicate: () => void duplicate(), rotate: canRotate ? rotate : undefined, close: walking ? undefined : () => choose(null) }),
+    ...(placed && { remove, duplicate: () => void duplicate(), rotate: canRotate ? rotate : undefined }),
+    ...(!walking && {
+      ...(placed ? { push } : { look: (direction) => { viewer?.orbit.turn(...LOOK[direction]); } }),
+      zoom: (factor) => { viewer?.orbit.zoom(factor); },
+      close: placed ? letGo : tab ? () => openTab(null) : undefined,
+    }),
   });
 
   if (house.error) return <div className="attente"><h1>{nameOf(property)}</h1><p>{house.error}</p><a className="btn" href={href.home}>Retour à l’accueil</a></div>;
   const level = plan?.levels.find((l) => l.index === house.level);
   const doorAction = house.door?.open ? 'Fermer la porte' : 'Ouvrir la porte';
-  const views = <Choice label="Vue de la maison" value={view} options={VIEWS} onChange={(v) => { setView(v); viewer?.setView(v); }} />;
+  const views = <Choice label="Vue de la maison" value={view} options={VIEWS} onChange={(v) => { setView(v); setViewedRoom(null); viewer?.setView(v); }} />;
   return (
     <main className={`visite${tab ? ' ouvert' : ''}`} data-mode={mode} data-ciel={skyOf(sun?.altitude)}>
       <title>{`${nameOf(property)}, visite 3D | ${SITE.brand}`}</title>
-      <div className="scene" ref={scene} />
+      <div className="scene" ref={scene} tabIndex={0} role="application" aria-label="La maison en 3D. Les flèches la font tourner, plus et moins l’approchent." />
 
-      <header className="entete">
-        <a className="retour-accueil" href={href.home} aria-label="Accueil"><Icon name="left" /></a>
-        <h1 className="plaque">{nameOf(property)}</h1>
-        <span className="prix">{formatPrice(property.price)}</span>
-      </header>
-      <div className="gestes">
-        <button className="rond" disabled={!layout?.canUndo} onClick={undo.run} aria-label="Annuler" title="Annuler"><Icon name="undo" /></button>
-        <button className="rond" disabled={!layout?.canRedo} onClick={() => layout?.redo()} aria-label="Rétablir" title="Rétablir"><Icon name="redo" /></button>
-        <button className="partager" onClick={() => void share()} aria-label="Partager"><Icon name="share" size={20} /><span>Partager</span></button>
+      <div className="dessus">
+        <TopBar
+          name={nameOf(property)} price={formatPrice(property.price)} onShare={() => void share()}
+          onUndo={layout?.canUndo ? undo.run : undefined} onRedo={layout?.canRedo ? () => { layout.redo(); } : undefined}
+        />
+        {layout && house.ready && <LayoutNotice layout={layout} revision={house.revision} onShare={() => void share()} say={say} />}
+        <Message note={note} onClose={() => say(null)} />
+
+        {!walking && <FloorPicker levels={property.levels} focus={focus} onPick={(index) => { setViewedRoom(null); openLevel(index); }} />}
+        {walking && level && viewer && (
+          <MiniMap
+            level={level} here={here} walker={() => viewer.place} onGo={(r) => goTo(r.id)}
+            colorOf={(room) => viewer.surfaceOf({ target: 'wall', room, level: level.index })?.color ?? null}
+          />
+        )}
+        <div className="milieu">
+          {walking && !house.door && !placed && <WalkHint touch={matches(TOUCH)} />}
+          {placed && (
+            <ItemBar
+              name={placed.def.name} canRotate={canRotate} onRotate={rotate} onDuplicate={() => void duplicate()}
+              onRemove={remove} onEdit={() => { editItem(); focusSoon('.fiche .nom'); }} onClose={letGo}
+            />
+          )}
+          {walking && house.door && !placed && (
+            <button className="ouvrir-porte" onClick={() => viewer?.toggleNearestDoor()} aria-label={doorAction}>
+              <Icon name="door" size={26} /><span>{doorAction}</span><kbd aria-hidden="true">E</kbd>
+            </button>
+          )}
+          <div className="quai">
+            <Choice
+              label="Façon de voir la maison" value={mode} onChange={(m) => { choose(null); setEditing(false); viewer?.setMode(m); if (m === 'walk') setView('model'); }}
+              options={[{ value: 'orbit', label: 'D’en haut', icon: 'home' }, { value: 'walk', label: 'À pied', icon: 'walk' }]}
+            />
+            {!walking && <div className="vues">{views}</div>}
+          </div>
+        </div>
+        {walking && matches(TOUCH) && viewer && <Joystick onMove={viewer.setMoveInput} />}
       </div>
-      <Message note={note} onClose={() => say(null)} />
 
-      {!walking && <FloorPicker levels={property.levels} focus={focus} onPick={(index) => { setViewedRoom(null); openLevel(index); }} />}
-      {walking && level && viewer && (
-        <MiniMap
-          level={level} here={here} walker={() => viewer.place} onGo={(r) => goTo(r.id)}
-          colorOf={(room) => viewer.surfaceOf({ target: 'wall', room, level: level.index })?.color ?? null}
-        />
-      )}
-      {walking && !house.door && !placed && <WalkHint touch={matches(TOUCH)} />}
-      {placed && (
-        <ItemBar
-          name={placed.def.name} canRotate={canRotate} onRotate={rotate} onDuplicate={() => void duplicate()}
-          onRemove={remove} onEdit={editItem} onClose={() => { choose(null); setEditing(false); }}
-        />
-      )}
-      <div className="quai">
-        <Choice
-          label="Façon de voir la maison" value={mode} onChange={(m) => { choose(null); setEditing(false); viewer?.setMode(m); if (m === 'walk') setView('model'); }}
-          options={[{ value: 'orbit', label: 'D’en haut', icon: 'home' }, { value: 'walk', label: 'À pied', icon: 'walk' }]}
-        />
-        {!walking && <div className="vues">{views}</div>}
-      </div>
-      {walking && matches(TOUCH) && viewer && <Joystick onMove={viewer.setMoveInput} />}
-      {walking && house.door && !placed && (
-        <button className="ouvrir-porte" onClick={() => viewer?.toggleNearestDoor()} aria-label={doorAction}>
-          <Icon name="door" size={26} /><span>{doorAction}</span><kbd aria-hidden="true">E</kbd>
-        </button>
-      )}
-
-      <Rail tab={tab} onTab={openTab} ref={tools}>
+      <Rail tab={tab} onTab={openTab} onEscape={() => { if (editing && placed) { letGo(); focusSoon('.volet h2'); } else openTab(null); }} ref={tools}>
         {viewer && tab === 'meubles' && (layout
           ? (
             <FurnitureTab
-              layout={layout} data={data} edited={editing ? selected : null} room={rooms.find((r) => r.id === here) ?? null} say={say}
-              furnished={furnished} onFurnished={showFurniture} onAdd={(def, point) => void add(def, point)} onBack={() => { choose(null); setEditing(false); }}
+              layout={layout} data={data} plan={plan} edited={editing ? selected : null} room={rooms.find((r) => r.id === here) ?? null} say={say}
+              furnished={furnished} onFurnished={showFurniture} onAdd={(def, point) => void add(def, point)}
+              onPick={pickFromList} onPush={push} onBack={() => { letGo(); focusSoon('.volet h2'); }}
             />
           )
           : <p className="discret">Cette maison n’est pas encore meublée.</p>)}

@@ -73,10 +73,12 @@ interface Props {
   onAdd: CardProps['onPick'];
   /** Caché derrière la fiche d'un meuble : la recherche en cours est gardée. */
   hidden?: boolean;
+  /** Sous la recherche : ce qu'il y a déjà. */
+  present?: ReactNode;
   children?: ReactNode;
 }
 
-export function Catalogue({ items, room, onAdd, hidden, children }: Props) {
+export function Catalogue({ items, room, onAdd, hidden, present, children }: Props) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<FurnitureCategory | null>(null);
   const families = useMemo(() => categoriesOf(items).map((c) => ({ ...c, count: items.filter((d) => isOffered(d) && d.category === c.id).length })), [items]);
@@ -90,11 +92,19 @@ export function Catalogue({ items, room, onAdd, hidden, children }: Props) {
       <label className="champ">
         <Icon name="search" size={20} />
         <span className="sr-only">Chercher un meuble</span>
-        <input type="search" value={query} placeholder="Canapé, lampe, tapis…" onChange={(e) => setQuery(e.target.value)} />
+        <input
+          type="search" value={query} placeholder="Canapé, lampe, tapis…" onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== 'Escape' || !query) return;
+            e.stopPropagation();   // efface la recherche sans fermer le volet
+            setQuery('');
+          }}
+        />
       </label>
 
       {!searching && (
         <>
+          {present}
           <div className="familles">
             {families.map((f) => (
               <button key={f.id} onClick={() => setCategory(f.id)}>

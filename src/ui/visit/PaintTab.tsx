@@ -2,7 +2,7 @@
 import type { HouseViewer } from '../../three/HouseViewer';
 import type { AppData, MaterialDef, Property, SurfaceFinish } from '../../types';
 import { ColorTab, type SurfaceValue } from './ColorTab';
-import type { Say } from './Message';
+import type { Say } from './notes';
 import { ALL_ROOMS, materialsFor, parsePlace, placeGroups, roomsIn, type Place, type Side } from './places';
 
 export interface Painting {
