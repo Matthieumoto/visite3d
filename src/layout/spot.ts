@@ -2,8 +2,8 @@
 import type { FurnitureDef, Point2 } from '../types';
 import { bodyAt, shapeOf, type Pose, type Shape } from './bodies';
 import { roomsFor } from './catalog';
-import { normalizeDeg } from './geometry';
-import { GARDEN_REACH, isFree, settle, type Scene } from './placement';
+import { insideBounds, normalizeDeg } from './geometry';
+import { isFree, settle, type Scene } from './placement';
 import { roomCenter } from './rooms';
 import { hangHeight } from './snap';
 import { DEFAULT_CEILING, defaultZ, suggestPose } from './suggest';
@@ -42,11 +42,7 @@ function heightAt({ space, others }: Scene, shape: Shape, [x, y]: Point2, z: num
 }
 
 /** Un objet accroché ou posé n'est arrêté par rien : on vérifie au moins qu'il est dans la maison ou son jardin. */
-function withinReach({ space }: Scene, [x, y]: Point2): boolean {
-  if (!space) return true;
-  const { minX, minY, maxX, maxY } = space.bounds;
-  return x > minX - GARDEN_REACH && x < maxX + GARDEN_REACH && y > minY - GARDEN_REACH && y < maxY + GARDEN_REACH;
-}
+const withinReach = ({ space }: Scene, [x, y]: Point2): boolean => !space || insideBounds(space.garden, x, y);
 
 function exactPose(scene: Scene, shape: Shape, at: Point2, rot: number, z: number | undefined): Pose | null {
   if (!withinReach(scene, at)) return null;

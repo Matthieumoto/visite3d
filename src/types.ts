@@ -122,6 +122,8 @@ export interface FurnitureDef {
   mountHeight?: number;
   /** Hauteurs (m) des plateaux où l'on peut poser un objet `surface`. */
   surfaces?: number[];
+  /** Ce qui gêne vraiment au sol, quand le haut déborde (parasol, arbre, pergola) : [x, y, largeur, profondeur] dans le repère du meuble. */
+  feet?: [number, number, number, number][];
   /** Luminaire : lumière allumée le soir. */
   light?: FurnitureLight;
   /** Mots-clés de recherche en plus du nom (français, minuscules). */
@@ -361,12 +363,32 @@ export interface PlanLevel {
   stairwells: Point2[][];
 }
 
+/** Terrasse ou allée. */
+export interface YardArea {
+  name: string;
+  polygon: Point2[];
+  /** Hauteur du dessus. */
+  top: number;
+  /** Pente le long de Y : [y0, hauteur en y0, y1, hauteur en y1]. */
+  slope?: [number, number, number, number];
+}
+
+/** Terrain autour de la maison. Hauteurs par rapport au sol du rez-de-chaussée (m). */
+export interface PlanYard {
+  /** Parcelle : [x0, y0, x1, y1]. */
+  rect: [number, number, number, number];
+  /** Hauteur de la pelouse. */
+  ground: number;
+  areas: YardArea[];
+}
+
 export interface PlanData {
   version: number;
   id: string;
   /** Point de départ de la visite ; yaw 0 = regard vers le fond (+Y). */
   spawn: { at: Point2; yaw: number };
   levels: PlanLevel[];
+  yard?: PlanYard;
 }
 
 export interface RoomInfo {

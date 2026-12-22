@@ -16,6 +16,8 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, draco, prune, weld } from '@gltf-transform/functions';
 import draco3d from 'draco3dgltf';
 import sharp from 'sharp';
+import { feetOf } from './lib/feet.mjs';
+import { trianglesOf } from './lib/triangles.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const raw = resolve(root, 'blender/exports/furniture');
@@ -59,7 +61,10 @@ for (const id of built) {
   if (existsSync(png)) await sharp(png).resize(THUMB_PX).webp({ quality: 82 }).toFile(resolve(out, 'thumbs', `${id}.webp`));
   const kb = statSync(file).size / 1024;
   if (kb > MAX_KB) { heavy += 1; console.warn(`[meubles] ${id} : ${kb.toFixed(0)} Ko (max ${MAX_KB})`); }
-  entries.push(JSON.parse(readFileSync(resolve(raw, `${id}.json`), 'utf8')));
+  const entry = JSON.parse(readFileSync(resolve(raw, `${id}.json`), 'utf8'));
+  // Un parasol ou un arbre ne gêne que par son pied : on peut mettre une table dessous, et y marcher.
+  const feet = entry.category === 'outdoor' && entry.mount === 'floor' ? feetOf(trianglesOf(doc, entry), entry.dimensions) : null;
+  entries.push(feet ? { ...entry, feet } : entry);
 }
 
 /** Lecture, mise à jour et écriture du catalogue d'un seul tenant : deux fabrications peuvent tourner en même temps. */

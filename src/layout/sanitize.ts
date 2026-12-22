@@ -6,10 +6,10 @@ import type {
   AddedItem, FurnitureDef, HouseFinishes, HouseTarget, ItemOverride, LayoutItem, LayoutStateV2, MaterialDef, PlanData, Point2, RoomFinish,
   SurfaceFinish,
 } from '../types';
-import { boundsOf, normalizeDeg, type Bounds } from './geometry';
-import { GARDEN_REACH } from './placement';
+import { normalizeDeg, type Bounds } from './geometry';
 import { initialState, isUsable, tidyAdded, tidyFinish, tidyOverride, tidyState, type LayoutContext } from './state';
 import { variantFor } from './variants';
+import { gardenOf } from './yard';
 
 /** Objets ajoutés acceptés dans un lien partagé. */
 export const MAX_ITEMS = 150;
@@ -73,12 +73,8 @@ function position(value: unknown, box: Bounds): Point2 {
   return [number(x, box.minX, box.maxX), number(y, box.minY, box.maxY)];
 }
 
-/** Emprise du bien, élargie au jardin. */
-function reachOf(plan: PlanData | null): Bounds {
-  if (!plan?.levels.length) return { minX: -FAR, minY: -FAR, maxX: FAR, maxY: FAR };
-  const b = boundsOf(plan.levels.map((l) => l.footprint));
-  return { minX: b.minX - GARDEN_REACH, minY: b.minY - GARDEN_REACH, maxX: b.maxX + GARDEN_REACH, maxY: b.maxY + GARDEN_REACH };
-}
+/** Emprise du bien, jardin compris. */
+const reachOf = (plan: PlanData | null): Bounds => (plan?.levels.length ? gardenOf(plan) : { minX: -FAR, minY: -FAR, maxX: FAR, maxY: FAR });
 
 // ------------------------------------------------------------------ contrôles liés au bien
 

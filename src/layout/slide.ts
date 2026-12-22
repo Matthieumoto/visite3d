@@ -1,5 +1,6 @@
 /** Amener un objet à un endroit précis du plan (flèches du clavier, saisie), sans rien lui faire traverser. */
 import { bodyAt, type Body } from './bodies';
+import { groundAt } from './level';
 import { isFree, march, pathClear, type Scene } from './placement';
 import { nearestWallPose } from './snap';
 import { restHeight, supportOf } from './support';
@@ -14,8 +15,9 @@ function reachable(scene: Scene, body: Body, x: number, y: number): Body {
 /** Un objet posé garde sa tablette, change de meuble, ou descend par terre s'il n'y a plus rien dessous. */
 function reseated({ space, others }: Scene, body: Body, x: number, y: number): Body {
   const { pose } = reachable({ space, others: [] }, { ...body, mount: 'rug' }, x, y);
-  const seated = bodyAt(body, { ...pose, z: restHeight(others, pose.x, pose.y, body.pose.z) });
-  return supportOf(others, seated) ? seated : bodyAt(body, { ...pose, z: 0 });
+  const ground = groundAt(space, pose.x, pose.y);
+  const seated = bodyAt(body, { ...pose, z: restHeight(others, pose.x, pose.y, body.pose.z, [], ground) });
+  return supportOf(others, seated) ? seated : bodyAt(body, { ...pose, z: ground });
 }
 
 /** null si l'objet ne peut pas y aller du tout (cadre dans une maison dont on ne connaît pas les murs). */

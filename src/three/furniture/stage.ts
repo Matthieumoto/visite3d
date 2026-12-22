@@ -117,14 +117,16 @@ export class FurnitureStage {
     if (known?.bodies === bodies && [...known.levels].every(([level, at]) => worldOf(level).equals(at))) return known.list;
     const levels = new Map<Object3D, Matrix4>();
     const list: FurnitureObstacle[] = [];
-    for (const { uid, level, mount, pose, size: [w, h, d] } of bodies.values()) {
+    for (const { uid, level, mount, pose, feet, size: [, h] } of bodies.values()) {
       const group = this.host.levelGroup(level);
       if (mount !== 'floor' || h <= STEP_OVER || !group || !this.entries.has(uid)) continue;
       const world = levels.get(group) ?? worldOf(group).clone();
       levels.set(group, world);
-      const [x, z] = this.toLocal(level, pose.x, pose.y);
-      const at = new Vector3(x, this.host.floorLocalY(level) + pose.z, z).applyMatrix4(world);
-      list.push({ x: at.x, z: at.z, halfX: w / 2, halfZ: d / 2, rot: MathUtils.degToRad(pose.rot), minY: at.y, maxY: at.y + h });
+      for (const foot of feet) {
+        const [x, z] = this.toLocal(level, foot.x, foot.y);
+        const at = new Vector3(x, this.host.floorLocalY(level) + pose.z, z).applyMatrix4(world);
+        list.push({ x: at.x, z: at.z, halfX: foot.hw, halfZ: foot.hd, rot: MathUtils.degToRad(pose.rot), minY: at.y, maxY: at.y + h });
+      }
     }
     this.blocking = { bodies, levels, list };
     return list;

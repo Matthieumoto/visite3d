@@ -58,6 +58,35 @@ function exteriorWalls(footprint, thickness, edges = {}) {
   });
 }
 
+/** Pelouse, et marche posée devant chaque porte extérieure : mêmes cotes que blender/house_outside.py. */
+const LAWN = -0.15;
+const STEP = { depth: 0.95, side: 0.25, gap: 0.013, top: -0.025 };
+/** Une fenêtre qui descend plus bas que ça est une porte-fenêtre (m). */
+const PASSAGE_SILL = 0.1;
+
+/** Marches devant les portes du rez-de-chaussée, vues de dessus. */
+function stepsOf(footprint, thickness, edges = {}) {
+  return exteriorWalls(footprint, thickness, edges).flatMap((wall, i) => {
+    const skipped = new Set((edges[String(i)] ?? []).filter((o) => o.step === false).map((o) => o.name));
+    return wall.openings
+      .filter((o) => !skipped.has(o.name) && o.type !== 'garage' && (o.type !== 'window' || o.sill < PASSAGE_SILL))
+      .map(({ name, at, dir: [dx, dy], width }) => {
+        // Le contour tourne dans le sens trigonométrique : dehors est à droite du mur.
+        const half = width / 2 + STEP.side;
+        const corner = (along, away) => pt([at[0] + dx * along + dy * away, at[1] + dy * along - dx * away]);
+        const near = thickness / 2 + STEP.gap, far = near + STEP.depth;
+        return { name: `marche_${name}`, polygon: [corner(-half, near), corner(-half, far), corner(half, far), corner(half, near)], top: STEP.top };
+      });
+  });
+}
+
+function yardOf({ site, levels, footprint, outerWall = 0.25 }) {
+  if (!site) return {};
+  const ground = levels[0];
+  const areas = (site.areas ?? []).map(({ name, polygon, top = LAWN + 0.03, slope }) => ({ name, polygon: polygon.map(pt), top, ...(slope ? { slope } : {}) }));
+  return { yard: { rect: site.rect, ground: LAWN, areas: [...stepsOf(ground.footprint ?? footprint, ground.outerWall ?? outerWall, ground.edges), ...areas] } };
+}
+
 export function exportPlan(plan) {
   const slab = plan.slab ?? 0.2;
   const height = plan.wallHeight ?? 2.5;
@@ -87,7 +116,7 @@ export function exportPlan(plan) {
     z += h + slab;
     return level;
   });
-  return { version: 1, id: plan.id, spawn: plan.spawn ?? { at: [0, 0], yaw: 0 }, levels };
+  return { version: 1, id: plan.id, spawn: plan.spawn ?? { at: [0, 0], yaw: 0 }, levels, ...yardOf(plan) };
 }
 
 if (import.meta.main) {

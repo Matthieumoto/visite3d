@@ -2,9 +2,10 @@
  * Un niveau du plan vu par les meubles : ce qui est plein (murs, escalier, trémie, garde-corps),
  * les passages à laisser libres devant les portes, et les faces de murs où s'adosser ou accrocher.
  */
-import type { PlanData, PlanOpening, PlanRoom, PlanWall, Point2 } from '../types';
+import type { PlanData, PlanOpening, PlanRoom, PlanWall, PlanYard, Point2 } from '../types';
 import { boundsOf, coverPolygon, normalizeDeg, obb, obbAlong, pointInPolygon, signedArea, type Bounds, type Obb } from './geometry';
 import { planLevel } from './rooms';
+import { gardenOf, yardHeight } from './yard';
 
 /** Débattement à laisser libre devant une porte, de chaque côté du mur (m). */
 export const DOOR_CLEARANCE = 0.7;
@@ -64,6 +65,10 @@ export interface LevelSpace {
   /** Contours du plancher. */
   readonly floors: readonly (readonly Point2[])[];
   readonly bounds: Bounds;
+  /** Jusqu'où un meuble de jardin peut aller. */
+  readonly garden: Bounds;
+  /** Terrasse, allées et pelouse, si le plan les donne. */
+  readonly yard?: PlanYard;
   readonly solids: readonly Solid[];
   /** Murs sans leurs passages : pour savoir si un trajet traverse un mur. */
   readonly pierced: readonly Obb[];
@@ -157,7 +162,7 @@ function mergeSpans(spans: number[][]): [number, number][] {
 /** Géométrie utile d'un niveau, à calculer une fois. null si le plan ou le niveau manque. */
 export function levelSpace(plan: PlanData | null | undefined, index: number): LevelSpace | null {
   const level = planLevel(plan, index);
-  if (!level) return null;
+  if (!plan || !level) return null;
   const polygons = (kind: Solid['kind'], list: readonly { name: string; outer: readonly Point2[] }[]) =>
     list.flatMap((s) => coverPolygon(s.outer).map((box): Solid => ({ name: s.name, kind, box })));
   const isCloset = (at: Point2) => pointInPolygon(at, level.footprint) && !level.rooms.some((r) => pointInPolygon(at, r.polygon));
@@ -167,6 +172,8 @@ export function levelSpace(plan: PlanData | null | undefined, index: number): Le
     ground: Math.abs(level.z) < GROUND_Z,
     floors: [level.footprint],
     bounds: boundsOf([level.footprint]),
+    garden: gardenOf(plan),
+    yard: plan.yard,
     solids: [
       ...level.walls.map((w): Solid => ({ name: w.name, kind: 'wall', box: obbAlong(w.from, w.to, w.thickness) })),
       ...polygons('stairs', level.stairs),
@@ -186,6 +193,11 @@ export function levelSpace(plan: PlanData | null | undefined, index: number): Le
 /** Le point est-il au-dessus du plancher du niveau ? (la trémie est un plein, pas un trou du plancher) */
 export function onFloor(space: LevelSpace, x: number, y: number): boolean {
   return space.floors.some((f) => pointInPolygon([x, y], f));
+}
+
+/** Hauteur du sol sous un objet, par rapport au sol du niveau : 0 dans la maison, celle de la terrasse ou de la pelouse dehors (m). */
+export function groundAt(space: LevelSpace | null, x: number, y: number): number {
+  return space?.ground && !onFloor(space, x, y) ? yardHeight(space.yard, x, y) : 0;
 }
 
 /** Rotation (degrés) d'un meuble adossé à cette face : il regarde la pièce. */

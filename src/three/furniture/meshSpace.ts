@@ -5,6 +5,7 @@
 import { Matrix4, Vector3, type Mesh, type Object3D } from 'three';
 import { boundsOf, obbAlong } from '../../layout/geometry';
 import type { LevelSpace, Solid } from '../../layout/level';
+import { widened } from '../../layout/yard';
 import type { Point2 } from '../../types';
 import { resolveKind, type NodeKind } from '../conventions';
 
@@ -110,6 +111,7 @@ export function spaceFromMeshes(index: number, level: Object3D, floorY: number, 
     index, height, floors: ground,
     ground: Math.abs(level.getWorldPosition(new Vector3()).y + floorY) < GROUND,
     bounds: boundsOf(ground),
+    garden: widened(boundsOf(ground)),
     solids: all.flatMap(solidsOf),
     pierced: all.filter((l) => !l.door).flatMap(solidsOf).map((s) => s.box),
     passages: [], faces: [], rooms: [],

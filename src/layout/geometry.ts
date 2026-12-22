@@ -138,6 +138,8 @@ export function pointInPolygon([x, y]: Point2, poly: readonly Point2[]): boolean
   return inside;
 }
 
+export const insideBounds = ({ minX, minY, maxX, maxY }: Bounds, x: number, y: number): boolean => x > minX && x < maxX && y > minY && y < maxY;
+
 export function boundsOf(polygons: readonly (readonly Point2[])[]): Bounds {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const polygon of polygons) for (const [x, y] of polygon) {

@@ -4,7 +4,7 @@
  */
 import type { Point2 } from '../types';
 import { bodyAt, SEATS, shifted, TABLES, type Body, type Shape } from './bodies';
-import { containsPoint, penetration, segmentHitsObb, type Obb, type Push } from './geometry';
+import { containsPoint, insideBounds, penetration, segmentHitsObb, type Obb, type Push } from './geometry';
 import { onFloor, type LevelSpace } from './level';
 
 /** Recouvrement toléré entre deux objets, ou avec un mur (m). */
@@ -13,8 +13,6 @@ export const TOLERANCE = 0.02;
 export const SEAT_DEPTH = 0.35;
 /** À partir de cette hauteur, un meuble bouche vraiment une porte (m). */
 export const TALL = 1.2;
-/** Un meuble de jardin peut s'éloigner de la maison jusque-là (m). */
-export const GARDEN_REACH = 5;
 /** Décalage accepté pour qu'un meuble puisse pivoter (m). */
 const TURN_SHIFT = 0.35;
 /** Un élément mural plus épais que ça gêne un meuble haut placé dessous (m). */
@@ -62,22 +60,26 @@ export const isOutdoor = (shape: Shape): boolean => shape.category === 'outdoor'
 /** L'objet repose-t-il sur un sol permis ? */
 function grounded(space: LevelSpace, body: Body): boolean {
   if (onFloor(space, body.box.x, body.box.y)) return true;
-  if (!space.ground || !isOutdoor(body)) return false;
-  const { minX, minY, maxX, maxY } = space.bounds;
-  return body.box.x > minX - GARDEN_REACH && body.box.x < maxX + GARDEN_REACH && body.box.y > minY - GARDEN_REACH && body.box.y < maxY + GARDEN_REACH;
+  return space.ground && isOutdoor(body) && insideBounds(space.garden, body.box.x, body.box.y);
 }
 
-type Visit = (kind: Blocker['kind'], name: string, box: Obb, allowed: number) => void;
+/** `part` : la partie de l'objet qui compte, toute son emprise ou l'un de ses pieds. */
+type Visit = (kind: Blocker['kind'], name: string, box: Obb, allowed: number, part: (body: Body) => Obb) => void;
+
+const whole = (body: Body): Obb => body.box;
 
 /** Passe en revue tout ce que cet objet n'a pas le droit de traverser. */
 function eachObstacle({ space, others }: Scene, body: Body, visit: Visit) {
   const onGround = body.mount === 'floor' || body.mount === 'rug';
   if (space && (onGround || body.mount === 'ceiling'))
-    for (const s of space.solids) if (onGround || s.kind === 'wall') visit('wall', s.name, s.box, TOLERANCE);
+    for (const s of space.solids) if (onGround || s.kind === 'wall') visit('wall', s.name, s.box, TOLERANCE, whole);
   if (body.mount !== 'floor') return;
-  if (space && body.z1 >= TALL) for (const p of space.passages) visit('passage', p.name, p.box, TOLERANCE);
-  for (const o of others)
-    if (o.mount === 'floor' && o.uid !== body.uid && sameHeights(body, o)) visit('furniture', o.uid, o.box, allowance(body, o));
+  const near = others.filter((o) => o.mount === 'floor' && o.uid !== body.uid && sameHeights(body, o));
+  body.feet.forEach((_, i) => {
+    const foot = (b: Body) => b.feet[i];
+    if (space && body.z1 >= TALL) for (const p of space.passages) visit('passage', p.name, p.box, TOLERANCE, foot);
+    for (const o of near) for (const other of o.feet) visit('furniture', o.uid, other, allowance(body, o), foot);
+  });
 }
 
 /**
@@ -86,10 +88,10 @@ function eachObstacle({ space, others }: Scene, body: Body, visit: Visit) {
  */
 export function blockersOf(scene: Scene, body: Body, from?: Body): Blocker[] {
   const found: Blocker[] = [];
-  eachObstacle(scene, body, (kind, name, box, allowed) => {
-    const push = penetration(body.box, box);
+  eachObstacle(scene, body, (kind, name, box, allowed, part) => {
+    const push = penetration(part(body), box);
     if (!push || push.depth <= allowed + 1e-6) return;
-    const before = from && penetration(from.box, box);
+    const before = from && penetration(part(from), box);
     if (before && before.depth > push.depth - 1e-3) return;
     // Sous une table on garde la partie permise ; ailleurs on dégage complètement.
     found.push({ kind, name, push: { ...push, depth: push.depth - (allowed > TOLERANCE ? allowed : 0) } });
@@ -106,7 +108,7 @@ export const isFree = (scene: Scene, body: Body, from?: Body): boolean => blocke
 export function warningsOf({ space, others }: Scene, body: Body): PlacementWarning[] {
   if (body.mount !== 'floor') return [];
   const touched = (kind: PlacementWarning['kind'], name: string, box: Obb): PlacementWarning[] => {
-    const depth = penetration(body.box, box)?.depth ?? 0;
+    const depth = Math.max(...body.feet.map((foot) => penetration(foot, box)?.depth ?? 0));
     return depth > TOLERANCE ? [{ kind, name, depth }] : [];
   };
   const bulky = others.filter((o) => o.mount === 'wall' && o.size[2] > BULKY_WALL_UNIT && sameHeights(body, o));

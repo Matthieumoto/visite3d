@@ -51,6 +51,22 @@ describe('hauteur de chaque objet affiché', () => {
     expect(bodiesOf(start).get('vase')!.z0).toBe(0.75);
   });
 
+  test('dehors, il se pose sur la terrasse ou la pelouse, et ce qu’il porte avec lui', () => {
+    const outside = levelSpace({ ...boxPlan(), yard: { rect: [-4, -4, 12, 12], ground: -0.15, areas: [{ name: 't', polygon: [[0, 3.2], [4, 3.2], [4, 6], [0, 6]], top: -0.03 }] } }, 0);
+    const heightAt = (model: string, at: [number, number]) => {
+      const { state, uid } = plus({ model, at });
+      return arrange(resolveItems(ctx, state), () => outside).get(uid)!.z0;
+    };
+    expect(heightAt('pouf', [2, 1.5])).toBe(0);
+    expect(heightAt('pouf', [2, 5])).toBe(-0.03);
+    expect(heightAt('pouf', [8, 8])).toBe(-0.15);
+    expect(heightAt('tapis', [2, 5])).toBe(-0.03);
+    expect(heightAt('vase', [8, 8])).toBe(-0.15);
+    const { state } = plus({ model: 'table_basse', at: [8, 8] });
+    const both = addItem(ctx, state, { model: 'vase', level: 0, at: [8, 8], rot: 0 });
+    expect(arrange(resolveItems(ctx, both.state), () => outside).get(both.uid)!.z0).toBeCloseTo(0.25);
+  });
+
   test('un objet au plafond y reste, même si une autre hauteur est écrite', () => {
     const { state, uid } = plus({ model: 'lustre', at: [1, 1], z: 0.4 });
     expect(bodiesOf(state).get(uid)!.z1).toBeCloseTo(2.5);

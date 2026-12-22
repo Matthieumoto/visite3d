@@ -4,7 +4,7 @@
  */
 import { bodyAt, shapeOf, type Body, type Pose, type Shape } from './bodies';
 import { extentAlong, penetration, toBox } from './geometry';
-import type { LevelSpace } from './level';
+import { groundAt, type LevelSpace } from './level';
 import { hangHeight } from './snap';
 import type { Move, ResolvedItem } from './state';
 import { DEFAULT_CEILING, defaultZ } from './suggest';
@@ -25,7 +25,7 @@ interface LevelBodies {
 function heightOf(item: ResolvedItem, shape: Shape, space: LevelSpace | null): number {
   if (shape.mount === 'ceiling') return defaultZ(space, shape);
   if (shape.mount === 'wall') return hangHeight(shape, space?.height ?? DEFAULT_CEILING, item.z);
-  return item.z ?? 0;
+  return item.z ?? groundAt(space, item.at[0], item.at[1]);
 }
 
 /** Tapis posé par-dessus ceux qui sont déjà là. */
@@ -59,7 +59,8 @@ export function arrange(items: readonly ResolvedItem[], spaceOf: (level: number)
   for (const { item, shape } of onFurniture) {
     const [x, y] = item.at;
     const level = levels.get(item.level);
-    bodies.set(item.uid, bodyAt(shape, { x, y, rot: item.rot, z: restHeight(level?.shown ?? [], x, y, item.z, level?.masked) }));
+    const z = restHeight(level?.shown ?? [], x, y, item.z, level?.masked, groundAt(spaceOf(item.level), x, y));
+    bodies.set(item.uid, bodyAt(shape, { x, y, rot: item.rot, z }));
   }
   return bodies;
 }

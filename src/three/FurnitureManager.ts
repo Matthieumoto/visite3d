@@ -215,7 +215,7 @@ export class FurnitureManager {
     if (this.session.state.added.length >= MAX_ITEMS) return this.refuse(TOO_MANY);
     const pose = duplicatePose(this.display.sceneAt(body.level), body);
     if (!pose) return this.refuse(NO_ROOM);
-    const height = body.mount === 'wall' || body.mount === 'surface' ? { z: pose.z } : {};
+    const height = body.mount === 'wall' || body.mount === 'surface' ? { z: Math.max(0, pose.z) } : {};
     const copy = duplicateItem(this.ctx, this.session.state, uid, { at: [pose.x, pose.y], rot: pose.rot, ...height });
     return copy && this.insert(copy);
   }

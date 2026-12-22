@@ -34,6 +34,39 @@ describe('murs', () => {
   });
 });
 
+describe('meubles qui ne touchent le sol que par leurs pieds', () => {
+  const outdoor = { category: 'outdoor', slot: 'outdoor_decor' } as const;
+  const parasol = placed('parasol', [3, 2.5, 3], [3, 6], { ...outdoor, feet: [[0, 0, 0.5, 0.5]] });
+  const bench = (x: number) => placed('banc', [1, 0.8, 0.5], [x, 6], { category: 'outdoor', slot: 'outdoor_seat' });
+
+  test('un banc va sous la toile d’un parasol, pas dans son pied', () => {
+    expect(isFree(scene(parasol), bench(4))).toBe(true);
+    expect(kinds(scene(parasol), bench(3.3))).toEqual(['furniture']);
+    expect(kinds(scene(bench(3.3)), parasol)).toEqual(['furniture']);
+  });
+
+  test('la toile, elle, ne traverse pas la façade', () => {
+    expect(kinds(scene(), placed('parasol', [3, 2.5, 3], [3, 4], { ...outdoor, feet: [[0, 0, 0.5, 0.5]] }))).toContain('wall');
+  });
+
+  test('une pergola laisse passer entre ses poteaux', () => {
+    const posts: [number, number, number, number][] = [[-1.4, 0, 0.1, 0.1], [1.4, 0, 0.1, 0.1]];
+    const pergola = placed('pergola', [3, 2.4, 0.2], [1, -0.7], { ...outdoor, feet: posts });
+    expect(isFree(scene(), pergola)).toBe(true);
+    expect(kinds(scene(), placed('mur', [3, 2.4, 0.2], [1, -0.7], outdoor))).toEqual(['passage']);
+  });
+});
+
+describe('parcelle', () => {
+  test('un meuble de jardin va partout sur la parcelle, jamais au-delà', () => {
+    const large = { space: levelSpace({ ...boxPlan(), yard: { rect: [-4, -4, 12, 30], ground: -0.15, areas: [] } }, 0)!, others: [] };
+    const garden = { category: 'outdoor', slot: 'tree' } as const;
+    expect(isFree(large, placed('arbre', [1, 4, 1], [3, 28], garden))).toBe(true);
+    expect(isFree(large, placed('arbre', [1, 4, 1], [3, 31], garden))).toBe(false);
+    expect(isFree(large, placed('arbre', [1, 4, 1], [-4.5, 2], garden))).toBe(false);
+  });
+});
+
 describe('meubles entre eux', () => {
   const table = placed('table', [1.4, 0.75, 0.8], [2, 1.5], { slot: 'dining_table' });
   const sofa = placed('sofa', [2, 0.8, 0.9], [2, 1.5], { slot: 'sofa' });

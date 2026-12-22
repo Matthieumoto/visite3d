@@ -23,11 +23,15 @@ export interface Shape {
   readonly surfaces: readonly number[];
   /** Hauteur de pose conseillée par le catalogue. */
   readonly mountHeight?: number;
+  /** Pieds, quand le haut déborde (voir FurnitureDef). */
+  readonly footprint?: FurnitureDef['feet'];
 }
 
 export interface Body extends Shape {
   readonly pose: Pose;
   readonly box: Obb;
+  /** Ce qui gêne un autre meuble ou le visiteur : toute l'emprise, ou seulement les pieds d'un parasol, d'un arbre, d'une pergola. */
+  readonly feet: readonly Obb[];
   /** Bas et haut au-dessus du sol du niveau. */
   readonly z0: number;
   readonly z1: number;
@@ -71,15 +75,19 @@ export function shapeOf(uid: string, level: number, def: FurnitureDef): Shape {
   return {
     uid, level, mount: mountOf(def), slot: def.slot, category: def.category, size: def.dimensions, surfaces: surfacesOf(def),
     ...(def.mountHeight === undefined ? {} : { mountHeight: def.mountHeight }),
+    ...(def.feet?.length ? { footprint: def.feet } : {}),
   };
 }
 
 export function bodyAt(shape: Shape, pose: Pose): Body {
   const [w, h, d] = shape.size;
+  const box = obb(pose.x, pose.y, w / 2, d / 2, pose.rot);
+  const feet = shape.footprint?.map(([x, y, width, depth]) =>
+    obb(pose.x + x * box.c - y * box.s, pose.y + x * box.s + y * box.c, width / 2, depth / 2, pose.rot));
   return {
     uid: shape.uid, level: shape.level, mount: shape.mount, slot: shape.slot, category: shape.category, size: shape.size,
-    surfaces: shape.surfaces, mountHeight: shape.mountHeight,
-    pose, box: obb(pose.x, pose.y, w / 2, d / 2, pose.rot), z0: pose.z, z1: pose.z + h,
+    surfaces: shape.surfaces, mountHeight: shape.mountHeight, footprint: shape.footprint,
+    pose, box, feet: feet ?? [box], z0: pose.z, z1: pose.z + h,
   };
 }
 
@@ -92,5 +100,8 @@ export function swapPose(before: Body, size: Shape['size']): Pose {
 
 /** Le même objet, déplacé sans tourner. */
 export function shifted(body: Body, dx: number, dy: number): Body {
-  return { ...body, pose: { ...body.pose, x: body.pose.x + dx, y: body.pose.y + dy }, box: moved(body.box, dx, dy) };
+  return {
+    ...body, pose: { ...body.pose, x: body.pose.x + dx, y: body.pose.y + dy },
+    box: moved(body.box, dx, dy), feet: body.feet.map((foot) => moved(foot, dx, dy)),
+  };
 }

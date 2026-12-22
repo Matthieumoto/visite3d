@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { fakeDef } from './__fixtures__/realData';
-import { bodyAt, isWallBacked, mountOf, shapeOf, surfacesOf } from './bodies';
+import { bodyAt, isWallBacked, mountOf, shapeOf, shifted, surfacesOf } from './bodies';
 
 describe('mountOf', () => {
   test('un meuble sans précision se pose au sol', () => {
@@ -29,6 +29,23 @@ describe('bodyAt', () => {
     expect([body.box.hw, body.box.hd]).toEqual([1, 0.25]);
     expect(body.box.s).toBeCloseTo(1, 6);
     expect([body.z0, body.z1]).toEqual([0.1, 0.9]);
+  });
+});
+
+describe('pieds d’un meuble', () => {
+  const parasol = shapeOf('p', 0, fakeDef('p', { slot: 'outdoor_decor', category: 'outdoor', dimensions: [3, 2.5, 3], feet: [[0.5, 0, 0.4, 0.4]] }));
+
+  test('par défaut, toute l’emprise', () => {
+    const body = bodyAt(shapeOf('m', 0, fakeDef('m')), { x: 1, y: 2, rot: 30, z: 0 });
+    expect(body.feet).toEqual([body.box]);
+  });
+
+  test('ils tournent et avancent avec lui', () => {
+    const [foot] = bodyAt(parasol, { x: 1, y: 2, rot: 90, z: 0 }).feet;
+    expect([foot!.x, foot!.y].map((v) => +v.toFixed(6))).toEqual([1, 2.5]);
+    expect([foot!.hw, foot!.hd]).toEqual([0.2, 0.2]);
+    const [moved] = shifted(bodyAt(parasol, { x: 1, y: 2, rot: 0, z: 0 }), 1, -1).feet;
+    expect([moved!.x, moved!.y]).toEqual([2.5, 1]);
   });
 });
 

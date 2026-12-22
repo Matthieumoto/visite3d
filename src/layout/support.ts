@@ -21,14 +21,14 @@ const closestTo = <T extends { height: number }>(plates: readonly T[], z: number
 
 /**
  * Hauteur réelle d'un objet `surface` posé en (x, y) quand on le veut à `z`.
- * `masked` = meubles masqués (logement vidé) : un objet qui reposait dessus descend au sol.
+ * `masked` = meubles masqués (logement vidé) : un objet qui reposait dessus descend au sol. `ground` = hauteur du sol en ce point.
  */
-export function restHeight(others: readonly Body[], x: number, y: number, z: number | undefined, masked: readonly Body[] = []): number {
-  if (z !== undefined && z <= ON_FLOOR) return 0;
+export function restHeight(others: readonly Body[], x: number, y: number, z: number | undefined, masked: readonly Body[] = [], ground = 0): number {
+  if (z !== undefined && z <= ON_FLOOR) return ground;
   const plate = closestTo(platesUnder(others, x, y), z ?? HAND_HEIGHT);
   if (plate) return plate.height;
-  if (z === undefined) return 0;
-  return platesUnder(masked, x, y).some((p) => Math.abs(p.height - z) < CONTACT) ? 0 : z;
+  if (z === undefined) return ground;
+  return platesUnder(masked, x, y).some((p) => Math.abs(p.height - z) < CONTACT) ? ground : z;
 }
 
 /** Meuble qui porte cet objet, ou null (au sol, ou posé sur la maison elle-même). */

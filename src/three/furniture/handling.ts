@@ -151,7 +151,7 @@ export class FurnitureHandling {
     const turns = pose.rot !== was.rot;
     const rises = (mount === 'wall' || mount === 'surface') && Math.abs(pose.z - was.z) > STILL;
     if (!turns && !rises && Math.hypot(pose.x - was.x, pose.y - was.y) <= STILL) return false;
-    this.options.move(uid, { at: [pose.x, pose.y], ...(turns ? { rot: pose.rot } : {}), ...(rises ? { z: pose.z } : {}) });
+    this.options.move(uid, { at: [pose.x, pose.y], ...(turns ? { rot: pose.rot } : {}), ...(rises ? { z: Math.max(0, pose.z) } : {}) });
     return true;
   }
 }

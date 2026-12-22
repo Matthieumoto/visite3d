@@ -5,9 +5,10 @@
 import { bodyAt, isWallBacked, type Body, type Pose } from './bodies';
 import { containsPoint, extentAlong, pointInPolygon, toBox, type Bounds } from './geometry';
 import type { LevelSpace, WallFace } from './level';
-import { GARDEN_REACH, isFree, march, settle, type Scene } from './placement';
+import { isFree, march, settle, type Scene } from './placement';
 import { against, HANG_GAP, hangHeight, hangOn, onFace, snapPose } from './snap';
 import { DEFAULT_CEILING } from './suggest';
+import { widened } from './yard';
 
 type Point3 = readonly [number, number, number];
 
@@ -177,12 +178,8 @@ function stoppingFaces(space: LevelSpace, body: Body, { o }: Ray): WallFace[] {
 
 // ------------------------------------------------------------------ par type de pose
 
-function reachOf(space: LevelSpace | null, body: Body): Bounds {
-  const { x, y } = body.box;
-  const b = space?.bounds ?? { minX: x, minY: y, maxX: x, maxY: y };
-  const margin = space ? GARDEN_REACH : OPEN_REACH;
-  return { minX: b.minX - margin, minY: b.minY - margin, maxX: b.maxX + margin, maxY: b.maxY + margin };
-}
+const reachOf = (space: LevelSpace | null, { box: { x, y } }: Body): Bounds =>
+  space?.garden ?? widened({ minX: x, minY: y, maxX: x, maxY: y }, OPEN_REACH);
 
 const clamped = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
