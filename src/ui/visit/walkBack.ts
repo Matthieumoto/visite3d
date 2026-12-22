@@ -19,8 +19,8 @@ export function walkBack(viewer: Walkable, { room, hasWalked }: Whereabouts): vo
   if (viewer.getMode() === 'walk') return;
   // Copie : `feet` est l'objet du marcheur, que `setMode` ramène à l'entrée.
   const { x, y, z } = viewer.feet;
-  const { yaw } = viewer.place;
+  const { yaw, pitch } = viewer.place;
   viewer.setMode('walk');
   if (room) viewer.goTo(room);
-  else if (hasWalked) viewer.teleport(x, y, z, yaw);
+  else if (hasWalked) viewer.teleport(x, y, z, yaw, pitch);
 }
