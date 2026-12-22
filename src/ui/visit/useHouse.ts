@@ -6,11 +6,14 @@ import { decodeShare, type ShareResult } from '../../layout/share';
 import { HouseViewer, type NavMode, type Touched } from '../../three/HouseViewer';
 import type { AppData, Layout, PlanData, Property } from '../../types';
 
+/** `adopted` : la maison reçue a pris la place de celle d'origine. Faux si elle est à l'essai, ou si le visiteur avait déjà la même. */
+export type Opened = ShareResult & { adopted: boolean };
+
 export interface HouseEvents {
   onFurniture: (uid: string | null) => void;
   onSurface: (surface: Touched | null) => void;
   /** Ce qu'a donné le lien partagé, s'il y en avait un dans l'adresse. */
-  onShared: (result: ShareResult, viewer: HouseViewer) => void;
+  onShared: (result: Opened, viewer: HouseViewer) => void;
 }
 
 export interface House {
@@ -42,12 +45,14 @@ export const DEFAULT_SITE = { lat: 48.3, lon: 4.07, northDeg: 0 };
 const wait = (ms: number) => new Promise<void>((done) => { window.setTimeout(done, ms); });
 
 /** Ouvre l'aménagement d'un lien partagé. Il remplace celui du visiteur s'il n'avait rien changé ; sinon il reste à l'essai. */
-async function openShared(viewer: HouseViewer, code: string, layout: Layout, plan: PlanData | null, data: AppData): Promise<ShareResult> {
+async function openShared({ layout: mine }: HouseViewer, code: string, layout: Layout, plan: PlanData | null, data: AppData): Promise<Opened> {
   const result = await decodeShare(code, {
     catalog: data.furniture, plan, layout, styles: data.presets.furnitureStyles, ambiances: data.presets.ambiances, materials: data.materials.materials,
   });
-  if (result.ok) await viewer.layout?.importState(result.state, { persist: viewer.layout.untouched });
-  return result;
+  if (!result.ok || !mine) return { ...result, adopted: false };
+  const before = mine.state;
+  await mine.importState(result.state, { persist: mine.untouched });
+  return { ...result, adopted: !mine.isDraft && mine.state !== before };
 }
 
 /** `share` : code d'aménagement lu dans l'adresse. */

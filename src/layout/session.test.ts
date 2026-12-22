@@ -101,8 +101,6 @@ describe('modifier et enregistrer', () => {
     const session = new LayoutSession(rules, store);
     expect(session.state).toEqual(initialState(ctx));
     expect([session.unsaved, session.notices]).toEqual([null, [expect.stringMatching(/illisible/)]]);
-    // On ne sait pas ce que le visiteur avait : un lien reçu ne doit pas prendre sa place sans demander.
-    expect(session.untouched).toBe(false);
     session.update(moved(session.state, 3));
     expect(session.notices).toEqual([]);
   });
@@ -274,6 +272,16 @@ describe('ouvrir un aménagement partagé', () => {
     const session = new LayoutSession(rules, store);
     session.open(shared(), true);
     expect([session.draft, saved(store)?.added.length]).toEqual([false, 1]);
+  });
+
+  test('un lien qui prend la place d’une sauvegarde illisible n’efface pas l’avertissement : il part au premier geste', () => {
+    const store = browser();
+    store.content[storageKey('boite')] = '{pas du json';
+    const session = new LayoutSession(rules, store);
+    session.open(shared(), session.untouched);
+    expect([session.draft, session.notices]).toEqual([false, [expect.stringMatching(/illisible/)]]);
+    session.update(moved(session.state, 3));
+    expect(session.notices).toEqual([]);
   });
 
   test('ce qui n’est pas valide est écarté et compté ; un contenu sans queue ni tête est refusé', () => {

@@ -128,7 +128,9 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Vue éclatée, étage retiré | Les lampes restaient en bas ou en l'air | Chaque lampe suit son meuble |
 | Étage retiré | La barre du meuble choisi à cet étage restait ouverte | Elle se ferme |
 | Lien ou sauvegarde d'avant une publication | Refusé, ou meubles en double | S'ouvre encore ; ce qui n'existe plus est compté et dit |
-| Sauvegarde illisible | Un lien reçu prenait sa place sans demander | Il reste à l'essai |
+| Sauvegarde illisible, et un lien reçu | L'avertissement disparaissait avant d'être lu | Il reste jusqu'au premier geste |
+| Lien de sa propre maison | « Voir celle d'origine » défaisait la dernière retouche | Plus de bouton ; ailleurs, il remet vraiment la maison d'origine |
+| Serveur en panne (503) | Pris pour une maison sans meubles : la sauvegarde du visiteur était perdue | Message d'erreur, rien n'est touché |
 | Lien reçu | La question « garder ou revenir » disparaissait au premier geste, et tout était perdu en rechargeant | Bandeau jusqu'à la réponse ; l'adresse garde le lien jusque-là |
 | Maison reçue gardée, puis « Annuler » | Plus rien ne s'enregistrait | Tout l'historique devient le sien |
 | Enregistrement refusé, meuble introuvable, sauvegarde abîmée | Rien n'était dit | Bandeau avec le lien de partage, ou message |
@@ -136,7 +138,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Murs | Deux cadres minces se superposaient, un plafonnier se posait au jardin | Refusé |
 | Changement de style | La couleur choisie se perdait | Gardée si le meuble reste le même |
 | Clavier | On ne pouvait ni tourner la maison, ni choisir ou pousser un meuble | Flèches, + et -, liste des meubles de la pièce, boutons « Déplacer » |
-| Échap | Fermait deux choses à la fois | Une seule |
+| Échap | Fermait deux choses à la fois, ou arrêtait la marche au lieu de fermer les crédits | Une seule : d'abord la fenêtre, puis la marche, puis le volet |
 | Écrans moyens et tablettes | Barres posées sur le mini-plan et sur le choix d'étage | Des zones qui ne se croisent pas, vérifiées à 60 tailles d'écran |
 | Téléphone couché | Le volet ne laissait que 100 px à la maison | Colonne étroite à droite |
 | Encoche des téléphones | Des boutons passaient dessous | Marges de sécurité partout |
@@ -169,6 +171,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Changer le nombre de lumières ou d'ombres, ou dessiner la scène dans une texture à part | three.js refait un programme par matière : image figée, ouverture plus longue | Éteindre une lampe sans la retirer (`lamps.ts`) ; dessiner le reflet à l'écran puis le copier (`mirrors.ts`). `__viewer.renderer.info.programs.length` ne doit pas bouger |
 | `Inventory.tsx` à côté de `inventory.ts` | macOS ne distingue pas les majuscules, TypeScript mélange les deux | Deux noms vraiment différents |
 | Deux `vite preview` en même temps | Vite 8 refuse le second | Lancer `smoke`, `smoke:ui`, `smoke:walk` et `photos` l'un après l'autre |
+| Un test d'image avec une seule moyenne | Il restait vert sans les reflets | Comparer zone par zone, et vérifier que le test échoue quand on retire la correction |
 | Un message qui passe pour une vraie question | Le message suivant l'efface | Ce qui demande une réponse reste à l'écran (`LayoutNotice.tsx`) |
 
 ## 5. Questions déjà posées, réponses

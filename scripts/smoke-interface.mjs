@@ -19,8 +19,8 @@ const TOUCH = [[1024, 768], [768, 1024], [390, 844], [360, 640], [320, 568], [84
 const HOME = [[1440, 900], [1280, 559], [768, 1024], [390, 844], [375, 553], [320, 568], [844, 390], [568, 320]];
 /** Combien de pixels deux éléments peuvent se toucher sans que cela se voie. */
 const TOUCHING = 2;
-/** Écart de couleur moyenne toléré après la perte de la carte graphique (sur 255). */
-const SAME_IMAGE = 4;
+/** Écart de couleur toléré dans une zone de l'écran après la perte de la carte graphique (sur 255). Mesuré : 1 au plus ; 11 et plus si les reflets manquent. */
+const SAME_IMAGE = 3;
 const UNDO = process.platform === 'darwin' ? 'Meta+z' : 'Control+z';
 
 const site = await serveSite(4179);
@@ -48,15 +48,19 @@ const helpers = () => {
       return [r.left + ((p.x + 1) / 2) * r.width, r.top + ((1 - p.y) / 2) * r.height];
     },
     distance: () => window.__viewer.camera.position.distanceTo(window.__viewer.orbit.controls.target),
-    /** Couleur moyenne de la maison à l'écran. */
+    /** Couleurs de la maison à l'écran, zone par zone : une seule moyenne cacherait un défaut. */
     image: () => {
       const v = window.__viewer, small = Object.assign(document.createElement('canvas'), { width: 160, height: 100 }), g = small.getContext('2d');
+      const [cols, rows, side] = [8, 5, 20];
       v.mirrors.render(v.camera, v.getMode() === 'walk');
       v.renderer.render(v.scene, v.camera);
       g.drawImage(v.renderer.domElement, 0, 0, 160, 100);
-      const d = g.getImageData(0, 0, 160, 100).data, sum = [0, 0, 0];
-      for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k] / (d.length / 4);
-      return sum;
+      const d = g.getImageData(0, 0, 160, 100).data, zones = Array.from({ length: cols * rows * 3 }, () => 0);
+      for (let i = 0; i < d.length / 4; i++) {
+        const zone = Math.floor(i / 160 / side) * cols + Math.floor((i % 160) / side);
+        for (let k = 0; k < 3; k++) zones[zone * 3 + k] += d[i * 4 + k] / side ** 2;
+      }
+      return zones;
     },
   };
 };
@@ -228,6 +232,12 @@ async function keyboard() {
   await pause(page);
   const closed = await open();
   check('Échap ferme les crédits sans fermer le volet', !closed.dialogue && closed.volet, closed);
+  await page.evaluate(() => __viewer.setMode('walk'));
+  await page.getByRole('button', { name: 'Crédits des modèles' }).click();
+  await page.keyboard.press('Escape');
+  await pause(page);
+  const walked = await open();
+  check('à pied, Échap ferme les crédits et la marche continue', !walked.dialogue && walked.mode === 'walk', walked);
   check('clavier : aucune erreur en console', !messages.some((m) => !m.startsWith('warning')), messages);
   await context.close();
 }
@@ -244,8 +254,18 @@ async function links() {
   await page.evaluate(() => localStorage.clear());
   await reopen(page, link);
   check('lien reçu, rien changé avant : la maison est adoptée', (await gone(sofa)) && !(await page.$('.bandeau')) && /envoyée/.test(await textOf(page, '.message')), await textOf(page, '.message'));
+  const original = page.getByRole('button', { name: 'Voir celle d’origine' });
+  const chair = await page.evaluate(() => { const uid = __viewer.layout.items().find((p) => p.def.slot === 'chair').uid; __viewer.layout.remove(uid); return uid; });
+  await original.click();
+  await pause(page, 400);
+  check('« Voir celle d’origine », même après une retouche', !(await gone(sofa)) && !(await gone(chair)));
+  await page.keyboard.press(UNDO);
+  await page.keyboard.press(UNDO);
+  await pause(page, 400);
   await reopen(page, visitUrl);
-  check('et retrouvée en revenant', await gone(sofa));
+  check('et retrouvée en revenant', (await gone(sofa)) && !(await gone(chair)));
+  await reopen(page, link);
+  check('le lien de sa propre maison : rien à annuler', /envoyée/.test(await textOf(page, '.message')) && !(await original.count()), await textOf(page, '.message'));
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await houseReady(page);
@@ -347,7 +367,7 @@ async function engine() {
     await new Promise((go) => { setTimeout(go, 1800); });
   });
   const again = await page.evaluate(() => __ui.image());
-  check('carte graphique perdue puis rendue, devant un miroir : même image', seen.every((v, i) => Math.abs(v - again[i]) < SAME_IMAGE), { seen, again });
+  check('carte graphique perdue puis rendue, devant un miroir : même image', Math.max(...seen.map((v, i) => Math.abs(v - again[i]))) < SAME_IMAGE, Math.max(...seen.map((v, i) => Math.abs(v - again[i]))));
   await desktop.context.close();
 
   const phone = await visit(profile([390, 844], true));

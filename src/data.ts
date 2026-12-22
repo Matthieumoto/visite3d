@@ -25,6 +25,8 @@ export const formatPrice = (n: number | null) =>
 /** Fichier propre à un bien ; null s'il n'existe pas (le serveur de développement répond alors par la page du site). */
 async function optional<T>(file: string): Promise<T | null> {
   const res = await fetch(`${BASE}data/${file}`);
+  // En panne n'est pas absent.
+  if (res.status >= 500) throw new Error(`Impossible de charger ${file} (${res.status})`);
   if (!res.ok || /text\/html/.test(res.headers.get('content-type') ?? '')) return null;
   return res.json() as Promise<T>;
 }

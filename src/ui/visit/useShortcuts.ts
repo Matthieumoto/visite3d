@@ -1,5 +1,6 @@
 /** Raccourcis clavier de l'aménagement. Rien ne se passe pendant qu'on écrit dans un champ, ou qu'un dialogue est ouvert. */
 import { useEffect, useRef } from 'react';
+import { isKeyboardTaken } from '../../keyboard';
 import { arrowOf, STEP, type Direction } from './nudge';
 
 export interface Shortcuts {
@@ -25,17 +26,13 @@ const CLOSER = 0.85;
 /** Là, les flèches servent à parcourir le volet ou un choix. */
 const OWN_ARROWS = '.outils, [role="radiogroup"], a, details';
 
-/** Le clavier sert à autre chose : un champ, un dialogue ouvert. */
-const isTaken = (target: EventTarget | null) =>
-  target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || !!target.closest('dialog'));
-
 export function useShortcuts(shortcuts: Shortcuts): void {
   const latest = useRef(shortcuts);
   useEffect(() => { latest.current = shortcuts; });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || isTaken(e.target)) return;
+      if (e.defaultPrevented || isKeyboardTaken(e.target)) return;
       const { undo, redo, remove, duplicate, rotate, push, look, zoom, close } = latest.current;
       const key = e.key.toLowerCase();
       const act = (run: (() => void) | undefined) => {

@@ -2,6 +2,7 @@
  * Clavier et joystick de la visite à pied. Les flèches suffisent à tout voir : avancer, reculer, tourner la tête.
  * ZQSD (ou WASD) marche aussi de côté, Maj fait courir.
  */
+import { isKeyboardTaken } from '../keyboard';
 import type { WalkInput } from './walk';
 
 const AHEAD = ['KeyW', 'ArrowUp'], BACK = ['KeyS', 'ArrowDown'], RIGHT = ['KeyD'], LEFT = ['KeyA'], RUN = ['ShiftLeft', 'ShiftRight'];
@@ -13,9 +14,6 @@ export interface WalkKeyActions {
   leave(): void;
   door(): void;
 }
-
-/** Vrai si l'on écrit dans un champ : les lettres ne doivent pas faire marcher. */
-const isTyping = (target: EventTarget | null) => target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
 export class WalkKeys {
   private readonly pressed = new Set<string>();
@@ -62,7 +60,7 @@ export class WalkKeys {
   }
 
   private readonly onDown = (e: KeyboardEvent): void => {
-    if (!this.actions.active() || isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!this.actions.active() || isKeyboardTaken(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.code === 'Escape') {
       // Pris ici : les raccourcis de la page n'ont pas à fermer aussi le volet.
       e.preventDefault();

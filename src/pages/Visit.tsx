@@ -98,7 +98,8 @@ export function Visit({ data, property, params }: Props) {
       // recharger la page rouvre la maison reçue.
       if (!opened?.isDraft) forgetLink();
       if (!result.ok) return say(result.error);
-      if (!opened?.isDraft) say({ text: 'Voici la maison telle qu’on vous l’a envoyée.', actions: [{ label: 'Voir celle d’origine', run: () => { opened?.undo(); } }] });
+      const original = { label: 'Voir celle d’origine', run: () => { void opened?.resetAll(); } };
+      if (!opened?.isDraft) say({ text: 'Voici la maison telle qu’on vous l’a envoyée.', actions: result.adopted ? [original] : [] });
       if (result.dropped) say({ text: `${result.dropped > 1 ? `${result.dropped} retouches n’ont` : 'Une retouche n’a'} pas pu être reprise${result.dropped > 1 ? 's' : ''} : la maison a changé depuis.`, later: true });
     },
   });

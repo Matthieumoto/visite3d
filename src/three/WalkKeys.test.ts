@@ -6,7 +6,7 @@ class FakeElement extends EventTarget {
 }
 
 const actions = { active: vi.fn(() => true), leave: vi.fn(), door: vi.fn() };
-let page: EventTarget, keys: WalkKeys;
+let page: EventTarget, keys: WalkKeys, dialog: object | null;
 const press = (type: 'keydown' | 'keyup', code: string, target: EventTarget = new FakeElement(), more = {}) => {
   const event = Object.assign(new Event(type, { cancelable: true }), { code, repeat: false, metaKey: false, ctrlKey: false, altKey: false, ...more });
   Object.defineProperty(event, 'target', { value: target });
@@ -16,7 +16,9 @@ const press = (type: 'keydown' | 'keyup', code: string, target: EventTarget = ne
 
 beforeEach(() => {
   page = new EventTarget();
+  dialog = null;
   vi.stubGlobal('window', page);
+  vi.stubGlobal('document', { querySelector: (selector: string) => (selector === 'dialog[open]' ? dialog : null) });
   vi.stubGlobal('HTMLElement', FakeElement);
   vi.clearAllMocks();
   actions.active.mockReturnValue(true);
@@ -61,6 +63,13 @@ describe('se promener au clavier', () => {
     expect(press('keydown', 'Escape').defaultPrevented).toBe(true);
     actions.active.mockReturnValue(false);
     expect(press('keydown', 'Escape').defaultPrevented).toBe(false);
+  });
+
+  test('une fenêtre ouverte garde son Échap : elle se ferme, et la marche continue', () => {
+    dialog = {};
+    expect(press('keydown', 'Escape').defaultPrevented).toBe(false);
+    press('keydown', 'KeyW');
+    expect([actions.leave.mock.calls.length, keys.input.forward]).toEqual([0, 0]);
   });
 
   test('en écrivant dans un champ, ou vu d’en haut, rien ne bouge', () => {

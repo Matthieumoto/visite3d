@@ -61,15 +61,12 @@ export class LayoutSession {
     return canRedo(this.history);
   }
 
-  /**
-   * Le visiteur n'a rien changé, ou tout remis : c'est l'aménagement d'origine. Faux si sa sauvegarde n'a pas pu être relue en
-   * entier : on ne sait pas ce qu'il avait.
-   */
+  /** Le visiteur n'a rien changé, ou tout remis : c'est l'aménagement d'origine. */
   get untouched(): boolean {
-    return !this.loadNotice && sameState(this.state, initialState(this.rules.ctx));
+    return sameState(this.state, initialState(this.rules.ctx));
   }
 
-  /** Ce qu'a donné la lecture de la sauvegarde : abîmée, incomplète… Vide si tout va bien, et dès que quelque chose est réenregistré. */
+  /** Ce qu'a donné la lecture de la sauvegarde : abîmée, incomplète… Vide si tout va bien, et dès que le visiteur change quelque chose. */
   get notices(): string[] {
     return this.loadNotice ? [this.loadNotice] : [];
   }
@@ -102,7 +99,10 @@ export class LayoutSession {
     const { state, dropped } = readState(raw, this.rules, 'lenient');
     if (!this.draft && sameState(state, this.state)) return dropped;
     if (!this.draft) this.own = this.state;
+    // Un lien enregistré d'office n'efface pas ce que le visiteur n'a pas encore lu.
+    const unread = this.loadNotice;
     this.become(record(this.history, { state, draft: !persist }));
+    this.loadNotice = unread;
     return dropped;
   }
 
