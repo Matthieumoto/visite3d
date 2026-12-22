@@ -67,16 +67,23 @@ export class Pointer {
   }
 
   private readonly onDown = (e: PointerEvent): void => {
-    if (this.press) {
-      // Deuxième doigt : l'utilisateur veut zoomer, pas déplacer un meuble.
-      if (!this.press.dragging) this.press.moved = true;
-      return;
-    }
+    if (this.press) return this.pinch(this.press);
     if (e.button !== 0) return;
-    const dragging = this.host.grab(this.ndc(e));
+    // Avec une de ces touches, la souris fait glisser la vue (OrbitControls).
+    const panning = e.shiftKey || e.ctrlKey || e.metaKey;
+    const dragging = !panning && this.host.grab(this.ndc(e));
     this.press = { id: e.pointerId, touch: e.pointerType !== 'mouse', startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, moved: false, dragging };
     if (dragging || this.host.isWalking()) this.element.setPointerCapture(e.pointerId);
   };
+
+  /** Deuxième doigt : le visiteur veut zoomer. Un meuble tenu est rendu, sauf s'il a déjà commencé à glisser. */
+  private pinch(press: Press): void {
+    if (press.dragging && !press.moved) {
+      press.dragging = false;
+      this.host.release(true);
+    }
+    press.moved = true;
+  }
 
   private readonly onMove = (e: PointerEvent): void => {
     const { press } = this;

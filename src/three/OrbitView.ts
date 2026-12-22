@@ -70,6 +70,11 @@ export class OrbitView {
     this.controls.enabled = on;
   }
 
+  /** Un doigt tient un meuble : la maison ne tourne plus, mais elle suit encore les doigts, prête à zoomer s'il en vient un deuxième. */
+  set held(on: boolean) {
+    this.controls.enableRotate = !on;
+  }
+
   setAutoRotate(on: boolean): void {
     this.controls.autoRotate = on && !this.calm();
     this.controls.autoRotateSpeed = 0.7;
