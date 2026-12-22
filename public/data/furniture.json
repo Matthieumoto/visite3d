@@ -28945,6 +28945,831 @@
         "été"
       ],
       "tint": "lacquer"
+    },
+    {
+      "id": "suspension_plissee",
+      "name": "Suspension lanterne plissée",
+      "category": "lighting",
+      "slot": "lamp_ceiling",
+      "mount": "ceiling",
+      "file": "suspension_plissee.glb",
+      "thumb": "suspension_plissee.webp",
+      "dimensions": [
+        0.519,
+        0.741,
+        0.518
+      ],
+      "triangles": 5068,
+      "variants": [
+        {
+          "id": "lin",
+          "name": "Lin écru",
+          "color": "#f0e4cf"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f8f4ec"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#d59876"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#b5c0a5"
+        }
+      ],
+      "defaultVariant": "lin",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "scandinave",
+        "contemporain",
+        "retro"
+      ],
+      "tags": [
+        "suspension",
+        "plissée",
+        "plissé",
+        "lanterne",
+        "tissu",
+        "abat-jour",
+        "chambre",
+        "salon",
+        "salle à manger",
+        "entrée"
+      ],
+      "tint": "shade",
+      "light": {
+        "at": [
+          0,
+          -0.029,
+          0
+        ],
+        "color": "#ffd2a1",
+        "intensity": 6.5,
+        "distance": 4.5
+      }
+    },
+    {
+      "id": "suspension_verre_ambre",
+      "name": "Suspension cloche en verre soufflé",
+      "category": "lighting",
+      "slot": "lamp_ceiling",
+      "mount": "ceiling",
+      "file": "suspension_verre_ambre.glb",
+      "thumb": "suspension_verre_ambre.webp",
+      "dimensions": [
+        0.311,
+        0.743,
+        0.311
+      ],
+      "triangles": 5640,
+      "variants": [
+        {
+          "id": "ambre",
+          "name": "Ambre",
+          "color": "#c5842f"
+        },
+        {
+          "id": "fume",
+          "name": "Fumé",
+          "color": "#6b645c"
+        },
+        {
+          "id": "vert",
+          "name": "Vert bouteille",
+          "color": "#5f8a66"
+        },
+        {
+          "id": "rose",
+          "name": "Rose thé",
+          "color": "#cf9583"
+        }
+      ],
+      "defaultVariant": "ambre",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "industriel",
+        "contemporain"
+      ],
+      "tags": [
+        "suspension",
+        "verre",
+        "soufflé",
+        "ambre",
+        "côtelé",
+        "cloche",
+        "cuisine",
+        "îlot",
+        "salle à manger",
+        "chambre"
+      ],
+      "tint": "glass_blown",
+      "light": {
+        "at": [
+          0,
+          0.023,
+          0
+        ],
+        "color": "#ffc688",
+        "intensity": 6,
+        "distance": 4.4
+      }
+    },
+    {
+      "id": "suspension_tissu_ovale",
+      "name": "Suspension ovale en tissu",
+      "category": "lighting",
+      "slot": "lamp_ceiling",
+      "mount": "ceiling",
+      "file": "suspension_tissu_ovale.glb",
+      "thumb": "suspension_tissu_ovale.webp",
+      "dimensions": [
+        0.923,
+        0.744,
+        0.423
+      ],
+      "triangles": 5152,
+      "variants": [
+        {
+          "id": "lin",
+          "name": "Lin écru",
+          "color": "#f0e4cf"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f8f4ec"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#d59876"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#b5c0a5"
+        }
+      ],
+      "defaultVariant": "lin",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "scandinave",
+        "classique",
+        "japandi"
+      ],
+      "tags": [
+        "suspension",
+        "ovale",
+        "tissu",
+        "lin",
+        "abat-jour",
+        "table",
+        "salle à manger",
+        "îlot",
+        "salon",
+        "longue"
+      ],
+      "tint": "shade",
+      "light": {
+        "at": [
+          0,
+          -0.036,
+          0
+        ],
+        "color": "#ffd2a1",
+        "intensity": 7.5,
+        "distance": 4.8
+      }
+    },
+    {
+      "id": "suspension_ligne_120",
+      "name": "Suspension barre en bois",
+      "category": "lighting",
+      "slot": "lamp_ceiling",
+      "mount": "ceiling",
+      "file": "suspension_ligne_120.glb",
+      "thumb": "suspension_ligne_120.webp",
+      "dimensions": [
+        1.2,
+        0.74,
+        0.136
+      ],
+      "triangles": 2368,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "scandinave",
+        "japandi"
+      ],
+      "tags": [
+        "suspension",
+        "barre",
+        "ligne",
+        "led",
+        "bois",
+        "chêne",
+        "table",
+        "salle à manger",
+        "îlot",
+        "bureau",
+        "longue",
+        "fine"
+      ],
+      "tint": "oak",
+      "light": {
+        "at": [
+          0,
+          -0.05,
+          0
+        ],
+        "color": "#ffdcb4",
+        "intensity": 7.5,
+        "distance": 4.8
+      }
+    },
+    {
+      "id": "suspension_bambou_large",
+      "name": "Grande suspension en bambou",
+      "category": "lighting",
+      "slot": "lamp_ceiling",
+      "mount": "ceiling",
+      "file": "suspension_bambou_large.glb",
+      "thumb": "suspension_bambou_large.webp",
+      "dimensions": [
+        0.707,
+        0.725,
+        0.707
+      ],
+      "triangles": 5984,
+      "variants": [
+        {
+          "id": "naturel",
+          "name": "Naturel",
+          "color": "#dcb87e"
+        },
+        {
+          "id": "miel",
+          "name": "Miel foncé",
+          "color": "#9a6a3b"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35322e"
+        },
+        {
+          "id": "blanchi",
+          "name": "Blanchi",
+          "color": "#ece3d1"
+        }
+      ],
+      "defaultVariant": "naturel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "mediterraneen",
+        "bord-de-mer",
+        "scandinave"
+      ],
+      "tags": [
+        "suspension",
+        "bambou",
+        "grande",
+        "large",
+        "éclisses",
+        "naturel",
+        "bohème",
+        "salon",
+        "salle à manger",
+        "chambre",
+        "véranda"
+      ],
+      "tint": "oak",
+      "light": {
+        "at": [
+          0,
+          0.035,
+          0
+        ],
+        "color": "#ffd2a1",
+        "intensity": 7,
+        "distance": 4.8
+      }
+    },
+    {
+      "id": "lustre_perles_bois",
+      "name": "Lustre en perles de bois",
+      "category": "lighting",
+      "slot": "lamp_ceiling",
+      "mount": "ceiling",
+      "file": "lustre_perles_bois.glb",
+      "thumb": "lustre_perles_bois.webp",
+      "dimensions": [
+        0.484,
+        0.801,
+        0.483
+      ],
+      "triangles": 5986,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "mediterraneen",
+        "bord-de-mer",
+        "classique",
+        "scandinave"
+      ],
+      "tags": [
+        "lustre",
+        "perles",
+        "bois",
+        "bohème",
+        "suspension",
+        "chambre",
+        "salon",
+        "salle à manger",
+        "entrée"
+      ],
+      "tint": "oak",
+      "light": {
+        "at": [
+          -0.001,
+          0.166,
+          0
+        ],
+        "color": "#ffd2a1",
+        "intensity": 7,
+        "distance": 4.8
+      }
+    },
+    {
+      "id": "lit_cabane_sol_90",
+      "name": "Lit au sol maison",
+      "category": "bed",
+      "slot": "bed",
+      "mount": "floor",
+      "file": "lit_cabane_sol_90.glb",
+      "thumb": "lit_cabane_sol_90.webp",
+      "dimensions": [
+        2.054,
+        1.62,
+        1.181
+      ],
+      "triangles": 8478,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f0ede6"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a7b49a"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#93a8b8"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#dcb6a8"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "contemporain"
+      ],
+      "tags": [
+        "chambre",
+        "chambre d'enfant",
+        "enfant",
+        "bébé",
+        "lit simple",
+        "90",
+        "lit au sol",
+        "montessori",
+        "cabane",
+        "maison",
+        "barrière"
+      ],
+      "tint": "wood_painted"
+    },
+    {
+      "id": "lit_mezzanine_90",
+      "name": "Lit mezzanine et bureau",
+      "category": "bed",
+      "slot": "bed",
+      "mount": "floor",
+      "file": "lit_mezzanine_90.glb",
+      "thumb": "lit_mezzanine_90.webp",
+      "dimensions": [
+        2.06,
+        1.86,
+        1.312
+      ],
+      "triangles": 9934,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f0ede6"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a7b49a"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#93a8b8"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#dcb6a8"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "contemporain"
+      ],
+      "tags": [
+        "chambre",
+        "chambre d'enfant",
+        "chambre d'ado",
+        "enfant",
+        "ado",
+        "lit simple",
+        "90",
+        "mezzanine",
+        "lit haut",
+        "bureau",
+        "échelle",
+        "étagère",
+        "gain de place"
+      ],
+      "tint": "wood_painted",
+      "surfaces": [
+        0.74
+      ],
+      "light": {
+        "at": [
+          -0.6,
+          1.01,
+          -0.426
+        ],
+        "color": "#ffd8a8",
+        "intensity": 1.6,
+        "distance": 2.4
+      }
+    },
+    {
+      "id": "lampadaire_boule",
+      "name": "Lampadaire boule opale",
+      "category": "lighting",
+      "slot": "lamp_floor",
+      "mount": "floor",
+      "file": "lampadaire_boule.glb",
+      "thumb": "lampadaire_boule.webp",
+      "dimensions": [
+        0.3,
+        1.48,
+        0.3
+      ],
+      "triangles": 3624,
+      "variants": [
+        {
+          "id": "laiton",
+          "name": "Laiton",
+          "color": "#c39a55"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2b2d"
+        },
+        {
+          "id": "nickel",
+          "name": "Nickel",
+          "color": "#c4c6c7"
+        }
+      ],
+      "defaultVariant": "laiton",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "retro",
+        "classique"
+      ],
+      "tags": [
+        "lampadaire",
+        "boule",
+        "globe",
+        "opale",
+        "verre",
+        "marbre",
+        "laiton",
+        "salon",
+        "chambre",
+        "bureau"
+      ],
+      "tint": "brass",
+      "light": {
+        "at": [
+          0,
+          1.33,
+          0
+        ],
+        "color": "#ffe0b8",
+        "intensity": 5,
+        "distance": 4
+      }
+    },
+    {
+      "id": "lampadaire_plisse",
+      "name": "Lampadaire en bois tourné",
+      "category": "lighting",
+      "slot": "lamp_floor",
+      "mount": "floor",
+      "file": "lampadaire_plisse.glb",
+      "thumb": "lampadaire_plisse.webp",
+      "dimensions": [
+        0.462,
+        1.418,
+        0.462
+      ],
+      "triangles": 4766,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "retro",
+        "mediterraneen"
+      ],
+      "tags": [
+        "lampadaire",
+        "bois tourné",
+        "plissé",
+        "abat-jour",
+        "ancien",
+        "colonne",
+        "salon",
+        "chambre",
+        "fauteuil",
+        "lecture"
+      ],
+      "tint": "oak",
+      "light": {
+        "at": [
+          0,
+          1.27,
+          0
+        ],
+        "color": "#ffd2a1",
+        "intensity": 5.5,
+        "distance": 4.2
+      }
+    },
+    {
+      "id": "lampadaire_colonne",
+      "name": "Colonne en papier plissé",
+      "category": "lighting",
+      "slot": "lamp_floor",
+      "mount": "floor",
+      "file": "lampadaire_colonne.glb",
+      "thumb": "lampadaire_colonne.webp",
+      "dimensions": [
+        0.272,
+        1.2,
+        0.272
+      ],
+      "triangles": 3976,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f8f3e8"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#e6d3b1"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta clair",
+          "color": "#dba083"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#bcc6ac"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "scandinave",
+        "contemporain"
+      ],
+      "tags": [
+        "lampadaire",
+        "colonne",
+        "papier",
+        "plissé",
+        "cylindre",
+        "japonais",
+        "torsadé",
+        "salon",
+        "chambre",
+        "bureau",
+        "entrée"
+      ],
+      "tint": "pleat",
+      "light": {
+        "at": [
+          0,
+          0.8,
+          0
+        ],
+        "color": "#ffd9ae",
+        "intensity": 5,
+        "distance": 4
+      }
+    },
+    {
+      "id": "lampadaire_potence_double",
+      "name": "Lampadaire à deux bras",
+      "category": "lighting",
+      "slot": "lamp_floor",
+      "mount": "floor",
+      "file": "lampadaire_potence_double.glb",
+      "thumb": "lampadaire_potence_double.webp",
+      "dimensions": [
+        0.961,
+        1.704,
+        0.389
+      ],
+      "triangles": 5896,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2e2f31"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#efe6d6"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9f86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b66c4d"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "industriel",
+        "contemporain"
+      ],
+      "tags": [
+        "lampadaire",
+        "deux bras",
+        "potence",
+        "boules",
+        "métal",
+        "orientable",
+        "lecture",
+        "canapé",
+        "salon",
+        "bureau"
+      ],
+      "tint": "lacquer",
+      "light": {
+        "at": [
+          0.384,
+          1.36,
+          0.145
+        ],
+        "color": "#ffd2a1",
+        "intensity": 5.5,
+        "distance": 4
+      }
     }
   ]
 }
