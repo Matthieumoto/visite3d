@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest';
+import type { FurnitureDef, RoomKind } from '../types';
 import { fakeDef, realCatalog, realPlan } from './__fixtures__/realData';
-import { categoriesOf, CATEGORIES, normalizeText, recommendedRooms, roomKindOf, roomsFor, searchCatalog } from './catalog';
+import { categoriesOf, CATEGORIES, isOffered, normalizeText, recommendedRooms, roomKindOf, roomsFor, searchCatalog, suggestionsFor } from './catalog';
 import { signedArea } from './geometry';
+import { kindIn } from './rooms';
 
 const items = [
   fakeDef('canape', { name: 'Canapé trois places', category: 'seating', slot: 'sofa', tags: ['salon', 'convertible'] }),
@@ -58,11 +60,23 @@ describe('recherche', () => {
     const rugs = [
       fakeDef('bain', { name: 'Tapis de bain', category: 'bathroom', slot: 'rug' }),
       fakeDef('salon', { name: 'Tapis berbère', category: 'textile', slot: 'rug' }),
-      fakeDef('lampe', { name: 'Lampe tapis', category: 'lighting', slot: 'lamp_floor' }),
+      fakeDef('lampe', { name: 'Tapis lumineux', category: 'lighting', slot: 'lamp_floor' }),
     ];
     expect(ids(rugs, { query: 'tapis' })).toEqual(['bain', 'salon', 'lampe']);
     expect(ids(rugs, { query: 'tapis', near: 'sejour' })).toEqual(['salon', 'lampe', 'bain']);
     expect(ids(rugs, { query: 'tapis', near: 'salle-de-bains' })[0]).toBe('bain');
+  });
+
+  test('le début du nom dit ce qu’est le meuble : un canapé avant un bout de canapé, même dans une chambre', () => {
+    const end = fakeDef('bout', { name: 'Bout de canapé', category: 'table', slot: 'side_table', tags: ['bout de canapé', 'chambre'] });
+    expect(ids([end, items[0]!], { query: 'canapé' })).toEqual(['canape', 'bout']);
+    expect(ids([end, items[0]!], { query: 'canapé', near: 'chambre' })).toEqual(['canape', 'bout']);
+  });
+
+  test('un nom de pièce montre ses meubles dans l’ordre où on la meuble', () => {
+    const inRoom = (id: string, slot: FurnitureDef['slot']) => fakeDef(id, { name: id, slot, tags: ['salon'] });
+    expect(ids([inRoom('babyfoot', 'toy'), inRoom('tapis', 'rug'), inRoom('canape', 'sofa'), inRoom('table', 'coffee_table')], { query: 'salon' }))
+      .toEqual(['canape', 'table', 'babyfoot', 'tapis']);
   });
 
   test('une recherche vide ou faite de symboles rend tout', () => {
@@ -87,6 +101,11 @@ describe('filtres', () => {
     expect(recommendedRooms(fakeDef('x', { slot: 'decor', tags: ['salle de bains'] }))).toContain('salle-de-bains');
   });
 
+  test('un meuble d’extérieur ne se conseille que dehors, même si un mot-clé nomme une pièce', () => {
+    const bike = fakeDef('velo_enfant', { category: 'outdoor', slot: 'outdoor_decor', tags: ['jardin', 'garage', 'entrée'] });
+    expect(recommendedRooms(bike)).toEqual(['exterieur']);
+  });
+
   test('les jeux et le sport ont leur famille, trouvée par les mots qu’on tape', () => {
     const game = fakeDef('babyfoot', { name: 'Baby-foot', category: 'leisure', slot: 'toy' });
     expect(categoriesOf([game])).toEqual([{ id: 'leisure', name: 'Jeux et loisirs' }]);
@@ -96,6 +115,64 @@ describe('filtres', () => {
   test('categoriesOf ne propose que les familles qui ont un meuble visible', () => {
     expect(categoriesOf(items).map((c) => c.id)).toEqual(['seating', 'table', 'storage', 'textile', 'lighting']);
     expect(categoriesOf([])).toEqual([]);
+  });
+});
+
+describe('« Pour cette pièce »', () => {
+  const real = realCatalog().items;
+  const slotsFor = (room: RoomKind) => suggestionsFor(real, room, 8).map((d) => d.slot);
+
+  test('au séjour : un meuble de chaque type, le canapé d’abord', () => {
+    expect(slotsFor('sejour')).toEqual(['sofa', 'armchair', 'coffee_table', 'side_table', 'media', 'dining_table', 'chair', 'shelf']);
+  });
+
+  test('dans une chambre : le lit d’abord, puis le chevet et l’armoire', () => {
+    expect(slotsFor('chambre')).toEqual(['bed', 'nightstand', 'wardrobe', 'dresser', 'desk', 'desk_chair', 'shelf', 'armchair']);
+  });
+
+  test('les meubles d’entrée restent dans l’entrée', () => {
+    for (const room of ['sejour', 'chambre', 'bureau', 'cuisine', 'salle-de-bains', 'garage', 'rangement'] as const) {
+      const shown = suggestionsFor(real, room, 8);
+      expect(shown.filter((d) => d.tags?.includes('entrée') && !d.tags.some((tag) => kindIn(tag) === room)).map((d) => d.id), room).toEqual([]);
+      expect(shown.map((d) => d.id), room).not.toEqual(expect.arrayContaining([expect.stringMatching(/porte_manteau|parapluies/)]));
+    }
+    expect(suggestionsFor(real, 'entree', 8).map((d) => d.id)).toEqual(expect.arrayContaining([expect.stringMatching(/^console/), expect.stringMatching(/^banc/), expect.stringMatching(/^porte_manteau/)]));
+  });
+
+  test('chaque genre de pièce a huit idées différentes, qui y ont toutes leur place', () => {
+    for (const room of ['sejour', 'cuisine', 'chambre', 'salle-de-bains', 'wc', 'entree', 'bureau', 'garage', 'rangement', 'exterieur'] as const) {
+      const shown = suggestionsFor(real, room, 8);
+      expect(new Set(shown).size, room).toBe(8);
+      expect(shown.every((d) => isOffered(d) && recommendedRooms(d).includes(room)), room).toBe(true);
+    }
+  });
+
+  test('dans une chambre ou un bureau, le meuble d’un adulte passe avant celui d’un enfant', () => {
+    for (const room of ['chambre', 'bureau'] as const) {
+      const shown = suggestionsFor(real, room, 8);
+      expect(shown.map((d) => d.slot), room).toContain('desk');
+      expect(shown.filter((d) => d.tags?.includes('enfant')).map((d) => d.id), room).toEqual([]);
+    }
+  });
+
+  test('dans un type : ce qui est étiqueté pour la pièce, puis sans pièce, puis pour un enfant, enfin pour une autre pièce', () => {
+    const shelf = (id: string, ...tags: string[]) => fakeDef(id, { slot: 'shelf', tags });
+    const shelves = [shelf('manteaux', 'entrée'), shelf('albums', 'salon', 'enfant'), shelf('cases'), shelf('livres', 'livres', 'salon')];
+    expect(suggestionsFor(shelves, 'sejour', 8).map((d) => d.id)).toEqual(['livres', 'cases', 'albums', 'manteaux']);
+    expect(suggestionsFor(shelves, 'sejour', 2).map((d) => d.id)).toEqual(['livres', 'cases']);
+    expect(suggestionsFor([], 'sejour', 8)).toEqual([]);
+  });
+
+  test('à tour de rôle entre les types ; ce qui n’est là que par un mot-clé vient en dernier', () => {
+    const made = [
+      fakeDef('bureau', { slot: 'desk', tags: ['salon'] }), fakeDef('manteaux', { slot: 'shelf', tags: ['entrée'] }), fakeDef('cases', { slot: 'shelf' }),
+      fakeDef('fauteuil', { slot: 'armchair' }), fakeDef('canape', { slot: 'sofa' }), fakeDef('canape_2', { slot: 'sofa' }), fakeDef('cache', { slot: 'sofa', hidden: true }),
+    ];
+    expect(suggestionsFor(made, 'sejour', 8).map((d) => d.id)).toEqual(['canape', 'fauteuil', 'cases', 'canape_2', 'manteaux', 'bureau']);
+  });
+
+  test('chaque type a son tour : à la salle de bains, le WC n’attend pas la fin', () => {
+    expect(slotsFor('salle-de-bains')).toEqual(['washbasin', 'shower', 'bathtub', 'bath_accessory', 'toilet', 'mirror', 'radiator', 'lamp_wall']);
   });
 });
 
@@ -124,11 +201,23 @@ describe('vrai catalogue', () => {
 describe('choisir une pièce à la place du visiteur', () => {
   const rooms = realPlan().levels[0].rooms;
 
-  test('la plus grande des pièces conseillées d’abord, puis les autres', () => {
-    const sofa = roomsFor(fakeDef('canape', { slot: 'sofa' }), rooms);
-    expect(roomKindOf(sofa[0])).toBe('sejour');
-    expect(sofa).toHaveLength(rooms.length);
-    expect(roomKindOf(roomsFor(fakeDef('evier', { slot: 'kitchen_base' }), rooms)[0])).toBe('cuisine');
+  const real = (id: string) => realCatalog().items.find((d) => d.id === id)!;
+  const idsOf = (def: FurnitureDef, among = rooms) => roomsFor(def, among).map((r) => r.id);
+
+  test('les pièces conseillées et elles seules : ni canapé au vestibule, ni évier au garage', () => {
+    expect(idsOf(fakeDef('canape', { slot: 'sofa' }))).toEqual(['sejour']);
+    expect(idsOf(real('evier_140'))).toEqual(['cuisine']);
+  });
+
+  test('la plus grande d’abord', () => {
+    const upstairs = realPlan().levels[1].rooms, area = (id: string) => Math.abs(signedArea(upstairs.find((r) => r.id === id)!.polygon));
+    const areas = idsOf(fakeDef('lit', { slot: 'bed' }), upstairs).map(area);
+    expect(areas).toHaveLength(5);
+    expect(areas).toEqual([...areas].sort((a, b) => b - a));
+  });
+
+  test('la maison n’a pas la pièce qu’il faudrait : toutes conviennent', () => {
+    expect(idsOf(fakeDef('baignoire', { slot: 'bathtub' }))).toHaveLength(rooms.length);
   });
 
   test('un meuble sans emplacement va dans la plus grande pièce', () => {

@@ -3,8 +3,8 @@ import { boxPlan, placed } from './__fixtures__/boxPlan';
 import { fakeDef } from './__fixtures__/realData';
 import { bodyAt, shapeOf, type Body } from './bodies';
 import { levelSpace } from './level';
-import { isFree, type Scene } from './placement';
-import { spotFor, type Spot } from './spot';
+import { isFree, shutsDoor, type Scene } from './placement';
+import { rivalFor, spotFor, type Spot } from './spot';
 import type { FurnitureDef } from '../types';
 
 const space = levelSpace(boxPlan(), 0);
@@ -64,11 +64,22 @@ describe('place proposée', () => {
     expect(spot).toEqual({ level: 0, at: [5.6, 1.5], rot: 90 });
   });
 
-  test('sans point : la pièce la plus adaptée, puis les autres si elle est pleine', () => {
+  test('sans point : la pièce conseillée ; pleine, il est refusé plutôt que caché ailleurs', () => {
     const bed = fakeDef('lit', { slot: 'bed', category: 'bed', dimensions: [1.4, 0.5, 2] });
     expect(spotFor(sceneOf(), bed, { level: 0 })!.at[0]).toBeGreaterThan(4.1);
-    const full = placed('bloc', [2.9, 2, 2.9], [5.6, 1.5]);
-    expect(spotFor(sceneOf(full), bed, { level: 0 })!.at[0]).toBeLessThan(4);
+    expect(spotFor(sceneOf(placed('bloc', [2.9, 2, 2.9], [5.6, 1.5])), bed, { level: 0 })).toBeNull();
+  });
+
+  test('devant une porte : jamais proposé, permis si le visiteur l’a montré', () => {
+    const chest = fakeDef('coffre', { slot: 'decor', dimensions: [0.9, 0.5, 0.6] });
+    const doorstep: [number, number] = [1, 0.35];
+    const shuts = ({ at, rot }: Spot) => shutsDoor(space, bodyAt(shapeOf('', 0, chest), { x: at[0], y: at[1], rot, z: 0 }));
+    expect(shuts(spotFor(sceneOf(), chest, { level: 0, at: doorstep })!)).toBe(false);
+    // Tout le reste de la pièce est pris : il ne reste que le seuil.
+    const crowded = sceneOf(placed('fond', [3.98, 1, 2.1], [2, 1.94]), placed('droite', [2.3, 1, 0.8], [2.84, 0.44]));
+    expect(spotFor(crowded, chest, { level: 0, at: doorstep })).toBeNull();
+    expect(shuts(spotFor(crowded, chest, { level: 0, at: doorstep, aimed: true })!)).toBe(true);
+    expect(shuts(spotFor(crowded, chest, { level: 0, at: doorstep, rot: 0 })!), 'place exacte').toBe(true);
   });
 
   test('une hauteur demandée sans place : le mur le plus proche, à cette hauteur', () => {
@@ -88,5 +99,43 @@ describe('place proposée', () => {
     expect(spotFor(scene, chair, { level: 0, at: [12, 4] })).toEqual({ level: 0, at: [12, 4], rot: 0 });
     expect(spotFor(scene, chair, { level: 0 })).toEqual({ level: 0, at: [0, 0], rot: 0 });
     expect(spotFor(scene, picture, { level: 0, at: [1, 1], rot: 90 })).toEqual({ level: 0, at: [1, 1], rot: 90, z: 1.2 });
+  });
+});
+
+describe('meuble à remplacer quand il n’y a plus de place', () => {
+  const sofa = (id: string, width: number, depth = 0.9) => fakeDef(id, { slot: 'sofa', category: 'seating', dimensions: [width, 0.8, depth] });
+  const kitchen = (id: string, tags: string[], width = 1.2) => fakeDef(id, { slot: 'kitchen_base', category: 'kitchen', tags, dimensions: [width, 0.9, 0.6] });
+  /** Des meubles déjà là, avec leur modèle, dos au mur du nord. */
+  const room = (...there: [FurnitureDef, x: number][]) => {
+    const others = there.map(([def, x]) => placed(def.id, def.dimensions, [x, 3 - def.dimensions[2] / 2], def));
+    return { scene: sceneOf(...others, placed('tas', [3.98, 1, 1.2], [2, 1.44])), defOf: (uid: string) => there.find(([def]) => def.id === uid)?.[0] };
+  };
+  const ask = (def: FurnitureDef, { scene, defOf }: ReturnType<typeof room>) => rivalFor(scene, def, { level: 0, at: [2, 1.5] }, defOf);
+
+  test('celui qui sert à la même chose, si le nouveau tient une fois l’ancien parti', () => {
+    const living = room([sofa('ancien', 2.2), 1.2], [fakeDef('buffet', { dimensions: [1, 0.8, 0.5] }), 3]);
+    expect(ask(sofa('nouveau', 2.4), living)).toBe('ancien');
+    expect(ask(sofa('trop grand', 3.2), living)).toBeNull();
+    expect(ask(fakeDef('lit', { slot: 'bed', category: 'bed', dimensions: [1.4, 0.5, 2] }), living)).toBeNull();
+  });
+
+  test('un évier remplace un évier, pas le meuble bas d’à côté', () => {
+    const cooking = room([kitchen('tiroirs', ['cuisine', 'meuble bas']), 1.9], [kitchen('evier', ['cuisine', 'évier']), 3.2]);
+    expect(ask(kitchen('grand évier', ['cuisine', 'évier']), cooking)).toBe('evier');
+    expect(ask(kitchen('four', ['cuisine', 'four']), cooking)).toBeNull();
+  });
+
+  test('ce que l’ancien portait part avec lui', () => {
+    const old = fakeDef('table', { slot: 'dining_table', category: 'table', dimensions: [1.4, 0.75, 0.8], surfaces: [0.75] });
+    const wide = fakeDef('billard', { slot: 'dining_table', category: 'table', dimensions: [1.6, 0.8, 0.9] });
+    const { scene, defOf } = room([old, 1.2]);
+    const loaded: Scene = { space, others: [...scene.others, placed('pile', [0.3, 0.3, 0.3], [1.2, 2.6], { mount: 'surface' }, { z: 0.75 })] };
+    expect(rivalFor(loaded, wide, { level: 0, at: [2, 1.5] }, defOf)).toBe('table');
+  });
+
+  test('dans la pièce visée, pas dans une autre ; l’objet sans modèle connu ne compte pas', () => {
+    const living = room([sofa('ancien', 2.2), 1.2]);
+    expect(rivalFor(living.scene, sofa('nouveau', 2.4), { level: 0, at: [5.6, 1.5] }, living.defOf)).toBeNull();
+    expect(rivalFor(living.scene, sofa('nouveau', 2.4), { level: 0, at: [2, 1.5] }, () => undefined)).toBeNull();
   });
 });
