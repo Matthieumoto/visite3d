@@ -25,6 +25,8 @@ export interface Shape {
   readonly mountHeight?: number;
   /** Pieds, ou bras d'un meuble en L (voir FurnitureDef). */
   readonly footprint?: FurnitureDef['feet'];
+  /** Meuble de la maison qui peut aussi sortir : vélo, voiture, chien (voir OUTSIDE_TAGS). */
+  readonly outside?: boolean;
 }
 
 export interface Body extends Shape {
@@ -44,6 +46,8 @@ export const SEATS = slots('chair', 'stool', 'desk_chair', 'outdoor_seat', 'benc
 /** Tables où l'on s'assoit : voir `tucksUnder`. */
 export const TABLES = slots('dining_table', 'desk', 'outdoor_table', 'console');
 export const KITCHEN = slots('kitchen_base', 'kitchen_wall', 'kitchen_tall', 'appliance');
+/** Mots du catalogue qui laissent sortir un meuble de la maison. */
+const OUTSIDE_TAGS: ReadonlySet<string> = new Set(['extérieur', 'jardin', 'terrasse']);
 /** Plantés en pleine terre. */
 export const ROOTED = slots('tree', 'hedge');
 const WALL_BACKED = slots(
@@ -125,6 +129,7 @@ export function shapeOf(uid: string, level: number, def: FurnitureDef): Shape {
     uid, level, mount: mountOf(def), slot: def.slot, category: def.category, size: def.dimensions, surfaces: surfacesOf(def),
     ...(def.mountHeight === undefined ? {} : { mountHeight: def.mountHeight }),
     ...(def.feet?.length ? { footprint: def.feet } : {}),
+    ...(def.tags?.some((tag) => OUTSIDE_TAGS.has(tag)) ? { outside: true } : {}),
   };
 }
 
@@ -135,7 +140,7 @@ export function bodyAt(shape: Shape, pose: Pose): Body {
     obb(pose.x + x * box.c - y * box.s, pose.y + x * box.s + y * box.c, width / 2, depth / 2, pose.rot));
   return {
     uid: shape.uid, level: shape.level, mount: shape.mount, slot: shape.slot, category: shape.category, size: shape.size,
-    surfaces: shape.surfaces, mountHeight: shape.mountHeight, footprint: shape.footprint,
+    surfaces: shape.surfaces, mountHeight: shape.mountHeight, footprint: shape.footprint, outside: shape.outside,
     pose, box, feet: feet ?? [box], z0: pose.z, z1: pose.z + h,
   };
 }

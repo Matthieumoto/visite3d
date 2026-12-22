@@ -82,8 +82,8 @@ export function touches(a: Body, b: Body): boolean {
   return sharesWall(a, b) && crossing(a, b) > CONTACT + 1e-6 && Math.max(shared(a, b), shared(b, a)) > TOLERANCE + 1e-6;
 }
 
-/** Objet qui a sa place dans le jardin. */
-export const isOutdoor = (shape: Shape): boolean => shape.mount !== 'ceiling' && (shape.category === 'outdoor' || shape.category === 'plant');
+/** Objet qui a sa place dans le jardin : meuble d'extérieur, plante, ou ce que le catalogue laisse sortir. */
+export const isOutdoor = ({ mount, category, outside }: Shape): boolean => mount !== 'ceiling' && (category === 'outdoor' || category === 'plant' || !!outside);
 
 const isTooTall = ({ height }: LevelSpace, { mount, size }: Shape): boolean => mount === 'floor' && size[1] > height + TOLERANCE;
 

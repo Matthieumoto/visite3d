@@ -33,6 +33,14 @@ describe('murs', () => {
     expect(isFree(scene(), placed('g', [1, 0.8, 0.5], [3, 40], garden))).toBe(false);
   });
 
+  test('un vélo, une voiture ou un chien peuvent sortir : le catalogue le dit par ses mots', () => {
+    const bike = (tags: string[], at: [number, number]) => placed('v', [1.7, 1, 0.6], at, { category: 'utility', slot: 'utility', tags });
+    expect(isFree(scene(), bike(['vélo', 'extérieur'], [3, 6]))).toBe(true);
+    expect(isFree(scene(), bike(['vélo', 'extérieur'], [2, 1.5]))).toBe(true);
+    expect(isFree(scene(), bike(['vélo', 'extérieur'], [3, 40]))).toBe(false);
+    expect(kinds(scene(), bike(['vélo', 'garage'], [3, 6]))).toEqual(['outside']);
+  });
+
   test('ce qui pend au plafond reste dans la maison, même une plante', () => {
     const hanging = (at: [number, number], change = {}) => placed('lampe', [0.4, 0.5, 0.4], at, { mount: 'ceiling', slot: 'lamp_ceiling', ...change }, { z: 2 });
     expect(isFree(scene(), hanging([2, 1.5]))).toBe(true);

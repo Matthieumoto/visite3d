@@ -258,6 +258,12 @@ describe('où cela tombe', () => {
     expect(suggestPose(empty, bench, [2, 5])).toMatchObject({ x: 2, y: 5 });
   });
 
+  test('un chien visé dehors y reste, choisi depuis une pièce il reste dedans', () => {
+    const dog = shape([0.4, 0.6, 0.5], { slot: 'decor', category: 'leisure', tags: ['chien', 'terrasse'] });
+    expect(suggestPose(empty, dog, [2, 5])).toMatchObject({ x: 2, y: 5 });
+    expect(inRoom(suggestPose(empty, dog, [2, 1.5]), 'a')).toBe(true);
+  });
+
   test('sans plan, on pose près du point sans toucher les autres meubles', () => {
     const scene: Scene = { space: null, others: [placed('caisse', [1, 1, 1], [0, 0])] };
     const pose = suggestPose(scene, sofa, [0.2, 0.1])!;
