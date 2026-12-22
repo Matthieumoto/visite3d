@@ -5,10 +5,13 @@ import { fakeDef, realCatalog, realLayout, realPlan, realPresets } from './__fix
 import { arrange, follow } from './arrangement';
 import { levelSpace } from './level';
 import { blockersOf, isFree, touches } from './placement';
-import { swapPose } from './bodies';
+import { ROOTED, swapPose } from './bodies';
 import { supportOf } from './support';
 import { adaptModels, refilled, refit } from './refit';
-import { addItem, initialState, isPlaced, layoutContext, moveItems, recolorItem, replaceItem, resolveItems, restoreItem, removeItems, withAmbiance, withEmptied, withStyle, type NewItem } from './state';
+import {
+  addItem, initialState, isPlaced, isUsable, layoutContext, moveItems, recolorItem, replaceItem, resolveItems, restoreItem, removeItems, staysPut,
+  withAmbiance, withEmptied, withStyle, type LayoutContext, type NewItem,
+} from './state';
 
 const layout: Layout = {
   version: 1, property: 'boite', zone: 'Test', defaultStyle: '',
@@ -202,6 +205,18 @@ describe('remettre les meubles dans une maison vidée', () => {
     expect(left(back(put({ model: 'bibliotheque', at: [3.3, 0.185], rot: 180 })))).toEqual(['cadre']);
   });
 
+  test('l’équipement fixe déplacé dans la maison vide garde sa place : la table et l’étagère accrochée s’écartent', () => {
+    const equipped = layoutContext({ ...furnished, items: [...furnished.items,
+      { uid: 'evier', slot: 'sideboard', model: 'coffre', label: 'Évier', level: 0, at: [0.6, 0.5], rot: 0, fixed: true },
+      { uid: 'haut', slot: 'shelf', model: 'etagere_murale', label: 'Placard haut', level: 0, at: [1.2, 0.104], rot: 180, fixed: true },
+    ] }, catalog, []);
+    const moved = moveItems(equipped, withEmptied(initialState(equipped), true), { evier: { at: [6.45, 1.5] }, haut: { at: [3.2, 0.104] } });
+    const next = refilled(equipped, moved, spaceOf), all = arrange(resolveItems(equipped, next), spaceOf);
+    expect([next.overrides.evier, next.overrides.haut]).toEqual([{ at: [6.45, 1.5] }, { at: [3.2, 0.104] }]);
+    expect(all.get('table')!.pose.x).toBeLessThan(5.4);
+    expect(left(next)).toEqual(['cadre']);
+  });
+
   describe('ce qu’il avait ajouté avant de la vider', () => {
     const laid = (...items: Omit<NewItem, 'level'>[]) => items.reduce((s, item) => addItem(home, s, { level: 0, ...item }).state, initialState(home));
     const onTable = { model: 'vase', at: [5.75, 1.5], rot: 0, z: 0.75 } satisfies Omit<NewItem, 'level'>;
@@ -269,15 +284,44 @@ describe('remettre les meubles dans une maison vidée', () => {
       expect(refill(empty)).toEqual(hedge.state);
     });
 
+    /** Chaque équipement fixe, avec chaque modèle qui peut le remplacer. */
+    const swaps = real.layout.items.filter((i) => i.fixed && !ROOTED.has(i.slot)).flatMap(({ uid, slot }) =>
+      [...real.defs.values()].filter((d) => d.slot === slot && isUsable(d) && !d.hidden).map((d) => ({ uid, model: d.id })));
+    const swapped = (house: LayoutContext, state: LayoutStateV2, { uid, model }: { uid: string; model: string }) =>
+      adaptModels(house, state, replaceItem(house, state, uid, model), levels);
+
+    test('équipement fixe remplacé avant de vider, même par trop grand pour sa place : ses voisins reviennent tous', () => {
+      const cramped = seen(swapped(real, initialState(real), { uid: 'palier_placard', model: 'placard_coulissant_300' }));
+      expect(touches(cramped.get('palier_placard')!, cramped.get('ch3_bibliotheque_1')!)).toBe(true);
+      const changed = swaps.filter((swap) => {
+        const state = swapped(real, initialState(real), swap);
+        return JSON.stringify(refill(withEmptied(state, true))) !== JSON.stringify(state);
+      });
+      expect(changed).toEqual([]);
+    });
+
+    test('équipement fixe remplacé dans la maison vide : il se place selon ce qu’on voit, et y reste au retour des meubles', () => {
+      const bare = layoutContext({ ...real.layout, items: real.layout.items.filter(staysPut) }, realCatalog(), [], { plan });
+      const place = ({ overrides }: LayoutStateV2, uid: string) => JSON.stringify([overrides[uid]?.at, overrides[uid]?.rot, overrides[uid]?.z]);
+      const moved = swaps.filter((swap) => {
+        const here = swapped(real, withEmptied(initialState(real), true), swap), alone = swapped(bare, initialState(bare), swap);
+        return place(here, swap.uid) !== place(alone, swap.uid) || place(refill(here), swap.uid) !== place(here, swap.uid);
+      });
+      expect(moved).toEqual([]);
+    });
+
     test('ambiance changée pendant que la maison est vide : au retour, la même maison que si on ne l’avait pas vidée', () => {
       /** Ce que fait le site quand on choisit une ambiance : les meubles changent, puis ce qui est posé dessus les suit. */
       const redecorated = (state: LayoutStateV2, id: string) => {
         const next = apply(state, id);
         return moveItems(real, next, follow(seen(state), seen(next), undefined, (u) => isPlaced(real, next, u)));
       };
+      // Un lit et un canapé poussés à la main : ils changent de modèle sans qu'on les voie.
+      const pushed = moveItems(real, flowers, { ch1_lit: { at: [-3.4, 2.614] }, sejour_sofa: { at: [-2.08, 2] } });
       for (const id of ids) {
-        const next = refill(redecorated(withEmptied(flowers, true), id));
-        expect(next, id).toEqual(redecorated(flowers, id));
+        const empty = redecorated(withEmptied(pushed, true), id), next = refill(empty);
+        expect(Object.values(empty.overrides).filter((o) => o.recent), id).toEqual([]);
+        expect(next, id).toEqual(redecorated(pushed, id));
         expect(supportOf([...seen(next).values()].filter((b) => b.level === 0), seen(next).get(uid)!)?.uid, id).toBe('sejour_table');
       }
     });
@@ -379,9 +423,11 @@ describe('un modèle en remplace un autre', () => {
     expect(grown.overrides.canape.at).toEqual([2.2, 2.24]);
   });
 
-  test('rien n’a changé de modèle : le même état', () => {
-    const state = moveItems(ctx, start, { canape: { at: [2, 1] } });
-    expect(adaptModels(ctx, start, state, spaceOf)).toBe(state);
+  test('rien n’a changé de modèle : le même état, maison vide ou non', () => {
+    for (const before of [start, withEmptied(start, true)]) {
+      const state = moveItems(ctx, before, { canape: { at: [2, 1] } });
+      expect(adaptModels(ctx, before, state, spaceOf)).toBe(state);
+    }
   });
 });
 
