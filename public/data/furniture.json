@@ -23758,6 +23758,3143 @@
       "surfaces": [
         0.76
       ]
+    },
+    {
+      "id": "colonne_salle_de_bains",
+      "name": "Colonne cannelée à niches",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "floor",
+      "file": "colonne_salle_de_bains.glb",
+      "thumb": "colonne_salle_de_bains.webp",
+      "dimensions": [
+        0.35,
+        1.75,
+        0.344
+      ],
+      "triangles": 5824,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f2f1ec"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ad94"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#46566a"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2e3032"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "scandinave",
+        "japandi"
+      ],
+      "tags": [
+        "salle de bain",
+        "colonne",
+        "meuble haut",
+        "rangement",
+        "niches",
+        "cannelé",
+        "serviettes",
+        "armoire étroite"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        1.75
+      ]
+    },
+    {
+      "id": "etagere_bambou",
+      "name": "Étagère en bambou",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "floor",
+      "file": "etagere_bambou.glb",
+      "thumb": "etagere_bambou.webp",
+      "dimensions": [
+        0.483,
+        0.898,
+        0.325
+      ],
+      "triangles": 5992,
+      "variants": [
+        {
+          "id": "bambou",
+          "name": "Bambou",
+          "color": "#d9b67c"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "bambou",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "scandinave",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "salle de bain",
+        "étagère",
+        "bambou",
+        "bois",
+        "rangement",
+        "serviettes",
+        "claire-voie",
+        "trois niveaux"
+      ],
+      "tint": "oak",
+      "surfaces": [
+        0.705
+      ]
+    },
+    {
+      "id": "echelle_serviettes",
+      "name": "Échelle à serviettes",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "floor",
+      "file": "echelle_serviettes.glb",
+      "thumb": "echelle_serviettes.webp",
+      "dimensions": [
+        0.474,
+        1.803,
+        0.342
+      ],
+      "triangles": 3576,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "japandi",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "salle de bain",
+        "échelle",
+        "porte-serviettes",
+        "serviettes",
+        "bois",
+        "appuyée au mur",
+        "chambre",
+        "plaid"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "tabouret_bain",
+      "name": "Tabouret de bain garni",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "floor",
+      "file": "tabouret_bain.glb",
+      "thumb": "tabouret_bain.webp",
+      "dimensions": [
+        0.42,
+        0.637,
+        0.3
+      ],
+      "triangles": 3664,
+      "variants": [
+        {
+          "id": "bambou",
+          "name": "Bambou",
+          "color": "#d9b67c"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "bambou",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "scandinave",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "salle de bain",
+        "tabouret",
+        "bois",
+        "bambou",
+        "baignoire",
+        "douche",
+        "serviette",
+        "bout de baignoire"
+      ],
+      "tint": "oak",
+      "surfaces": [
+        0.452
+      ]
+    },
+    {
+      "id": "pont_wc",
+      "name": "Étagère au-dessus des WC",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "wall",
+      "file": "pont_wc.glb",
+      "thumb": "pont_wc.webp",
+      "dimensions": [
+        0.65,
+        1.726,
+        0.314
+      ],
+      "triangles": 5998,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2a2b2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efede7"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#95a28c"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#cdbb9f"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "industriel",
+        "scandinave"
+      ],
+      "tags": [
+        "wc",
+        "toilettes",
+        "salle de bain",
+        "étagère",
+        "rangement",
+        "gain de place",
+        "papier toilette",
+        "métal"
+      ],
+      "tint": "lacquer",
+      "mountHeight": 0,
+      "surfaces": [
+        1.56
+      ]
+    },
+    {
+      "id": "etagere_angle_douche",
+      "name": "Étagère d'angle de douche",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "wall",
+      "file": "etagere_angle_douche.glb",
+      "thumb": "etagere_angle_douche.webp",
+      "dimensions": [
+        0.236,
+        0.512,
+        0.254
+      ],
+      "triangles": 5348,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#26272a"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#eceae4"
+        },
+        {
+          "id": "bronze",
+          "name": "Bronze",
+          "color": "#5d4a39"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8d9a86"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "industriel"
+      ],
+      "tags": [
+        "salle de bain",
+        "douche",
+        "étagère",
+        "angle",
+        "shampoing",
+        "savon",
+        "métal",
+        "mur"
+      ],
+      "tint": "metal_black",
+      "mountHeight": 1.1,
+      "surfaces": [
+        0.397
+      ]
+    },
+    {
+      "id": "porte_savon_mural",
+      "name": "Porte-savon mural",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "wall",
+      "file": "porte_savon_mural.glb",
+      "thumb": "porte_savon_mural.webp",
+      "dimensions": [
+        0.14,
+        0.055,
+        0.136
+      ],
+      "triangles": 3192,
+      "variants": [
+        {
+          "id": "laiton",
+          "name": "Laiton",
+          "color": "#c39a55"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2b2d"
+        },
+        {
+          "id": "nickel",
+          "name": "Nickel",
+          "color": "#c4c6c7"
+        }
+      ],
+      "defaultVariant": "laiton",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "retro",
+        "contemporain"
+      ],
+      "tags": [
+        "salle de bain",
+        "porte-savon",
+        "savon",
+        "lavabo",
+        "douche",
+        "laiton",
+        "porcelaine",
+        "mur"
+      ],
+      "tint": "brass",
+      "mountHeight": 1
+    },
+    {
+      "id": "barre_serviette_mur",
+      "name": "Barre en bois et fouta",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "wall",
+      "file": "barre_serviette_mur.glb",
+      "thumb": "barre_serviette_mur.webp",
+      "dimensions": [
+        0.62,
+        0.72,
+        0.08
+      ],
+      "triangles": 4992,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f4f1ea"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d5c4aa"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a4af97"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#bf8568"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "bord-de-mer",
+        "mediterraneen",
+        "japandi"
+      ],
+      "tags": [
+        "salle de bain",
+        "barre",
+        "porte-serviettes",
+        "serviette",
+        "fouta",
+        "franges",
+        "bois",
+        "cuir",
+        "mur"
+      ],
+      "tint": "linen",
+      "mountHeight": 0.75
+    },
+    {
+      "id": "peignoir_patere",
+      "name": "Peignoir sur patère",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "wall",
+      "file": "peignoir_patere.glb",
+      "thumb": "peignoir_patere.webp",
+      "dimensions": [
+        0.485,
+        1.156,
+        0.206
+      ],
+      "triangles": 4106,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f4f1ea"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d5c4aa"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a4af97"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#bf8568"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "scandinave",
+        "contemporain"
+      ],
+      "tags": [
+        "salle de bain",
+        "peignoir",
+        "éponge",
+        "patère",
+        "crochet",
+        "vêtement",
+        "mur",
+        "chambre"
+      ],
+      "tint": "terry",
+      "mountHeight": 0.55
+    },
+    {
+      "id": "plante_douche",
+      "name": "Bouquet d'eucalyptus de douche",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "wall",
+      "file": "plante_douche.glb",
+      "thumb": "plante_douche.webp",
+      "dimensions": [
+        0.315,
+        0.657,
+        0.192
+      ],
+      "triangles": 3980,
+      "variants": [
+        {
+          "id": "argent",
+          "name": "Vert argenté",
+          "color": "#93a998"
+        },
+        {
+          "id": "olive",
+          "name": "Vert olive",
+          "color": "#7f8c5e"
+        },
+        {
+          "id": "bordeaux",
+          "name": "Bordeaux séché",
+          "color": "#8c524d"
+        },
+        {
+          "id": "sable",
+          "name": "Sable séché",
+          "color": "#cdb58d"
+        }
+      ],
+      "defaultVariant": "argent",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "scandinave",
+        "mediterraneen",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "salle de bain",
+        "douche",
+        "eucalyptus",
+        "plante",
+        "bouquet",
+        "feuillage",
+        "suspendu",
+        "spa",
+        "mur"
+      ],
+      "tint": "foliage",
+      "mountHeight": 1.45
+    },
+    {
+      "id": "plateau_baignoire",
+      "name": "Pont de baignoire",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "surface",
+      "file": "plateau_baignoire.glb",
+      "thumb": "plateau_baignoire.webp",
+      "dimensions": [
+        0.75,
+        0.187,
+        0.21
+      ],
+      "triangles": 4674,
+      "variants": [
+        {
+          "id": "bambou",
+          "name": "Bambou",
+          "color": "#d9b67c"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "bambou",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "baignoire",
+        "plateau",
+        "pont",
+        "bois",
+        "livre",
+        "bougie",
+        "verre",
+        "détente"
+      ],
+      "tint": "oak",
+      "surfaces": [
+        0.021
+      ]
+    },
+    {
+      "id": "bougies_bain",
+      "name": "Bougies en pots",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "surface",
+      "file": "bougies_bain.glb",
+      "thumb": "bougies_bain.webp",
+      "dimensions": [
+        0.306,
+        0.129,
+        0.148
+      ],
+      "triangles": 3364,
+      "variants": [
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#98a58c"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc cassé",
+          "color": "#efeae0"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#bd7253"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#38393a"
+        }
+      ],
+      "defaultVariant": "sauge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "scandinave",
+        "mediterraneen",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "bougies",
+        "bougie parfumée",
+        "pot",
+        "grès",
+        "détente",
+        "chambre",
+        "déco",
+        "spa"
+      ],
+      "tint": "stoneware",
+      "light": {
+        "at": [
+          0,
+          0.24,
+          0.13
+        ],
+        "color": "#ffc081",
+        "intensity": 1.4,
+        "distance": 2.6
+      }
+    },
+    {
+      "id": "vase_eucalyptus",
+      "name": "Cruche et eucalyptus",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "surface",
+      "file": "vase_eucalyptus.glb",
+      "thumb": "vase_eucalyptus.webp",
+      "dimensions": [
+        0.517,
+        0.741,
+        0.396
+      ],
+      "triangles": 4556,
+      "variants": [
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#bd7253"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc cassé",
+          "color": "#efeae0"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#98a58c"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#38393a"
+        }
+      ],
+      "defaultVariant": "terracotta",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "mediterraneen",
+        "japandi",
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "salle de bain",
+        "vase",
+        "eucalyptus",
+        "cruche",
+        "grès",
+        "branches",
+        "feuillage",
+        "plante",
+        "déco",
+        "chambre"
+      ],
+      "tint": "stoneware"
+    },
+    {
+      "id": "balance_personne",
+      "name": "Pèse-personne",
+      "category": "bathroom",
+      "slot": "bath_accessory",
+      "mount": "rug",
+      "file": "balance_personne.glb",
+      "thumb": "balance_personne.webp",
+      "dimensions": [
+        0.3,
+        0.028,
+        0.3
+      ],
+      "triangles": 3608,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f0efea"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2a2c2e"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a5b09a"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d3c2a6"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "scandinave"
+      ],
+      "tags": [
+        "salle de bain",
+        "balance",
+        "pèse-personne",
+        "poids",
+        "électronique"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "babyfoot",
+      "name": "Baby-foot de bistrot",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "babyfoot.glb",
+      "thumb": "babyfoot.webp",
+      "dimensions": [
+        1.508,
+        0.931,
+        1.154
+      ],
+      "triangles": 7920,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "baby-foot",
+        "babyfoot",
+        "foot de table",
+        "jeu",
+        "café",
+        "bistrot",
+        "salle de jeux",
+        "salon",
+        "garage"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "flechettes",
+      "name": "Cible de fléchettes encadrée",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "wall",
+      "file": "flechettes.glb",
+      "thumb": "flechettes.webp",
+      "dimensions": [
+        0.7,
+        0.7,
+        0.199
+      ],
+      "triangles": 3264,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "fléchettes",
+        "cible",
+        "darts",
+        "jeu",
+        "pub",
+        "bar",
+        "mur",
+        "salle de jeux",
+        "garage",
+        "bureau"
+      ],
+      "tint": "oak",
+      "mountHeight": 1.38
+    },
+    {
+      "id": "jeu_echecs",
+      "name": "Jeu d'échecs en bois",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "surface",
+      "file": "jeu_echecs.glb",
+      "thumb": "jeu_echecs.webp",
+      "dimensions": [
+        0.505,
+        0.102,
+        0.42
+      ],
+      "triangles": 5888,
+      "variants": [
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#6d442a"
+        },
+        {
+          "id": "noir",
+          "name": "Ébène",
+          "color": "#322f2d"
+        },
+        {
+          "id": "acajou",
+          "name": "Acajou",
+          "color": "#803c28"
+        },
+        {
+          "id": "vert",
+          "name": "Vert sapin",
+          "color": "#44604d"
+        }
+      ],
+      "defaultVariant": "noyer",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "retro",
+        "scandinave"
+      ],
+      "tags": [
+        "échecs",
+        "échiquier",
+        "jeu",
+        "stratégie",
+        "bois",
+        "salon",
+        "bureau",
+        "bibliothèque"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "jeux_societe",
+      "name": "Pile de jeux de société",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "surface",
+      "file": "jeux_societe.glb",
+      "thumb": "jeux_societe.webp",
+      "dimensions": [
+        0.409,
+        0.296,
+        0.298
+      ],
+      "triangles": 1766,
+      "variants": [
+        {
+          "id": "brique",
+          "name": "Rouge brique",
+          "color": "#a8483a"
+        },
+        {
+          "id": "nuit",
+          "name": "Bleu nuit",
+          "color": "#31496a"
+        },
+        {
+          "id": "sapin",
+          "name": "Vert sapin",
+          "color": "#3f634f"
+        },
+        {
+          "id": "moutarde",
+          "name": "Moutarde",
+          "color": "#c4983f"
+        }
+      ],
+      "defaultVariant": "brique",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "contemporain"
+      ],
+      "tags": [
+        "jeux de société",
+        "jeu",
+        "boîtes",
+        "famille",
+        "dés",
+        "pions",
+        "étagère",
+        "salon",
+        "chambre",
+        "salle de jeux"
+      ],
+      "tint": "accent"
+    },
+    {
+      "id": "puzzle",
+      "name": "Puzzle en cours",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "surface",
+      "file": "puzzle.glb",
+      "thumb": "puzzle.webp",
+      "dimensions": [
+        0.74,
+        0.021,
+        0.49
+      ],
+      "triangles": 4046,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "classique"
+      ],
+      "tags": [
+        "puzzle",
+        "jeu",
+        "pièces",
+        "montgolfières",
+        "plateau",
+        "table",
+        "salon",
+        "chambre",
+        "chambre d'enfant"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "billard_210",
+      "name": "Billard à six blouses",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "billard_210.glb",
+      "thumb": "billard_210.webp",
+      "dimensions": [
+        2.1,
+        0.821,
+        1.2
+      ],
+      "triangles": 5984,
+      "variants": [
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#2f6b4d"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#2f5b80"
+        },
+        {
+          "id": "bordeaux",
+          "name": "Bordeaux",
+          "color": "#7f2d37"
+        },
+        {
+          "id": "gris",
+          "name": "Gris ardoise",
+          "color": "#5f6468"
+        }
+      ],
+      "defaultVariant": "vert",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "retro",
+        "industriel"
+      ],
+      "tags": [
+        "billard",
+        "table de billard",
+        "pool",
+        "queue",
+        "billes",
+        "jeu",
+        "salle de jeux",
+        "salon",
+        "sous-sol"
+      ],
+      "tint": "velvet"
+    },
+    {
+      "id": "borne_arcade",
+      "name": "Borne d'arcade",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "borne_arcade.glb",
+      "thumb": "borne_arcade.webp",
+      "dimensions": [
+        0.652,
+        1.733,
+        0.774
+      ],
+      "triangles": 4286,
+      "variants": [
+        {
+          "id": "nuit",
+          "name": "Bleu nuit",
+          "color": "#2b4468"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2c2d30"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge",
+          "color": "#97352e"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#e6dcc6"
+        }
+      ],
+      "defaultVariant": "nuit",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "industriel",
+        "contemporain"
+      ],
+      "tags": [
+        "borne d'arcade",
+        "arcade",
+        "jeu vidéo",
+        "rétro",
+        "années 80",
+        "console",
+        "joystick",
+        "salle de jeux",
+        "salon",
+        "garage"
+      ],
+      "tint": "lacquer",
+      "light": {
+        "at": [
+          0,
+          1.601,
+          0.324
+        ],
+        "color": "#ffe0b0",
+        "intensity": 3,
+        "distance": 2.4
+      }
+    },
+    {
+      "id": "console_manettes",
+      "name": "Console et deux manettes",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "surface",
+      "file": "console_manettes.glb",
+      "thumb": "console_manettes.webp",
+      "dimensions": [
+        0.338,
+        0.06,
+        0.379
+      ],
+      "triangles": 4688,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#ebe9e4"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2c2f"
+        },
+        {
+          "id": "nuit",
+          "name": "Bleu nuit",
+          "color": "#31466a"
+        },
+        {
+          "id": "brique",
+          "name": "Rouge brique",
+          "color": "#a0483b"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "scandinave"
+      ],
+      "tags": [
+        "console",
+        "console de jeux",
+        "jeu vidéo",
+        "manette",
+        "manettes",
+        "télé",
+        "meuble tv",
+        "salon",
+        "chambre",
+        "salle de jeux"
+      ],
+      "tint": "plastic"
+    },
+    {
+      "id": "table_jeu_ronde",
+      "name": "Table de poker ronde",
+      "category": "leisure",
+      "slot": "toy",
+      "mount": "floor",
+      "file": "table_jeu_ronde.glb",
+      "thumb": "table_jeu_ronde.webp",
+      "dimensions": [
+        1.218,
+        0.776,
+        1.218
+      ],
+      "triangles": 5888,
+      "variants": [
+        {
+          "id": "vert",
+          "name": "Vert",
+          "color": "#2f6b4d"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#2f5b80"
+        },
+        {
+          "id": "bordeaux",
+          "name": "Bordeaux",
+          "color": "#7f2d37"
+        },
+        {
+          "id": "gris",
+          "name": "Gris ardoise",
+          "color": "#5f6468"
+        }
+      ],
+      "defaultVariant": "vert",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "retro"
+      ],
+      "tags": [
+        "table de jeu",
+        "poker",
+        "cartes",
+        "jetons",
+        "belote",
+        "table ronde",
+        "salle de jeux",
+        "salon",
+        "bureau"
+      ],
+      "tint": "velvet",
+      "surfaces": [
+        0.745
+      ]
+    },
+    {
+      "id": "tapis_bain_rond",
+      "name": "Tapis de bain rond tressé",
+      "category": "bathroom",
+      "slot": "rug",
+      "mount": "rug",
+      "file": "tapis_bain_rond.glb",
+      "thumb": "tapis_bain_rond.webp",
+      "dimensions": [
+        0.828,
+        0.018,
+        0.842
+      ],
+      "triangles": 4872,
+      "variants": [
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ae95"
+        },
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#f2eada"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#c18a6d"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#8a9cab"
+        }
+      ],
+      "defaultVariant": "sauge",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "japandi",
+        "bord-de-mer",
+        "mediterraneen"
+      ],
+      "tags": [
+        "salle de bain",
+        "tapis",
+        "tapis de bain",
+        "rond",
+        "tressé",
+        "coton",
+        "douche",
+        "lavabo"
+      ],
+      "tint": "wool"
+    },
+    {
+      "id": "tapis_bain_galets",
+      "name": "Tapis de bain galets",
+      "category": "bathroom",
+      "slot": "rug",
+      "mount": "rug",
+      "file": "tapis_bain_galets.glb",
+      "thumb": "tapis_bain_galets.webp",
+      "dimensions": [
+        0.805,
+        0.021,
+        0.507
+      ],
+      "triangles": 5036,
+      "variants": [
+        {
+          "id": "gris",
+          "name": "Gris galet",
+          "color": "#b5b2aa"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d2bf9f"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#9fac94"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#8697a6"
+        }
+      ],
+      "defaultVariant": "gris",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "contemporain",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "salle de bain",
+        "tapis",
+        "tapis de bain",
+        "galets",
+        "mousse",
+        "douche",
+        "baignoire"
+      ],
+      "tint": "velvet"
+    },
+    {
+      "id": "tapis_bain_touffes",
+      "name": "Tapis de bain à touffes",
+      "category": "bathroom",
+      "slot": "rug",
+      "mount": "rug",
+      "file": "tapis_bain_touffes.glb",
+      "thumb": "tapis_bain_touffes.webp",
+      "dimensions": [
+        0.851,
+        0.022,
+        0.505
+      ],
+      "triangles": 5626,
+      "variants": [
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#c18a6d"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a2ae95"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#8a9cab"
+        },
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#f2eada"
+        }
+      ],
+      "defaultVariant": "terracotta",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "mediterraneen",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "salle de bain",
+        "tapis",
+        "tapis de bain",
+        "touffes",
+        "losanges",
+        "coton",
+        "franges",
+        "berbère"
+      ],
+      "tint": "pile"
+    },
+    {
+      "id": "radiateur_fonte",
+      "name": "Radiateur en fonte à pieds",
+      "category": "bathroom",
+      "slot": "radiator",
+      "mount": "floor",
+      "file": "radiateur_fonte.glb",
+      "thumb": "radiateur_fonte.webp",
+      "dimensions": [
+        0.693,
+        0.726,
+        0.177
+      ],
+      "triangles": 5916,
+      "variants": [
+        {
+          "id": "ivoire",
+          "name": "Ivoire",
+          "color": "#ebe5d8"
+        },
+        {
+          "id": "fonte",
+          "name": "Gris fonte",
+          "color": "#65686a"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2d2e30"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#97a38c"
+        }
+      ],
+      "defaultVariant": "ivoire",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "retro",
+        "industriel"
+      ],
+      "tags": [
+        "radiateur",
+        "fonte",
+        "ancien",
+        "chauffage",
+        "salle de bain",
+        "salon",
+        "chambre",
+        "entrée"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "radiateur_vertical",
+      "name": "Radiateur vertical à lames",
+      "category": "bathroom",
+      "slot": "radiator",
+      "mount": "wall",
+      "file": "radiateur_vertical.glb",
+      "thumb": "radiateur_vertical.webp",
+      "dimensions": [
+        0.452,
+        1.834,
+        0.079
+      ],
+      "triangles": 3144,
+      "variants": [
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#45494d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f1efe9"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#27282a"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#cbbca2"
+        }
+      ],
+      "defaultVariant": "anthracite",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "industriel"
+      ],
+      "tags": [
+        "radiateur",
+        "vertical",
+        "lames",
+        "chauffage",
+        "salle de bain",
+        "entrée",
+        "salon",
+        "gain de place",
+        "mur"
+      ],
+      "tint": "lacquer",
+      "mountHeight": 0.15
+    },
+    {
+      "id": "radiateur_colonne_horizontal",
+      "name": "Radiateur à colonnes",
+      "category": "bathroom",
+      "slot": "radiator",
+      "mount": "wall",
+      "file": "radiateur_colonne_horizontal.glb",
+      "thumb": "radiateur_colonne_horizontal.webp",
+      "dimensions": [
+        0.81,
+        0.602,
+        0.14
+      ],
+      "triangles": 5392,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f1efe9"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#45494d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#27282a"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#97a38c"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "classique",
+        "scandinave",
+        "industriel"
+      ],
+      "tags": [
+        "radiateur",
+        "colonnes",
+        "tubes",
+        "chauffage",
+        "salle de bain",
+        "chambre",
+        "salon",
+        "sous la fenêtre",
+        "mur"
+      ],
+      "tint": "lacquer",
+      "mountHeight": 0.12
+    },
+    {
+      "id": "seche_serviettes_noir",
+      "name": "Sèche-serviettes à lames",
+      "category": "bathroom",
+      "slot": "radiator",
+      "mount": "wall",
+      "file": "seche_serviettes_noir.glb",
+      "thumb": "seche_serviettes_noir.webp",
+      "dimensions": [
+        0.5,
+        1.353,
+        0.123
+      ],
+      "triangles": 4148,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#27282a"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#45494d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f1efe9"
+        },
+        {
+          "id": "bronze",
+          "name": "Bronze",
+          "color": "#5f4a38"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "industriel"
+      ],
+      "tags": [
+        "salle de bain",
+        "sèche-serviettes",
+        "radiateur",
+        "échelle",
+        "lames",
+        "noir",
+        "serviette",
+        "chauffage",
+        "mur"
+      ],
+      "tint": "lacquer",
+      "mountHeight": 0.45
+    },
+    {
+      "id": "applique_bain",
+      "name": "Applique tube de miroir",
+      "category": "lighting",
+      "slot": "lamp_wall",
+      "mount": "wall",
+      "file": "applique_bain.glb",
+      "thumb": "applique_bain.webp",
+      "dimensions": [
+        0.48,
+        0.056,
+        0.11
+      ],
+      "triangles": 2672,
+      "variants": [
+        {
+          "id": "laiton",
+          "name": "Laiton",
+          "color": "#c39a55"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2b2d"
+        },
+        {
+          "id": "nickel",
+          "name": "Nickel",
+          "color": "#c4c6c7"
+        }
+      ],
+      "defaultVariant": "laiton",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "retro",
+        "contemporain"
+      ],
+      "tags": [
+        "salle de bain",
+        "applique",
+        "lampe",
+        "miroir",
+        "tube",
+        "opale",
+        "laiton",
+        "éclairage",
+        "mur"
+      ],
+      "tint": "brass",
+      "mountHeight": 1.9,
+      "light": {
+        "at": [
+          0,
+          -0.002,
+          0.059
+        ],
+        "color": "#ffe3bd",
+        "intensity": 3.4,
+        "distance": 3.2
+      }
+    },
+    {
+      "id": "applique_boule_bain",
+      "name": "Applique boule opale",
+      "category": "lighting",
+      "slot": "lamp_wall",
+      "mount": "wall",
+      "file": "applique_boule_bain.glb",
+      "thumb": "applique_boule_bain.webp",
+      "dimensions": [
+        0.156,
+        0.156,
+        0.204
+      ],
+      "triangles": 3528,
+      "variants": [
+        {
+          "id": "laiton",
+          "name": "Laiton",
+          "color": "#c39a55"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2b2d"
+        },
+        {
+          "id": "nickel",
+          "name": "Nickel",
+          "color": "#c4c6c7"
+        }
+      ],
+      "defaultVariant": "laiton",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "classique",
+        "contemporain",
+        "scandinave"
+      ],
+      "tags": [
+        "salle de bain",
+        "applique",
+        "lampe",
+        "boule",
+        "globe",
+        "opale",
+        "laiton",
+        "éclairage",
+        "mur",
+        "couloir",
+        "chambre"
+      ],
+      "tint": "brass",
+      "mountHeight": 1.6,
+      "light": {
+        "at": [
+          0,
+          0.078,
+          0.024
+        ],
+        "color": "#ffe0b8",
+        "intensity": 3.2,
+        "distance": 3
+      }
+    },
+    {
+      "id": "miroir_double_80",
+      "name": "Miroir double sur rail",
+      "category": "bathroom",
+      "slot": "mirror",
+      "mount": "wall",
+      "file": "miroir_double_80.glb",
+      "thumb": "miroir_double_80.webp",
+      "dimensions": [
+        0.809,
+        0.823,
+        0.028
+      ],
+      "triangles": 3132,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#26272a"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#eceae4"
+        },
+        {
+          "id": "bronze",
+          "name": "Bronze",
+          "color": "#5d4a39"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8d9a86"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "industriel",
+        "contemporain",
+        "scandinave"
+      ],
+      "tags": [
+        "salle de bain",
+        "miroir",
+        "double",
+        "rail",
+        "deux miroirs",
+        "double vasque",
+        "noir",
+        "mur",
+        "entrée"
+      ],
+      "tint": "metal_black",
+      "mountHeight": 1.05
+    },
+    {
+      "id": "cloture_bois_200",
+      "name": "Panneau de clôture en bois",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "cloture_bois_200.glb",
+      "thumb": "cloture_bois_200.webp",
+      "dimensions": [
+        2,
+        1.8,
+        0.102
+      ],
+      "triangles": 1586,
+      "variants": [
+        {
+          "id": "miel",
+          "name": "Pin miel",
+          "color": "#cf9f63"
+        },
+        {
+          "id": "brun",
+          "name": "Brun",
+          "color": "#7b5638"
+        },
+        {
+          "id": "gris",
+          "name": "Gris argenté",
+          "color": "#a8a296"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35322f"
+        }
+      ],
+      "defaultVariant": "miel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "classique",
+        "contemporain",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "jardin",
+        "clôture",
+        "palissade",
+        "panneau",
+        "brise-vue",
+        "bois",
+        "poteau",
+        "voisins",
+        "haut"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "cloture_basse_200",
+      "name": "Barrière à piquets",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "cloture_basse_200.glb",
+      "thumb": "cloture_basse_200.webp",
+      "dimensions": [
+        2,
+        0.9,
+        0.088
+      ],
+      "triangles": 1688,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f0ede4"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#93a58a"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu gris",
+          "color": "#6f8ea3"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35383a"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "classique",
+        "bord-de-mer",
+        "scandinave"
+      ],
+      "tags": [
+        "jardin",
+        "clôture",
+        "barrière",
+        "piquets",
+        "palissade",
+        "bois",
+        "peint",
+        "basse",
+        "potager",
+        "devanture"
+      ],
+      "tint": "wood_painted"
+    },
+    {
+      "id": "claustra_100",
+      "name": "Claustra et son bac planté",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "claustra_100.glb",
+      "thumb": "claustra_100.webp",
+      "dimensions": [
+        1,
+        1.8,
+        0.43
+      ],
+      "triangles": 4652,
+      "variants": [
+        {
+          "id": "miel",
+          "name": "Pin miel",
+          "color": "#cf9f63"
+        },
+        {
+          "id": "brun",
+          "name": "Brun",
+          "color": "#7b5638"
+        },
+        {
+          "id": "gris",
+          "name": "Gris argenté",
+          "color": "#a8a296"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35322f"
+        }
+      ],
+      "defaultVariant": "miel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "jardin"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "claustra",
+        "brise-vue",
+        "panneau",
+        "lames",
+        "bois",
+        "jardinière",
+        "bac",
+        "graminées",
+        "séparation"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "portillon_100",
+      "name": "Portillon de jardin",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "portillon_100.glb",
+      "thumb": "portillon_100.webp",
+      "dimensions": [
+        1,
+        1.2,
+        0.142
+      ],
+      "triangles": 1683,
+      "variants": [
+        {
+          "id": "miel",
+          "name": "Pin miel",
+          "color": "#cf9f63"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#93a58a"
+        },
+        {
+          "id": "gris",
+          "name": "Gris argenté",
+          "color": "#a8a296"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35322f"
+        }
+      ],
+      "defaultVariant": "miel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "classique",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "jardin",
+        "portillon",
+        "portail",
+        "porte",
+        "clôture",
+        "entrée",
+        "bois",
+        "loquet",
+        "ferrures"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "treillis_100",
+      "name": "Treillis et son jasmin",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "treillis_100.glb",
+      "thumb": "treillis_100.webp",
+      "dimensions": [
+        1,
+        1.874,
+        0.329
+      ],
+      "triangles": 5710,
+      "variants": [
+        {
+          "id": "miel",
+          "name": "Pin miel",
+          "color": "#cf9f63"
+        },
+        {
+          "id": "gris",
+          "name": "Gris argenté",
+          "color": "#a8a296"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f0ede4"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35322f"
+        }
+      ],
+      "defaultVariant": "miel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "classique",
+        "mediterraneen"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "treillis",
+        "losanges",
+        "jasmin",
+        "grimpant",
+        "fleurs",
+        "brise-vue",
+        "parfum",
+        "bois"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "velo_appartement",
+      "name": "Vélo d'appartement",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "velo_appartement.glb",
+      "thumb": "velo_appartement.webp",
+      "dimensions": [
+        1.01,
+        1.089,
+        0.55
+      ],
+      "triangles": 5652,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#e9e7e1"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2c2d30"
+        },
+        {
+          "id": "petrole",
+          "name": "Bleu pétrole",
+          "color": "#2f5a66"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge brique",
+          "color": "#9c3c31"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "industriel"
+      ],
+      "tags": [
+        "vélo d'appartement",
+        "vélo",
+        "fitness",
+        "sport",
+        "cardio",
+        "biking",
+        "salle de sport",
+        "chambre",
+        "garage",
+        "salon"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "rameur",
+      "name": "Rameur à eau en bois",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "rameur.glb",
+      "thumb": "rameur.webp",
+      "dimensions": [
+        2.009,
+        0.771,
+        0.56
+      ],
+      "triangles": 5324,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "japandi",
+        "contemporain"
+      ],
+      "tags": [
+        "rameur",
+        "rameur à eau",
+        "fitness",
+        "sport",
+        "cardio",
+        "bois",
+        "salle de sport",
+        "salon",
+        "chambre",
+        "garage"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "tapis_yoga",
+      "name": "Tapis de yoga",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "rug",
+      "file": "tapis_yoga.glb",
+      "thumb": "tapis_yoga.webp",
+      "dimensions": [
+        1.406,
+        0.088,
+        0.61
+      ],
+      "triangles": 1414,
+      "variants": [
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b5694f"
+        },
+        {
+          "id": "canard",
+          "name": "Bleu canard",
+          "color": "#3d6a76"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8b9c84"
+        },
+        {
+          "id": "prune",
+          "name": "Prune",
+          "color": "#6c4b5f"
+        }
+      ],
+      "defaultVariant": "terracotta",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "japandi",
+        "contemporain"
+      ],
+      "tags": [
+        "tapis de yoga",
+        "yoga",
+        "pilates",
+        "stretching",
+        "gym",
+        "sport",
+        "détente",
+        "chambre",
+        "salon"
+      ],
+      "tint": "rubber"
+    },
+    {
+      "id": "halteres",
+      "name": "Haltères sur râtelier",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "halteres.glb",
+      "thumb": "halteres.webp",
+      "dimensions": [
+        0.746,
+        0.624,
+        0.427
+      ],
+      "triangles": 3696,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2c2d30"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#e9e7e1"
+        },
+        {
+          "id": "petrole",
+          "name": "Bleu pétrole",
+          "color": "#2f5a66"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge brique",
+          "color": "#9c3c31"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "industriel",
+        "contemporain"
+      ],
+      "tags": [
+        "haltères",
+        "musculation",
+        "poids",
+        "fitness",
+        "sport",
+        "râtelier",
+        "salle de sport",
+        "garage",
+        "chambre"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "ballon_gym",
+      "name": "Ballon de gym sur socle",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "ballon_gym.glb",
+      "thumb": "ballon_gym.webp",
+      "dimensions": [
+        0.653,
+        0.657,
+        0.655
+      ],
+      "triangles": 5748,
+      "variants": [
+        {
+          "id": "gris",
+          "name": "Gris perle",
+          "color": "#a9adac"
+        },
+        {
+          "id": "canard",
+          "name": "Bleu canard",
+          "color": "#3d6a76"
+        },
+        {
+          "id": "prune",
+          "name": "Prune",
+          "color": "#6c4b5f"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#cdb795"
+        }
+      ],
+      "defaultVariant": "gris",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "scandinave"
+      ],
+      "tags": [
+        "ballon de gym",
+        "swiss ball",
+        "gym ball",
+        "pilates",
+        "yoga",
+        "assise",
+        "bureau",
+        "sport",
+        "chambre",
+        "salon"
+      ],
+      "tint": "plastic"
+    },
+    {
+      "id": "sac_frappe",
+      "name": "Sac de frappe sur pied",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "sac_frappe.glb",
+      "thumb": "sac_frappe.webp",
+      "dimensions": [
+        0.59,
+        1.798,
+        0.58
+      ],
+      "triangles": 5622,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#302e2d"
+        },
+        {
+          "id": "cognac",
+          "name": "Cognac",
+          "color": "#8a5230"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge brique",
+          "color": "#8c3a30"
+        },
+        {
+          "id": "nuit",
+          "name": "Bleu nuit",
+          "color": "#2f4159"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "industriel",
+        "retro",
+        "contemporain"
+      ],
+      "tags": [
+        "sac de frappe",
+        "punching ball",
+        "boxe",
+        "gants de boxe",
+        "sport",
+        "fitness",
+        "salle de sport",
+        "garage",
+        "sous-sol"
+      ],
+      "tint": "leather"
+    },
+    {
+      "id": "ballons",
+      "name": "Panier de ballons",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "ballons.glb",
+      "thumb": "ballons.webp",
+      "dimensions": [
+        0.458,
+        0.535,
+        0.413
+      ],
+      "triangles": 3776,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2c2d30"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#e9e7e1"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#7f9078"
+        },
+        {
+          "id": "ocre",
+          "name": "Ocre",
+          "color": "#c08a3c"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "industriel",
+        "contemporain"
+      ],
+      "tags": [
+        "ballons",
+        "ballon",
+        "basket",
+        "football",
+        "volley",
+        "panier",
+        "rangement",
+        "sport",
+        "garage",
+        "entrée",
+        "chambre d'enfant"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "skateboard",
+      "name": "Skateboard appuyé au mur",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "skateboard.glb",
+      "thumb": "skateboard.webp",
+      "dimensions": [
+        0.207,
+        0.8,
+        0.273
+      ],
+      "triangles": 3416,
+      "variants": [
+        {
+          "id": "petrole",
+          "name": "Bleu pétrole",
+          "color": "#2f5a66"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge brique",
+          "color": "#a5402f"
+        },
+        {
+          "id": "ocre",
+          "name": "Ocre",
+          "color": "#d0973a"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2c2d30"
+        }
+      ],
+      "defaultVariant": "petrole",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "industriel",
+        "retro",
+        "contemporain"
+      ],
+      "tags": [
+        "skateboard",
+        "skate",
+        "planche à roulettes",
+        "glisse",
+        "sport",
+        "ado",
+        "chambre",
+        "entrée",
+        "garage"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "trottinette",
+      "name": "Trottinette pliante",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "trottinette.glb",
+      "thumb": "trottinette.webp",
+      "dimensions": [
+        1.019,
+        0.99,
+        0.428
+      ],
+      "triangles": 5132,
+      "variants": [
+        {
+          "id": "petrole",
+          "name": "Bleu pétrole",
+          "color": "#2f5a66"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2c2d30"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#e9e7e1"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge brique",
+          "color": "#9c3c31"
+        }
+      ],
+      "defaultVariant": "petrole",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "industriel"
+      ],
+      "tags": [
+        "trottinette",
+        "trot",
+        "glisse",
+        "déplacement",
+        "sport",
+        "ado",
+        "entrée",
+        "garage",
+        "couloir"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "planche_surf",
+      "name": "Planche de surf",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "planche_surf.glb",
+      "thumb": "planche_surf.webp",
+      "dimensions": [
+        0.54,
+        2.014,
+        0.492
+      ],
+      "triangles": 3032,
+      "variants": [
+        {
+          "id": "ecume",
+          "name": "Écume",
+          "color": "#efeee6"
+        },
+        {
+          "id": "lagon",
+          "name": "Lagon",
+          "color": "#5f9ba3"
+        },
+        {
+          "id": "corail",
+          "name": "Corail",
+          "color": "#cc7357"
+        },
+        {
+          "id": "soleil",
+          "name": "Soleil",
+          "color": "#dcae52"
+        }
+      ],
+      "defaultVariant": "ecume",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "bord-de-mer",
+        "contemporain",
+        "retro"
+      ],
+      "tags": [
+        "surf",
+        "planche de surf",
+        "plage",
+        "océan",
+        "glisse",
+        "sport",
+        "déco murale",
+        "salon",
+        "chambre",
+        "entrée",
+        "garage"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "sac_sport",
+      "name": "Sac de sport en toile",
+      "category": "leisure",
+      "slot": "decor",
+      "mount": "floor",
+      "file": "sac_sport.glb",
+      "thumb": "sac_sport.webp",
+      "dimensions": [
+        0.66,
+        0.385,
+        0.424
+      ],
+      "triangles": 3624,
+      "variants": [
+        {
+          "id": "marine",
+          "name": "Bleu marine",
+          "color": "#33445c"
+        },
+        {
+          "id": "kaki",
+          "name": "Kaki",
+          "color": "#6d7055"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#3d3f42"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#a8624a"
+        }
+      ],
+      "defaultVariant": "marine",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "industriel"
+      ],
+      "tags": [
+        "sac de sport",
+        "sac",
+        "sac de voyage",
+        "week-end",
+        "sport",
+        "gym",
+        "bagage",
+        "entrée",
+        "chambre",
+        "garage"
+      ],
+      "tint": "weave"
+    },
+    {
+      "id": "abri_buches",
+      "name": "Abri à bûches",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "abri_buches.glb",
+      "thumb": "abri_buches.webp",
+      "dimensions": [
+        1.47,
+        1.725,
+        0.758
+      ],
+      "triangles": 5346,
+      "variants": [
+        {
+          "id": "miel",
+          "name": "Pin miel",
+          "color": "#cf9f63"
+        },
+        {
+          "id": "brun",
+          "name": "Brun",
+          "color": "#7b5638"
+        },
+        {
+          "id": "gris",
+          "name": "Gris argenté",
+          "color": "#a8a296"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35322f"
+        }
+      ],
+      "defaultVariant": "miel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "scandinave",
+        "contemporain",
+        "classique"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "abri",
+        "bûches",
+        "bûcher",
+        "bois de chauffage",
+        "appentis",
+        "rangement",
+        "cheminée",
+        "poêle"
+      ],
+      "tint": "oak"
+    },
+    {
+      "id": "coffre_jardin_120",
+      "name": "Coffre à coussins",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "coffre_jardin_120.glb",
+      "thumb": "coffre_jardin_120.webp",
+      "dimensions": [
+        1.209,
+        0.587,
+        0.6
+      ],
+      "triangles": 2974,
+      "variants": [
+        {
+          "id": "miel",
+          "name": "Pin miel",
+          "color": "#cf9f63"
+        },
+        {
+          "id": "gris",
+          "name": "Gris argenté",
+          "color": "#a8a296"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f0ede4"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35322f"
+        }
+      ],
+      "defaultVariant": "miel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "scandinave",
+        "bord-de-mer",
+        "contemporain"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "balcon",
+        "coffre",
+        "coussins",
+        "rangement",
+        "malle",
+        "bois",
+        "corde"
+      ],
+      "tint": "oak",
+      "surfaces": [
+        0.586
+      ]
+    },
+    {
+      "id": "composteur",
+      "name": "Composteur en bois",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "composteur.glb",
+      "thumb": "composteur.webp",
+      "dimensions": [
+        0.8,
+        0.843,
+        0.802
+      ],
+      "triangles": 3512,
+      "variants": [
+        {
+          "id": "miel",
+          "name": "Pin miel",
+          "color": "#cf9f63"
+        },
+        {
+          "id": "brun",
+          "name": "Brun",
+          "color": "#7b5638"
+        },
+        {
+          "id": "gris",
+          "name": "Gris argenté",
+          "color": "#a8a296"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35322f"
+        }
+      ],
+      "defaultVariant": "miel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin"
+      ],
+      "tags": [
+        "jardin",
+        "potager",
+        "composteur",
+        "compost",
+        "bac",
+        "bois",
+        "déchets verts",
+        "épluchures",
+        "lames"
+      ],
+      "tint": "oak",
+      "style": "jardin"
+    },
+    {
+      "id": "recuperateur_eau",
+      "name": "Récupérateur d'eau",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "recuperateur_eau.glb",
+      "thumb": "recuperateur_eau.webp",
+      "dimensions": [
+        0.617,
+        1.144,
+        0.91
+      ],
+      "triangles": 4288,
+      "variants": [
+        {
+          "id": "miel",
+          "name": "Pin miel",
+          "color": "#cf9f63"
+        },
+        {
+          "id": "brun",
+          "name": "Brun",
+          "color": "#7b5638"
+        },
+        {
+          "id": "gris",
+          "name": "Gris argenté",
+          "color": "#a8a296"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35322f"
+        }
+      ],
+      "defaultVariant": "miel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "classique",
+        "retro"
+      ],
+      "tags": [
+        "jardin",
+        "potager",
+        "récupérateur",
+        "eau de pluie",
+        "tonneau",
+        "barrique",
+        "cuve",
+        "arrosage",
+        "robinet",
+        "seau",
+        "bois"
+      ],
+      "tint": "oak"
     }
   ]
 }
