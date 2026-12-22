@@ -29770,6 +29770,642 @@
         "intensity": 5.5,
         "distance": 4
       }
+    },
+    {
+      "id": "applique_articulee",
+      "name": "Applique articulée",
+      "category": "lighting",
+      "slot": "lamp_wall",
+      "mount": "wall",
+      "file": "applique_articulee.glb",
+      "thumb": "applique_articulee.webp",
+      "dimensions": [
+        0.448,
+        0.286,
+        0.392
+      ],
+      "triangles": 4576,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2e2f31"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#efe6d6"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9f86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b66c4d"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "industriel",
+        "retro",
+        "contemporain"
+      ],
+      "tags": [
+        "applique",
+        "articulée",
+        "bras",
+        "orientable",
+        "liseuse",
+        "lecture",
+        "atelier",
+        "tête de lit",
+        "chambre",
+        "bureau",
+        "salon"
+      ],
+      "tint": "lacquer",
+      "mountHeight": 1.25,
+      "light": {
+        "at": [
+          0.165,
+          0.024,
+          0.134
+        ],
+        "color": "#ffd2a1",
+        "intensity": 3.2,
+        "distance": 3
+      }
+    },
+    {
+      "id": "applique_rotin",
+      "name": "Applique tulipe en rotin",
+      "category": "lighting",
+      "slot": "lamp_wall",
+      "mount": "wall",
+      "file": "applique_rotin.glb",
+      "thumb": "applique_rotin.webp",
+      "dimensions": [
+        0.3,
+        0.273,
+        0.141
+      ],
+      "triangles": 4476,
+      "variants": [
+        {
+          "id": "naturel",
+          "name": "Naturel",
+          "color": "#d4a86c"
+        },
+        {
+          "id": "miel",
+          "name": "Miel foncé",
+          "color": "#8f6438"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#35322e"
+        },
+        {
+          "id": "blanchi",
+          "name": "Blanchi",
+          "color": "#e9dfcc"
+        }
+      ],
+      "defaultVariant": "naturel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "bord-de-mer",
+        "mediterraneen",
+        "scandinave",
+        "japandi"
+      ],
+      "tags": [
+        "applique",
+        "rotin",
+        "tulipe",
+        "tressé",
+        "cannage",
+        "bohème",
+        "chambre",
+        "tête de lit",
+        "couloir",
+        "salon"
+      ],
+      "tint": "oak",
+      "mountHeight": 1.6,
+      "light": {
+        "at": [
+          0,
+          0.224,
+          0.074
+        ],
+        "color": "#ffd2a1",
+        "intensity": 3.2,
+        "distance": 3
+      }
+    },
+    {
+      "id": "applique_globe_double",
+      "name": "Applique à deux globes",
+      "category": "lighting",
+      "slot": "lamp_wall",
+      "mount": "wall",
+      "file": "applique_globe_double.glb",
+      "thumb": "applique_globe_double.webp",
+      "dimensions": [
+        0.404,
+        0.322,
+        0.147
+      ],
+      "triangles": 4168,
+      "variants": [
+        {
+          "id": "laiton",
+          "name": "Laiton",
+          "color": "#c39a55"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2b2d"
+        },
+        {
+          "id": "nickel",
+          "name": "Nickel",
+          "color": "#c4c6c7"
+        }
+      ],
+      "defaultVariant": "laiton",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "retro",
+        "contemporain"
+      ],
+      "tags": [
+        "applique",
+        "double",
+        "deux globes",
+        "opale",
+        "verre",
+        "arc",
+        "laiton",
+        "miroir",
+        "salle de bain",
+        "couloir",
+        "entrée",
+        "chambre"
+      ],
+      "tint": "brass",
+      "mountHeight": 1.55,
+      "light": {
+        "at": [
+          0,
+          0.258,
+          0.069
+        ],
+        "color": "#ffe0b8",
+        "intensity": 3.4,
+        "distance": 3.2
+      }
+    },
+    {
+      "id": "applique_vasque",
+      "name": "Applique vasque en plâtre",
+      "category": "lighting",
+      "slot": "lamp_wall",
+      "mount": "wall",
+      "file": "applique_vasque.glb",
+      "thumb": "applique_vasque.webp",
+      "dimensions": [
+        0.303,
+        0.194,
+        0.153
+      ],
+      "triangles": 3041,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f3eee4"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#dccbb0"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#c17f61"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#a6b19b"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "mediterraneen",
+        "contemporain",
+        "japandi"
+      ],
+      "tags": [
+        "applique",
+        "vasque",
+        "plâtre",
+        "demi-coupe",
+        "coquille",
+        "éclairage indirect",
+        "salon",
+        "couloir",
+        "chambre",
+        "escalier",
+        "entrée"
+      ],
+      "tint": "plaster",
+      "mountHeight": 1.75,
+      "light": {
+        "at": [
+          0,
+          0.27,
+          0.074
+        ],
+        "color": "#ffd2a1",
+        "intensity": 3.4,
+        "distance": 3.4
+      }
+    },
+    {
+      "id": "applique_exterieure",
+      "name": "Lanterne de façade",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "wall",
+      "file": "applique_exterieure.glb",
+      "thumb": "applique_exterieure.webp",
+      "dimensions": [
+        0.172,
+        0.366,
+        0.232
+      ],
+      "triangles": 2488,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#292b2d"
+        },
+        {
+          "id": "bronze",
+          "name": "Bronze",
+          "color": "#5f4f3d"
+        },
+        {
+          "id": "sapin",
+          "name": "Vert sapin",
+          "color": "#40544a"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#ebe8e0"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "mediterraneen",
+        "industriel"
+      ],
+      "tags": [
+        "lanterne",
+        "applique",
+        "lumière",
+        "façade",
+        "extérieur",
+        "fer forgé",
+        "porte d'entrée",
+        "terrasse",
+        "jardin",
+        "mur",
+        "garage"
+      ],
+      "tint": "lacquer",
+      "mountHeight": 1.75,
+      "light": {
+        "at": [
+          0,
+          0.12,
+          0.054
+        ],
+        "color": "#ffcf98",
+        "intensity": 3.6,
+        "distance": 4
+      }
+    },
+    {
+      "id": "lampe_plisse",
+      "name": "Lampe plissée festonnée",
+      "category": "lighting",
+      "slot": "lamp_table",
+      "mount": "surface",
+      "file": "lampe_plisse.glb",
+      "thumb": "lampe_plisse.webp",
+      "dimensions": [
+        0.345,
+        0.372,
+        0.345
+      ],
+      "triangles": 4848,
+      "variants": [
+        {
+          "id": "lin",
+          "name": "Lin écru",
+          "color": "#f0e4cf"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f8f4ec"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#d59876"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#b5c0a5"
+        }
+      ],
+      "defaultVariant": "lin",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "classique",
+        "japandi",
+        "contemporain"
+      ],
+      "tags": [
+        "lampe",
+        "plissée",
+        "plissé",
+        "festons",
+        "abat-jour",
+        "travertin",
+        "pierre",
+        "chevet",
+        "console",
+        "chambre",
+        "salon"
+      ],
+      "tint": "shade",
+      "light": {
+        "at": [
+          0,
+          0.24,
+          0
+        ],
+        "color": "#ffd2a1",
+        "intensity": 3,
+        "distance": 2.9
+      }
+    },
+    {
+      "id": "lampe_pince",
+      "name": "Lampe à pince",
+      "category": "lighting",
+      "slot": "lamp_table",
+      "mount": "surface",
+      "file": "lampe_pince.glb",
+      "thumb": "lampe_pince.webp",
+      "dimensions": [
+        0.121,
+        0.326,
+        0.287
+      ],
+      "triangles": 4732,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2e2f31"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#efe6d6"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9f86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b66c4d"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "industriel",
+        "scandinave",
+        "contemporain"
+      ],
+      "tags": [
+        "lampe",
+        "pince",
+        "flexible",
+        "orientable",
+        "bureau",
+        "étagère",
+        "lecture",
+        "chambre",
+        "enfant",
+        "atelier"
+      ],
+      "tint": "lacquer",
+      "light": {
+        "at": [
+          0,
+          0.212,
+          0.121
+        ],
+        "color": "#ffd2a1",
+        "intensity": 2.8,
+        "distance": 2.8
+      }
+    },
+    {
+      "id": "lampe_galet",
+      "name": "Lampe galet en verre",
+      "category": "lighting",
+      "slot": "lamp_table",
+      "mount": "surface",
+      "file": "lampe_galet.glb",
+      "thumb": "lampe_galet.webp",
+      "dimensions": [
+        0.274,
+        0.121,
+        0.198
+      ],
+      "triangles": 2090,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc opale",
+          "color": "#f8f2e6"
+        },
+        {
+          "id": "ambre",
+          "name": "Ambre",
+          "color": "#dda262"
+        },
+        {
+          "id": "rose",
+          "name": "Rose thé",
+          "color": "#e0ab9b"
+        },
+        {
+          "id": "fume",
+          "name": "Gris fumé",
+          "color": "#a9a49c"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "contemporain",
+        "scandinave",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "lampe",
+        "galet",
+        "verre",
+        "opale",
+        "veilleuse",
+        "ambiance",
+        "douce",
+        "chevet",
+        "table",
+        "étagère",
+        "chambre",
+        "salon"
+      ],
+      "tint": "opal_soft",
+      "light": {
+        "at": [
+          -0.007,
+          0.09,
+          0.002
+        ],
+        "color": "#ffd0a0",
+        "intensity": 2.4,
+        "distance": 2.8
+      }
+    },
+    {
+      "id": "lampe_portable",
+      "name": "Lampe nomade",
+      "category": "lighting",
+      "slot": "lamp_table",
+      "mount": "surface",
+      "file": "lampe_portable.glb",
+      "thumb": "lampe_portable.webp",
+      "dimensions": [
+        0.157,
+        0.311,
+        0.157
+      ],
+      "triangles": 4368,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2e2f31"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#efe6d6"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8f9f86"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b66c4d"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "scandinave",
+        "industriel",
+        "mediterraneen"
+      ],
+      "tags": [
+        "lampe",
+        "nomade",
+        "sans fil",
+        "portable",
+        "rechargeable",
+        "dôme",
+        "champignon",
+        "table",
+        "salle à manger",
+        "terrasse",
+        "chevet",
+        "chambre"
+      ],
+      "tint": "lacquer",
+      "light": {
+        "at": [
+          0,
+          0.2,
+          0
+        ],
+        "color": "#ffdcb0",
+        "intensity": 2.6,
+        "distance": 2.8
+      }
     }
   ]
 }

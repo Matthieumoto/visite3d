@@ -20,10 +20,11 @@ PAPIERS = [("blanc", "Blanc", "#f8f3e8"), ("sable", "Sable", "#e6d3b1"), ("terra
 
 # --------------------------------------------------------------------------- éléments communs
 
-def plisser(k, profil, n, creux, mat, couche=0.0, ep=0.0016, vrille=(), bord=None, color=None, dedans=True):
+def plisser(k, profil, n, creux, mat, couche=0.0, ep=0.0016, vrille=(), bord=None, color=None, dedans=True, ourlet=None):
     """Toile plissée : profil [(rayon, z), …] de bas en haut, n plis, creux = profondeur d'un pli au plus large. La toile garde sa largeur :
     plus le tour rétrécit, plus le pli se creuse. couche = 0 accordéon, 0.5 plis couchés ; vrille = angle ajouté à chaque rang ;
-    bord = hauteur ajoutée au bord du bas selon l'angle (festons) ; dedans = False quand l'intérieur ne se voit pas."""
+    bord = hauteur ajoutée au bord du bas selon l'angle (festons), ourlet = couleur du biais qui le suit ; dedans = False quand l'intérieur
+    ne se voit pas."""
     pas = math.pi / n
     facette = math.hypot(max(r for r, _ in profil) * pas, creux)
 
@@ -35,6 +36,8 @@ def plisser(k, profil, n, creux, mat, couche=0.0, ep=0.0016, vrille=(), bord=Non
             tour.append((q * math.cos(a), q * math.sin(a), z + (bord(a) if bord and not j else 0)))
         return tour
     fin = len(profil) - 1
+    if ourlet:
+        k.tube(rang(0, ep / 2), 0.0015, mat, seg=4, closed=True, color=ourlet)
     peau2 = [rang(j, ep) for j in [fin, *range((fin - 1) // 2 * 2, -1, -2)]] if dedans else []       # dedans, un rang sur deux suffit
     o = k.loft(peau2 + [rang(j, 0) for j in range(fin + 1)], mat, caps=(False, False), color=color)
     for loop, d in zip(o.data.loops, o.data.attributes["tone"].data):
