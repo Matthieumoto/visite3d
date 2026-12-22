@@ -76,8 +76,8 @@ describe('glisser avec le pointeur', () => {
     const { manager } = await ready();
     expect(manager.dragTo('cadre', aim(EYE, [0, 1.5, -1.5]))).toBe(true);
     expect([place(manager, 'cadre')[0], place(manager, 'cadre')[2], manager.get('cadre')!.node.rotation.y]).toEqual([0.02, -1.5, Math.PI / 2]);
-    manager.dragTo('lustre', aim(EYE, [1, 2.5, -2.2]));
-    expect(place(manager, 'lustre')).toEqual([1, 1.9, -2.2]);
+    manager.dragTo('lustre', aim(EYE, [1, 2.474, -2.2]));
+    expect(place(manager, 'lustre')).toEqual([1, 1.87, -2.2]);
     manager.dragTo('vase', aim(ABOVE, [1.2, 0.75, -1.1]));
     expect(place(manager, 'vase')).toEqual([1.2, 0.75, -1.1]);
     manager.dragTo('vase', aim(ABOVE, [2.6, 0, -2.4]));
@@ -257,7 +257,7 @@ describe('sans plan', () => {
   test('les murs sont lus dans la maison ; la hauteur sous plafond vient du viewer', async () => {
     const context = setup({ layout, catalog, plan: null, host: { ceilingHeight: () => 3 } });
     await context.manager.init();
-    expect(place(context.manager, 'lustre')).toEqual([2, 2.4, -1.5]);
+    expect(place(context.manager, 'lustre')).toEqual([2, 2.37, -1.5]);
     // Aucun mur dans cette maison vide : pas de sol non plus, mais rien ne casse.
     expect(context.manager.moveTo('bloc', 3, -2)).toBe(true);
   });

@@ -148,8 +148,9 @@ describe('objets accrochés au mur', () => {
 });
 
 describe('plafond et angles', () => {
-  test('un lustre se cale au plafond', () => {
-    expect(ceilingZ(2.5, 0.4)).toBeCloseTo(2.1, 6);
+  test('le haut d’un lustre touche le plafond que l’on voit, 2 cm sous la hauteur du niveau', () => {
+    const underside = 2.5 - 0.02, floor = 0.006;
+    expect(floor + ceilingZ(2.5, 0.4) + 0.4).toBeCloseTo(underside, 6);
     expect(ceilingZ(2.5, 3)).toBe(0);
   });
 

@@ -5,6 +5,7 @@ import { fakeDef, realCatalog, realLayout, realPlan, realPresets } from './__fix
 import { arrange, follow } from './arrangement';
 import { levelSpace, onFloor } from './level';
 import { addItem, initialState, layoutContext, moveItems, removeItems, replaceItem, resolveItems, withEmptied, type NewItem } from './state';
+import { ceilingZ } from './snap';
 
 const layout: Layout = {
   version: 1, property: 'boite', zone: 'Test', defaultStyle: '',
@@ -47,7 +48,7 @@ describe('hauteur de chaque objet affiché', () => {
     expect(heightOf('cadre')).toBe(1.2);
     expect(heightOf('cadre', 1.5)).toBe(1.5);
     expect(heightOf('cadre', 2.4)).toBeCloseTo(1.7);
-    expect(heightOf('lustre')).toBeCloseTo(1.9);
+    expect(heightOf('lustre')).toBeCloseTo(ceilingZ(2.5, 0.6));
     expect(bodiesOf(start).get('vase')!.z0).toBe(0.75);
   });
 
@@ -69,8 +70,8 @@ describe('hauteur de chaque objet affiché', () => {
 
   test('un objet au plafond y reste, même si une autre hauteur est écrite', () => {
     const { state, uid } = plus({ model: 'lustre', at: [1, 1], z: 0.4 });
-    expect(bodiesOf(state).get(uid)!.z1).toBeCloseTo(2.5);
-    expect(bodiesOf(state, false).get(uid)!.z1).toBeCloseTo(2.5);
+    expect(bodiesOf(state).get(uid)!.z0).toBeCloseTo(ceilingZ(2.5, 0.6));
+    expect(bodiesOf(state, false).get(uid)!.z0).toBeCloseTo(ceilingZ(2.5, 0.6));
   });
 
   test('sur une étagère, il va à la planche la plus proche de la hauteur voulue', () => {

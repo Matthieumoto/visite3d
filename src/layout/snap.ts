@@ -25,13 +25,18 @@ export const TURN_STEP = 15;
 const BACK_ANGLE = 46;
 /** Hauteur du centre d'un cadre quand le catalogue ne dit rien (m). */
 const EYE_LINE = 1.5;
+/**
+ * De la hauteur du niveau au plafond que l'on voit (m) : il a 2 cm d'épaisseur, et le sol fini 6 mm. Sans ça, la rosace d'une
+ * suspension disparaît dans le plafond et son fil semble en sortir.
+ */
+const CEILING_DROP = 0.026;
 /** Un rideau vise la fenêtre la plus proche dans ce rayon (m). */
 const CURTAIN_REACH = 1.5;
 
 export const snapAngle = (deg: number, step = TURN_STEP): number => normalizeDeg(Math.round(deg / step) * step);
 
-/** Bas d'un objet suspendu : son haut touche le plafond. */
-export const ceilingZ = (levelHeight: number, objectHeight: number): number => Math.max(0, levelHeight - objectHeight);
+/** Bas d'un objet suspendu : son haut touche le dessous du plafond. */
+export const ceilingZ = (levelHeight: number, objectHeight: number): number => Math.max(0, levelHeight - CEILING_DROP - objectHeight);
 
 /** Position le long d'une face, et distance devant elle. */
 export function onFace(face: WallFace, [x, y]: Point2): { along: number; away: number } {

@@ -9,6 +9,7 @@ import { isFree, mustStayOut, warningsOf, type Scene } from './placement';
 import { roomsOf } from './rooms';
 import { isOffered } from './catalog';
 import { duplicatePose, suggestPose } from './suggest';
+import { ceilingZ } from './snap';
 
 const space = levelSpace(boxPlan(), 0);
 const empty: Scene = { space, others: [] };
@@ -179,7 +180,7 @@ describe('objets accrochés ou posés', () => {
     const lamp = (uid: string) => shape([0.4, 0.5, 0.4], { slot: 'lamp_ceiling', mount: 'ceiling' }, uid);
     const first = suggestPose(empty, lamp('un'), [0.8, 0.8])!;
     expect(at(first)).toEqual([2, 1.5]);
-    expect(first.z).toBeCloseTo(2);
+    expect(first.z).toBeCloseTo(ceilingZ(2.5, 0.5));
     const second = suggestPose(withMore(empty, bodyAt(lamp('un'), first)), lamp('deux'), [0.8, 0.8])!;
     expect(at(second)).toEqual([0.8, 0.8]);
   });
