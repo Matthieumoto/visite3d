@@ -18295,6 +18295,635 @@
         "sur pied"
       ],
       "tint": "linen"
+    },
+    {
+      "id": "cuisiniere_piano_90",
+      "name": "Piano de cuisson émaillé 90",
+      "category": "kitchen",
+      "slot": "appliance",
+      "mount": "floor",
+      "file": "cuisiniere_piano_90.glb",
+      "thumb": "cuisiniere_piano_90.webp",
+      "dimensions": [
+        0.902,
+        0.959,
+        0.639
+      ],
+      "triangles": 7436,
+      "variants": [
+        {
+          "id": "bleu",
+          "name": "Bleu nuit",
+          "color": "#2f4259"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#ece3cf"
+        },
+        {
+          "id": "bordeaux",
+          "name": "Bordeaux",
+          "color": "#6f2a2d"
+        },
+        {
+          "id": "anglais",
+          "name": "Vert anglais",
+          "color": "#33493d"
+        }
+      ],
+      "defaultVariant": "bleu",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "retro",
+        "mediterraneen"
+      ],
+      "tags": [
+        "cuisine",
+        "cuisinière",
+        "piano de cuisson",
+        "four",
+        "gaz",
+        "laiton",
+        "émail",
+        "électroménager"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.94
+      ]
+    },
+    {
+      "id": "frigo_americain_90",
+      "name": "Réfrigérateur américain 90",
+      "category": "kitchen",
+      "slot": "appliance",
+      "mount": "floor",
+      "file": "frigo_americain_90.glb",
+      "thumb": "frigo_americain_90.webp",
+      "dimensions": [
+        0.908,
+        1.786,
+        0.745
+      ],
+      "triangles": 2464,
+      "variants": [
+        {
+          "id": "inox",
+          "name": "Gris inox",
+          "color": "#b0b4b6"
+        },
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2b2d30"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f3f4f3"
+        }
+      ],
+      "defaultVariant": "inox",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "industriel"
+      ],
+      "tags": [
+        "cuisine",
+        "frigo",
+        "réfrigérateur",
+        "congélateur",
+        "deux portes",
+        "distributeur d'eau",
+        "électroménager"
+      ],
+      "tint": "appliance"
+    },
+    {
+      "id": "frigo_retro_60",
+      "name": "Réfrigérateur rétro arrondi 60",
+      "category": "kitchen",
+      "slot": "appliance",
+      "mount": "floor",
+      "file": "frigo_retro_60.glb",
+      "thumb": "frigo_retro_60.webp",
+      "dimensions": [
+        0.601,
+        1.521,
+        0.729
+      ],
+      "triangles": 2476,
+      "variants": [
+        {
+          "id": "eau",
+          "name": "Vert d'eau",
+          "color": "#a5c8b8"
+        },
+        {
+          "id": "creme",
+          "name": "Crème",
+          "color": "#efe4ca"
+        },
+        {
+          "id": "rouge",
+          "name": "Rouge",
+          "color": "#a52f2b"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu pastel",
+          "color": "#9fbccc"
+        }
+      ],
+      "defaultVariant": "eau",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "retro",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "frigo",
+        "réfrigérateur",
+        "années 50",
+        "vintage",
+        "arrondi",
+        "électroménager"
+      ],
+      "tint": "lacquer"
+    },
+    {
+      "id": "cave_a_vin_60",
+      "name": "Cave à vin garnie 60",
+      "category": "kitchen",
+      "slot": "appliance",
+      "mount": "floor",
+      "file": "cave_a_vin_60.glb",
+      "thumb": "cave_a_vin_60.webp",
+      "dimensions": [
+        0.595,
+        1.27,
+        0.611
+      ],
+      "triangles": 5748,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2b2d30"
+        },
+        {
+          "id": "inox",
+          "name": "Gris inox",
+          "color": "#b0b4b6"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f3f4f3"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "industriel",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "cave à vin",
+        "bouteilles",
+        "vin",
+        "salle à manger",
+        "électroménager"
+      ],
+      "tint": "appliance",
+      "surfaces": [
+        1.27
+      ]
+    },
+    {
+      "id": "lave_vaisselle_lisse_60",
+      "name": "Lave-vaisselle lisse 60",
+      "category": "kitchen",
+      "slot": "kitchen_base",
+      "mount": "floor",
+      "file": "lave_vaisselle_lisse_60.glb",
+      "thumb": "lave_vaisselle_lisse_60.webp",
+      "dimensions": [
+        0.6,
+        0.91,
+        0.6
+      ],
+      "triangles": 792,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc mat",
+          "color": "#efeee9"
+        },
+        {
+          "id": "cachemire",
+          "name": "Cachemire",
+          "color": "#cdbfab"
+        },
+        {
+          "id": "foret",
+          "name": "Vert forêt",
+          "color": "#44574a"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "color": "#3c3f43"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "scandinave"
+      ],
+      "tags": [
+        "cuisine",
+        "lave-vaisselle",
+        "vaisselle",
+        "sans poignée",
+        "encastré",
+        "électroménager"
+      ],
+      "tint": "lacquer",
+      "surfaces": [
+        0.91
+      ]
+    },
+    {
+      "id": "hotte_inclinee",
+      "name": "Hotte inclinée en verre 60",
+      "category": "kitchen",
+      "slot": "kitchen_wall",
+      "mount": "wall",
+      "file": "hotte_inclinee.glb",
+      "thumb": "hotte_inclinee.webp",
+      "dimensions": [
+        0.598,
+        0.893,
+        0.386
+      ],
+      "triangles": 356,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Verre noir",
+          "color": "#17181a"
+        },
+        {
+          "id": "blanc",
+          "name": "Verre blanc",
+          "color": "#f1f1ee"
+        },
+        {
+          "id": "gris",
+          "name": "Verre gris",
+          "color": "#7f868a"
+        },
+        {
+          "id": "foret",
+          "name": "Verre vert forêt",
+          "color": "#34463b"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "industriel"
+      ],
+      "tags": [
+        "cuisine",
+        "hotte",
+        "aspiration",
+        "verre",
+        "inclinée",
+        "électroménager"
+      ],
+      "tint": "ceramic",
+      "mountHeight": 1.56
+    },
+    {
+      "id": "hotte_ilot",
+      "name": "Hotte d'îlot cerclée de chêne",
+      "category": "kitchen",
+      "slot": "appliance",
+      "mount": "ceiling",
+      "file": "hotte_ilot.glb",
+      "thumb": "hotte_ilot.webp",
+      "dimensions": [
+        0.95,
+        0.93,
+        0.62
+      ],
+      "triangles": 1388,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir mat",
+          "color": "#2a2b2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f0efeb"
+        },
+        {
+          "id": "inox",
+          "name": "Gris inox",
+          "color": "#aeb2b4"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "scandinave",
+        "japandi"
+      ],
+      "tags": [
+        "cuisine",
+        "hotte",
+        "îlot",
+        "aspiration",
+        "plafond",
+        "chêne",
+        "éclairage",
+        "électroménager"
+      ],
+      "tint": "appliance",
+      "light": {
+        "at": [
+          0,
+          -0.03,
+          0
+        ],
+        "color": "#ffd2a1",
+        "intensity": 5,
+        "distance": 3.5
+      }
+    },
+    {
+      "id": "credence_zellige_120",
+      "name": "Crédence en zellige 120",
+      "category": "kitchen",
+      "slot": "kitchen_wall",
+      "mount": "wall",
+      "file": "credence_zellige_120.glb",
+      "thumb": "credence_zellige_120.webp",
+      "dimensions": [
+        1.2,
+        0.555,
+        0.018
+      ],
+      "triangles": 3708,
+      "variants": [
+        {
+          "id": "nacre",
+          "name": "Blanc nacré",
+          "color": "#f0eade"
+        },
+        {
+          "id": "emeraude",
+          "name": "Vert émeraude",
+          "color": "#4d8068"
+        },
+        {
+          "id": "canard",
+          "name": "Bleu canard",
+          "color": "#3f7284"
+        },
+        {
+          "id": "rose",
+          "name": "Terre rosée",
+          "color": "#d39d85"
+        }
+      ],
+      "defaultVariant": "nacre",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "mediterraneen",
+        "retro",
+        "bord-de-mer",
+        "contemporain"
+      ],
+      "tags": [
+        "cuisine",
+        "crédence",
+        "zellige",
+        "carrelage",
+        "faïence",
+        "mur",
+        "artisanal"
+      ],
+      "tint": "ceramic",
+      "mountHeight": 0.915
+    },
+    {
+      "id": "etagere_bistrot_120",
+      "name": "Étagère bistrot laiton et bois",
+      "category": "kitchen",
+      "slot": "kitchen_wall",
+      "mount": "wall",
+      "file": "etagere_bistrot_120.glb",
+      "thumb": "etagere_bistrot_120.webp",
+      "dimensions": [
+        1.201,
+        0.788,
+        0.246
+      ],
+      "triangles": 7958,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "retro",
+        "industriel"
+      ],
+      "tags": [
+        "cuisine",
+        "étagère",
+        "laiton",
+        "bois",
+        "verres",
+        "bouteilles",
+        "bistrot",
+        "vaisselle"
+      ],
+      "tint": "oak",
+      "mountHeight": 1.33,
+      "surfaces": [
+        0.489
+      ]
+    },
+    {
+      "id": "table_haute_120",
+      "name": "Table haute à repose-pieds",
+      "category": "table",
+      "slot": "dining_table",
+      "mount": "floor",
+      "file": "table_haute_120.glb",
+      "thumb": "table_haute_120.webp",
+      "dimensions": [
+        1.2,
+        0.921,
+        0.7
+      ],
+      "triangles": 1912,
+      "variants": [
+        {
+          "id": "chene",
+          "name": "Chêne",
+          "color": "#c8a06f"
+        },
+        {
+          "id": "noyer",
+          "name": "Noyer",
+          "color": "#74492d"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "chene",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "retro",
+        "contemporain"
+      ],
+      "tags": [
+        "cuisine",
+        "salle à manger",
+        "table haute",
+        "mange-debout",
+        "bar",
+        "snack",
+        "bois",
+        "laiton"
+      ],
+      "tint": "oak",
+      "surfaces": [
+        0.921
+      ]
+    },
+    {
+      "id": "banquette_coin_160",
+      "name": "Banquette d'angle coin repas",
+      "category": "seating",
+      "slot": "bench",
+      "mount": "floor",
+      "file": "banquette_coin_160.glb",
+      "thumb": "banquette_coin_160.webp",
+      "dimensions": [
+        1.592,
+        0.895,
+        0.948
+      ],
+      "triangles": 8008,
+      "variants": [
+        {
+          "id": "lin",
+          "name": "Lin naturel",
+          "color": "#d9cfbc"
+        },
+        {
+          "id": "gris",
+          "name": "Gris perle",
+          "color": "#a9a8a3"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#93a08a"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "color": "#b77b5c"
+        }
+      ],
+      "defaultVariant": "lin",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "scandinave",
+        "japandi",
+        "classique"
+      ],
+      "tags": [
+        "cuisine",
+        "banquette",
+        "coin repas",
+        "angle",
+        "salle à manger",
+        "assise",
+        "coussins",
+        "lambris"
+      ],
+      "tint": "linen"
     }
   ]
 }
