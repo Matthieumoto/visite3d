@@ -108,7 +108,10 @@ function takesOver({ space, others }: Scene, shape: Shape, old: Body, within?: N
   const gone = new Set([old, ...carried(others, old)].map((b) => b.uid));
   const scene: Scene = { space, others: others.filter((o) => !gone.has(o.uid)) };
   const wanted = bodyAt(shape, swapPose(old, shape.size)), { x, y, z, rot } = wanted.pose;
-  if (shape.mount === 'wall') return nearestWallPose(space, wanted, [x, y], z, scene.others) !== null;
+  if (shape.mount === 'wall') {
+    const hung = nearestWallPose(space, wanted, [x, y], z, scene.others);
+    return hung !== null && isFree(scene, bodyAt(shape, hung));   // un long rideau traverserait l'étagère sous un store
+  }
   const there = settle(scene, wanted, NUDGE);
   if (there) return (!within || within(there)) && !shutsDoor(space, there, scene.others);
   return !within && suggestPose(scene, shape, [x, y], rot) !== null;

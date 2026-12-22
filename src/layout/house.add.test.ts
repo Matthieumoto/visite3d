@@ -7,13 +7,14 @@ import type { FurnitureDef } from '../types';
 import { realCatalog, realLayout, realPlan, realPresets } from './__fixtures__/realData';
 import { arrange } from './arrangement';
 import { bodyAt, shapeOf, type Body } from './bodies';
-import { isOffered, recommendedRooms, roomKindOf } from './catalog';
+import { isOffered, natureOf, recommendedRooms, roomKindOf } from './catalog';
 import { corners, pointInPolygon } from './geometry';
 import { levelSpace, onFloor, type LevelSpace } from './level';
 import { isFree, shutsDoor, type Scene } from './placement';
+import { adaptModels } from './refit';
 import { roomAt, roomCenter } from './rooms';
 import { rivalFor, spotFor, type Spot, type Wish } from './spot';
-import { initialState, layoutContext, resolveItems } from './state';
+import { initialState, layoutContext, replaceItem, resolveItems } from './state';
 
 const plan = realPlan();
 const presets = realPresets();
@@ -174,4 +175,22 @@ describe('tout le catalogue', () => {
     });
     expect(homeless.map((d) => d.id)).toEqual(TOO_BIG);
   }, 30_000);
+
+  test('le meuble proposé à remplacer cède vraiment sa place : le nouveau y tient, dans la même pièce, sans barrer de porte', () => {
+    const kinds = new Map(offered.map((def) => [`${def.slot}:${natureOf(def)}`, def]));   // un modèle par genre de meuble
+    const state = initialState(ctx), tried: string[] = [];
+    for (const def of kinds.values()) for (const { index, rooms } of plan.levels) for (const room of rooms) {
+      const scene = sceneOf(furnished, index), wish: Wish = { level: index, at: roomCenter(room) };
+      const rival = spotFor(scene, def, wish) ? null : rivalFor(scene, def, wish, defOf);
+      if (!rival) continue;
+      const after = arrange(resolveItems(ctx, adaptModels(ctx, state, replaceItem(ctx, state, rival, def.id), spaceOf)), spaceOf);
+      const now = after.get(rival)!, around: Scene = { space: spaceOf(index), others: [...after.values()].filter((b) => b.level === index && b !== now) };
+      const what = `${def.id} à la place de ${rival}`;
+      expect(isFree(around, now), what).toBe(true);
+      expect(shutsDoor(around.space, now, around.others), what).toBe(false);
+      expect(roomAt(plan, index, [now.box.x, now.box.y])?.id, what).toBe(room.id);
+      tried.push(what);
+    }
+    expect(tried.length).toBeGreaterThan(20);
+  }, 60_000);
 });

@@ -1,10 +1,11 @@
 /** Page d'un bien : la maison en plein écran, et de quoi la visiter, la meubler, la peindre, l'éclairer et la partager. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { roomAt } from '../layout/rooms';
 import { href } from '../router';
 import { SITE } from '../config';
 import { formatPrice } from '../data';
+import { NO_ROOM } from '../three/FurnitureManager';
 import type { Touched, ViewMode } from '../three/HouseViewer';
+import { reveal } from '../three/onScreen';
 import type { LampMode } from '../three/render/lighting';
 import type { AppData, FurnitureDef, Property } from '../types';
 import { Choice } from '../ui/controls';
@@ -30,11 +31,12 @@ import { TopBar } from '../ui/visit/TopBar';
 import { WalkHint } from '../ui/visit/WalkHint';
 import { catchFocus, focusSoon } from '../ui/visit/focus';
 import { parsePlace, placeGroups, placeOf, roomPlace, type Place } from '../ui/visit/places';
-import { wishFor } from '../ui/visit/placing';
+import { noRoomFor, sameSide, whereIs, wishFor } from '../ui/visit/placing';
 import { sendLink, shareLink } from '../ui/visit/shareLink';
 import { DEFAULT_SITE, useHouse } from '../ui/visit/useHouse';
 import { usePanelInset } from '../ui/visit/usePanelInset';
 import { useShortcuts } from '../ui/visit/useShortcuts';
+import { inText, named } from '../ui/visit/wording';
 import '../styles/visit.css';
 
 const WIDE = '(min-width: 1081px)';
@@ -210,17 +212,32 @@ export function Visit({ data, property, params }: Props) {
   async function add(def: FurnitureDef, point?: ScreenPoint) {
     if (!viewer || !layout) return;
     const target = point && viewer.planPointAt(point.x, point.y);
-    if (point && !target) return say('Lâchez le meuble dans la maison.');
+    if (point && !target) return say('Lâchez le meuble dans la maison ou au jardin.');
     if (!furnished) showFurniture(true);
-    const uid = await layout.add(def.id, target || wishFor(def, plan, { walker: walking ? viewer.place : null, room: viewedRoom, level: focus }));
-    const item = uid ? layout.get(uid)?.item : null;
-    if (!uid || !item) return say(layout.refusal ?? 'Ce meuble n’a pas pu être posé.');
-    choose(uid);
-    setEditing(false);
-    if (!walking && focus === null) openLevel(item.level);
-    if (matches(SHEET)) setTab(null);
-    const room = roomAt(plan, item.level, item.at)?.name.toLowerCase();
-    say({ text: room ? `${def.name} : c’est posé (${room}).` : `${def.name} : c’est posé.`, actions: [undo] });
+    const wish = target ? { ...target, aimed: true } : wishFor(def, plan, { walker: walking ? viewer.place : null, room: viewedRoom, level: focus });
+    const present = (uid: string | null) => layout.presentItems().find((i) => i.uid === uid);
+    const refused = () => say(layout.refusal ?? 'Ce meuble n’a pas pu être posé.');
+    const show = (uid: string) => {
+      const item = present(uid), placed = layout.get(uid);
+      if (!item || !placed) return;
+      const there = whereIs(plan, item), here = viewer.getMode() === 'walk' ? whereIs(plan, viewer.place) : null;
+      if (!here && !there.outside && viewer.getFocusLevel() !== item.level) openLevel(item.level);
+      choose(uid);
+      setEditing(false);
+      if (matches(SHEET)) setTab(null);
+      if (!target && (!here || sameSide(here, there)) && reveal(viewer, placed, there) && there.outside) setViewedRoom(null);
+      say({ text: `${def.name} : c’est posé${there.name ? ` (${inText(there.name)})` : ''}.`, actions: [undo] });
+    };
+    const swap = async (old: string) => ((await layout.replace(old, def.id)) ? show(old) : refused());
+
+    const uid = await layout.add(def.id, wish);
+    if (uid) return show(uid);
+    if (layout.refusal !== NO_ROOM) return refused();
+    const rival = present(layout.rival(def.id, wish));
+    say({
+      text: noRoomFor(def, plan, wish, { touch: matches(TOUCH), rival }),
+      actions: rival && [{ label: `Remplacer ${named(rival.label)}`, run: () => void swap(rival.uid) }],
+    });
   }
   async function duplicate() {
     const uid = selected && (await layout?.duplicate(selected));
