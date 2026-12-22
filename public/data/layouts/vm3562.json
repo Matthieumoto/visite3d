@@ -4100,6 +4100,71 @@
       ],
       "rot": 0,
       "why": "Le dîner est presque prêt."
+    },
+    {
+      "uid": "feu_brasero",
+      "slot": "outdoor_decor",
+      "model": "brasero",
+      "label": "Brasero",
+      "level": 0,
+      "at": [
+        5.7,
+        7.25
+      ],
+      "rot": 0,
+      "why": "Pour rester dehors quand la nuit tombe."
+    },
+    {
+      "uid": "feu_fauteuil_1",
+      "slot": "outdoor_seat",
+      "model": "fauteuil_adirondack",
+      "label": "Fauteuil Adirondack 1",
+      "level": 0,
+      "at": [
+        4.35,
+        7.0
+      ],
+      "rot": 80,
+      "why": "Trois assises autour du feu, face à la maison et au soleil couchant."
+    },
+    {
+      "uid": "feu_fauteuil_2",
+      "slot": "outdoor_seat",
+      "model": "fauteuil_adirondack",
+      "label": "Fauteuil Adirondack 2",
+      "level": 0,
+      "at": [
+        5.95,
+        8.62
+      ],
+      "rot": -10,
+      "why": "Trois assises autour du feu."
+    },
+    {
+      "uid": "feu_fauteuil_3",
+      "slot": "outdoor_seat",
+      "model": "fauteuil_adirondack",
+      "label": "Fauteuil Adirondack 3",
+      "level": 0,
+      "at": [
+        7.1,
+        7.62
+      ],
+      "rot": -80,
+      "why": "Trois assises autour du feu."
+    },
+    {
+      "uid": "jardin_linge",
+      "slot": "outdoor_decor",
+      "model": "etendoir_jardin",
+      "label": "Séchoir à linge",
+      "level": 0,
+      "at": [
+        0.35,
+        16.05
+      ],
+      "rot": 25,
+      "why": "Au fond, au soleil et à l'écart des jeux ; le linge du jour sèche."
     }
   ]
 }
