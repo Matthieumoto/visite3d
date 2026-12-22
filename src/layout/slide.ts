@@ -24,6 +24,6 @@ function reseated({ space, others }: Scene, body: Body, x: number, y: number): B
 export function slideTo(scene: Scene, body: Body, x: number, y: number): Body | null {
   if (body.mount === 'surface') return reseated(scene, body, x, y);
   if (body.mount !== 'wall') return reachable(scene, body, x, y);
-  const pose = nearestWallPose(scene.space, body, [x, y], body.pose.z);
+  const pose = nearestWallPose(scene.space, body, [x, y], body.pose.z, scene.others);
   return pose && bodyAt(body, pose);
 }

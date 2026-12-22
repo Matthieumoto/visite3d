@@ -4,7 +4,7 @@
  */
 import type { Point2 } from '../types';
 import { isDeck, isParasolTable, KITCHEN, type Body, type Pose, type Shape } from './bodies';
-import { angleBetween, normalizeDeg, pointInPolygon, toBox } from './geometry';
+import { angleBetween, extentAlong, normalizeDeg, pointInPolygon, toBox } from './geometry';
 import { faceRotation, onFloor, type LevelSpace, type WallFace } from './level';
 import type { Scene } from './placement';
 
@@ -25,6 +25,8 @@ export const TURN_STEP = 15;
 const BACK_ANGLE = 46;
 /** Hauteur du centre d'un cadre quand le catalogue ne dit rien (m). */
 const EYE_LINE = 1.5;
+/** Deux objets accrochés plus près que ça se touchent sans se recouvrir (m). */
+const CONTACT = 0.005;
 /** Un rideau vise la fenêtre la plus proche dans ce rayon (m). */
 const CURTAIN_REACH = 1.5;
 
@@ -115,8 +117,26 @@ export function hangHeight(shape: Shape, levelHeight: number, z?: number): numbe
   return Math.max(0, Math.min(wanted, levelHeight - shape.size[1]));
 }
 
-/** Endroit libre de la face le plus proche de `along` : ni porte, ni fenêtre (sauf pour un rideau), ni bout de mur. */
-export function freeAlong(face: WallFace, shape: Shape, along: number, z: number): number | null {
+/** Bout de mur déjà pris : une ouverture, ou un objet accroché. */
+interface Taken {
+  readonly from: number;
+  readonly to: number;
+  readonly bottom: number;
+  readonly top: number;
+}
+
+/** Ce que les objets accrochés occupent de cette face, à la profondeur de `shape` : ses voisins, et ce qui dépasse du mur d'à côté. */
+function hungOn(face: WallFace, shape: Shape, others: readonly Body[]): Taken[] {
+  return others.filter((o) => o.mount === 'wall' && o.uid !== shape.uid).flatMap((o) => {
+    const { along, away } = onFace(face, [o.box.x, o.box.y]);
+    const deep = extentAlong(o.box, face.normal[0], face.normal[1]), wide = extentAlong(o.box, face.dir[0], face.dir[1]);
+    const inFront = away + deep > HANG_GAP + CONTACT && away - deep < shape.size[2] - CONTACT;
+    return inFront ? [{ from: along - wide, to: along + wide, bottom: o.z0, top: o.z1 }] : [];
+  });
+}
+
+/** Endroit libre de la face le plus proche de `along` : ni porte, ni fenêtre (sauf pour un rideau), ni autre objet accroché, ni bout de mur. */
+export function freeAlong(face: WallFace, shape: Shape, along: number, z: number, others: readonly Body[] = []): number | null {
   const half = shape.size[0] / 2;
   if (face.length < 2 * half) return null;
   const curtain = shape.slot === 'curtain';
@@ -126,16 +146,17 @@ export function freeAlong(face: WallFace, shape: Shape, along: number, z: number
     if (near !== undefined && Math.abs(near - along) < CURTAIN_REACH) along = near;
   }
   const clamp = (t: number) => Math.max(half, Math.min(face.length - half, t));
-  const holes = curtain ? [] : face.openings.filter((o) => o.top > z + 0.01 && o.bottom < z + shape.size[1] - 0.01);
+  const taken: Taken[] = curtain ? [] : [...face.openings, ...hungOn(face, shape, others)];
+  const holes = taken.filter((o) => o.top > z + 0.01 && o.bottom < z + shape.size[1] - 0.01);
   const fits = (t: number) => t >= half - 1e-9 && t <= face.length - half + 1e-9 && !holes.some((o) => t > o.from - half + 1e-6 && t < o.to + half - 1e-6);
   const options = [clamp(along), ...holes.flatMap((o) => [o.from - half, o.to + half])].filter(fits);
   return options.sort((p, q) => Math.abs(p - along) - Math.abs(q - along))[0] ?? null;
 }
 
-/** Pose d'un objet mural sur une face donnée, au plus près de `along`. */
-export function hangOn(face: WallFace, shape: Shape, along: number, levelHeight: number, z?: number): Pose | null {
+/** Pose d'un objet mural sur une face donnée, au plus près de `along`, sans recouvrir `others`. */
+export function hangOn(face: WallFace, shape: Shape, along: number, levelHeight: number, z?: number, others?: readonly Body[]): Pose | null {
   const height = hangHeight(shape, levelHeight, z);
-  const t = freeAlong(face, shape, along, height);
+  const t = freeAlong(face, shape, along, height, others);
   return t === null ? null : against(face, t, shape.size[2], height, HANG_GAP);
 }
 
@@ -147,12 +168,12 @@ export function facesNear(space: LevelSpace, point: Point2): readonly WallFace[]
   return space.faces.filter((f) => (f.room !== null) === inside);
 }
 
-/** Pose sur le mur le plus proche du point visé, face à la pièce. null si aucun mur ne convient. */
-export function nearestWallPose(space: LevelSpace | null, shape: Shape, point: Point2, z?: number): Pose | null {
+/** Pose sur le mur le plus proche du point visé, face à la pièce, sans recouvrir `others`. null si aucun mur ne convient. */
+export function nearestWallPose(space: LevelSpace | null, shape: Shape, point: Point2, z?: number, others?: readonly Body[]): Pose | null {
   if (!space) return null;
   let best: Pose | null = null, closest = Infinity;
   for (const face of facesNear(space, point)) {
-    const pose = hangOn(face, shape, onFace(face, point).along, space.height, z);
+    const pose = hangOn(face, shape, onFace(face, point).along, space.height, z, others);
     if (!pose) continue;
     const distance = Math.hypot(pose.x - point[0], pose.y - point[1]);
     if (distance < closest) { closest = distance; best = pose; }

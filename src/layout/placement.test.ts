@@ -32,6 +32,31 @@ describe('murs', () => {
     expect(isFree(scene(), placed('g', [1, 0.8, 0.5], [3, 6], garden))).toBe(true);
     expect(isFree(scene(), placed('g', [1, 0.8, 0.5], [3, 40], garden))).toBe(false);
   });
+
+  test('ce qui pend au plafond reste dans la maison, même une plante', () => {
+    const hanging = (at: [number, number], change = {}) => placed('lampe', [0.4, 0.5, 0.4], at, { mount: 'ceiling', slot: 'lamp_ceiling', ...change }, { z: 2 });
+    expect(isFree(scene(), hanging([2, 1.5]))).toBe(true);
+    expect(kinds(scene(), hanging([3, 6]))).toEqual(['outside']);
+    expect(kinds(scene(), hanging([3, 6], { slot: 'plant', category: 'plant' }))).toEqual(['outside']);
+    // Déjà dehors (ancienne sauvegarde) : on peut encore la bouger pour la rentrer.
+    expect(isFree(scene(), hanging([3, 5]), hanging([3, 6]))).toBe(true);
+  });
+});
+
+describe('objets accrochés au même mur', () => {
+  const frame = (uid: string, x: number, z = 1.1) => placed(uid, [0.6, 0.8, 0.03], [x, 2.98], { mount: 'wall', slot: 'wall_art' }, { z });
+
+  test('deux cadres ne se recouvrent pas ; l’un au-dessus de l’autre, ils ne se gênent pas', () => {
+    expect(blockersOf(scene(frame('un', 3)), frame('deux', 3.4))).toEqual([{ kind: 'furniture', name: 'un' }]);
+    expect(isFree(scene(frame('un', 3)), frame('deux', 3.6))).toBe(true);
+    expect(isFree(scene(frame('un', 3, 0.2)), frame('deux', 3, 1.2))).toBe(true);
+  });
+
+  test('un cadre n’est pas gêné par un meuble bas ni par un plafonnier', () => {
+    const low = placed('buffet', [1.2, 0.9, 0.4], [3, 2.79]);
+    const lamp = placed('lampe', [0.4, 0.5, 0.4], [3, 2.5], { mount: 'ceiling', slot: 'lamp_ceiling' }, { z: 2 });
+    expect(isFree(scene(low, lamp), frame('un', 3))).toBe(true);
+  });
 });
 
 describe('meubles qui ne touchent le sol que par leurs pieds', () => {

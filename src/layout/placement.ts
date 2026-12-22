@@ -37,7 +37,7 @@ export interface Blocker {
   readonly kind: 'wall' | 'furniture' | 'passage' | Misplaced;
   /** Mur, porte ou uid du meuble. */
   readonly name: string;
-  /** Poussée qui dégage l'objet ; absente quand c'est le sol qui ne convient pas. */
+  /** Poussée qui dégage l'objet ; absente quand c'est le sol qui ne convient pas, ou pour un objet accroché (il glisse le long du mur). */
   readonly push?: Push;
 }
 
@@ -60,16 +60,23 @@ function allowance(a: Body, b: Body): number {
 /** Les deux objets occupent-ils les mêmes hauteurs ? */
 export const sameHeights = (a: Body, b: Body): boolean => Math.min(a.z1, b.z1) - Math.max(a.z0, b.z0) > TOLERANCE + 1e-6;
 
+/** De combien deux objets se traversent (m). */
+const crossing = (a: Body, b: Body): number => (sameHeights(a, b) ? penetration(a.box, b.box)?.depth ?? 0 : 0);
+
+/** Les deux objets se traversent-ils pour de bon ? */
+export const touches = (a: Body, b: Body): boolean => crossing(a, b) > TOLERANCE + 1e-6;
+
 /** Objet qui a sa place dans le jardin. */
-export const isOutdoor = (shape: Shape): boolean => shape.category === 'outdoor' || shape.category === 'plant';
+export const isOutdoor = (shape: Shape): boolean => shape.mount !== 'ceiling' && (shape.category === 'outdoor' || shape.category === 'plant');
 
 const isTooTall = ({ height }: LevelSpace, { mount, size }: Shape): boolean => mount === 'floor' && size[1] > height + TOLERANCE;
 
 /** N'a rien à faire dans une pièce : planté en pleine terre, ou plus haut que le plafond. */
 export const mustStayOut = (space: LevelSpace, shape: Shape): boolean => ROOTED.has(shape.slot) || isTooTall(space, shape);
 
-/** Pourquoi le sol ne convient pas à cet endroit, ou null s'il convient. */
-function misplaced(space: LevelSpace, body: Body): Misplaced | null {
+/** Pourquoi l'endroit ne convient pas (sol, ou plafond pour ce qui y pend), ou null s'il convient. */
+function misplaced(space: LevelSpace | null, body: Body): Misplaced | null {
+  if (!space || body.mount === 'wall' || body.mount === 'surface') return null;
   const { x, y } = body.box;
   if (!onFloor(space, x, y)) return space.ground && isOutdoor(body) && insideBounds(space.garden, x, y) ? null : 'outside';
   if (ROOTED.has(body.slot)) return 'rooted';
@@ -109,10 +116,17 @@ export function blockersOf(scene: Scene, body: Body, from?: Body): Blocker[] {
     // Sous une table on garde la partie permise ; ailleurs on dégage complètement.
     found.push({ kind, name, push: { ...push, depth: push.depth - (allowed > TOLERANCE ? allowed : 0) } });
   });
-  const { space } = scene;
-  if (!space || (body.mount !== 'floor' && body.mount !== 'rug')) return found;
-  const wrong = misplaced(space, body);
-  return wrong && !(from && misplaced(space, from)) ? [...found, { kind: wrong, name: '' }] : found;
+  const wrong = misplaced(scene.space, body);
+  if (wrong && !(from && misplaced(scene.space, from))) found.push({ kind: wrong, name: '' });
+  return [...found, ...covered(scene, body, from)];
+}
+
+/** Objets accrochés que celui-ci recouvrirait : deux cadres ne partagent pas le même bout de mur. */
+function covered({ others }: Scene, body: Body, from?: Body): Blocker[] {
+  if (body.mount !== 'wall') return [];
+  return others
+    .filter((o) => o.mount === 'wall' && o.uid !== body.uid && touches(body, o) && !(from && crossing(from, o) > crossing(body, o) - 1e-3))
+    .map((o) => ({ kind: 'furniture', name: o.uid }));
 }
 
 export const isFree = (scene: Scene, body: Body, from?: Body): boolean => blockersOf(scene, body, from).length === 0;

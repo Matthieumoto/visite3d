@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { boxPlan, placed } from './__fixtures__/boxPlan';
 import type { Body } from './bodies';
 import { dragged, grabAt, type Ray } from './drag';
-import { penetration } from './geometry';
+import { penetration, pointInPolygon } from './geometry';
 import { levelSpace } from './level';
 import { isFree, type Scene } from './placement';
 
@@ -160,6 +160,21 @@ describe('objet au mur', () => {
     expect(body.pose.x).toBeCloseTo(3.6, 3);
   });
 
+  test('il ne recouvre pas un autre cadre : il se range juste à côté', () => {
+    const other = placed('autre', [0.8, 0.8, 0.03], [3.5, 2.98], { mount: 'wall', slot: 'wall_art' }, { rot: 0, z: 1.1 });
+    const beside = drag(scene(other), frame, WALKER, grip, [3.3, 3, 1.5]).body;
+    expect(beside.pose.x).toBeCloseTo(2.8, 2);
+    // Plus haut que lui, la voie est libre.
+    const low = placed('bas', [0.8, 0.5, 0.03], [3.2, 2.98], { mount: 'wall', slot: 'wall_art' }, { rot: 0, z: 0.3 });
+    expect(drag(scene(low), frame, WALKER, grip, [3.2, 3, 1.5]).body.pose.x).toBeCloseTo(3.2, 1);
+  });
+
+  test('ni un objet profond accroché dans l’angle, sur l’autre mur', () => {
+    const shelf = placed('etagere', [0.8, 0.9, 0.4], [0.204, 2.59], { mount: 'wall', slot: 'shelf' }, { rot: 90, z: 1 });
+    const corner = drag(scene(shelf), frame, WALKER, grip, [0.3, 3, 1.5]).body;
+    expect(corner.pose.x).toBeCloseTo(0.704, 2);
+  });
+
   test('sans plan, il glisse dans le plan de son mur', () => {
     const { body } = drag({ space: null, others: [] }, frame, WALKER, grip, [2.8, 2.965, 1.5]);
     expect(body.pose.x).toBeCloseTo(2.8, 6);
@@ -176,6 +191,12 @@ describe('plafond et dessus de meubles', () => {
     const wall = drag(scene(), lamp, WALKER, [2, 1.3, 2.2], [0, 1.5, 1.5]).body;
     expect(isFree(scene(), wall)).toBe(true);
     expect(wall.pose.x).toBeLessThan(0.6);
+  });
+
+  test('un plafonnier ne se dépose pas dans le jardin, même vu de haut', () => {
+    const lamp = placed('lampe', [0.4, 0.5, 0.4], [2, 1.5], { mount: 'ceiling', slot: 'lamp_ceiling' }, { z: 2 });
+    const { pose } = drag(scene(), lamp, ABOVE, [2, 1.5, 2.2], [3, 6, 2.2]).body;
+    expect(space!.rooms.some((r) => pointInPolygon([pose.x, pose.y], r.polygon))).toBe(true);
   });
 
   test('un vase passe de la table au buffet, puis au sol', () => {

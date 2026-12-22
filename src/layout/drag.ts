@@ -260,7 +260,7 @@ function onWall(scene: Scene, body: Body, ray: Ray, grab: Grab): DragResult | nu
   const wantedAlong = hit.along - grab.along * sense;
   const free = hangHeight(body, height, hit.height - grab.up);
   const magnet = body.mountHeight !== undefined && Math.abs(free - body.mountHeight) < HEIGHT_MAGNET ? body.mountHeight : free;
-  const pose = hangOn(face, body, wantedAlong, height, FIXED_HEIGHT.has(body.slot ?? '') ? body.pose.z : magnet);
+  const pose = hangOn(face, body, wantedAlong, height, FIXED_HEIGHT.has(body.slot ?? '') ? body.pose.z : magnet, scene.others);
   if (!pose) return { body, reached: false };
   const placed = bodyAt(body, pose);
   const next = bodyAt(body, snapPose(scene, placed));

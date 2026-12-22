@@ -42,6 +42,14 @@ describe('amener un objet à un endroit précis', () => {
     expect(slideTo({ space: null, others: [] }, picture, 0.3, 1.2)).toBeNull();
   });
 
+  test('un cadre ne va pas sur un autre : il s’arrête à côté', () => {
+    const picture = placed('cadre', [0.6, 0.8, 0.03], [3.2, 2.98], { mount: 'wall', slot: 'wall_art' }, { z: 1.4 });
+    const mirror = placed('miroir', [0.6, 0.8, 0.03], [0.02, 1.2], { mount: 'wall', slot: 'mirror' }, { rot: 90, z: 1.4 });
+    const beside = slideTo(sceneOf(mirror), picture, 0.3, 1.3)!;
+    expect(isFree(sceneOf(mirror), beside)).toBe(true);
+    expect(beside.pose.y).toBeCloseTo(1.8, 2);
+  });
+
   test('un objet posé garde son étagère, change de meuble, ou descend par terre', () => {
     const shelf = placed('etagere', [1, 1.8, 0.4], [1, 1.5], { slot: 'shelf', surfaces: [0.4, 0.8, 1.2] });
     const table = placed('table', [1, 0.7, 1], [3, 1.5], { slot: 'dining_table' });
