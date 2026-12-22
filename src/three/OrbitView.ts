@@ -7,6 +7,10 @@ const TWEEN_SECONDS = 0.9;
 /** D'où l'on regarde la maison par défaut : trois quarts, côté rue. */
 const VIEWPOINT = new Vector3(0.75, 0.62, 1).normalize();
 const DISTANCE = { model: 1.8, plan: 1.7 };
+/** D'où l'on regarde une pièce : presque au-dessus, un peu de biais ; bien droit sur un écran en hauteur, plus étroit. */
+const ROOM_VIEW = { wide: new Vector3(0.28, 1, 0.52).normalize(), tall: new Vector3(0, 1, 0.42).normalize() };
+/** Place laissée autour d'une pièce, pour ses murs. */
+const ROOM_MARGIN = 1.35;
 
 export interface Framing {
   bounds: Box3;
@@ -15,6 +19,13 @@ export interface Framing {
   extra: number;
   /** Part de l'écran que les panneaux laissent libre, en hauteurs d'écran : [largeur, hauteur]. */
   free: [number, number];
+}
+
+export interface RoomFraming {
+  /** Sol de la pièce, dans la scène : [x min, x max, z min, z max], et sa hauteur. */
+  floor: [number, number, number, number];
+  y: number;
+  free: Framing['free'];
 }
 
 interface Tween {
@@ -79,7 +90,19 @@ export class OrbitView {
     this.framed = true;
   }
 
-  /** Va regarder un point précis (une pièce, un meuble). */
+  /** Regarde une pièce d'en haut, assez loin pour qu'elle tienne dans la partie libre de l'écran. */
+  room({ floor: [x0, x1, z0, z1], y, free: [width, height] }: RoomFraming, animate = true): void {
+    const from = width < height ? ROOM_VIEW.tall : ROOM_VIEW.wide;
+    const turn = Math.atan2(from.x, from.z);
+    const [w, d] = [x1 - x0, z1 - z0];
+    const across = (w * Math.cos(turn) + d * Math.sin(turn)) / 2;
+    const deep = ((w * Math.sin(turn) + d * Math.cos(turn)) / 2) * from.y;
+    const distance = (ROOM_MARGIN * Math.max(across / width, deep / height, 1)) / Math.tan(MathUtils.degToRad(FOV / 2));
+    const target = new Vector3((x0 + x1) / 2, y + 0.6, (z0 + z1) / 2);
+    this.go(target.clone().addScaledVector(from, distance), target, animate);
+  }
+
+  /** Va regarder un point précis. */
   go(position: Vector3, target: Vector3, animate: boolean): void {
     this.framed = false;
     if (animate && !this.calm()) {

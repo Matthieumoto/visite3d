@@ -185,7 +185,8 @@
 
 .manette { position: absolute; z-index: 4; left: 20px; bottom: 100px; width: 116px; height: 116px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); border: 3px solid var(--craie); touch-action: none; }
 .manette i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: var(--encre); border: 5px solid var(--coeur); }
-.ouvrir-porte { position: absolute; z-index: 4; right: 20px; bottom: 116px; width: 64px; height: 64px; border-radius: 50%; display: none; place-items: center; background: var(--coeur); box-shadow: var(--ombre); }
+.ouvrir-porte { position: absolute; z-index: 4; left: calc((100% - var(--droite)) / 2); bottom: 88px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 14px 0 12px; border-radius: 14px; background: var(--coeur); font-weight: 700; white-space: nowrap; box-shadow: var(--ombre); }
+.ouvrir-porte kbd { min-width: 26px; padding: 2px 7px; border-radius: 7px; background: var(--encre); color: var(--craie); font: inherit; font-size: 14px; text-align: center; }
 .mesure { position: absolute; z-index: 9; top: 70px; left: var(--bord); padding: 3px 9px; border-radius: 7px; background: var(--encre); color: var(--craie); font-size: 14px; font-variant-numeric: tabular-nums; }
 .chargement { position: absolute; inset: 0; z-index: 9; min-height: 0; transition: opacity 0.5s, visibility 0.5s; }
 .chargement.fini { opacity: 0; visibility: hidden; }
@@ -230,7 +231,8 @@
   .mini-plan text { display: none; }
   .touches { bottom: calc(var(--barre) + 66px); width: max-content; max-width: 92vw; }
   .manette { bottom: calc(var(--barre) + 74px); }
-  .ouvrir-porte { bottom: calc(var(--barre) + 92px); display: grid; }
+  .ouvrir-porte { left: auto; right: 20px; bottom: calc(var(--barre) + 92px); width: 64px; height: 64px; padding: 0; border-radius: 50%; transform: none; }
+  .ouvrir-porte span, .ouvrir-porte kbd { display: none; }
   .visite.ouvert .quai, .visite.ouvert .miniature, .visite.ouvert .touches, .visite.ouvert .manette, .visite.ouvert .ouvrir-porte { display: none; }
   .visite.ouvert .barre-meuble { bottom: calc(var(--barre) + min(54dvh, 480px) + 10px); }
   .message { top: 64px; max-width: calc(100% - 20px); width: max-content; }

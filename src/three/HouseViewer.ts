@@ -76,8 +76,6 @@ const MAX_PITCH = 1.35;
 /** Une porte s'ouvre au clic ou à la touche E jusqu'à cette distance (m). */
 const DOOR_REACH = { click: 8, key: 2.4 };
 const MAX_FRAME = 0.05;
-/** Vue d'en haut d'une pièce : distance selon sa taille (m), et direction. */
-const ROOM_VIEW = { near: 5, perMetre: 1.5, from: new Vector3(0.28, 1, 0.52).normalize() };
 /** Dans l'épaisseur d'une porte, on est encore dans une pièce (m). */
 const DOORWAY = 0.5;
 /** Vitesse à laquelle la vue se recentre quand un panneau s'ouvre (1/s). */
@@ -434,9 +432,7 @@ export class HouseViewer {
     }
     this.setFocusLevel(level.index);
     const xs = room.polygon.map((p) => p[0]), ys = room.polygon.map((p) => p[1]);
-    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    const target = new Vector3((x0 + x1) / 2, floor + 0.6, -(y0 + y1) / 2);
-    this.orbit.go(target.clone().addScaledVector(ROOM_VIEW.from, ROOM_VIEW.near + ROOM_VIEW.perMetre * Math.max(x1 - x0, y1 - y0)), target, true);
+    this.orbit.room({ floor: [Math.min(...xs), Math.max(...xs), -Math.max(...ys), -Math.min(...ys)], y: floor, free: this.freeArea });
   }
 
   /** Place du visiteur, lue à chaque image par la carte. */

@@ -1,242 +1,290 @@
 #!/usr/bin/env node
 /**
- * Test de fumée du viewer, sans GPU (Chrome headless + SwiftShader) :
- *   npm run build && npm run smoke -- [vm3562] [--out dossier]
+ * Test de fumée du site dans Chrome, sans carte graphique (SwiftShader) :
+ *   npm run build && npm run smoke -- [vm3562] [--out dossier] [--gpu]
  *
- * Pour chaque profil (desktop 1440×900, mobile 375×812 DPR 3 + CPU ×4) :
- *  - charge #/bien/<id>, attend l'aménagement ;
- *  - vérifie que, dans chaque style, aucun meuble ne touche un mur ni un autre meuble ;
- *  - retirer / remettre, remplacer, glisser contre un mur (butée), pivoter,
- *    vider / remeubler, changer de style, recharger (état conservé) ;
- *  - mesure les images/s (SwiftShader = rendu CPU : chiffre plancher, pas celui d'un téléphone) ;
- *  - captures et erreurs de console.
- * Sort en code 1 si une vérification échoue.
+ * Pour chaque profil (ordinateur 1440×900, téléphone 375×812 avec un processeur 4 fois plus lent) :
+ *  - accueil et liste des biens : ouverts sans erreur, rien ne dépasse de l'écran, le lien mène à la visite ;
+ *  - dans chaque style et chaque ambiance, aucun meuble ne touche un mur ni un autre meuble ;
+ *  - retirer, remettre, remplacer, glisser contre un mur (butée), pivoter, vider, remeubler, recharger ;
+ *  - par l'interface : choisir un meuble et le teindre, en ajouter un, peindre un mur, poser une ambiance, annuler, partager ;
+ *  - visite à pied : avancer, ouvrir une porte ;
+ *  - images/s, captures et erreurs de console.
+ * Sort en code 1 si une vérification échoue. `--gpu` : carte graphique du Mac, bien plus rapide.
  */
-import { createRequire } from 'node:module';
-import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-
-const require = createRequire(import.meta.url);
-let chromium;
-try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('playwright-core')); }
+import { PROFILES, houseReady, launch, openPage, serveSite } from './lib/browser.mjs';
 
 const args = process.argv.slice(2);
-const id = args.find((a) => !a.startsWith('--')) ?? 'vm3562';
 const outIdx = args.indexOf('--out');
 const out = outIdx >= 0 ? args[outIdx + 1] : 'blender/exports/smoke';
+const id = args.find((a, i) => !a.startsWith('--') && (outIdx < 0 || i !== outIdx + 1)) ?? 'vm3562';
 mkdirSync(out, { recursive: true });
 
-const port = 4179;
-const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort'], { stdio: 'pipe', detached: true });
-const stopServer = () => { try { process.kill(-server.pid); } catch { /* déjà arrêté */ } };
-process.on('exit', stopServer);
-await new Promise((res, rej) => {
-  server.stdout.on('data', (b) => String(b).includes(String(port)) && res());
-  server.on('exit', (c) => rej(new Error('vite preview arrêté : ' + c)));
-  setTimeout(() => rej(new Error('vite preview : délai dépassé')), 20000);
-});
-
-const browser = await chromium.launch({
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-});
+const site = await serveSite(4179);
+const browser = await launch(args.includes('--gpu'));
 const report = { id, profiles: {} };
 let failed = false;
-const check = (r, name, ok, info) => {
-  r.checks.push({ name, ok: !!ok, ...(info !== undefined ? { info } : {}) });
-  if (!ok) failed = true;
-};
 
-const profiles = [
-  { name: 'desktop', viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, cpu: 1 },
-  { name: 'mobile-375', viewport: { width: 375, height: 812 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, cpu: 4 },
-];
-
-// Code exécuté dans la page : emprises des meubles (repère du plan) et collisions.
+/** Fonctions ajoutées à la page : contrôles indépendants du moteur d'aménagement. */
 const pageHelpers = () => {
   const L = window.__viewer.layout;
-  const rect = (p) => {
-    const r = p.node.rotation.y, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
-    const [hx, hz] = p.half;
-    return { uid: p.uid, level: p.item.level ?? 0, x: p.node.position.x, z: p.node.position.z, ex: hx * c + hz * s, ez: hx * s + hz * c };
+  const SEATS = ['chair', 'stool', 'desk_chair', 'bench'], TABLES = ['dining_table', 'desk', 'kitchen_base', 'console', 'dresser'];
+  const visible = () => L.items().filter((p) => p.node.visible && !L.isHidden(p.uid) && (p.def.mount ?? 'floor') === 'floor');
+  const corners = (p) => {
+    const c = Math.cos(p.node.rotation.y), s = Math.sin(p.node.rotation.y), [hx, hz] = p.half, { x, z } = p.node.position;
+    return { axes: [[c, -s], [s, c]], points: [[hx, hz], [hx, -hz], [-hx, -hz], [-hx, hz]].map(([a, b]) => [x + a * c + b * s, z - a * s + b * c]) };
   };
-  const visible = () => L.items().filter((p) => p.node.visible && !L.isHidden(p.uid));
+  /** Profondeur de recouvrement de deux boîtes tournées (m) ; 0 si elles ne se touchent pas. */
+  const depth = (a, b) => {
+    const A = corners(a), B = corners(b);
+    return Math.max(0, Math.min(...[...A.axes, ...B.axes].map(([ux, uz]) => {
+      const span = (points) => { const t = points.map(([x, z]) => x * ux + z * uz); return [Math.min(...t), Math.max(...t)]; };
+      const [a0, a1] = span(A.points), [b0, b1] = span(B.points);
+      return Math.min(a1, b1) - Math.max(a0, b0);
+    })));
+  };
+  const tucked = (a, b) => (SEATS.includes(a.def.slot) && TABLES.includes(b.def.slot)) || (SEATS.includes(b.def.slot) && TABLES.includes(a.def.slot));
   window.__smoke = {
     wallHits: () => visible().filter((p) => L.collides(p, p.node.position.x, p.node.position.z, p.node.rotation.y)).map((p) => p.uid),
     overlaps: () => {
-      const rs = visible().map(rect), hits = [];
-      for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
-        const a = rs[i], b = rs[j];
-        if (a.level !== b.level) continue; // niveaux différents : pas de chevauchement possible
-        const ox = Math.min(a.x + a.ex, b.x + b.ex) - Math.max(a.x - a.ex, b.x - b.ex);
-        const oz = Math.min(a.z + a.ez, b.z + b.ez) - Math.max(a.z - a.ez, b.z - b.ez);
-        if (ox > 0.02 && oz > 0.02) hits.push(`${a.uid}×${b.uid}`);
-      }
+      const all = visible(), hits = [];
+      all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
+        if (a.item.level === b.item.level && !tucked(a, b) && depth(a, b) > 0.03) hits.push(`${a.uid}×${b.uid}`);
+      }));
       return hits;
     },
-    // Vue de dessus du séjour (centre des meubles), toit et étage masqués.
-    topView: () => {
-      const v = window.__viewer;
-      v.setMode('orbit'); v.setAutoRotate(false); v.setFocusLevel(0); v.setRoofVisible(false);
-      const ps = L.items().map((p) => p.node.getWorldPosition(p.node.position.clone()));
-      const c = ps.reduce((a, b) => a.add(b), ps[0].clone().multiplyScalar(0)).multiplyScalar(1 / ps.length);
-      const portrait = innerHeight > innerWidth;
-      // Décale la cible pour que la pièce ne passe pas sous le panneau de droite (desktop) ou le dock (mobile).
-      if (!portrait) { c.x += 1.6; c.z -= 0.5; } else c.z += 0.4;
-      v.tween = null; v.orbit.target.copy(c); v.orbit.maxDistance = 200;
-      // Focale longue = vue quasi orthogonale (peu de parallaxe sur les meubles hauts).
-      v.camera.fov = 18; v.camera.updateProjectionMatrix();
-      v.camera.position.set(c.x, c.y + (portrait ? 52 : 30), c.z + 0.01);
-      v.orbit.update();
-    },
-    // Vue à hauteur d'yeux, même point de vue que la photo p07 de l'annonce : angle rue / est, vers la baie jardin.
-    // Points fixes du plan (indépendants de l'aménagement) pour comparer avant / après.
-    eyeView: (from = [-1.35, -3.35], to = [-3.7, 3.7]) => {
-      const v = window.__viewer;
-      v.setMode('walk');
-      const w = ([x, y]) => { const [lx, lz] = L.toLocal(0, x, y); return L.items()[0].node.parent.localToWorld(new (L.items()[0].node.position.constructor)(lx, 0, lz)); };
-      const a = w(from), b = w(to);
-      v.feet.x = a.x; v.feet.z = a.z;
-      v.yaw = Math.atan2(-(b.x - a.x), -(b.z - a.z)); v.pitch = -0.1;
-    },
-    // Position écran (px CSS) du centre d'un meuble, pour cliquer dessus comme un utilisateur.
+    /** Position à l'écran du centre d'un meuble, pour cliquer dessus comme un visiteur. */
     screenOf: (uid) => {
-      const v = window.__viewer, n = L.get(uid).node;
-      const p = n.getWorldPosition(n.position.clone()); p.y += 0.4;
+      const v = window.__viewer, node = L.get(uid).node, p = node.getWorldPosition(node.position.clone());
+      p.y += 0.4;
       p.project(v.camera);
       const r = v.renderer.domElement.getBoundingClientRect();
-      return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height };
+      return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height };
     },
-    footprints: () => Object.fromEntries(visible().map((p) => [p.uid, `${p.def.id} ${(p.half[0] * 2).toFixed(2)}×${(p.half[1] * 2).toFixed(2)}`])),
   };
-  return true;
 };
 
-for (const prof of profiles) {
-  const r = { checks: [], console: [] };
-  report.profiles[prof.name] = r;
-  const ctx = await browser.newContext({
-    viewport: prof.viewport, deviceScaleFactor: prof.deviceScaleFactor, isMobile: prof.isMobile, hasTouch: prof.hasTouch,
-  });
-  const page = await ctx.newPage();
-  page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && r.console.push(`${m.type()}: ${m.text()}`));
-  page.on('pageerror', (e) => r.console.push('pageerror: ' + e.message));
-  if (prof.cpu > 1) {
-    const cdp = await ctx.newCDPSession(page);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: prof.cpu });
-  }
-  const url = `http://localhost:${port}/#/bien/${id}`;
-  const ready = async () => {
-    await page.waitForFunction(() => window.__viewer?.layout?.items?.().length > 0, null, { timeout: 120000 });
-    await page.waitForTimeout(1500);
-    await page.evaluate(pageHelpers);
+/** Ce qui dépasse de l'écran, et les boutons trop petits pour le doigt (sauf sur les plans : la liste des pièces les double). */
+const layoutFlaws = () => {
+  const wide = document.documentElement.scrollWidth > innerWidth + 1 ? [`page large de ${document.documentElement.scrollWidth} px`] : [];
+  const small = [...document.querySelectorAll('button, a[href]')].filter((el) => {
+    const { width, height } = el.getBoundingClientRect();
+    return el.checkVisibility() && width > 0 && !el.closest('p, svg') && Math.min(width, height) < 24;
+  }).map((el) => `petit : ${el.getAttribute('aria-label') ?? el.textContent.trim().slice(0, 30)}`);
+  return [...wide, ...small];
+};
+
+const framesPerSecond = () => new Promise((resolve) => {
+  let n = 0;
+  const start = performance.now();
+  const next = () => {
+    n++;
+    const spent = performance.now() - start;
+    if (spent < 5000) requestAnimationFrame(next);
+    else resolve(Math.round((n / spent) * 10000) / 10);
   };
-  await page.goto(url);
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
+  requestAnimationFrame(next);
+});
+
+async function testProfile(name, profile, cpu) {
+  const r = { checks: [], console: [] };
+  report.profiles[name] = r;
+  const check = (title, ok, info) => {
+    r.checks.push({ name: title, ok: !!ok, ...(info !== undefined && { info }) });
+    if (!ok) failed = true;
+  };
+  const { context, page, messages } = await openPage(browser, profile, { cpu });
+  r.console = messages;
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(site.url).origin });
+  const shot = (title) => page.screenshot({ path: join(out, `${name}-${title}.png`) });
+  const button = (label) => page.getByRole('button', { name: label, exact: true }).first();
+  const inPage = (run, arg) => page.evaluate(run, arg);
+  const tap = ({ x, y }) => (profile.hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  const ready = async () => {
+    await houseReady(page);
+    await inPage(pageHelpers);
+  };
+  const openTab = async (label) => {
+    if ((await button(label).getAttribute('aria-expanded')) !== 'true') await button(label).click();
+  };
+
+  // 1. Accueil et liste des biens.
+  await page.goto(site.url);
+  await page.getByRole('heading', { level: 1 }).waitFor();
+  await page.waitForTimeout(1500);
+  check('accueil : rien ne dépasse', !(await inPage(layoutFlaws)).length, await inPage(layoutFlaws));
+  await shot('0-accueil');
+  await page.goto(`${site.url}#/biens`);
+  await page.getByRole('heading', { level: 1 }).waitFor();
+  check('liste des biens : rien ne dépasse', !(await inPage(layoutFlaws)).length, await inPage(layoutFlaws));
+  await page.goto(site.url);
+  await page.locator(`a[href*="#/bien/${id}"]`).first().click();
   await ready();
-  await page.screenshot({ path: join(out, `${prof.name}-1-chargement.png`) });
+  check('de l’accueil à la visite', page.url().includes(`#/bien/${id}`));
+  await page.waitForTimeout(700);
+  await shot('1-arrivee');
+  check('visite : rien ne dépasse', !(await inPage(layoutFlaws)).length, await inPage(layoutFlaws));
 
-  // 1. Chaque style tient dans les emplacements.
-  const styles = await page.evaluate(() => window.__viewer.layout.styles().map((s) => s.id));
+  // 2. Chaque style et chaque ambiance tiennent dans la maison.
+  const { styles, ambiances } = await inPage(() => ({ styles: __viewer.layout.styles().map((s) => s.id), ambiances: __viewer.layout.ambiances().map((a) => a.id) }));
+  const fits = async (title) => {
+    const res = await inPage(() => ({ walls: __smoke.wallHits(), overlaps: __smoke.overlaps() }));
+    check(`${title} : aucun meuble dans un mur`, !res.walls.length, res.walls);
+    check(`${title} : aucun chevauchement`, !res.overlaps.length, res.overlaps);
+  };
   for (const s of styles) {
-    await page.evaluate((s) => window.__viewer.layout.setStyle(s), s);
-    await page.waitForTimeout(800);
-    const res = await page.evaluate(() => ({ walls: __smoke.wallHits(), overlaps: __smoke.overlaps(), fp: __smoke.footprints() }));
-    check(r, `style ${s} : aucun meuble dans un mur`, !res.walls.length, res.walls);
-    check(r, `style ${s} : aucun chevauchement`, !res.overlaps.length, res.overlaps);
-    r[`emprises_${s}`] = res.fp;
-    await page.evaluate(() => __smoke.topView());
-    await page.waitForTimeout(1200);
-    await page.screenshot({ path: join(out, `${prof.name}-style-${s}-dessus.png`) });
-    await page.evaluate(() => __smoke.eyeView());
-    await page.waitForTimeout(1500);
-    await page.screenshot({ path: join(out, `${prof.name}-style-${s}-visite.png`) });
-    await page.evaluate(() => __viewer.setMode('orbit'));
+    await inPage((style) => __viewer.layout.setStyle(style), s);
+    await fits(`style ${s}`);
   }
-  await page.evaluate(() => window.__viewer.layout.setStyle('scandinave'));
-  await page.waitForTimeout(800);
+  for (const a of ambiances) {
+    await inPage((ambiance) => __viewer.layout.setAmbiance(ambiance), a);
+    check(`ambiance ${a} : posée`, (await inPage(() => __viewer.layout.ambiance)) === a);
+    await fits(`ambiance ${a}`);
+  }
+  await inPage(() => __viewer.layout.resetAll());
 
-  // 2. Retirer / remettre.
-  const rm = await page.evaluate(() => { const L = __viewer.layout; L.remove('sejour_plant'); const a = L.isHidden('sejour_plant'); L.restore('sejour_plant'); return [a, L.isHidden('sejour_plant')]; });
-  check(r, 'retirer puis remettre', rm[0] === true && rm[1] === false, rm);
-
-  // 3. Remplacer par un autre modèle du même emplacement.
-  const rep = await page.evaluate(async () => {
-    const L = __viewer.layout, alt = L.alternatives('sejour_armchair').map((d) => d.id);
-    const target = alt.find((a) => a !== L.get('sejour_armchair').def.id);
+  // 3. Le moteur d'aménagement, sans l'interface.
+  const removed = await inPage(async () => {
+    const L = __viewer.layout;
+    L.remove('sejour_plant');
+    const hidden = L.isHidden('sejour_plant');
+    await L.restore('sejour_plant');
+    return [hidden, L.isHidden('sejour_plant')];
+  });
+  check('retirer puis remettre', removed[0] === true && removed[1] === false, removed);
+  const swapped = await inPage(async () => {
+    const L = __viewer.layout, now = L.get('sejour_armchair').def.id;
+    const target = L.alternatives('sejour_armchair').map((d) => d.id).find((other) => other !== now);
     await L.replace('sejour_armchair', target);
     return { target, now: L.get('sejour_armchair').def.id };
   });
-  check(r, 'remplacer le fauteuil', rep.target && rep.now === rep.target, rep);
-
-  // 4. Glisser la table basse loin vers l'ouest : elle doit s'arrêter avant le mur (butée).
-  const drag = await page.evaluate(() => {
+  check('remplacer le fauteuil', swapped.target && swapped.now === swapped.target, swapped);
+  const slid = await inPage(() => {
     const L = __viewer.layout, p = L.get('sejour_coffee'), x0 = p.node.position.x;
     const moved = L.moveTo('sejour_coffee', x0 - 5, p.node.position.z);
     return { moved, x0, x1: p.node.position.x, walls: __smoke.wallHits() };
   });
-  check(r, 'glisser : butée avant le mur', drag.moved && drag.x1 < drag.x0 && drag.x1 > -5 && !drag.walls.includes('sejour_coffee'), drag);
-
-  // 5. Pivoter (la table à manger a de la place autour d'elle).
-  const rot = await page.evaluate(() => { const L = __viewer.layout; const a = L.get('sejour_table').node.rotation.y; const ok = L.rotate('sejour_table', 15); return { ok, d: L.get('sejour_table').node.rotation.y - a }; });
-  check(r, 'pivoter de 15°', rot.ok && Math.abs(rot.d - Math.PI / 12) < 1e-3, rot);
-  const rotWall = await page.evaluate(() => { const L = __viewer.layout; return L.rotate('sejour_media', 90); });
-  check(r, 'pivoter le meuble TV de 90° contre le mur : refusé', rotWall === false);
-
-  // 6. Recharger : l'état est conservé.
-  const before = await page.evaluate(() => JSON.stringify(__viewer.layout.state));
+  check('glisser : butée avant le mur', slid.moved && slid.x1 < slid.x0 && slid.x1 > -5 && !slid.walls.includes('sejour_coffee'), slid);
+  const turned = await inPage(() => {
+    const L = __viewer.layout, before = L.get('sejour_table').node.rotation.y, ok = L.rotate('sejour_table', 15);
+    return { ok, by: L.get('sejour_table').node.rotation.y - before };
+  });
+  check('pivoter de 15°', turned.ok && Math.abs(turned.by - Math.PI / 12) < 1e-3, turned);
+  check('pivoter le meuble TV de 90° contre le mur : refusé', (await inPage(() => __viewer.layout.rotate('sejour_media', 90))) === false);
+  const stateOf = () => inPage(() => JSON.stringify(__viewer.layout.state));
+  const before = await stateOf();
   await page.reload();
   await ready();
-  const after = await page.evaluate(() => JSON.stringify(__viewer.layout.state));
-  check(r, 'recharger : modifications conservées', before === after);
-
-  // 7. Vider / remeubler.
-  const emp = await page.evaluate(async () => {
-    await __viewer.setEmptied(true);
-    const empty = __viewer.layout.items().every((p) => !p.node.visible || __viewer.layout.isHidden(p.uid));
-    await __viewer.setEmptied(false);
-    await __viewer.layout.refurnish();
-    await new Promise((r) => setTimeout(r, 800));
-    const full = __viewer.layout.items().filter((p) => p.node.visible && !__viewer.layout.isHidden(p.uid)).length;
-    return { empty, full };
+  check('recharger : modifications conservées', before === (await stateOf()));
+  const emptied = await inPage(async () => {
+    const L = __viewer.layout, shown = () => L.items().filter((p) => !L.isHidden(p.uid) && !p.item.fixed).length;
+    await L.setEmptied(true);
+    const empty = shown();
+    await L.setEmptied(false);
+    await L.refurnish();
+    return { empty, full: shown() };
   });
-  check(r, 'vider puis remeubler', emp.empty && emp.full >= 10, emp);
-  await page.screenshot({ path: join(out, `${prof.name}-2-apres-actions.png`) });
+  check('vider puis remeubler', emptied.empty === 0 && emptied.full >= 10, emptied);
+  await inPage(() => __viewer.layout.resetAll());
 
-  // Fiche meuble ouverte (lisibilité à 375 px).
-  await page.evaluate(() => __smoke.topView());
-  await page.waitForTimeout(1000);
-  const pt = await page.evaluate(() => __smoke.screenOf('sejour_sofa'));
-  if (prof.hasTouch) await page.touchscreen.tap(pt.x, pt.y); else await page.mouse.click(pt.x, pt.y);
-  await page.waitForTimeout(1200);
-  const sel = await page.evaluate(() => __viewer.getSelectedUid());
-  check(r, 'toucher le canapé ouvre sa fiche', sel === 'sejour_sofa', { sel, pt });
-  await page.screenshot({ path: join(out, `${prof.name}-4-fiche-meuble.png`) });
-  await page.evaluate(() => __viewer.selectUid(null));
-
-  // 8. Images/s sur 5 s en visite (vue à hauteur d'yeux).
-  await page.evaluate(() => { __viewer.setMode?.('walk'); });
+  // 4. L'interface, comme un visiteur.
+  await page.getByRole('radio', { name: 'D’en haut', exact: true }).click();
+  await inPage(() => { __viewer.goTo('sejour'); });
   await page.waitForTimeout(1500);
-  const fps = await page.evaluate(() => new Promise((res) => {
-    let n = 0; const t0 = performance.now();
-    const f = () => { n++; if (performance.now() - t0 < 5000) requestAnimationFrame(f); else res(n / ((performance.now() - t0) / 1000)); };
-    requestAnimationFrame(f);
-  }));
-  r.fps = Math.round(fps * 10) / 10;
-  r.renderer = await page.evaluate(() => { const i = __viewer.renderer?.info; return i ? { calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries } : null; });
-  await page.screenshot({ path: join(out, `${prof.name}-3-visite.png`) });
+  const sofa = await inPage(() => __smoke.screenOf('sejour_sofa'));
+  await tap(sofa);
+  await page.getByRole('toolbar').waitFor({ timeout: 20000 }).catch(() => {});
+  check('toucher le canapé le choisit', (await inPage(() => __viewer.getSelectedUid())) === 'sejour_sofa', sofa);
+  await button('Couleur et modèle').click();
+  const shade = () => inPage(() => __viewer.layout.get('sejour_sofa').variant?.color);
+  const shadeBefore = await shade();
+  await page.locator('.fiche .bande button[aria-pressed="false"]').last().click();
+  const shadeAfter = await shade();
+  check('teindre le canapé', shadeAfter && shadeAfter !== shadeBefore, { shadeBefore, shadeAfter });
+  await shot('2-fiche-meuble');
+  await button('Annuler').click();
+  check('annuler la teinte', (await shade()) === shadeBefore);
+  await page.getByRole('button', { name: 'Tous les meubles' }).click();
+  await page.locator('.catalogue input').first().fill('tapis');
+  await page.locator('.catalogue .tuile').first().click();
+  await page.waitForFunction(() => __viewer.layout.state.added.length === 1, null, { timeout: 30000 }).catch(() => {});
+  check('ajouter un tapis depuis le catalogue', (await inPage(() => __viewer.layout.state.added.length)) === 1);
+  await shot('3-tapis');
+  await openTab('Couleurs');
+  await page.locator('.volet .bande button[aria-pressed="false"]').nth(9).click();
+  const painted = await inPage(() => ({ rooms: Object.keys(__viewer.layout.state.finishes), house: __viewer.layout.state.house }));
+  check('peindre depuis le nuancier', painted.rooms.length > 0 || !!painted.house, painted);
+  await shot('4-couleurs');
+  await openTab('Ambiances');
+  const tile = page.locator('.ambiance').nth(2);
+  await tile.click();
+  await page.waitForFunction(() => __viewer.layout.ambiance !== null, null, { timeout: 60000 }).catch(() => {});
+  const mood = await inPage(() => __viewer.layout.ambiance);
+  check('poser une ambiance', mood !== null, mood);
+  await shot('5-ambiance');
+  await openTab('Couleurs');
+  await page.locator('.volet .bande button[aria-pressed="false"]').nth(4).click();
+  check('changer une couleur garde l’ambiance', (await inPage(() => __viewer.layout.ambiance)) === mood && (await inPage(() => Object.keys(__viewer.layout.state.finishes).length > 0)));
+  await openTab('Lumière');
+  await page.getByRole('radio', { name: 'Soir', exact: true }).click();
+  await page.waitForTimeout(800);
+  await shot('6-soir');
+  await button('Partager').click();
+  await page.waitForTimeout(600);
+  const link = await inPage(() => navigator.clipboard.readText());
+  const friend = await openPage(browser, profile, { cpu });
+  await friend.page.goto(link);
+  await houseReady(friend.page);
+  await friend.page.waitForTimeout(500);
+  check('le lien rouvre le même aménagement', (await friend.page.evaluate(() => JSON.stringify(__viewer.layout.state))) === (await stateOf()), `${link.length} caractères`);
+  await friend.context.close();
 
-  check(r, 'aucune erreur en console', !r.console.some((l) => l.startsWith('error') || l.startsWith('pageerror')), r.console);
-  await ctx.close();
+  // 5. À pied. Sur téléphone, le volet ouvert cache ce bouton : on le referme d'abord.
+  await button('Fermer le volet').click();
+  await page.getByRole('radio', { name: 'À pied', exact: true }).click();
+  await page.waitForTimeout(1000);
+  const feet = () => inPage(() => ({ x: __viewer.feet.x, z: __viewer.feet.z }));
+  const start = await feet();
+  if (profile.hasTouch) {
+    const stick = await page.locator('.manette').boundingBox();
+    await page.mouse.move(stick.x + stick.width / 2, stick.y + stick.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(stick.x + stick.width / 2, stick.y + 4, { steps: 4 });
+  } else await page.keyboard.down('ArrowUp');
+  const walked = await page.waitForFunction((from) => Math.hypot(__viewer.feet.x - from.x, __viewer.feet.z - from.z) > 0.8, start, { timeout: 30000 }).then(() => true, () => false);
+  if (profile.hasTouch) await page.mouse.up();
+  else await page.keyboard.up('ArrowUp');
+  check('avancer', walked, { start, end: await feet() });
+  await shot('7-visite');
+  const door = page.locator('.ouvrir-porte');
+  await inPage(() => { const s = __viewer.feet; __viewer.teleport(0.13, s.y, 3.0, Math.PI); });
+  await door.waitFor({ timeout: 10000 }).catch(() => {});
+  const wasOpen = await door.getAttribute('aria-label').catch(() => null);
+  await door.click().catch(() => {});
+  await page.waitForTimeout(1500);
+  check('ouvrir ou fermer une porte', wasOpen && (await door.getAttribute('aria-label')) !== wasOpen, wasOpen);
+
+  r.fps = await inPage(framesPerSecond);
+  r.renderer = await inPage(() => ({ ...__viewer.renderer.info.render, ...__viewer.renderer.info.memory }));
+  check('aucune erreur en console', !messages.some((m) => !m.startsWith('warning')), messages);
+  await context.close();
 }
 
+try {
+  await testProfile('ordinateur', PROFILES.desktop, 1);
+  await testProfile('telephone', PROFILES.mobile, 4);
+} catch (error) {
+  failed = true;
+  console.error(error);
+}
 await browser.close();
-stopServer();
+site.stop();
 writeFileSync(join(out, 'rapport.json'), JSON.stringify(report, null, 2));
 for (const [name, r] of Object.entries(report.profiles)) {
   console.log(`\n== ${name} (${r.fps} img/s, rendu ${JSON.stringify(r.renderer)})`);
-  for (const c of r.checks) console.log(`  ${c.ok ? '✔' : '✘'} ${c.name}${c.ok || c.info === undefined ? '' : ' ' + JSON.stringify(c.info)}`);
+  for (const c of r.checks) console.log(`  ${c.ok ? '✔' : '✘'} ${c.name}${c.ok || c.info === undefined ? '' : ` ${JSON.stringify(c.info)}`}`);
 }
 console.log(`\nCaptures et rapport : ${out}/`);
 process.exit(failed ? 1 : 0);

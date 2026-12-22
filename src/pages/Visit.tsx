@@ -204,6 +204,7 @@ export function Visit({ data, property, params }: Props) {
 
   if (house.error) return <div className="attente"><h1>{nameOf(property)}</h1><p>{house.error}</p><a className="btn" href={href.home}>Retour à l’accueil</a></div>;
   const level = plan?.levels.find((l) => l.index === house.level);
+  const doorAction = house.door?.open ? 'Fermer la porte' : 'Ouvrir la porte';
   const views = <Choice label="Vue de la maison" value={view} options={VIEWS} onChange={(v) => { setView(v); viewer?.setView(v); }} />;
   return (
     <main className={`visite${tab ? ' ouvert' : ''}`} data-mode={mode}>
@@ -229,7 +230,7 @@ export function Visit({ data, property, params }: Props) {
           colorOf={(room) => viewer.surfaceOf({ target: 'wall', room, level: level.index })?.color ?? null}
         />
       )}
-      {walking && <WalkHint touch={matches(TOUCH)} />}
+      {walking && !house.door && !placed && <WalkHint touch={matches(TOUCH)} />}
       {placed && (
         <ItemBar
           name={placed.def.name} canRotate={canRotate} onRotate={rotate} onDuplicate={() => void duplicate()}
@@ -238,14 +239,16 @@ export function Visit({ data, property, params }: Props) {
       )}
       <div className="quai">
         <Choice
-          label="Façon de voir la maison" value={mode} onChange={(m) => { viewer?.setMode(m); if (m === 'walk') setView('model'); }}
+          label="Façon de voir la maison" value={mode} onChange={(m) => { choose(null); setEditing(false); viewer?.setMode(m); if (m === 'walk') setView('model'); }}
           options={[{ value: 'orbit', label: 'D’en haut', icon: 'home' }, { value: 'walk', label: 'À pied', icon: 'walk' }]}
         />
         {!walking && <div className="vues">{views}</div>}
       </div>
       {walking && matches(TOUCH) && viewer && <Joystick onMove={viewer.setMoveInput} />}
-      {walking && house.door && (
-        <button className="ouvrir-porte" onClick={() => viewer?.toggleNearestDoor()} aria-label={house.door.open ? 'Fermer la porte' : 'Ouvrir la porte'}><Icon name="door" size={30} /></button>
+      {walking && house.door && !placed && (
+        <button className="ouvrir-porte" onClick={() => viewer?.toggleNearestDoor()} aria-label={doorAction}>
+          <Icon name="door" size={26} /><span>{doorAction}</span><kbd aria-hidden="true">E</kbd>
+        </button>
       )}
 
       <Rail tab={tab} onTab={openTab} ref={tools}>
