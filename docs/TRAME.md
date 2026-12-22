@@ -111,6 +111,11 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Vu de dehors | Un massif planté dans le creux de la façade disparaissait | On cache ce qui est derrière les murs, pas ce qui est dans leur rectangle |
 | Ombres du soleil | Le fond du jardin n'en avait pas | Cadrées sur tout le terrain |
 | Accueil | Texte sur le toit, noms de pièces sur les portes du plan, menu coupé à 320 px | Texte en haut à gauche, noms écartés des portes et de l'escalier, menu sur une ligne |
+| Visite à pied, meubles cachés | On butait dans des meubles invisibles | Seul ce qui reste à l'écran arrête le visiteur (placards, arbres, haies) |
+| Import d'annonce (`npm run listing`) | La référence lue dans la page choisissait le dossier, les photos pouvaient viser le réseau local, le chemin d'une page enregistrée partait dans `properties.json` | Référence réduite à lettres, chiffres et tirets ; HTTPS obligatoire ; chemin jamais publié |
+| Import de modèles (`npm run assets`) | Un fichier téléchargé pouvait en citer un autre hors de son dossier | Refusé |
+| Publication | Toute la chaîne avait le droit de publier | Seul le job `deploy` |
+| Chaises de jardin | Un siège entrait sous une table basse | Refusé, et proposé avec 35 cm pour les jambes |
 | Page des maisons | Ancien rendu gris, titre coupé dans les guillemets | Photo de la maison plantée, titre sans guillemets |
 
 ## 4. Erreurs retenues (pièges)
@@ -173,14 +178,20 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Beaucoup plus de meubles : plusieurs modèles, tailles et styles par famille, un vrai choix (visé : plus de 200) | 329 au catalogue ; jardin, variantes de cuisine et de salle de bains pas encore fabriqués |
 | Tenir cette trame | En place |
 
-### Où reprendre (22/12/2026)
+### Où reprendre (22/12/2026, 9 h 35)
 
-1. Meubles : reprendre les lots salon, jardin, puis cuisine et bains (`blender/furniture/pieces/`). `vegetation.py` est commencé (un érable). Relire ce qui a été livré par les lots chambres et salon.
-2. Matières : adoucir la brique rouge (`brick_red`) et le veinage du parquet (`blender/surface_textures.py`) ; mur du séjour « bord de mer » en `wall-panelling` plutôt qu'en planches trop veinées.
-3. Façade : une lumière chaude fuit le soir dans l'angle rentrant au-dessus de l'auvent.
-4. Jardin : arbres, haie et salon de terrasse dans l'aménagement, puis `npm run shades`.
-5. `npm run photos` (images de `public/accueil/` et `public/ambiances/`, absentes pour l'instant), `partage.jpg` à ajouter au script, puis regarder l'accueil.
-6. Fin : `npm run smoke -- --gpu`, `npm run smoke:walk`, relectures, code de démonstration à retirer, docs à remettre à jour, sections 3 à 6 de cette trame à compléter.
+Fait : portes, escalier, accueil, page des maisons, éditeur, ambiances, jardin et terrasse, 436 meubles, correctifs de sécurité.
+Vert à cette date : `npm test` (1165), `npm run build`, `npm run smoke -- --gpu`, `npm run smoke:walk`. Le test navigateur date d'avant
+les 34 derniers meubles, qui n'ont été vus qu'en vignette.
+
+1. Poser quelques objets de jardin dans `public/data/layouts/vm3562.json` : boîte aux lettres et plaque côté rue, jeux sur la pelouse
+   (x -3 à 1, y 9 à 12), brouette et arrosoir près du potager. Puis `npm test`.
+2. `npm run build`, `npm run photos`, regarder l'accueil : ses images datent d'avant la terrasse meublée.
+3. Relectures du code, pas encore faites : interface (`src/ui`, `src/pages`), moteur 3D (`src/three`), aménagement (`src/layout`).
+4. Meubles non fabriqués : clôture, claustra, portillon, abri à bûches, abri de jardin, composteur, niche, pergola ; accessoires, tapis,
+   radiateurs et buanderie des salles de bains.
+5. Relancer `npm run smoke -- --gpu`, essayer sur un vrai téléphone, supprimer le dossier local `chantier/` (jamais versionné).
+6. Fusionner : le changement de droits de `.github/workflows/pages.yml` n'est essayé qu'à la première publication depuis `main`.
 
 Corrigé le 22/12 : essayer plusieurs ambiances à la suite tournait le lit et déplaçait les chevets (un meuble que le visiteur n'a pas touché garde la place prévue par le style) ; miroirs avec de vrais reflets ; cheminée et consoles de l'auvent suivent le toit.
 
