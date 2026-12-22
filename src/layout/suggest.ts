@@ -84,7 +84,7 @@ function choose({ shape, point }: Quest, candidates: readonly Candidate[], judge
 const overlaps = (a: Body, b: Body) => sameHeights(a, b) && (penetration(a.box, b.box)?.depth ?? 0) > 0.004;
 
 /** Hauteur pleine d'un meuble : le robinet d'un évier ne cache pas la crédence. */
-const massive = (b: Body): Body => (KITCHEN.has(b.slot) && b.surfaces.length ? { ...b, z1: b.z0 + b.surfaces[b.surfaces.length - 1] } : b);
+export const massive = (b: Body): Body => (KITCHEN.has(b.slot) && b.surfaces.length ? { ...b, z1: b.z0 + b.surfaces[b.surfaces.length - 1] } : b);
 
 function floorJudge({ scene, shape, room, near }: Quest): Judge {
   const [w, h, d] = shape.size;

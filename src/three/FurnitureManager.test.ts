@@ -155,6 +155,19 @@ describe('retirer, remettre, vider', () => {
     expect(onChange).toHaveBeenCalledTimes(2);
   });
 
+  test('remettre les meubles : ils reviennent autour de ceux du visiteur, en une étape', async () => {
+    const { manager, onChange } = await ready();
+    void manager.setEmptied(true);
+    const mine = (await manager.add('table', { level: 0, at: [5.7, 1.6], rot: 0 }))!;
+    onChange.mockClear();
+    void manager.setEmptied(false);
+    expect([manager.isHidden('canape'), manager.isHidden('table'), at(manager, mine)]).toEqual([false, true, [5.7, 0, -1.6]]);
+    expect(manager.removedItems().map((r) => r.uid)).toEqual(['table']);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    manager.undo();
+    expect([manager.emptied, manager.removedItems()]).toEqual([true, []]);
+  });
+
   test('un meuble masqué n’est pas téléchargé avant d’être montré', async () => {
     const storage = fakeStorage();
     const first = await ready({ storage });

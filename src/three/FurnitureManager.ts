@@ -13,7 +13,7 @@ import { bodyAt, shapeOf, type Body } from '../layout/bodies';
 import { normalizeDeg } from '../layout/geometry';
 import { issuesOf, type PlacementIssue } from '../layout/messages';
 import { blockersOf } from '../layout/placement';
-import { adaptModels, refit } from '../layout/refit';
+import { adaptModels, refilled, refit } from '../layout/refit';
 import { MAX_ITEMS } from '../layout/sanitize';
 import { LayoutSession } from '../layout/session';
 import { spotFor } from '../layout/spot';
@@ -277,9 +277,13 @@ export class FurnitureManager {
     await this.change(adaptModels(this.ctx, state, next, this.display.spaces.of));
   }
 
-  /** Vide le logement (équipements fixes et ajouts restent), ou remontre ce qui y était. */
+  /**
+   * Vide le logement (équipements fixes et ajouts restent), ou y remet ce qui y était, autour des meubles du visiteur : ceux qui
+   * n'y tiennent plus restent dans `removedItems`.
+   */
   setEmptied(on: boolean): Promise<void> {
-    return this.change(withEmptied(this.session.state, on), { carry: false });
+    const { state } = this.session;
+    return this.change(on ? withEmptied(state, true) : refilled(this.ctx, state, this.display.spaces.of), { carry: false });
   }
 
   /** « Remeubler » : l'aménagement d'origine dans un style. Peinture et sols choisis sont gardés. */
