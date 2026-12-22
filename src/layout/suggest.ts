@@ -5,7 +5,7 @@
  */
 import type { PlanRoom, Point2 } from '../types';
 import { anchorPoses } from './anchors';
-import { bodyAt, isDeck, canStraddle, isWallBacked, KITCHEN, straddles, topsOf, type Body, type Pose, type Shape } from './bodies';
+import { bodyAt, bridges, canStraddle, carries, isDeck, isWallBacked, KITCHEN, straddles, topsOf, type Body, type Pose, type Shape } from './bodies';
 import { boundsOf, extentAlong, mainAngle, normalizeDeg, penetration, pointInPolygon, type Bounds } from './geometry';
 import { onFloor, type LevelSpace, type WallFace } from './level';
 import { isFree, isOutdoor, mustStayOut, pathClear, sameHeights, warningsOf, type Scene } from './placement';
@@ -37,6 +37,8 @@ const DOOR_DEPTH = 10;
 const FRONT = 0.5;
 const AROUND_TABLE = 0.6;
 const AROUND_RUG = 0.15;
+/** Où poser un pont sur une baignoire : 0 au milieu, -1 au bout du dossier. La robinetterie est de l'autre côté. */
+const BATH_PLACES = [-0.2, -0.3, -0.4, -0.5];
 
 const MIDDLE = new Set(['dining_table', 'coffee_table', 'outdoor_table', 'rug']);
 const SOFT = new Set(['cushion', 'throw']);
@@ -231,16 +233,19 @@ function onCeiling(quest: Quest): Pose | null {
 
 /** Places libres sur le dessus (ou les tablettes) d'un meuble. */
 function onTop(support: Body, shape: Shape): Candidate[] {
-  const [w, h, d] = shape.size;
+  const bridge = bridges(shape, support);
+  const [w, h, d] = bridge ? [shape.size[2], shape.size[1], shape.size[0]] : shape.size;
   const spread = (free: number) => {
     const n = Math.ceil((2 * free) / WALL_STEP);
     return n ? Array.from({ length: n + 1 }, (_, i) => -free + (i * 2 * free) / n) : [0];
   };
+  const alongs = (half: number) => (bridge ? BATH_PLACES.map((t) => t * half) : spread(Math.max(0, half - w / 2)));
+  const rot = normalizeDeg(support.pose.rot + (bridge ? 90 : 0));
   return support.surfaces.flatMap((plate, i) => {
     const roof = support.surfaces[i + 1];
     if (roof !== undefined && roof - plate < h) return [];
-    return topsOf(support).flatMap(({ x, y, c, s, hw, hd }) => spread(Math.max(0, hw - w / 2)).flatMap((u) => spread(Math.max(0, hd - d / 2)).map((v) => ({
-      pose: { x: x + u * c - v * s, y: y + u * s + v * c, rot: support.pose.rot, z: support.z0 + plate },
+    return topsOf(support).flatMap(({ x, y, c, s, hw, hd }) => alongs(hw).flatMap((u) => spread(Math.max(0, hd - d / 2)).map((v) => ({
+      pose: { x: x + u * c - v * s, y: y + u * s + v * c, rot, z: support.z0 + plate },
       malus: Math.abs(support.z0 + plate - 0.9) * 0.3,
     }))));
   });
@@ -249,7 +254,7 @@ function onTop(support: Body, shape: Shape): Candidate[] {
 function onFurniture(quest: Quest): Pose | null {
   const { shape, near } = quest;
   const [w, , d] = shape.size;
-  const wide = near.filter((o) => o.surfaces.length && o.mount !== 'surface' && !isDeck(o) && o.size[0] > w - 0.05 && o.size[2] > d - 0.05);
+  const wide = near.filter((o) => o.surfaces.length && o.mount !== 'surface' && !isDeck(o) && carries(o, shape) && o.size[0] > w - 0.05 && o.size[2] > d - 0.05);
   const soft = SOFT.has(shape.slot ?? '') ? wide.filter((o) => SOFT_SUPPORTS.has(o.slot ?? '')) : [];
   const carriers = soft.length ? soft : wide.filter((o) => !SOFT_SUPPORTS.has(o.slot ?? ''));
   const taken = near.filter((o) => o.mount === 'surface' || o.mount === 'wall');

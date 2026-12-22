@@ -2,8 +2,8 @@
  * Glisser un objet avec le pointeur. Le rayon du pointeur est donné dans le repère du niveau ; on en déduit l'endroit visé
  * (sol, mur, plafond ou dessus d'un meuble selon la pose), puis la place permise la plus proche.
  */
-import { bodyAt, isWallBacked, topsOf, type Body, type Pose } from './bodies';
-import { containsPoint, extentAlong, pointInPolygon, toBox, type Bounds } from './geometry';
+import { bodyAt, bridges, carries, isWallBacked, topsOf, type Body, type Pose } from './bodies';
+import { containsPoint, extentAlong, normalizeDeg, pointInPolygon, toBox, type Bounds } from './geometry';
 import type { LevelSpace, WallFace } from './level';
 import { isFree, march, settle, type Scene } from './placement';
 import { against, HANG_GAP, hangHeight, hangOn, onFace, snapPose } from './snap';
@@ -268,12 +268,17 @@ function onWall(scene: Scene, body: Body, ray: Ray, grab: Grab): DragResult | nu
   return { body: unmoved ? body : next, reached: Math.abs(onFace(face, [next.pose.x, next.pose.y]).along - wantedAlong) < REACHED };
 }
 
+/** Le sens le plus proche de `rot` qui soit en travers de ce meuble. */
+const across = (rot: number, support: number): number =>
+  normalizeDeg(support + (Math.abs(normalizeDeg(support + 90 - rot)) <= 90 ? 90 : -90));
+
 /** Dessus de meuble visé : le premier plateau que le rayon traverse, vu de dessus. */
 function aimedPlate(others: readonly Body[], body: Body, ray: Ray, grab: Grab): { t: number; pose: Pose } | null {
   let best: { t: number; pose: Pose } | null = null;
   if (ray.d[2] >= 0) return null;
   for (const o of others) {
-    if (o.mount === 'surface') continue;
+    if (o.mount === 'surface' || !carries(o, body)) continue;
+    const held = bridges(body, o) ? bodyAt(body, { ...body.pose, rot: across(body.pose.rot, o.pose.rot) }) : body;
     for (const plate of o.surfaces) {
       const z = o.z0 + plate;
       const t = toHeight(ray, z + grab.lift);
@@ -281,8 +286,8 @@ function aimedPlate(others: readonly Body[], body: Body, ray: Ray, grab: Grab): 
       const [px, py] = along(ray, t);
       const x = px + grab.dx, y = py + grab.dy;
       if (!topsOf(o).some((top) => containsPoint(top, x, y, 0.03))) continue;
-      const { x: atX, y: atY } = ontoTop(o, body.box, x, y);
-      best = { t, pose: { ...body.pose, x: atX, y: atY, z } };
+      const { x: atX, y: atY } = ontoTop(o, held.box, x, y);
+      best = { t, pose: { ...held.pose, x: atX, y: atY, z } };
     }
   }
   return best;

@@ -96,6 +96,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Lampes | Elles éclairaient à travers les murs et la façade le soir | Une lampe n'éclaire que sa pièce |
 | Lampes de la pièce éteintes la nuit | Seules les cinq plus proches éclairent (deux sur téléphone), et celles d'à côté, derrière un mur, prenaient la place des chevets | Celles de la pièce du visiteur passent d'abord (`lamps.ts`) |
 | Devant la maison, le pré ressemblait à la mer | Aplat vert bleuté jusqu'à l'horizon, et les allées ne menaient nulle part | Une rue avec son trottoir longe la parcelle, puis des champs et un bois (`render/sky.ts`). C'est illustratif, comme le ciel |
+| Pont de baignoire et bougies qui flottaient au-dessus de l'eau | Le bord d'une baignoire comptait comme un plateau plein | Seul un pont tient sur une baignoire, et il se met en travers (`carries`, `bridges` dans `bodies.ts`) |
 | Lampes qui sautaient en passant une porte | Chaque lumière changeait de lampe d'une image à l'autre | Elle s'éteint à sa place, puis s'allume ailleurs, en un tiers de seconde |
 | Étagère posée de travers sur les WC : aucun avertissement | La règle ne comparait que les tailles, pas les places | La cuvette doit être entre les montants (`straddles`), sinon « Touche : WC » |
 | Clavier perdu en sortant d'une famille pendant une recherche | La tuile visée n'est pas affichée à ce moment | Il va au titre des résultats |

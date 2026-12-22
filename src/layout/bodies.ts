@@ -70,6 +70,8 @@ const MAST_OFFSET = 0.05;
 const UNDER_SHELF = 0.93;
 /** Place d'un montant de cette étagère, à chaque bout (m). */
 const UPRIGHT = 0.03;
+/** Bord d'une baignoire, de chaque côté (m). */
+const BATH_RIM = 0.1;
 
 export const mountOf = (def: FurnitureDef): Mount => def.mount ?? 'floor';
 
@@ -99,6 +101,13 @@ export const canStraddle = (shelf: Shape, bowl: Shape): boolean =>
 export const straddles = (shelf: Body, bowl: Body): boolean =>
   canStraddle(shelf, bowl)
   && Math.abs(toBox(shelf.box, bowl.box.x, bowl.box.y)[0]) + extentAlong(bowl.box, shelf.box.c, shelf.box.s) <= shelf.box.hw - UPRIGHT + 1e-6;
+
+/** Un pont de baignoire va d'un bord à l'autre de celle-ci. */
+export const bridges = (item: Shape, bath: Shape): boolean =>
+  bath.slot === 'bathtub' && item.slot === 'bath_accessory' && item.mount === 'surface' && item.size[0] >= bath.size[2] - 2 * BATH_RIM;
+
+/** Ce meuble peut-il porter cet objet ? Sur une baignoire, tout le reste flotterait au-dessus de l'eau. */
+export const carries = (support: Shape, item: Shape): boolean => support.slot !== 'bathtub' || bridges(item, support);
 
 /** Meuble qui se range contre un mur (lit, canapé, rangement, cuisine, sanitaire). */
 export const isWallBacked = (slot: FurnitureSlot | undefined): boolean => WALL_BACKED.has(slot);
