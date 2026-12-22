@@ -24,6 +24,7 @@
     "glass": { "color": "#dce9ea", "roughness": 0.04, "opacity": 0.2 },
     "glass_frosted": { "color": "#e9efee", "roughness": 0.65, "opacity": 0.62 },
     "glass_amber": { "color": "#9a5a22", "roughness": 0.08, "opacity": 0.62 },
+    "glass_blown": { "color": "#c5842f", "roughness": 0.05, "opacity": 0.42, "emissive": "#ffb066", "lamp": 0.16 },
     "mirror": { "color": "#e3e8ea", "roughness": 0.03, "metalness": 1 },
     "screen": { "color": "#0b0c0e", "roughness": 0.12, "metalness": 0.2 },
     "linen": { "color": "#e4dccd", "roughness": 0.95, "map": "linen_color.webp", "normalMap": "linen_normal.webp", "normalScale": 0.55, "tileM": [0.16, 0.16] },

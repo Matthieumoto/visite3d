@@ -28603,6 +28603,348 @@
       ],
       "tint": "lacquer",
       "mountHeight": 0.45
+    },
+    {
+      "id": "piscine_ronde_360",
+      "name": "Piscine ronde tubulaire",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "piscine_ronde_360.glb",
+      "thumb": "piscine_ronde_360.webp",
+      "dimensions": [
+        3.558,
+        1.221,
+        3.988
+      ],
+      "triangles": 5724,
+      "variants": [
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#3f86b4"
+        },
+        {
+          "id": "gris",
+          "name": "Gris clair",
+          "color": "#b7bcbd"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#cbb592"
+        },
+        {
+          "id": "anthracite",
+          "name": "Anthracite",
+          "color": "#4a5054"
+        }
+      ],
+      "defaultVariant": "bleu",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "bord-de-mer",
+        "contemporain"
+      ],
+      "tags": [
+        "jardin",
+        "piscine",
+        "hors sol",
+        "tubulaire",
+        "ronde",
+        "eau",
+        "baignade",
+        "été",
+        "bouée",
+        "échelle",
+        "terrasse"
+      ],
+      "tint": "plastic",
+      "feet": [
+        [
+          0,
+          0.23,
+          3.56,
+          3.53
+        ],
+        [
+          -0.74,
+          -1.77,
+          2.08,
+          0.46
+        ]
+      ]
+    },
+    {
+      "id": "piscine_bois_500",
+      "name": "Piscine en bois",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "piscine_bois_500.glb",
+      "thumb": "piscine_bois_500.webp",
+      "dimensions": [
+        5,
+        1.889,
+        4.02
+      ],
+      "triangles": 6592,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "grise",
+          "name": "Teck grisé",
+          "color": "#a79f92"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "miel",
+          "name": "Pin miel",
+          "color": "#cf9f63"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "scandinave",
+        "contemporain",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "jardin",
+        "piscine",
+        "hors sol",
+        "bois",
+        "rectangulaire",
+        "eau",
+        "baignade",
+        "été",
+        "margelle",
+        "escalier",
+        "terrasse"
+      ],
+      "tint": "oak",
+      "feet": [
+        [
+          0,
+          0.51,
+          5,
+          3
+        ],
+        [
+          1.66,
+          -1.5,
+          1.69,
+          1.02
+        ]
+      ]
+    },
+    {
+      "id": "spa_190",
+      "name": "Spa carré à remous",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "spa_190.glb",
+      "thumb": "spa_190.webp",
+      "dimensions": [
+        1.9,
+        0.824,
+        2.38
+      ],
+      "triangles": 5900,
+      "variants": [
+        {
+          "id": "teck",
+          "name": "Teck naturel",
+          "color": "#b5814c"
+        },
+        {
+          "id": "grise",
+          "name": "Teck grisé",
+          "color": "#a79f92"
+        },
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#322f2d"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#efece5"
+        }
+      ],
+      "defaultVariant": "teck",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "japandi",
+        "scandinave"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "spa",
+        "jacuzzi",
+        "bain à remous",
+        "bulles",
+        "eau",
+        "détente",
+        "baignade",
+        "bois",
+        "marchepied"
+      ],
+      "tint": "oak",
+      "feet": [
+        [
+          0,
+          0.24,
+          1.9,
+          1.9
+        ],
+        [
+          -0.29,
+          -0.95,
+          1.33,
+          0.48
+        ]
+      ]
+    },
+    {
+      "id": "pataugeoire",
+      "name": "Pataugeoire et ses canards",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "pataugeoire.glb",
+      "thumb": "pataugeoire.webp",
+      "dimensions": [
+        1.417,
+        0.327,
+        1.412
+      ],
+      "triangles": 5685,
+      "variants": [
+        {
+          "id": "turquoise",
+          "name": "Turquoise",
+          "color": "#4fb3bd"
+        },
+        {
+          "id": "corail",
+          "name": "Corail",
+          "color": "#ea7d66"
+        },
+        {
+          "id": "jaune",
+          "name": "Jaune",
+          "color": "#f0c24d"
+        },
+        {
+          "id": "bleu",
+          "name": "Bleu",
+          "color": "#4f86bd"
+        }
+      ],
+      "defaultVariant": "turquoise",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "jardin",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "pataugeoire",
+        "piscine",
+        "gonflable",
+        "enfant",
+        "bébé",
+        "jeux",
+        "eau",
+        "canard",
+        "été"
+      ],
+      "tint": "plastic"
+    },
+    {
+      "id": "douche_jardin",
+      "name": "Douche solaire de jardin",
+      "category": "outdoor",
+      "slot": "outdoor_decor",
+      "mount": "floor",
+      "file": "douche_jardin.glb",
+      "thumb": "douche_jardin.webp",
+      "dimensions": [
+        0.801,
+        2.21,
+        0.8
+      ],
+      "triangles": 4836,
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "color": "#2b2c2e"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc",
+          "color": "#f0eee8"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#8fa189"
+        },
+        {
+          "id": "petrole",
+          "name": "Bleu pétrole",
+          "color": "#2f6478"
+        }
+      ],
+      "defaultVariant": "noir",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "bord-de-mer",
+        "jardin"
+      ],
+      "tags": [
+        "jardin",
+        "terrasse",
+        "douche",
+        "solaire",
+        "extérieure",
+        "piscine",
+        "caillebotis",
+        "teck",
+        "eau",
+        "serviette",
+        "tongs",
+        "été"
+      ],
+      "tint": "lacquer"
     }
   ]
 }
