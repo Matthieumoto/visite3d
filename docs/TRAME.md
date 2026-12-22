@@ -222,28 +222,40 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 
 | Demande de Matt | État |
 |---|---|
-| Accueil refait : beau, explicite, avec exemples, sans la maison de test | Fait, regardé de 320 à 1920 px ; photos à reprendre (palier, WC et garage ont changé) |
+| Accueil refait : beau, explicite, avec exemples, sans la maison de test | Fait, regardé de 320 à 1920 px ; photos à reprendre (la maison a changé depuis) |
 | Portes : passage fluide partout (« l'un des plus gros problèmes ») | Fait, testé (`npm run smoke:walk`) |
 | Escalier : collisions correctes | Fait, testé |
-| Maison vivante : chambres habillées, salon, cuisine, toilettes, tapis | Fait, 296 objets avec la terrasse et le jardin planté |
-| Catalogue de meubles sur le côté, pose libre, partage | Fait, familles rangées en rayons ; relu et corrigé jusqu'à `52f48cf` ; **le code écrit depuis reste à relire** |
+| Maison vivante : chambres habillées, salon, cuisine, toilettes, tapis | Fait, 319 objets avec la terrasse et le jardin, un chat et un chien |
+| Catalogue de meubles sur le côté, pose libre, partage | Fait, familles rangées en rayons ; relu jusqu'à `7cc9c18` ; **défauts d'usage trouvés par un visiteur neuf, liste ci-dessous** |
 | Ambiances (presets) réussies, avec de vrais meubles, et toutes les couleurs modifiables ensuite | Fait, neuf ambiances, un tableau propre à chacune |
-| Beaucoup plus de meubles : plusieurs modèles, tailles et styles par famille, un vrai choix (visé : plus de 200) | 510 au catalogue ; restent luminaires, enfants, animaux, eau au jardin |
+| Beaucoup plus de meubles : plusieurs modèles, tailles et styles par famille, un vrai choix (visé : plus de 200) | 576 au catalogue, tous les lots prévus sont livrés |
 | Tenir cette trame | En place |
 
-### Où reprendre (22/12/2026, 13 h 45)
+### Où reprendre (22/12/2026, 18 h 55)
 
-Fait : portes, escalier, accueil, page des maisons, éditeur, ambiances, jardin, 510 meubles rangés en rayons, réseau lent, lampes de nuit.
-Vert à cette date : `npm test` (1318), `npm run build`, `npm run smoke -- --gpu`, `npm run smoke:ui -- --gpu` (62), `npm run smoke:walk`.
-Les 22 derniers meubles (musique, buanderie, abri, serre) sont arrivés après les essais dans le navigateur.
+Fait : portes, escalier, accueil, page des maisons, éditeur, ambiances, jardin, 576 meubles, réseau lent, lampes de nuit.
+Vert à cette date : catalogue et règles de pose (151), `smoke:ui` pour l'accueil, la souris, le doigt et le clavier.
+Pas relancés depuis les derniers changements : `npm test` en entier, `npm run smoke -- --gpu`, `npm run smoke:walk`, le reste de `smoke:ui`.
 
-1. Meubles non fabriqués : appliques, lampadaires et suspensions de plus ; dînette, chaise haute, poussette, tapis d'éveil ; chien, chat,
-   aquarium ; piscine ronde, pergola et le reste de l'eau au jardin. Puis `npm run shades` et `npm test`.
-2. En poser quelques-uns : guitare au mur de la chambre ado (au-dessus du skate), abri et composteur au fond à droite, panier du chien au séjour.
-3. `npm run build`, `npm run photos`, `npm run build`, puis regarder l'accueil.
-4. Relire le code de `52f48cf` à aujourd'hui : bogues, et sécurité du lien reçu (`src/ui/visit/useHouse.ts`).
-5. Relancer tous les essais, essayer sur un vrai téléphone, supprimer le dossier local `chantier/` (jamais versionné).
-6. Fusionner : le changement de droits de `.github/workflows/pages.yml` n'est essayé qu'à la première publication depuis `main`.
+Un visiteur neuf (agent, Chrome, ordinateur et téléphone simulé) a tout essayé le 22/12. Corrigé : consigne de marche absente à l'arrivée,
+manette sur la barre du meuble, bande de l'accueil impossible à tirer, phrase fausse sur le soleil, nom de pièce barré. **Reste à corriger** :
+
+1. « Partir d'une maison vide » laisse les ajouts du visiteur, puis « Remettre les meubles » perd table, chaise ou bibliothèque. Prévu : marquer
+   ces ajouts « de côté » (`AddedItem.away`), les cacher tant que la maison est vide (`state.ts`, `refit.ts`, `share.ts`, `sanitize.ts`).
+2. Vu d'en haut, un ajout part n'importe où (canapé au vestibule, table de jardin au garage, pergola sur la haie, trampoline refusé). Prévu :
+   pièces conseillées seulement, jardin d'abord pour le dehors, toute l'emprise dans le terrain, jamais devant une porte (`spot.ts`, `suggest.ts`, `placement.ts`).
+3. Deux tabourets bas arrêtent net sur l'axe entrée → jardin. Tests écrits sur la branche `fix/contourner-petits-meubles` ; écarter aussi les tabourets.
+4. Un objet tiré au-delà du bord d'une table tombe derrière, hors de vue (`drag.ts`, `support.ts`).
+5. « D'en haut » puis « À pied » ramène au vestibule au lieu de l'endroit quitté.
+6. Le lien partagé et le rechargement oublient l'heure choisie.
+7. Recherche : « canapé bleu », « sofa », « fauteil », « tv » ne donnent presque rien (`catalog.ts`).
+8. « Pour cette pièce » propose d'abord des meubles d'entrée, même au séjour et dans les chambres.
+
+Ensuite :
+
+1. `npm run shades` (les 41 derniers meubles n'ont pas d'ombre au sol), `npm run build`, `npm run photos`, `npm run build`, regarder l'accueil.
+2. Relire ce code (format du lien compris), relancer tous les essais, essayer sur un vrai téléphone, supprimer le dossier local `chantier/`.
+3. Fusionner : le changement de droits de `.github/workflows/pages.yml` n'est essayé qu'à la première publication depuis `main`.
 
 Corrigé le 22/12 : essayer plusieurs ambiances à la suite tournait le lit et déplaçait les chevets (un meuble que le visiteur n'a pas touché garde la place prévue par le style) ; miroirs avec de vrais reflets ; cheminée et consoles de l'auvent suivent le toit.
 
