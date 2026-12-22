@@ -279,6 +279,10 @@
   .volet h2 { font-size: 22px; }
   .volet > header { padding: 8px 8px 4px 16px; }
   .volet > :not(header) { padding: 2px 16px 24px; }
+  /* Sur une ligne qui se fait glisser : les meubles se voient dès l'ouverture. */
+  .rayons { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+  .rayons::-webkit-scrollbar { display: none; }
+  .rayons button { flex: none; min-height: 40px; }
   .titre-liste { margin-inline: -16px; }
   .entete .plaque { font-size: 16px; }
   .quai .vues { display: none; }
