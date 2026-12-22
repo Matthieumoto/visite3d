@@ -496,6 +496,7 @@ class Kit:
         self.lights: list = []
         self.surfaces: list[float] = []
         self.sheer: set[str] = {n for n, d in LIB["materials"].items() if d.get("opacity", 1) < 1}
+        self.net = False                                     # k.net = True : les grandes faces planes (dalles, lames) restent planes à la lumière
 
     # ---- pose
     def add(self, bm, mat, at=(0, 0, 0), rot=(0, 0, 0), color=None, keep_uv=False, name="part", soft=False, grain=None):
@@ -1071,7 +1072,7 @@ def assemble(kit: Kit, pid: str):
     if fixe:
         md.vertex_group, md.invert_vertex_group = "fixe", True
     md = obj.modifiers.new("tri", "TRIANGULATE")
-    md.keep_custom_normals = fixe
+    md.keep_custom_normals = fixe or kit.net                 # sinon les normales pondérées se perdent ici, et une face plate paraît bombée
     dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(obj.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
     obj.modifiers.clear()

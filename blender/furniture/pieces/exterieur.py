@@ -125,7 +125,7 @@ def table_ronde_jardin_120(k):
 @piece("table_bistrot_jardin", "Table bistrot pliante", "outdoor", "outdoor_table", variants=METAUX, styles=["jardin", "mediterraneen", "retro"],
        tags=["terrasse", "balcon", "jardin", "table", "bistrot", "métal", "ronde", "pliante", "petite"])
 def table_bistrot_jardin(k):
-    m, z = "tint_lacquer", 0.71
+    m, z, k.net = "tint_lacquer", 0.71, True                 # tôle plate : sans net, le bord paraît cabossé au soleil
     k.lathe([(0, z - 0.0035), (0.292, z - 0.0035), (0.294, z - 0.02), (0.297, z - 0.023), (0.3, z - 0.02), (0.3, z - 0.004), (0.2985, z - 0.0012), (0.295, z), (0.274, z), (0.27, z - 0.0018), (0.262, z - 0.0018), (0, z - 0.0018)], (0, 0, 0), m, 64)
     for x, s in ((0.196, 1), (0.176, -1)):                   # deux cadres plats croisés
         cadre = coudes([(0, s * -0.215, 0.012), (x, s * -0.215, 0.012), (x, s * 0.165, 0.672), (-x, s * 0.165, 0.672), (-x, s * -0.215, 0.012), (0, s * -0.215, 0.012)], 0.03, 4)
