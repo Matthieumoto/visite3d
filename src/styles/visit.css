@@ -51,7 +51,7 @@
 /* --------------------------------------------------------------- outils */
 
 .outils { position: relative; z-index: 5; min-height: 0; display: flex; }
-.rail { width: calc(var(--rail) + env(safe-area-inset-right)); padding: 12px calc(6px + env(safe-area-inset-right)) 12px 6px; display: flex; flex-direction: column; gap: 6px; background: var(--encre); color: var(--craie); }
+.rail { width: calc(var(--rail) + env(safe-area-inset-right)); padding: 12px calc(6px + env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 6px; display: flex; flex-direction: column; gap: 6px; background: var(--encre); color: var(--craie); }
 .rail button { display: grid; justify-items: center; gap: 5px; padding: 11px 2px 9px; border-radius: var(--rayon); font-size: 13.5px; line-height: 1.1; transition: background-color 0.16s, color 0.16s; }
 .rail button:hover { background: rgba(255, 255, 255, 0.12); }
 .rail button[aria-expanded='true'] { background: var(--coeur); color: var(--encre); font-weight: 700; }
@@ -314,10 +314,10 @@
   .visite { --rail: 68px; --volet: min(280px, 100vw - 68px); }
   .dessus, .visite[data-mode='walk'] .dessus { grid-template: 'haut haut' auto 'coin etat' auto 'coin mot' auto 'coin .' minmax(0, 1fr) 'milieu milieu' auto / auto minmax(0, 1fr); }
   .miniature, .mini-plan { place-self: start; }
-  .rail { gap: 2px; padding-block: 4px; }
+  .rail { gap: 2px; padding-block: 4px max(4px, env(safe-area-inset-bottom)); }
   .rail button { flex: 1; align-content: center; padding: 0; gap: 2px; font-size: 12px; }
-  .manette { width: 100px; height: 100px; bottom: var(--bord); }
-  .ouvrir-porte { bottom: var(--bord); }
+  .manette { width: 100px; height: 100px; }
+  .manette, .ouvrir-porte { bottom: max(var(--bord), env(safe-area-inset-bottom)); }
   .touches { margin-bottom: 0; }
 }
 

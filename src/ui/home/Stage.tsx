@@ -105,7 +105,7 @@ export function Stage({ data, property }: { data: AppData | null; property: Prop
 
         <div className="legende" data-pour="1">
           <h2>On soulève le toit.</h2>
-          <p>Cinq chambres, deux salles d’eau et leur palier : l’étage entier se comprend d’un coup d’œil, meubles compris.</p>
+          <p>Cinq chambres, deux salles d’eau et leur palier&nbsp;: l’étage entier se comprend d’un coup d’œil, meubles compris.</p>
         </div>
         <div className="legende" data-pour="2">
           <h2>On descend d’un étage.</h2>

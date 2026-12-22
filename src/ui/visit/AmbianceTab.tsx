@@ -37,7 +37,7 @@ function Tile({ image, name, tagline, swatch = [], chosen, onPick }: TileProps) 
 export function AmbianceTab({ ambiances, current, onPick, styles, style, onStyle }: Props) {
   return (
     <div className="ambiances">
-      <p className="discret">Murs, sols, meubles et tissus changent ensemble. Ensuite, touchez un mur ou un meuble : chaque couleur se règle encore.</p>
+      <p className="discret">Murs, sols, meubles et tissus changent ensemble. Ensuite, touchez un mur ou un meuble&nbsp;: chaque couleur se règle encore.</p>
       <Tile image={ORIGINAL} name="La maison telle qu’elle est" tagline="Les murs et les sols de l’annonce" chosen={current === null} onPick={() => onPick(null)} />
       {ambiances.map((a) => <Tile key={a.id} image={a.id} name={a.name} tagline={a.tagline} swatch={a.swatch} chosen={a.id === current} onPick={() => onPick(a.id)} />)}
 

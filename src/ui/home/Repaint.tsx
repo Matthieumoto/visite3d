@@ -22,7 +22,7 @@ export function Repaint({ ambiances }: { ambiances: readonly Ambiance[] }) {
       <Paint color={wall} />
       <div className="choix-ambiance">
         <h2>Chaque pièce a sa couleur.</h2>
-        <p>Partez d’une ambiance toute faite, puis changez ce que vous voulez : un mur, un sol, une porte, un rideau.</p>
+        <p>Partez d’une ambiance toute faite, puis changez ce que vous voulez&nbsp;: un mur, un sol, une porte, un rideau.</p>
         <div role="radiogroup" aria-label="Ambiance de la chambre">
           {ambiances.map((a) => (
             <button key={a.id} role="radio" aria-checked={a.id === current.id} onClick={() => setCurrent(a)}>

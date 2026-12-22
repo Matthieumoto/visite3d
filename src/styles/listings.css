@@ -1,6 +1,6 @@
 /* Les maisons : chacune debout sur sa pelouse, sa plaque à côté. */
 .annonces { position: relative; min-height: 100dvh; background: var(--myosotis); }
-.annonces main { padding: clamp(96px, 11vw, 150px) clamp(20px, 4.4vw, 72px) clamp(40px, 6vw, 90px); }
+.annonces main { padding: clamp(96px, 11vw, 150px) var(--marge) clamp(40px, 6vw, 90px); }
 .annonces h1 { font-size: clamp(2.6rem, 6.4vw, 5.6rem); line-height: 0.94; letter-spacing: -0.03em; max-width: 9ch; }
 .avis { width: fit-content; margin-top: 24px; padding: 12px 18px; border-radius: var(--rayon); background: var(--encre); color: var(--craie); }
 .annonces section { margin-top: clamp(36px, 5vw, 72px); }

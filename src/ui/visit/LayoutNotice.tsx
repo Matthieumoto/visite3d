@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FurnitureManager } from '../../three/FurnitureManager';
 import { Icon } from '../icons';
+import { frenchSpaces } from '../typography';
 import { catchFocus } from './focus';
 import { newsOf } from './news';
 import type { Say } from './notes';
@@ -44,7 +45,7 @@ export function LayoutNotice({ layout, revision, onShare, say }: Props) {
       )}
       {!layout.isDraft && unsaved && unsaved !== dismissed && (
         <div className="bandeau">
-          <span>{unsaved} Le lien de partage, lui, garde tout.</span>
+          <span>{frenchSpaces(unsaved)} Le lien de partage, lui, garde tout.</span>
           <button className="principal" onClick={onShare}>Obtenir le lien</button>
           <button className="fermer" onClick={() => { setDismissed(unsaved); catchFocus(); }} aria-label="Fermer cet avertissement"><Icon name="close" size={18} /></button>
         </div>
