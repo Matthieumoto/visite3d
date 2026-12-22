@@ -239,6 +239,8 @@
 .touches { max-width: 100%; padding: 9px 15px; border-radius: var(--rayon); background: var(--encre); color: var(--craie); font-size: 15px; text-align: center; animation: poser 0.4s var(--sortie); }
 
 .manette { position: absolute; left: max(20px, env(safe-area-inset-left)); bottom: calc(max(var(--bord), env(safe-area-inset-bottom)) + var(--bas) + 14px); width: 116px; height: 116px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); border: 3px solid var(--craie); touch-action: none; }
+/* Un meuble est choisi : sa barre passe sous la manette. */
+.dessus:has(.barre-meuble) .manette { bottom: calc(max(var(--bord), env(safe-area-inset-bottom)) + var(--bas) + 76px); }
 .manette i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: var(--encre); border: 5px solid var(--coeur); }
 .ouvrir-porte { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 14px 0 12px; border-radius: 14px; background: var(--coeur); font-weight: 700; white-space: nowrap; box-shadow: var(--ombre); }
 .ouvrir-porte kbd { min-width: 26px; padding: 2px 7px; border-radius: 7px; background: var(--encre); color: var(--craie); font: inherit; font-size: 14px; text-align: center; }
@@ -269,7 +271,8 @@
 @media (pointer: coarse) {
   .visite[data-mode='walk'] .dessus { grid-template: 'haut haut' auto 'etat etat' auto 'mot coin' auto '. .' minmax(0, 1fr) 'milieu milieu' auto / minmax(0, 1fr) auto; }
   .mini-plan { place-self: start end; }
-  .touches { margin-bottom: 130px; }
+  .touches { grid-area: mot; justify-self: center; }
+  .dessus:has(.bandeau, .message, .emmenage) .touches { display: none; }
 }
 
 /* --------------------------------------------------------------- petit écran */
@@ -318,9 +321,9 @@
   .inventaire ul { columns: 160px; }
 }
 
-/* Petit téléphone debout : tant qu'une question est posée, sa réponse passe avant le plan. */
+/* Petit téléphone debout : tant qu'une question est posée ou qu'un meuble est choisi, le plan laisse la place. */
 @media (max-width: 960px) and (min-height: 501px) and (max-height: 640px) {
-  .visite:has(.bandeau) .mini-plan { display: none; }
+  .visite:has(.bandeau, .barre-meuble) .mini-plan { display: none; }
 }
 
 /* Couché, ou fenêtre très agrandie : la colonne reste à droite, resserrée. */
@@ -331,8 +334,16 @@
   .rail { gap: 2px; padding-block: 4px max(4px, env(safe-area-inset-bottom)); }
   .rail button { flex: 1; align-content: center; padding: 0; gap: 2px; font-size: 12px; }
   .manette { width: 100px; height: 100px; }
-  .manette, .ouvrir-porte { bottom: max(var(--bord), env(safe-area-inset-bottom)); }
-  .touches { margin-bottom: 0; }
+  .manette, .dessus:has(.barre-meuble) .manette, .ouvrir-porte { bottom: max(var(--bord), env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 600px) and (max-height: 500px) {
+  .manette { left: max(6px, env(safe-area-inset-left)); }
+  .visite:has(.barre-meuble) .mini-plan { display: none; }
+}
+/* Toute petite fenêtre, à la souris : la porte passe avant la consigne. */
+@media (max-width: 960px) and (max-height: 500px) and (pointer: fine) {
+  .milieu:has(.ouvrir-porte) .touches { display: none; }
 }
 
 @media (max-height: 620px) and (min-width: 961px) {

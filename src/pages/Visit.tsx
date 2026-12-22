@@ -21,7 +21,7 @@ import { Joystick } from '../ui/visit/Joystick';
 import { LayoutNotice } from '../ui/visit/LayoutNotice';
 import { DEFAULT_MOMENT, LightTab, dateOf, type Moment } from '../ui/visit/LightTab';
 import { Message, useNote } from '../ui/visit/Message';
-import { MiniMap } from '../ui/visit/MiniMap';
+import { MiniMap, type Walker } from '../ui/visit/MiniMap';
 import { roomOf } from '../ui/visit/inventory';
 import { stepToward, STEP, type Direction } from '../ui/visit/nudge';
 import { PaintTab, type Painting } from '../ui/visit/PaintTab';
@@ -59,6 +59,8 @@ const VIEWS = [
   { value: 'plan', label: 'Plan', icon: 'plan' },
 ] as const satisfies readonly { value: ViewMode; label: string; icon: string }[];
 
+const NOWHERE: Walker = { at: [0, 0], yaw: 0 };
+
 /** Nom court : « Myosotis, maison familiale » ou « Maison de village « Myosotis » » → « Myosotis ». */
 const nameOf = ({ title }: Property) => /«\s*(.+?)\s*»/.exec(title)?.[1] ?? title.split(',')[0];
 
@@ -86,6 +88,9 @@ export function Visit({ data, property, params }: Props) {
   const [moment, setMoment] = useState(DEFAULT_MOMENT);
   const [sun, setSun] = useState<{ altitude: number; azimuth: number } | null>(null);
   const [lamps, setLamps] = useState<LampMode>('auto');
+  /** Le visiteur sait marcher : plus besoin de lui dire comment. */
+  const [learnt, setLearnt] = useState(false);
+  const onLearnt = useCallback(() => setLearnt(true), []);
   const forgetLink = useCallback(() => window.history.replaceState(null, '', href.visit(property.id)), [property.id]);
 
   const house = useHouse(scene, data, property, params.get('a'), {
@@ -130,6 +135,7 @@ export function Visit({ data, property, params }: Props) {
     setSun(viewer?.setSun(dateOf(next, new Date().getFullYear()), property.site ?? DEFAULT_SITE) ?? null);
   }, [viewer, property]);
   usePanelInset(tools, viewer);
+  const walker = useCallback(() => viewer?.place ?? NOWHERE, [viewer]);
 
   // En changeant de façon de voir, on retrouve toute la maison.
   useEffect(() => setViewedRoom(null), [mode]);
@@ -263,6 +269,7 @@ export function Visit({ data, property, params }: Props) {
   if (house.error) return <div className="attente"><h1>{nameOf(property)}</h1><p>{house.error}</p><a className="btn" href={href.home}>Retour à l’accueil</a></div>;
   const level = plan?.levels.find((l) => l.index === house.level);
   const doorAction = house.door?.open ? 'Fermer la porte' : 'Ouvrir la porte';
+  const hint = walking && house.ready && !learnt && !placed && <WalkHint touch={matches(TOUCH)} walker={walker} onDone={onLearnt} />;
   const views = <Choice label="Vue de la maison" value={view} options={VIEWS} onChange={(v) => { setView(v); setViewedRoom(null); viewer?.setView(v); }} />;
   return (
     <main className={`visite${tab ? ' ouvert' : ''}`} data-mode={mode} data-ciel={skyOf(sun?.altitude)}>
@@ -278,15 +285,18 @@ export function Visit({ data, property, params }: Props) {
         <Message note={note} onClose={() => say(null)} />
         {house.ready && house.arriving !== null && !note && <Arriving share={house.arriving} />}
 
+        {/* Au doigt, la manette et la porte prennent le bas de l'écran : la consigne se lit en haut, comme les messages. */}
+        {matches(TOUCH) && hint}
+
         {!walking && <FloorPicker levels={property.levels} focus={focus} onPick={(index) => { setViewedRoom(null); openLevel(index); }} />}
         {walking && level && viewer && (
           <MiniMap
-            level={level} here={here} walker={() => viewer.place} onGo={(r) => goTo(r.id)}
+            level={level} here={here} walker={walker} onGo={(r) => goTo(r.id)}
             colorOf={(room) => viewer.surfaceOf({ target: 'wall', room, level: level.index })?.color ?? null}
           />
         )}
         <div className="milieu">
-          {walking && house.ready && !house.door && !placed && <WalkHint touch={matches(TOUCH)} />}
+          {!matches(TOUCH) && hint}
           {placed && (
             <ItemBar
               name={placed.def.name} canRotate={canRotate} onRotate={rotate} onDuplicate={() => void duplicate()}

@@ -26,7 +26,7 @@ export function Making({ propertyId }: { propertyId: string }) {
       </div>
       <ol>
         <li><strong>On redessine le plan.</strong> Chaque mur, chaque porte, chaque marche, avec ses cotes.</li>
-        <li><strong>On monte la maison.</strong> Les volumes, les matières, et le soleil à l’heure qu’il est vraiment.</li>
+        <li><strong>On monte la maison.</strong> Les volumes, les matières, et le soleil à sa vraie place, à l’heure que vous choisissez.</li>
         <li><strong>On la meuble.</strong> Pièce par pièce, comme si on y habitait.</li>
       </ol>
     </section>

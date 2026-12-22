@@ -38,7 +38,15 @@ describe('nom des pièces sur le plan', () => {
     expect(labelSpot(level.rooms[0], level, [3, 0.36])).toBeNull();
   });
 
-  test('vraie maison : aucun nom ne passe sur une porte ni sur l’escalier', () => {
+  test('à côté d’un bout de cloison qui avance dans la pièce', () => {
+    const level = cell(-80), [wall] = level.walls;
+    const split: PlanLevel = { ...level, walls: [wall, { ...wall, name: 'retour', from: [1, 0.85], to: [2, 0.85], thickness: 0.14, openings: [] }] };
+    const spot = labelSpot(split.rooms[0], split, SIZE)!;
+    expect(crosses(split, spot)).toBe(false);
+    expect(Math.abs(spot[1] - 0.85)).toBeGreaterThan(0.07 + SIZE[1] / 2);
+  });
+
+  test('vraie maison : aucun nom ne passe sur un mur, une porte ou l’escalier', () => {
     for (const level of realPlan().levels) {
       for (const room of level.rooms) expect(crosses(level, labelSpot(room, level, [0.9, 0.36])!, [0.9, 0.36]), room.name).toBe(false);
     }

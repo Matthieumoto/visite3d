@@ -111,7 +111,7 @@
 .alignement { position: relative; padding-top: var(--haut); background: var(--feuille); color: var(--craie); }
 .alignement > :is(h2, p) { margin-inline: var(--marge); }
 .alignement > p { margin-top: 18px; }
-.alignement .mur { --m: clamp(104px, 13vw, 200px); --parquet: clamp(76px, 8vw, 120px); overflow-x: auto; scrollbar-width: none; cursor: grab; background: linear-gradient(to top, transparent var(--parquet), #f3f1ea 0 calc(var(--parquet) + var(--m) * 0.09), rgba(16, 40, 28, 0.35) 0 calc(var(--parquet) + var(--m) * 0.09 + 2px), transparent 0) local, repeating-linear-gradient(#a9774c 0 2px, transparent 0 calc(var(--parquet) / 3)) bottom / 100% var(--parquet) no-repeat, linear-gradient(#cf9f6e, #c08d5c) bottom / 100% var(--parquet) no-repeat; }
+.alignement .mur { --m: clamp(104px, 13vw, 200px); --parquet: clamp(76px, 8vw, 120px); overflow-x: auto; scrollbar-width: none; cursor: grab; user-select: none; -webkit-user-select: none; background: linear-gradient(to top, transparent var(--parquet), #f3f1ea 0 calc(var(--parquet) + var(--m) * 0.09), rgba(16, 40, 28, 0.35) 0 calc(var(--parquet) + var(--m) * 0.09 + 2px), transparent 0) local, repeating-linear-gradient(#a9774c 0 2px, transparent 0 calc(var(--parquet) / 3)) bottom / 100% var(--parquet) no-repeat, linear-gradient(#cf9f6e, #c08d5c) bottom / 100% var(--parquet) no-repeat; }
 .alignement .mur::-webkit-scrollbar { display: none; }
 .alignement .mur:active { cursor: grabbing; }
 .rang { position: relative; height: calc(var(--m) * 2.55 + var(--parquet)); width: calc(var(--longueur) * var(--m) + var(--marge) * 2 + 60px); }

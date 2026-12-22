@@ -9,6 +9,10 @@ import { NodeIO, type Node, type Primitive } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { BufferAttribute, BufferGeometry, Group, Matrix4, Mesh, Object3D, PropertyBinding, Raycaster, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { realCatalog, realLayout, realPresets } from '../../../layout/__fixtures__/realData';
+import { arrange } from '../../../layout/arrangement';
+import { levelSpace } from '../../../layout/level';
+import { initialState, layoutContext, resolveItems } from '../../../layout/state';
 import type { PlanData, PlanOpening, PlanRoom, Point2 } from '../../../types';
 import { resolveKind } from '../../conventions';
 import { collisionWorldFromScene } from '../CollisionWorld';
@@ -92,6 +96,20 @@ export function planDoors(plan: PlanData): PlanDoor[] {
   return plan.levels.flatMap((level) =>
     level.walls.flatMap((wall) =>
       wall.openings.filter((o) => o.type === 'door').map((o) => doorOf(o, level.z, wall.exterior === true))));
+}
+
+/** Plus bas, on marche dessus : même seuil que `FurnitureStage.obstacles` (m). */
+const STEP_OVER = 0.15;
+
+/** Les meubles livrés avec la maison, tels qu'on les contourne à pied. */
+export function realFurniture(): Obstacle[] {
+  const plan = loadPlan(), { ambiances, furnitureStyles } = realPresets();
+  const ctx = layoutContext(realLayout(), realCatalog(), furnitureStyles ?? [], { ambiances, plan });
+  const bodies = arrange(resolveItems(ctx, initialState(ctx)), (level) => levelSpace(plan, level));
+  return [...bodies.values()].filter(({ mount, size }) => mount === 'floor' && size[1] > STEP_OVER).flatMap(({ level, pose, feet, size }) => {
+    const minY = (plan.levels.find((l) => l.index === level)?.z ?? 0) + pose.z;
+    return feet.map(({ x, y, hw, hd }) => ({ x, z: -y, halfX: hw, halfZ: hd, rot: (pose.rot * Math.PI) / 180, minY, maxY: minY + size[1] }));
+  });
 }
 
 /** Tout ce qu'il faut pour marcher dans la maison, portes fermées. */

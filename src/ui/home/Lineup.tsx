@@ -2,6 +2,7 @@
 import type { CSSProperties } from 'react';
 import type { FurnitureDef } from '../../types';
 import { LINEUP } from './lineupItems';
+import { useDragScroll } from './useDragScroll';
 
 const IMAGES = `${import.meta.env.BASE_URL}accueil/elevation/`;
 const metres = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -35,12 +36,13 @@ function standInLine(items: readonly FurnitureDef[]): { standing: Standing[]; le
 
 export function Lineup({ items, count }: { items: readonly FurnitureDef[]; count: number }) {
   const { standing, length } = standInLine(items);
+  const drag = useDragScroll();
   if (!standing.length) return null;
   return (
     <section className="alignement">
       <h2>{count} meubles et objets, tous à la vraie taille.</h2>
       <p>Vous les posez, vous les tournez, vous changez leur couleur. Et vous voyez tout de suite si le canapé passe.</p>
-      <div className="mur" tabIndex={0} role="group" aria-label="Quelques meubles du catalogue, à la même échelle">
+      <div className="mur" tabIndex={0} role="group" aria-label="Quelques meubles du catalogue, à la même échelle" {...drag}>
         <div className="rang" style={{ '--longueur': length } as CSSProperties}>
           <div className="toise" aria-hidden>{[0.5, 1, 1.5, 2].map((h) => <i key={h} style={{ '--h': h } as CSSProperties}>{metres.format(h).replace(',00', '')} m</i>)}</div>
           {standing.map(({ def, x, lift }) => (

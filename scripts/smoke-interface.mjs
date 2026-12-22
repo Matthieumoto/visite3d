@@ -157,6 +157,10 @@ async function screens(kind, sizes, touch) {
     await page.locator('.bandeau button').nth(1).click();
     await pause(page, 400);
     await look('message, à pied');
+    await page.evaluate(() => { __viewer.selectUid(__ui.sofa); __viewer.events.onSelectFurniture(__ui.sofa); });
+    await pause(page, 400);
+    await look('meuble choisi, à pied');
+    await page.locator('.barre-meuble button').last().click();
     await openTab(page, 'meubles');
     await look('volet, à pied');
     check(`${name} : rien ne se recouvre`, !found.length, found);
@@ -178,8 +182,25 @@ async function home() {
     });
     if (bad.length) await page.screenshot({ path: join(out, `accueil-${size.join('x')}.png`) });
     check(`accueil ${size.join('×')} : titre, bouton et teintes visibles d’entrée`, !bad.length, bad);
+    if (size[0] >= 1000) await strip(page, size);
     await context.close();
   }
+}
+/** La bande des meubles suit la souris, sans rien surligner. */
+async function strip(page, size) {
+  const band = page.locator('.alignement .mur');
+  await band.scrollIntoViewIfNeeded();
+  await pause(page, 500);
+  const { x, y, width, height } = await band.boundingBox();
+  const at = [x + width * 0.7, Math.min(y + height / 2, size[1] - 40)];
+  await page.mouse.move(...at);
+  await page.mouse.down();
+  await page.mouse.move(at[0] - 400, at[1], { steps: 12 });
+  const held = await band.evaluate((el) => el.scrollLeft);
+  await page.mouse.up();
+  await pause(page, 900);
+  const after = await band.evaluate((el) => [el.scrollLeft, String(getSelection()).length]);
+  check(`accueil ${size.join('×')} : la bande des meubles se tire à la souris`, Math.abs(held - 400) < 2 && after[0] > held && !after[1], [held, ...after]);
 }
 
 // ------------------------------------------------------------------ clavier
@@ -277,6 +298,16 @@ async function keyboard() {
   await pause(page);
   const walked = await open();
   check('à pied, Échap ferme les crédits et la marche continue', !walked.dialogue && walked.mode === 'walk', walked);
+  await reopen(page, `${visitUrl}?piece=entree`);
+  const hint = () => page.evaluate(() => [!!document.querySelector('.touches'), !!document.querySelector('.ouvrir-porte')]);
+  const [arriving, atDoor] = await hint();
+  check('en arrivant devant la porte, on dit comment marcher', arriving && atDoor, { arriving, atDoor });
+  await page.focus('.scene');
+  await page.keyboard.down('ArrowUp');
+  await pause(page, 1800);
+  await page.keyboard.up('ArrowUp');
+  await pause(page, 400);
+  check('après quelques pas, on ne le dit plus', !(await hint())[0]);
   check('clavier : aucune erreur en console', !messages.some((m) => !m.startsWith('warning')), messages);
   await context.close();
 }

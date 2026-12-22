@@ -1,5 +1,5 @@
-/** Où écrire le nom d'une pièce sur le plan : au plus près de son milieu, sans passer sur la course d'une porte ni sur l'escalier. */
-import { boundsOf, corners, coverPolygon, obb, penetration, pointInPolygon, type Obb } from '../../layout/geometry';
+/** Où écrire le nom d'une pièce sur le plan : au plus près de son milieu, sans passer sur un mur, la course d'une porte ou l'escalier. */
+import { boundsOf, corners, coverPolygon, obb, obbAlong, penetration, pointInPolygon, type Obb } from '../../layout/geometry';
 import { roomCenter } from '../../layout/rooms';
 import type { PlanLevel, PlanOpening, PlanRoom, Point2 } from '../../types';
 
@@ -17,9 +17,9 @@ function swept({ type, at: [x, y], dir: [dx, dy], width, leaves, open = 75 }: Pl
   return [obb(x - (dy * side * reach) / 2, y + (dx * side * reach) / 2, width / 2, reach / 2, turn)];
 }
 
-/** Ce sur quoi on n'écrit pas : portes et marches. */
+/** Ce sur quoi on n'écrit pas : murs (un bout de cloison peut avancer dans une pièce), portes et marches. */
 export const obstaclesOf = ({ walls, stairs }: PlanLevel): Obb[] =>
-  [...walls.flatMap((w) => w.openings.flatMap(swept)), ...stairs.flatMap((s) => coverPolygon(s.outer))];
+  [...walls.flatMap((w) => [obbAlong(w.from, w.to, w.thickness), ...w.openings.flatMap(swept)]), ...stairs.flatMap((s) => coverPolygon(s.outer))];
 
 /** Milieu d'un nom de `width` × `height` mètres ; null s'il ne tient nulle part dans la pièce. */
 export function labelSpot(room: PlanRoom, level: PlanLevel, [width, height]: readonly [number, number]): Point2 | null {
