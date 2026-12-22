@@ -44,6 +44,18 @@ describe('levelSpace : passages à laisser libres', () => {
     expect(zones.some((z) => containsPoint(z.box, -0.1, 0.6))).toBe(false);
   });
 
+  test('un placard : le devant de sa porte reste libre, son intérieur se remplit', () => {
+    const vestibule = ground.passages.filter((p) => p.name === 'placard_vestibule');
+    expect(vestibule).toHaveLength(1);
+    expect(vestibule[0].box.x).toBeLessThan(1.8);
+    expect(ground.passages.filter((p) => p.name === 'placard_escalier').map((p) => p.box.y > 0.6)).toEqual([true]);
+  });
+
+  test('une porte qui donne dehors garde ses deux côtés libres', () => {
+    expect(ground.passages.filter((p) => p.name === 'entree')).toHaveLength(2);
+    expect(ground.passages.filter((p) => p.name === 'cuisine_jardin')).toHaveLength(2);
+  });
+
   test('une porte-fenêtre compte, une fenêtre à hauteur d’appui non', () => {
     expect(ground.passages.some((p) => p.name === 'sejour_jardin')).toBe(true);
     expect(upper.passages.some((p) => p.name === 'ch1_pignon')).toBe(false);

@@ -83,6 +83,13 @@ export function bodyAt(shape: Shape, pose: Pose): Body {
   };
 }
 
+/** Place d'un meuble remplacé par un autre de taille `size` : adossé ou accroché, son dos reste où il était ; sinon, son centre. */
+export function swapPose(before: Body, size: Shape['size']): Pose {
+  if (before.mount !== 'wall' && (before.mount !== 'floor' || !isWallBacked(before.slot))) return before.pose;
+  const forward = (size[2] - before.size[2]) / 2;
+  return { ...before.pose, x: before.pose.x + before.box.s * forward, y: before.pose.y - before.box.c * forward };
+}
+
 /** Le même objet, déplacé sans tourner. */
 export function shifted(body: Body, dx: number, dy: number): Body {
   return { ...body, pose: { ...body.pose, x: body.pose.x + dx, y: body.pose.y + dy }, box: moved(body.box, dx, dy) };

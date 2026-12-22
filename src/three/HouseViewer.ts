@@ -9,6 +9,7 @@ import {
   MathUtils, PerspectiveCamera, Raycaster, SRGBColorSpace, Scene, TextureLoader, Vector2, Vector3, WebGLRenderer,
   type Mesh, type MeshStandardMaterial, type Object3D,
 } from 'three';
+import { mountOf } from '../layout/bodies';
 import { nearestRoom } from '../layout/rooms';
 import type { AppData, Layout, MaterialTarget, PlanData, Point2, Property, SurfaceFinish } from '../types';
 import { FurnitureManager, sharedLoaders, type PlacedItem } from './FurnitureManager';
@@ -20,7 +21,8 @@ import { furnitureRoot, levelOf, resolveKind } from './conventions';
 import { HouseModel } from './house/HouseModel';
 import { Surfaces } from './house/Surfaces';
 import { mergeStatic } from './house/mergeStatic';
-import { ContactShadows, type ShadowCaster } from './render/contactShadows';
+import { blocksSun } from './render/blocksSun';
+import { ContactShadows, type Rug, type ShadowCaster } from './render/contactShadows';
 import type { SunSite } from './render/daylight';
 import { LibMaterials, type LibMaterialFile } from './render/libMaterials';
 import { LightVolume } from './render/lightVolume';
@@ -82,7 +84,7 @@ const DOORWAY = 0.5;
 const RECENTER_RATE = 9;
 /** Autour de l'escalier (m), on voit les deux étages : leurs meubles restent affichés. */
 const STAIR_VIEW = 3.2;
-/** Marque au sol d'un meuble : pleine pour un caisson, légère pour un meuble sur pieds. */
+/** Marque au sol d'un meuble sans ombre calculée : pleine pour un caisson, légère pour un meuble sur pieds. */
 const LIGHT_BASE = new Set(['chair', 'stool', 'dining_table', 'coffee_table', 'side_table', 'desk', 'desk_chair', 'console', 'bench', 'outdoor_table', 'outdoor_seat', 'lamp_floor']);
 const CONTACT = { light: 0.32, solid: 0.62 };
 
@@ -191,6 +193,7 @@ export class HouseViewer {
       sharedLoaders(this.renderer).gltf.loadAsync(`${BASE}models/${property.model}`),
       LightVolume.load(`${BASE}data/light/${property.id}.bin`, plan),
       fetch(`${BASE}data/lib-materials.json`).then((r) => (r.ok ? (r.json() as Promise<LibMaterialFile>) : null)).catch(() => null),
+      this.contact.load(BASE),
     ]);
     if (this.disposed) {
       volume?.dispose();
@@ -225,7 +228,11 @@ export class HouseViewer {
     // Collisions et portes se lisent sur la maison d'origine, avant la fusion des maillages.
     const world = collisionWorldFromScene(root);
     this.doors = doorsFromScene(root, { initial: 'open', duration: reducedMotion() ? 0 : undefined });
-    root.traverse((o) => { if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = true; });
+    root.traverse((o) => {
+      if (!(o as Mesh).isMesh) return;
+      o.castShadow = blocksSun((o as Mesh).material);
+      o.receiveShadow = true;
+    });
     this.findStairs(root);
     mergeStatic(root);
 
@@ -334,8 +341,8 @@ export class HouseViewer {
     if (!house || !furnisher) return;
     const shown = furnisher.items().filter((p) => this.isShown(p));
     for (const { index, group } of house.levels) {
-      const casters = shown.filter((p) => p.item.level === index && (p.def.mount ?? 'floor') === 'floor').map(casterOf);
-      this.contact.update(index, group, casters);
+      const here = shown.filter((p) => p.item.level === index);
+      this.contact.update(index, group, here.filter((p) => mountOf(p.def) === 'floor').map(casterOf), here.filter((p) => mountOf(p.def) === 'rug').map(rugOf));
     }
     this.lighting.setLamps(lampsOf(shown));
     this.lib?.setLamps(this.lighting.lampLevel);
@@ -752,7 +759,12 @@ export class HouseViewer {
 
 function casterOf({ node, half, def }: PlacedItem): ShadowCaster {
   const { x, y, z } = node.position;
-  return { x, y, z, rot: node.rotation.y, half, strength: LIGHT_BASE.has(def.slot ?? '') ? CONTACT.light : CONTACT.solid };
+  return { id: def.id, x, y, z, rot: node.rotation.y, half, strength: LIGHT_BASE.has(def.slot ?? '') ? CONTACT.light : CONTACT.solid };
+}
+
+function rugOf({ node, half, height }: PlacedItem): Rug {
+  const { x, y, z } = node.position;
+  return { x, z, rot: node.rotation.y, half, top: y + height };
 }
 
 const groundKeyOf = ({ uid, def, node: { position: p, rotation } }: PlacedItem): string =>

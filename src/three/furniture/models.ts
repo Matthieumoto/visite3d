@@ -8,9 +8,9 @@ import {
 } from 'three';
 import type { FurnitureDef } from '../../types';
 import { buildProceduralFurniture } from '../proceduralFurniture';
+import { blocksSun } from '../render/blocksSun';
 import { parseLibName } from '../render/libMaterials';
 import { isTint, Palette, type LibMaterial } from './palette';
-import { buildTv, carriesTv } from './tv';
 
 export type { LibMaterial } from './palette';
 
@@ -73,7 +73,6 @@ function fitted(model: Object3D, def: FurnitureDef): Group {
 function prototypeOf(model: Object3D, def: FurnitureDef, common: boolean): Group {
   const root = new Group();
   root.add(fitted(model, def));
-  if (carriesTv(def)) root.add(buildTv(def.dimensions[1]));
   root.traverse((o) => { o.name = ''; });
   for (const mesh of meshesOf(root)) {
     mesh.castShadow = mesh.receiveShadow = true;
@@ -152,6 +151,7 @@ export class FurnitureModels {
     for (const { mesh, source } of copy.parts) {
       const { material, own } = this.palette.pick(source, color, copy.common);
       mesh.material = material;
+      mesh.castShadow = blocksSun(material);
       if (!own) continue;
       materials.add(material);
       if (isTint(source)) tints.add(material);

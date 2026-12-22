@@ -7,6 +7,7 @@ import type {
   ItemOverride, Layout, LayoutItem, LayoutStateV2, PlanData, Point2, RoomDecor, RoomFinish, SurfaceFinish,
 } from '../types';
 import { ambianceColor, decorOf } from './ambiance';
+import { bodyAt, shapeOf, swapPose } from './bodies';
 import { normalizeDeg } from './geometry';
 import { nearestRoom, roomKindOf } from './rooms';
 import { firstVariant, variantFor } from './variants';
@@ -128,8 +129,22 @@ function usable(ctx: LayoutContext, id: string | undefined): FurnitureDef | null
 function originModel(ctx: LayoutContext, state: LayoutStateV2, item: LayoutItem): FurnitureDef | null {
   const chosen = usable(ctx, state.overrides[item.uid]?.model);
   if (chosen) return chosen;
+  return fileModel(ctx, state.style, item);
+}
+
+/** Modèle que le fichier donne à un emplacement dans ce style, avant tout choix de l'utilisateur. */
+function fileModel(ctx: LayoutContext, style: string, item: LayoutItem): FurnitureDef | null {
   if (item.model) return usable(ctx, item.model);
-  return usable(ctx, ctx.styles.get(state.style)?.slots[item.slot]) ?? ctx.fallback.get(item.slot) ?? null;
+  return usable(ctx, ctx.styles.get(style)?.slots[item.slot]) ?? ctx.fallback.get(item.slot) ?? null;
+}
+
+/** Le fichier place le meuble du style de départ : un modèle plus profond ou plus mince garde son dos contre le même mur. */
+function filePlace(ctx: LayoutContext, item: LayoutItem, def: FurnitureDef): Point2 {
+  const first = fileModel(ctx, ctx.layout.defaultStyle, item);
+  if (!first || first === def) return item.at;
+  const [x, y] = item.at;
+  const pose = swapPose(bodyAt(shapeOf(item.uid, item.level, first), { x, y, rot: item.rot, z: 0 }), def.dimensions);
+  return point([pose.x, pose.y]);
 }
 
 const decorIn = (ctx: LayoutContext, state: LayoutStateV2): AmbianceDecor | undefined =>
@@ -148,7 +163,7 @@ function resolveOrigin(ctx: LayoutContext, state: LayoutStateV2, item: LayoutIte
   const o = state.overrides[item.uid] ?? {};
   return {
     uid: item.uid, origin: 'layout', item, def, level: item.level,
-    at: o.at ?? item.at, rot: o.rot ?? item.rot, z: o.z ?? item.z,
+    at: o.at ?? filePlace(ctx, item, def), rot: o.rot ?? item.rot, z: o.z ?? item.z,
     variant: firstVariant(def, o.variant, shadeOf(ctx, state, def, ctx.homes.get(item.uid)), o.model ? undefined : item.variant),
     hidden: !!o.removed || (state.emptied && !item.fixed),
   };

@@ -26,7 +26,8 @@ const PARTS: readonly { id: DayPart; label: string; icon: IconName }[] = [
   { id: 'soir', label: 'Soir', icon: 'moon' },
 ];
 
-export const DEFAULT_MOMENT: Moment = { season: 2, hour: 17.5 };
+/** Un soir d'été : assez bas pour entrer par les portes-fenêtres, assez haut pour éclairer la façade. */
+export const DEFAULT_MOMENT: Moment = { season: 2, hour: 19 };
 
 /** Date du calendrier de cette année-là. */
 export const dateOf = ({ season, hour }: Moment, year: number): Date => {

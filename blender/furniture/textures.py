@@ -58,19 +58,27 @@ def save(name: str, img: np.ndarray, quality: int = 82) -> None:
 
 
 def wood() -> None:
-    """Fil du bois le long de U : veines (cernes déformés), pores courts, nuances larges."""
+    """
+    Fil du bois le long de U, comme une planche de chêne sciée droit : cernes presque parallèles, d'écart et de force
+    inégaux, qui dérivent lentement ; pores courts rangés le long du cerne. Peu de contraste : de loin, on voit une teinte.
+    """
     h, w = 512, 1024
-    u, v = grid(h, w)
-    warp = 1.5 * noise(h, w, 1.6, 2.2, 3) + 0.35 * noise(h, w, 5, 7, 4)
-    rings = 0.5 + 0.5 * np.sin(TAU * (11 * v + 0.36 * warp))
-    rings = rings ** 1.7
-    fine = noise(h, w, 7, 170, 5)
-    pores = smooth(1.15, 2.3, noise(h, w, 26, 210, 6)) * (0.45 + 0.55 * rings)
-    broad = noise(h, w, 2, 5, 7)
-    tone = 0.93 - 0.13 * rings + 0.022 * fine - 0.2 * pores + 0.025 * broad
-    warm = np.dstack([tone, tone * (0.985 - 0.03 * rings), tone * (0.965 - 0.07 * rings)])
-    save("wood_color", warm)
-    save("wood_normal", normal_map(-1.0 * pores + 0.1 * fine - 0.12 * rings, 0.9), 86)
+    _, v = grid(h, w)
+    count = 34
+    rng = np.random.default_rng(3)
+    drift = 0.85 * noise(h, w, 1.1, 1.6, 3) + 0.14 * noise(h, w, 3.5, 6, 4)
+    spacing = 1.1 * noise(h, w, 0.2, 5, 8)
+    phase = count * v + drift + spacing
+    index = np.floor(phase).astype(int) % count
+    along = phase - np.floor(phase)
+    strength = rng.uniform(0.25, 1.0, count)[index]
+    ring = strength * np.exp(-3.4 * along) * smooth(0, 0.06, along)      # trait net d'un côté, fondu de l'autre
+    fine = noise(h, w, 4, 190, 5)
+    pores = smooth(1.2, 2.4, noise(h, w, 22, 230, 6)) * (0.25 + 0.75 * np.exp(-2.2 * along))
+    broad = noise(h, w, 1.4, 4, 7)
+    tone = 0.965 - 0.085 * ring + 0.011 * fine - 0.085 * pores + 0.014 * broad
+    save("wood_color", np.dstack([tone, tone * (0.995 - 0.02 * ring), tone * (0.985 - 0.045 * ring)]))
+    save("wood_normal", normal_map(-1.0 * pores + 0.1 * fine - 0.25 * ring, 0.7), 86)
 
 
 def weave(name: str, threads: int, contrast: float, irregular: float, seed: int, strength: float) -> None:

@@ -9,7 +9,6 @@ import type { Ray } from '../../layout/drag';
 import type { ResolvedItem } from '../../layout/state';
 import type { FurnitureDef, Point2 } from '../../types';
 import type { FurnitureModels, ModelCopy } from './models';
-import { carriesTv, TV_HEIGHT } from './tv';
 import type { FurnitureHost, FurnitureObstacle, PlacedItem } from './types';
 
 /** Un meuble plus bas que ça ne gêne pas la marche (m). */
@@ -145,7 +144,7 @@ export class FurnitureStage {
     const [width, height, depth] = def.dimensions;
     const placed: PlacedItem = {
       uid, item: item.item, def, origin, node, variant: item.variant, half: [width / 2, depth / 2],
-      height: height + (carriesTv(def) ? TV_HEIGHT : 0), ...this.models.paint(copy, item.variant?.color),
+      height, ...this.models.paint(copy, item.variant?.color),
     };
     this.entries.set(uid, { placed, copy, hidden: false, pose: null });
   }

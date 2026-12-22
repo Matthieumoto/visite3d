@@ -8,6 +8,8 @@ import { planLevel } from './rooms';
 
 /** Débattement à laisser libre devant une porte, de chaque côté du mur (m). */
 export const DOOR_CLEARANCE = 0.7;
+/** Un point à cette distance derrière une porte, sous le toit mais dans aucune pièce, est au fond d'un placard (m). */
+const CLOSET_PROBE = 0.25;
 /** Une fenêtre qui descend plus bas que ça est une porte-fenêtre : on y passe. */
 const PASSAGE_SILL = 0.1;
 const RAILING_THICKNESS = 0.05;
@@ -100,14 +102,15 @@ function piercedBoxes(wall: PlanWall): Obb[] {
   return remaining(0, length, holes).map(([a, b]) => obbAlong(at(a), at(b), wall.thickness));
 }
 
-function passagesOf(wall: PlanWall): Passage[] {
+/** Zones à laisser libres de part et d'autre des portes d'un mur. `isCloset` dit si un point est au fond d'un placard : là, on range. */
+function passagesOf(wall: PlanWall, isCloset: (at: Point2) => boolean): Passage[] {
   return wall.openings.filter(isPassage).flatMap((o) => {
     const rot = (Math.atan2(o.dir[1], o.dir[0]) * 180) / Math.PI;
-    const away = o.thickness / 2 + DOOR_CLEARANCE / 2;
-    return [1, -1].map((side) => ({
+    const beside = (side: number, away: number): Point2 => [o.at[0] - o.dir[1] * away * side, o.at[1] + o.dir[0] * away * side];
+    return [1, -1].filter((side) => !isCloset(beside(side, o.thickness / 2 + CLOSET_PROBE))).map((side) => ({
       name: o.name,
       type: o.type,
-      box: obb(o.at[0] - o.dir[1] * away * side, o.at[1] + o.dir[0] * away * side, o.width / 2, DOOR_CLEARANCE / 2, rot),
+      box: obb(...beside(side, (o.thickness + DOOR_CLEARANCE) / 2), o.width / 2, DOOR_CLEARANCE / 2, rot),
     }));
   });
 }
@@ -157,6 +160,7 @@ export function levelSpace(plan: PlanData | null | undefined, index: number): Le
   if (!level) return null;
   const polygons = (kind: Solid['kind'], list: readonly { name: string; outer: readonly Point2[] }[]) =>
     list.flatMap((s) => coverPolygon(s.outer).map((box): Solid => ({ name: s.name, kind, box })));
+  const isCloset = (at: Point2) => pointInPolygon(at, level.footprint) && !level.rooms.some((r) => pointInPolygon(at, r.polygon));
   return {
     index,
     height: level.height,
@@ -170,7 +174,7 @@ export function levelSpace(plan: PlanData | null | undefined, index: number): Le
       ...level.railings.map((r): Solid => ({ name: r.name, kind: 'railing', box: obbAlong(r.from, r.to, RAILING_THICKNESS) })),
     ],
     pierced: level.walls.flatMap(piercedBoxes),
-    passages: level.walls.flatMap(passagesOf),
+    passages: level.walls.flatMap((w) => passagesOf(w, isCloset)),
     faces: [
       ...level.rooms.flatMap((r) => facesAlong(r.polygon, level.walls, r.id, 1)),
       ...facesAlong(level.footprint, level.walls.filter((w) => w.exterior), null, -1),

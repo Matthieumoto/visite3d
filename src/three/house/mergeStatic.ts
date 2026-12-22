@@ -7,6 +7,7 @@
  */
 import { BufferGeometry, Float32BufferAttribute, Matrix3, Matrix4, Mesh, Vector3, type Material, type Object3D } from 'three';
 import { kindOf, levelIndexOf, resolveKind, type NodeKind } from '../conventions';
+import { blocksSun } from '../render/blocksSun';
 
 const STATIC = new Set<NodeKind>(['wall', 'floor', 'ceiling', 'roof', 'window', 'stairs', 'railing', 'terrain']);
 
@@ -44,7 +45,8 @@ function mergeInto(parent: Object3D): void {
   for (const { kind, material, meshes } of batches.values()) {
     const merged = new Mesh(mergeGeometry(meshes, toParent), material);
     merged.name = `${kind}_reuni_${serial++}`;
-    merged.castShadow = merged.receiveShadow = true;
+    merged.castShadow = blocksSun(material);
+    merged.receiveShadow = true;
     merged.userData = { merged: true, room: roomOfMaterial(material.name) };
     for (const mesh of meshes) detach(mesh, parent);
     parent.add(merged);

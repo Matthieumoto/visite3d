@@ -21,6 +21,7 @@
     "smoke": "node scripts/smoke-viewer.mjs",
     "smoke:walk": "node scripts/smoke-walk.mjs",
     "furniture": "node scripts/make-furniture.mjs",
+    "shades": "node scripts/bake-shades.mjs",
     "houses": "node -e \"for (const f of require('fs').readdirSync('blender/plans')) if (f.endsWith('.json') && !f.includes('schema')) { const r = require('child_process').spawnSync('node', ['scripts/make-house.mjs', 'blender/plans/' + f], { stdio: 'inherit' }); if (r.status) process.exit(r.status); }\""
   },
   "dependencies": {

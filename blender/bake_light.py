@@ -28,6 +28,7 @@ Z_SHIFT = 0.05           # première couche de sondes juste au-dessus du sol
 DIRS = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]   # repère du plan (Z vers le haut)
 LAMP_DROP = 0.35         # m sous le plafond
 BIG_ROOM = 21.0          # m² : au-delà, deux plafonniers
+LAMP_COLOR = (1.0, 0.9, 0.79)     # à peine chaud : l'œil s'y fait, sinon une pièce sans fenêtre paraît pêche. Le ton du soir est ajouté par le site
 DAY_LAMP = 0.035         # part des plafonniers laissés allumés en journée dans les pièces aveugles
 # Mise à l'échelle du regard : l'œil s'habitue à chaque pièce. Sans elle, une chambre est noire à côté d'une façade.
 EYE_REF, EYE_GAIN, EYE_ADAPT = 0.02, 30.0, 0.7
@@ -191,7 +192,7 @@ def add_lamps(plan):
             for i, (x, y) in enumerate(points):
                 light = bpy.data.lights.new(f"lamp_{room['id']}_{i}", "POINT")
                 light.energy, light.shadow_soft_size = max(watts, 9.0), 0.12
-                light.color = (1.0, 0.8, 0.6)
+                light.color = LAMP_COLOR
                 ob = bpy.data.objects.new(light.name, light)
                 ob.location = (x, y, lv["z"] + lv["height"] - LAMP_DROP)
                 bpy.context.scene.collection.objects.link(ob)

@@ -4,7 +4,7 @@
  */
 import type { LayoutStateV2 } from '../types';
 import { arrange, type Bodies } from './arrangement';
-import { bodyAt, isWallBacked, shapeOf, type Body, type Pose, type Shape } from './bodies';
+import { bodyAt, shapeOf, swapPose, type Body, type Pose } from './bodies';
 import type { LevelSpace } from './level';
 import { blockersOf, isFree, settle, type Scene } from './placement';
 import { snapPose } from './snap';
@@ -13,15 +13,10 @@ import { defaultZ, suggestPose } from './suggest';
 
 /** Un meuble qui ne tient plus est décalé de ça au plus ; au-delà, on cherche une autre place dans la pièce (m). */
 const NUDGE = 0.6;
+/** Deux places plus proches que ça sont la même (m). */
+const SAME = 1e-3;
 
 type SpaceOf = (level: number) => LevelSpace | null;
-
-/** Place d'un meuble remplacé par un autre de taille `size` : adossé ou accroché, son dos reste où il était ; sinon, son centre. */
-export function swapPose(before: Body, size: Shape['size']): Pose {
-  if (before.mount !== 'wall' && (before.mount !== 'floor' || !isWallBacked(before.slot))) return before.pose;
-  const forward = (size[2] - before.size[2]) / 2;
-  return { ...before.pose, x: before.pose.x + before.box.s * forward, y: before.pose.y - before.box.c * forward };
-}
 
 function freePlace(scene: Scene, body: Body): Pose | null {
   const snapped = bodyAt(body, snapPose(scene, body));
@@ -53,13 +48,13 @@ export function refit(ctx: LayoutContext, state: LayoutStateV2, uids: readonly s
 /** Place d'un objet dont le modèle change. null : il reste exactement où il est. */
 function movedBy(was: ResolvedItem, now: ResolvedItem, scene: Scene, byHand: boolean): Move | null {
   const shape = shapeOf(now.uid, now.level, now.def), old = shapeOf(was.uid, was.level, was.def);
-  const [x, y] = now.at;
   if (shape.mount !== old.mount) {
+    const [x, y] = now.at;
     const { x: nx, y: ny, rot, z } = suggestPose(scene, shape, [x, y], now.rot) ?? { x, y, rot: now.rot, z: defaultZ(scene.space, shape) };
     return { at: [nx, ny], rot, z };
   }
-  const { x: nx, y: ny } = swapPose(bodyAt(old, { x, y, rot: now.rot, z: 0 }), shape.size);
-  return byHand && (nx !== x || ny !== y) ? { at: [nx, ny] } : null;
+  const { x, y } = swapPose(bodyAt(old, { x: was.at[0], y: was.at[1], rot: now.rot, z: 0 }), shape.size);
+  return byHand && Math.hypot(x - now.at[0], y - now.at[1]) > SAME ? { at: [x, y] } : null;
 }
 
 /**

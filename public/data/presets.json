@@ -1,238 +1,131 @@
 {
-  "version": 1,
-  "defaultPresetId": "moderne",
-  "presets": [
-    {
-      "id": "moderne",
-      "name": "Moderne",
-      "tagline": "Lignes nettes, tons froids, touches de métal.",
-      "swatch": [
-        "#e9e9ea",
-        "#6d6f73",
-        "#44474c"
-      ],
-      "wall": {
-        "materialId": "wall-plain-white",
-        "color": "#e9e9ea"
-      },
-      "floor": {
-        "materialId": "floor-tiles-grey"
-      },
-      "roof": {
-        "materialId": "roof-bac-anthracite"
-      },
-      "furnitureVariants": {
-        "sofa_01": "anthracite",
-        "coffee_table_01": "noir",
-        "dining_table_01": "blanc",
-        "bed_01": "gris",
-        "tv_unit_01": "noir"
-      },
-      "plants": true,
-      "lighting": {
-        "sun": 2.6,
-        "sunColor": "#fff6ea",
-        "ambient": 0.55,
-        "sky": "#dfe7ef"
-      }
-    },
-    {
-      "id": "sobre",
-      "name": "Sobre / Minimaliste",
-      "tagline": "Blanc, bois clair, rien de superflu.",
-      "swatch": [
-        "#f2efe9",
-        "#cfae82",
-        "#e5ddcd"
-      ],
-      "wall": {
-        "materialId": "wall-plain-white",
-        "color": "#f2efe9"
-      },
-      "floor": {
-        "materialId": "floor-oak-light"
-      },
-      "roof": {
-        "materialId": "roof-tiles-slate"
-      },
-      "furnitureVariants": {
-        "sofa_01": "sable",
-        "coffee_table_01": "blanc",
-        "dining_table_01": "chene",
-        "bed_01": "ecru",
-        "tv_unit_01": "chene"
-      },
-      "plants": false,
-      "lighting": {
-        "sun": 2.4,
-        "sunColor": "#fffaf0",
-        "ambient": 0.65,
-        "sky": "#e9eef2"
-      }
-    },
-    {
-      "id": "chaleureux",
-      "name": "Chaleureux",
-      "tagline": "Teintes sable et terracotta, bois fumé.",
-      "swatch": [
-        "#d9c3a0",
-        "#6b4a30",
-        "#b4694a"
-      ],
-      "wall": {
-        "materialId": "wall-plain-white",
-        "color": "#d9c3a0"
-      },
-      "floor": {
-        "materialId": "floor-oak-dark"
-      },
-      "roof": {
-        "materialId": "roof-tiles-terracotta"
-      },
-      "furnitureVariants": {
-        "sofa_01": "terracotta",
-        "coffee_table_01": "chene",
-        "dining_table_01": "noyer",
-        "bed_01": "ecru",
-        "tv_unit_01": "chene"
-      },
-      "plants": true,
-      "lighting": {
-        "sun": 2.2,
-        "sunColor": "#ffd9a8",
-        "ambient": 0.5,
-        "sky": "#f0e2cf"
-      }
-    },
-    {
-      "id": "vegetalise",
-      "name": "Végétalisé",
-      "tagline": "Vert sauge, bois naturel, plantes partout.",
-      "swatch": [
-        "#b7c2ad",
-        "#cfae82",
-        "#4f7a46"
-      ],
-      "wall": {
-        "materialId": "wall-plain-white",
-        "color": "#b7c2ad"
-      },
-      "floor": {
-        "materialId": "floor-oak-light"
-      },
-      "roof": {
-        "materialId": "roof-tiles-terracotta"
-      },
-      "furnitureVariants": {
-        "sofa_01": "sable",
-        "coffee_table_01": "chene",
-        "dining_table_01": "chene",
-        "bed_01": "vert",
-        "tv_unit_01": "chene"
-      },
-      "plants": true,
-      "lighting": {
-        "sun": 2.5,
-        "sunColor": "#fff8e6",
-        "ambient": 0.6,
-        "sky": "#dfeadf"
-      }
-    },
-    {
-      "id": "nuit",
-      "name": "Bleu nuit",
-      "tagline": "Ambiance sombre et élégante, béton et granit.",
-      "swatch": [
-        "#2f3e56",
-        "#585a5e",
-        "#8d9096"
-      ],
-      "wall": {
-        "materialId": "wall-plain-white",
-        "color": "#2f3e56"
-      },
-      "floor": {
-        "materialId": "floor-granite"
-      },
-      "roof": {
-        "materialId": "roof-zinc"
-      },
-      "furnitureVariants": {
-        "sofa_01": "sable",
-        "coffee_table_01": "noir",
-        "dining_table_01": "noyer",
-        "bed_01": "gris",
-        "tv_unit_01": "noir"
-      },
-      "plants": false,
-      "lighting": {
-        "sun": 1.8,
-        "sunColor": "#cfe0ff",
-        "ambient": 0.4,
-        "sky": "#aab6c8"
-      }
-    }
-  ],
+  "version": 2,
   "defaultFurnitureStyle": "scandinave",
   "furnitureStyles": [
     {
       "id": "scandinave",
       "name": "Scandinave",
       "tagline": "Bois clair, tissus doux, lignes simples.",
-      "swatch": [
-        "#efe9df",
-        "#c9b79c",
-        "#8a9a7b"
-      ],
+      "swatch": ["#efe9df", "#d9ba8d", "#8fa08a"],
       "slots": {
-        "sofa": "sofa_scandi",
-        "armchair": "armchair_scandi",
-        "coffee_table": "coffee_scandi",
-        "media": "media_scandi",
-        "dining_table": "table_scandi",
-        "chair": "chair_scandi",
-        "plant": "plant_monstera",
-        "nightstand": "nightstand_scandi"
+        "sofa": "canape_3p_tissu", "armchair": "fauteuil_bois_scandi", "coffee_table": "table_basse_chene", "side_table": "bout_canape_rond",
+        "media": "meuble_tv_lattes_160", "dining_table": "table_chene_160", "chair": "chaise_bois_courbe", "plant": "plante_monstera",
+        "shelf": "etagere_echelle", "mirror": "miroir_rond_60", "lamp_floor": "lampadaire_trepied", "lamp_table": "lampe_ceramique",
+        "lamp_ceiling": "suspension_dome", "wall_art": "tableau_100x70", "rug": "tapis_berbere_200", "curtain": "rideaux_lin_150",
+        "bed": "lit_double_tete_lin", "nightstand": "chevet_tiroir", "wardrobe": "armoire_coulissante_150", "dresser": "commode_3_tiroirs",
+        "console": "console_entree"
+      }
+    },
+    {
+      "id": "japandi",
+      "name": "Japandi",
+      "tagline": "Volumes ronds, bois fumé, lumière de papier.",
+      "swatch": ["#ddd2c0", "#8a6545", "#5b5a4e"],
+      "slots": {
+        "sofa": "canape_boucle_arrondi", "armchair": "fauteuil_boucle_rond", "coffee_table": "table_basse_galet", "side_table": "bout_canape_rond",
+        "media": "meuble_tv_lattes_160", "dining_table": "table_ronde_110", "chair": "chaise_accoudoirs", "plant": "plante_ficus_lyre",
+        "shelf": "bibliotheque_basse_120", "mirror": "miroir_rond_60", "lamp_floor": "lampadaire_papier", "lamp_table": "lampe_bois",
+        "lamp_ceiling": "suspension_papier", "wall_art": "tableau_abstrait_120x80", "rug": "tapis_boucle_200", "curtain": "rideaux_lin_150",
+        "bed": "futon_140", "nightstand": "chevet_rond", "wardrobe": "armoire_coulissante_200", "dresser": "commode_3_tiroirs",
+        "console": "console_entree"
       }
     },
     {
       "id": "industriel",
       "name": "Industriel",
       "tagline": "Acier noir, cuir, bois brut.",
-      "swatch": [
-        "#2b2b2d",
-        "#7a5a3f",
-        "#b9b3a8"
-      ],
+      "swatch": ["#2b2b2d", "#7d4a2e", "#b9b3a8"],
       "slots": {
-        "sofa": "sofa_indus",
-        "armchair": "armchair_indus",
-        "coffee_table": "coffee_indus",
-        "media": "media_indus_bas",
-        "dining_table": "table_indus",
-        "chair": "chair_indus",
-        "plant": "plant_ficus",
-        "nightstand": "nightstand_scandi"
+        "sofa": "canape_cuir_indus", "armchair": "fauteuil_club", "coffee_table": "table_basse_roulettes", "side_table": "bout_canape_c",
+        "media": "meuble_tv_indus_160", "dining_table": "table_metal_180", "chair": "chaise_metal", "plant": "plante_caoutchouc",
+        "shelf": "etagere_indus_tubes", "mirror": "miroir_rond_60", "lamp_floor": "liseuse", "lamp_table": "lampe_globe",
+        "lamp_ceiling": "suspension_dome", "wall_art": "trio_cadres", "rug": "tapis_boucle_200", "curtain": "rideaux_lin_150",
+        "bed": "lit_160_metal", "nightstand": "chevet_suspendu", "wardrobe": "dressing_ouvert_200", "dresser": "commode_haute_5_tiroirs",
+        "console": "console_entree"
+      }
+    },
+    {
+      "id": "mediterraneen",
+      "name": "Méditerranéen",
+      "tagline": "Terre cuite, cannage et fibres naturelles.",
+      "swatch": ["#e7c3a1", "#b5623f", "#7c8a68"],
+      "slots": {
+        "sofa": "canape_3p_tissu", "armchair": "fauteuil_rotin", "coffee_table": "table_basse_coffre", "side_table": "bout_canape_rond",
+        "media": "meuble_tv_lattes_160", "dining_table": "table_ronde_110", "chair": "chaise_cannage", "plant": "plante_olivier",
+        "shelf": "etagere_echelle", "mirror": "miroir_soleil", "lamp_floor": "lampadaire_papier", "lamp_table": "lampe_ceramique",
+        "lamp_ceiling": "suspension_rotin", "wall_art": "assiettes_murales", "rug": "tapis_berbere_200", "curtain": "rideaux_lin_150",
+        "bed": "lit_140_cannage", "nightstand": "chevet_cannage", "wardrobe": "armoire_cannage", "dresser": "commode_3_tiroirs",
+        "console": "console_entree"
+      }
+    },
+    {
+      "id": "jardin",
+      "name": "Jardin d’hiver",
+      "tagline": "Rotin, bois cintré et grandes feuilles.",
+      "swatch": ["#a8b79c", "#47604e", "#d9b36a"],
+      "slots": {
+        "sofa": "canape_rotin", "armchair": "fauteuil_bascule", "coffee_table": "table_basse_ronde", "side_table": "bout_canape_rond",
+        "media": "meuble_tv_lattes_160", "dining_table": "table_chene_160", "chair": "chaise_bistrot", "plant": "plante_monstera",
+        "shelf": "etagere_echelle", "mirror": "miroir_soleil", "lamp_floor": "lampadaire_trepied", "lamp_table": "lampe_bois",
+        "lamp_ceiling": "suspension_rotin", "wall_art": "trio_cadres", "rug": "tapis_jute_rond_160", "curtain": "voilage_150",
+        "bed": "lit_140_cannage", "nightstand": "chevet_cannage", "wardrobe": "armoire_cannage", "dresser": "commode_3_tiroirs",
+        "console": "console_entree"
       }
     },
     {
       "id": "classique",
       "name": "Classique",
       "tagline": "Bois sombre, velours, moulures.",
-      "swatch": [
-        "#5a3b27",
-        "#8c2f39",
-        "#e6dccb"
-      ],
+      "swatch": ["#5a3b27", "#4f6658", "#e6dccb"],
       "slots": {
-        "sofa": "sofa_classique",
-        "armchair": "armchair_classique",
-        "coffee_table": "coffee_classique",
-        "media": "media_classique",
-        "dining_table": "table_classique",
-        "chair": "chair_classique",
-        "plant": "plant_ficus",
-        "nightstand": "nightstand_classique"
+        "sofa": "canape_chesterfield", "armchair": "fauteuil_bergere", "coffee_table": "table_basse_classique", "side_table": "bout_canape_rond",
+        "media": "meuble_tv_classique_150", "dining_table": "table_classique_160", "chair": "chaise_medaillon", "plant": "plante_olivier",
+        "shelf": "bibliotheque_haute_80", "mirror": "miroir_soleil", "lamp_floor": "liseuse", "lamp_table": "lampe_laiton",
+        "lamp_ceiling": "lustre_classique", "wall_art": "tableau_100x70", "rug": "tapis_persan_200", "curtain": "rideaux_velours_150",
+        "bed": "lit_160_velours", "nightstand": "chevet_tiroir", "wardrobe": "armoire_miroir_3_portes", "dresser": "commode_3_tiroirs",
+        "console": "console_entree"
+      }
+    },
+    {
+      "id": "bord-de-mer",
+      "name": "Bord de mer",
+      "tagline": "Bois flotté, lin blanc, rayures bleues.",
+      "swatch": ["#a9c6d4", "#f3f4f1", "#cdb48e"],
+      "slots": {
+        "sofa": "canape_2p_tissu", "armchair": "fauteuil_rotin", "coffee_table": "table_basse_coffre", "side_table": "bout_canape_rond",
+        "media": "meuble_tv_laque_140", "dining_table": "table_ronde_110", "chair": "chaise_bois_courbe", "plant": "plante_caoutchouc",
+        "shelf": "etagere_echelle", "mirror": "miroir_rond_60", "lamp_floor": "lampadaire_papier", "lamp_table": "lampe_ceramique",
+        "lamp_ceiling": "suspension_rotin", "wall_art": "trio_cadres", "rug": "tapis_raye_160", "curtain": "voilage_150",
+        "bed": "lit_140_lattes", "nightstand": "chevet_tiroir", "wardrobe": "armoire_2_portes", "dresser": "commode_3_tiroirs",
+        "console": "console_entree"
+      }
+    },
+    {
+      "id": "contemporain",
+      "name": "Contemporain",
+      "tagline": "Velours, marbre et laiton.",
+      "swatch": ["#2f3e56", "#b98a35", "#e7dcc6"],
+      "slots": {
+        "sofa": "canape_boucle_arrondi", "armchair": "fauteuil_coquille", "coffee_table": "table_basse_verre", "side_table": "bout_canape_rond",
+        "media": "meuble_tv_laque_140", "dining_table": "table_tulipe_ovale", "chair": "chaise_velours", "plant": "plante_ficus_lyre",
+        "shelf": "bibliotheque_haute_80", "mirror": "miroir_rond_60", "lamp_floor": "liseuse", "lamp_table": "lampe_laiton",
+        "lamp_ceiling": "suspension_globe_laiton", "wall_art": "tableau_abstrait_120x80", "rug": "tapis_organique_200", "curtain": "rideaux_velours_150",
+        "bed": "lit_160_velours", "nightstand": "chevet_rond", "wardrobe": "armoire_coulissante_200", "dresser": "commode_3_tiroirs",
+        "console": "console_entree"
+      }
+    },
+    {
+      "id": "retro",
+      "name": "Rétro",
+      "tagline": "Velours côtelé, coques et noyer.",
+      "swatch": ["#e0a43a", "#b5562f", "#6b4a2f"],
+      "slots": {
+        "sofa": "canape_modulable_2p", "armchair": "fauteuil_coquille", "coffee_table": "table_basse_gigogne", "side_table": "bout_canape_rond",
+        "media": "meuble_tv_laque_140", "dining_table": "table_tulipe_ovale", "chair": "chaise_coque", "plant": "plante_monstera",
+        "shelf": "bibliotheque_basse_120", "mirror": "miroir_soleil", "lamp_floor": "lampadaire_trepied", "lamp_table": "lampe_champignon",
+        "lamp_ceiling": "suspension_dome", "wall_art": "tableau_abstrait_120x80", "rug": "tapis_organique_200", "curtain": "rideaux_lin_150",
+        "bed": "lit_140_lattes", "nightstand": "chevet_rond", "wardrobe": "armoire_2_portes", "dresser": "commode_3_tiroirs",
+        "console": "console_entree"
       }
     }
   ],
@@ -274,7 +167,7 @@
       "name": "Japandi",
       "tagline": "Argile, lin brut et chêne fumé.",
       "swatch": ["#d3c3ab", "#b9b39f", "#8a6545", "#5b5a4e"],
-      "style": "scandinave",
+      "style": "japandi",
       "wood": "#8a6545",
       "rooms": {
         "autre": {"wall": {"materialId": "wall-paint-plaster", "color": "#e2d8c8"}, "floor": {"materialId": "floor-oak-honey"}},
@@ -338,7 +231,7 @@
       "name": "Terracotta",
       "tagline": "Terre cuite, ocre et fibres naturelles.",
       "swatch": ["#cf9273", "#dfb981", "#f0e2cf", "#7c8a68"],
-      "style": "scandinave",
+      "style": "mediterraneen",
       "wood": "#a9743f",
       "rooms": {
         "autre": {"wall": {"materialId": "wall-plain-white", "color": "#f0e2cf"}, "floor": {"materialId": "floor-tomettes"}},
@@ -370,7 +263,7 @@
       "name": "Jardin d’hiver",
       "tagline": "Feuillages, verts profonds et rotin.",
       "swatch": ["#a9b89e", "#47604e", "#d9cfae", "#d9b36a"],
-      "style": "scandinave",
+      "style": "jardin",
       "wood": "#c09a66",
       "rooms": {
         "autre": {"wall": {"materialId": "wall-plain-white", "color": "#eef0e4"}, "floor": {"materialId": "floor-oak-light"}},
@@ -434,7 +327,7 @@
       "name": "Bord de mer",
       "tagline": "Bois flotté, bleu large et lin blanc.",
       "swatch": ["#a9c6d4", "#f3f4f1", "#2f5f7d", "#e6d3ae"],
-      "style": "scandinave",
+      "style": "bord-de-mer",
       "wood": "#cdb48e",
       "rooms": {
         "autre": {"wall": {"materialId": "wall-plain-white", "color": "#f3f4f1"}, "floor": {"materialId": "floor-oak-white"}},
@@ -466,7 +359,7 @@
       "name": "Bleu nuit",
       "tagline": "Murs profonds, laiton et velours moutarde.",
       "swatch": ["#3a4f6b", "#b98a35", "#3f5749", "#5b3f4d"],
-      "style": "classique",
+      "style": "contemporain",
       "wood": "#5a3b27",
       "rooms": {
         "autre": {"wall": {"materialId": "wall-plain-white", "color": "#e6e1d6"}, "floor": {"materialId": "floor-herringbone-dark"}},
@@ -498,7 +391,7 @@
       "name": "Années 70",
       "tagline": "Soleils, orange brûlé et noyer.",
       "swatch": ["#e9b872", "#b5562f", "#7a7d3c", "#6b4a2f"],
-      "style": "scandinave",
+      "style": "retro",
       "wood": "#8a5a34",
       "rooms": {
         "autre": {"wall": {"materialId": "wall-plain-white", "color": "#f3e6cd"}, "floor": {"materialId": "floor-herringbone-oak"}},

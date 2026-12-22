@@ -27,6 +27,15 @@ function house() {
 }
 
 describe('mergeStatic', () => {
+  it('une vitre laisse entrer le soleil : elle ne porte pas ombre, son cadre si', () => {
+    const { root, level } = house();
+    const glass = Object.assign(paint('glass'), { transparent: true, opacity: 0.3 });
+    level.add(box('window_a_frame', paint('window_frame')), box('window_a_glass', glass, 3));
+    mergeStatic(root);
+    const cast = Object.fromEntries(meshes(root).map((m) => [(m.material as MeshStandardMaterial).name, m.castShadow]));
+    expect(cast).toEqual({ window_frame: true, glass: false });
+  });
+
   it('réunit les maillages de même matière sans perdre un triangle ni bouger un point', () => {
     const { root, level } = house();
     level.add(box('wall_a', paint('wall_default@sejour')), box('wall_b', paint('wall_default@sejour'), 3), box('wall_c', paint('facade_default'), 6));

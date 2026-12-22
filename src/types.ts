@@ -162,23 +162,6 @@ export interface FurnitureCatalog {
   items: FurnitureDef[];
 }
 
-export interface Preset {
-  id: string;
-  name: string;
-  tagline: string;
-  /** Couleur d'accent affichée sur la pastille. */
-  swatch: string[];
-  /** Les ambiances ne touchent QUE l'intérieur (murs, sols, meubles) : la façade et le toit restent ceux du bien. */
-  wall: { materialId: string; color?: string };
-  floor: { materialId: string };
-  /** Ignoré par le viewer depuis la v2 (gardé pour compatibilité). */
-  roof?: { materialId: string };
-  /** Variante de meuble imposée par id de meuble. */
-  furnitureVariants: Record<string, string>;
-  plants: boolean;
-  lighting: { sun: number; sunColor: string; ambient: number; sky: string };
-}
-
 /** Genre de pièce, lu dans son nom (src/layout/catalog.ts, `roomKindOf`). */
 export type RoomKind =
   | 'sejour' | 'cuisine' | 'chambre' | 'salle-de-bains' | 'wc' | 'entree' | 'bureau' | 'garage' | 'rangement' | 'exterieur';
@@ -228,8 +211,6 @@ export interface FurnitureStyle {
 
 export interface PresetFile {
   version: number;
-  defaultPresetId: string;
-  presets: Preset[];
   ambiances: Ambiance[];
   defaultFurnitureStyle?: string;
   furnitureStyles?: FurnitureStyle[];

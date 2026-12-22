@@ -16,7 +16,7 @@ export interface PlacedItem {
   readonly origin: 'layout' | 'added';
   /** Pivot au pied de l'objet, au centre de l'emprise ; nommé `furniture_<id>` (convention). */
   readonly node: Group;
-  /** Demi-emprise [x, z] avant rotation, et hauteur (téléviseur compris), en mètres. */
+  /** Demi-emprise [x, z] avant rotation, et hauteur, en mètres. */
   half: [number, number];
   readonly height: number;
   /** Coloris affiché. */

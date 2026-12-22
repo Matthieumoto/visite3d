@@ -34,7 +34,7 @@ const layout: Layout = {
   ],
 };
 const presets = {
-  version: 1, defaultPresetId: '', presets: [],
+  version: 1,
   furnitureStyles: [
     { id: 'simple', name: 'Simple', tagline: '', swatch: [], slots: { sofa: 'canape', dining_table: 'table' } },
     { id: 'large', name: 'Large', tagline: '', swatch: [], slots: { sofa: 'canape_angle' } },

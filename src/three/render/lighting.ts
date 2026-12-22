@@ -18,10 +18,10 @@ import { Sky } from './sky';
 const SUN_DISTANCE = 30;
 /** Soleil par défaut, si le bien n'a pas de lieu : mi-hauteur, de trois quarts. */
 const DEFAULT_SUN = { altitude: 38, direction: new Vector3(9, 14, 8).normalize() };
-/** Lumière des plafonniers au plus fort. Leur ton chaud est déjà dans le calcul (blender/bake_light.py). */
-const CEILING_LIGHT = new Color(1, 0.94, 0.86);
+/** Lumière des plafonniers au plus fort : le ton doré du soir, en plus de celui du calcul (blender/bake_light.py). */
+const CEILING_LIGHT = new Color(1, 0.91, 0.78);
 /** Le même vu de dehors, la nuit : l'œil est fait au noir, les fenêtres paraissent plus vives et plus dorées. */
-const WINDOW_GLOW = new Color(1.75, 1.42, 0.98);
+const WINDOW_GLOW = new Color(1.75, 1.26, 0.74);
 /** Vitres éclairées de l'intérieur, vues de dehors : nom de leur matière dans le modèle, teinte et force. */
 const PANE = { name: 'glass', color: '#ffb964', power: 2 };
 /** Part de la clarté du plein air rendue à l'intérieur vu d'en haut, toit et plafonds ôtés. */
@@ -37,8 +37,9 @@ export interface Mood {
 }
 
 const ORDINARY: Mood = { sun: 1, sunColor: '#ffffff', ambient: 1 };
-/** Force du soleil, et de la lumière du ciel quand la maison n'a pas de volume de lumière. */
-const SUNLIGHT = 2.6;
+/** Force du soleil : à pied, l'œil est fait à la pénombre des pièces et ses taches au sol paraissent plus vives. */
+const SUNLIGHT = { walk: 3.8, orbit: 2.6 };
+/** Lumière du ciel quand la maison n'a pas de volume de lumière. */
 const SKYLIGHT = 0.55;
 
 /**
@@ -68,7 +69,7 @@ export interface LightingOptions {
 }
 
 export class Lighting {
-  readonly sun = new DirectionalLight('#ffffff', SUNLIGHT);
+  readonly sun = new DirectionalLight('#ffffff', SUNLIGHT.orbit);
   private readonly hemi = new HemisphereLight('#ffffff', '#c9ccd2', SKYLIGHT);
   private readonly sky = new Sky();
   private readonly lamps: LampPool;
@@ -217,7 +218,7 @@ export class Lighting {
   private apply(): void {
     const { day, mood, walking, lampLevel } = this;
     this.sun.color.copy(day.sunColor).multiply(new Color(mood.sunColor));
-    this.sun.intensity = SUNLIGHT * mood.sun * day.sunPower;
+    this.sun.intensity = (walking ? SUNLIGHT.walk : SUNLIGHT.orbit) * mood.sun * day.sunPower;
     this.sun.castShadow = day.sunPower > 0;
     this.sky.set(day, this.sunDirection);
     this.lamps.setLevel(lampLevel);

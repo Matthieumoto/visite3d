@@ -205,3 +205,40 @@ describe('finitions par pièce', () => {
     expect(setRoomFinish(start, 'cave', null)).toBe(start);
   });
 });
+
+describe('un style aux meubles plus grands', () => {
+  const sized = layoutContext(
+    {
+      ...layout, defaultStyle: 'petit',
+      items: [
+        item('canape', { at: [2, 1.54] }), item('tourne', { at: [0.46, 3], rot: 90 }), item('impose', { model: 'petit_canape', at: [5, 1.54] }),
+        item('table', { slot: 'dining_table', at: [3, 3] }),
+      ],
+    },
+    {
+      version: 1,
+      items: [
+        fakeDef('petit_canape', { slot: 'sofa', dimensions: [2, 0.8, 0.9] }), fakeDef('grand_canape', { slot: 'sofa', dimensions: [2.2, 0.8, 1.1] }),
+        fakeDef('petite_table', { slot: 'dining_table', dimensions: [1.4, 0.75, 0.8] }), fakeDef('grande_table', { slot: 'dining_table', dimensions: [1.8, 0.75, 1] }),
+      ],
+    },
+    [style('petit', { sofa: 'petit_canape', dining_table: 'petite_table' }), style('grand', { sofa: 'grand_canape', dining_table: 'grande_table' })],
+  );
+  const small = frozen(initialState(sized)), big = frozen(withStyle(sized, small, 'grand'));
+  const placeOf = (s: LayoutStateV2, uid: string) => resolveItems(sized, s).find((r) => r.uid === uid)!.at;
+
+  test('dans le style de départ, chaque meuble est exactement où le fichier le place', () => {
+    expect(['canape', 'tourne', 'impose', 'table'].map((uid) => placeOf(small, uid))).toEqual([[2, 1.54], [0.46, 3], [5, 1.54], [3, 3]]);
+  });
+
+  test('un meuble adossé garde son dos au mur, une table garde son centre', () => {
+    expect(placeOf(big, 'canape')).toEqual([2, 1.44]);
+    expect(placeOf(big, 'tourne')).toEqual([0.56, 3]);
+    expect(placeOf(big, 'table')).toEqual([3, 3]);
+  });
+
+  test('un modèle imposé ne bouge pas, un meuble placé à la main non plus', () => {
+    expect(placeOf(big, 'impose')).toEqual([5, 1.54]);
+    expect(placeOf(moveItems(sized, big, { canape: { at: [1.2, 1.3] } }), 'canape')).toEqual([1.2, 1.3]);
+  });
+});

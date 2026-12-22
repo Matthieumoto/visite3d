@@ -108,16 +108,6 @@ describe('mettre en forme', () => {
     for (const m of meshes(copy.node)) expect([m.castShadow, m.receiveShadow]).toEqual([true, true]);
   });
 
-  test('un meuble TV bas porte un téléviseur ; un meuble haut ou étroit, non', async () => {
-    const models = new FurnitureModels(fakeLoader().load);
-    const media = (id: string, dimensions: [number, number, number]) => fakeDef(id, { slot: 'media', dimensions });
-    const low = await copyOf(models, media('bas', [1.8, 0.5, 0.4]));
-    expect(boxOf(low.copy.node).max.y).toBeCloseTo(0.5 + 0.07 + 0.71, 3);
-    expect(materialsOf(low.copy.node).map((m) => m.name)).toContain('tv_screen');
-    for (const def of [media('haut', [1.8, 1.4, 0.4]), media('etroit', [1, 0.5, 0.4])])
-      expect(boxOf((await copyOf(models, def)).copy.node).max.y, def.id).toBeCloseTo(def.dimensions[1], 5);
-  });
-
   test('un meuble construit dans le code n’a pas de fichier à charger', async () => {
     const loader = fakeLoader();
     const sofa = fakeDef('canape', { file: null, dimensions: [2, 0.8, 0.9], procedural: { kind: 'sofa', width: 2, depth: 0.9, height: 0.8 } });
@@ -144,6 +134,13 @@ describe('matières', () => {
     };
     return { known, library };
   }
+
+  test('une partie en verre ne porte pas ombre, même si le fichier la dit opaque', async () => {
+    const library: LibMaterial = (name) => new MeshStandardMaterial({ name, transparent: name === 'glass' });
+    const models = new FurnitureModels(fakeLoader({ models: { 'buffet.glb': { materials: ['lib_oak', 'lib_glass'] } } }).load, { library });
+    const { copy } = await copyOf(models, buffet);
+    expect(meshes(copy.node).map((m) => m.castShadow)).toEqual([true, false]);
+  });
 
   test('« lib_ » et « tint_ » prennent les matières communes du site, la teinte suit le coloris', async () => {
     const { library, known } = common();

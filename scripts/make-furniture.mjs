@@ -51,7 +51,8 @@ let heavy = 0;
 const entries = [];
 for (const id of built) {
   const doc = await io.read(resolve(raw, `${id}.glb`));
-  await doc.transform(dedup(), prune({ keepAttributes: true }), weld(), draco({ quantizePosition: 13, quantizeNormal: 9, quantizeColor: 9, quantizeTexcoord: 12 }));
+  // Deux matières identiques mais de noms différents (laine, papier…) ont chacune leur image sur le site : ne pas les réunir.
+  await doc.transform(dedup({ keepUniqueNames: true }), prune({ keepAttributes: true }), weld(), draco({ quantizePosition: 13, quantizeNormal: 9, quantizeColor: 9, quantizeTexcoord: 12 }));
   const file = resolve(out, `${id}.glb`);
   await io.write(file, doc);
   const png = resolve(raw, `${id}.png`);

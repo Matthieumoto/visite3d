@@ -5,7 +5,8 @@ import { fakeDef, realCatalog, realLayout, realPlan, realPresets } from './__fix
 import { arrange } from './arrangement';
 import { levelSpace } from './level';
 import { isFree } from './placement';
-import { adaptModels, refit, swapPose } from './refit';
+import { swapPose } from './bodies';
+import { adaptModels, refit } from './refit';
 import { addItem, initialState, layoutContext, moveItems, replaceItem, resolveItems, restoreItem, removeItems, withStyle } from './state';
 
 const layout: Layout = {

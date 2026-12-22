@@ -86,7 +86,9 @@ def preview_material(name: str, tint: str | None):
             tex.image.colorspace_settings.name = "Non-Color"
         uv, mp = nt.nodes.new("ShaderNodeUVMap"), nt.nodes.new("ShaderNodeMapping")
         tw, th = d.get("tileM", [1, 1])
-        mp.inputs["Scale"].default_value = (1, 1, 1) if d.get("unit") else (1 / tw, 1 / th, 1)
+        mp.inputs["Scale"].default_value = (1, -1, 1) if d.get("unit") else (1 / tw, 1 / th, 1)
+        if d.get("unit"):                                   # image entière : v = 0 en HAUT de l'image, comme le site l'affiche
+            mp.inputs["Location"].default_value = (0, 1, 0)
         nt.links.new(uv.outputs[0], mp.inputs[0])
         nt.links.new(mp.outputs[0], tex.inputs[0])
         return tex.outputs[0]
@@ -96,6 +98,10 @@ def preview_material(name: str, tint: str | None):
     vc = nt.nodes.new("ShaderNodeVertexColor")
     vc.layer_name = "Color"
     nt.links.new(mul(out, vc.outputs[0]), b.inputs["Base Color"])
+    # Couleur écrite dans le .glb, différente pour chaque matière : sinon dedup() (make-furniture.mjs) réunit deux matières de même
+    # rugosité sans regarder leur nom, et tint_linen avale lib_cotton. Le site, lui, ne lit que le nom.
+    r, v, bl = linear(color)
+    b.inputs["Base Color"].default_value = (0.98 * r + 1e-4 * (list(LIB["materials"]).index(key) + (0.5 if kind == "tint" else 0)), v, bl, 1)
     if d.get("normalMap"):
         nm = nt.nodes.new("ShaderNodeNormalMap")
         nm.inputs["Strength"].default_value = d.get("normalScale", 1)
@@ -103,6 +109,8 @@ def preview_material(name: str, tint: str | None):
         nt.links.new(nm.outputs[0], b.inputs["Normal"])
     if d.get("opacity", 1) < 1:
         b.inputs["Alpha"].default_value = d["opacity"]
+    if d.get("cutout"):                                     # motif sur fond transparent (webp avec alpha), posé 1 mm au-dessus du fond teinté
+        nt.links.new(image(d["map"]).node.outputs["Alpha"], b.inputs["Alpha"])
     if d.get("emissive"):
         b.inputs["Emission Color"].default_value = (*linear(d["emissive"]), 1)
         b.inputs["Emission Strength"].default_value = d.get("lamp", 1) * 0.5
@@ -209,6 +217,47 @@ def bm_tube(points, r, seg=10, closed=False, caps=True):
     if caps and not closed:
         for ring in (rings[0][::-1], rings[-1]):
             bm.faces.new(ring)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def bm_sweep(points, section, up=(0, 0, 1), scale=None, tip=0.0):
+    """Barre cintrée : contour (u, v) promené le long d'une ligne, v gardé vers `up` ; scale = [(ku, kv), …] par point ; tip = arrondi des bouts.
+    UV en mètres, U le long de la barre : c'est le fil du bois."""
+    P, up = [Vector(p) for p in points], Vector(up)
+    n, m = len(P), len(section)
+    K = [Vector(s) for s in scale] if scale else [Vector((1, 1))] * n
+    T = [(P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).normalized() for i in range(n)]
+    if tip:
+        hu, hv = max(abs(u) for u, _ in section), max(abs(v) for _, v in section)
+
+        def end(p, t, k):
+            return [(p + t * tip * (1 - s), t, Vector((k.x * (1 - tip * (1 - c) / hu), k.y * (1 - tip * (1 - c) / hv)))) for s, c in ((0, 0.0), (0.7, 0.7), (1, 1.0))]
+        first, last = end(P[0], T[0], K[0]), end(P[-1], -T[-1], K[-1])
+        stations = first + list(zip(P, T, K))[1:-1] + [(p, -t, k) for p, t, k in last[::-1]]
+    else:
+        stations = list(zip(P, T, K))
+    lap, dist = [0.0], 0.0
+    for (u0, v0), (u1, v1) in zip(section, section[1:] + section[:1]):
+        lap.append(lap[-1] + math.hypot(u1 - u0, v1 - v0))
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    prev = None
+    for q, (p, t, k) in enumerate(stations):
+        side = t.cross(up).normalized()
+        top = side.cross(t)
+        ring = [bm.verts.new(p + side * u * k.x + top * v * k.y) for u, v in section]
+        if prev:
+            d0, dist = dist, dist + (p - stations[q - 1][0]).length
+            for i in range(m):
+                f = bm.faces.new((prev[i], prev[(i + 1) % m], ring[(i + 1) % m], ring[i]))
+                for loop, co in zip(f.loops, ((d0, lap[i]), (d0, lap[i + 1]), (dist, lap[i + 1]), (dist, lap[i]))):
+                    loop[uv].uv = co
+        if q in (0, len(stations) - 1):
+            f = bm.faces.new(ring)
+            for loop, (u, v) in zip(f.loops, section):
+                loop[uv].uv = (u, v)
+        prev = ring
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
@@ -625,6 +674,29 @@ class Kit:
         pts = smooth_path(points, smooth, closed) if smooth else points
         return self.add(bm_tube(pts, r, seg, closed), mat, at, rot, color, keep_uv=True)
 
+    def sweep(self, points, size, mat, up=(0, 0, 1), scale=None, corner=None, tip=0.003, smooth=None, n=2, at=(0, 0, 0), rot=(0, 0, 0), color=None, soft=False):
+        """Barre cintrée (pied, montant, accotoir) : size = (largeur, épaisseur vers `up`) aux arêtes adoucies, ou contour [(u, v), …]. Fil du bois le long."""
+        pts = smooth_path(points, smooth) if smooth else points
+        section = rounded_rect(*size, min(size) * 0.3 if corner is None else corner, n) if len(size) == 2 else size
+        if scale and len(scale) != len(pts):                 # facteurs donnés aux points de passage : étalés sur la ligne lissée
+            last = len(scale) - 1
+            at_t = [i / (len(pts) - 1) * last for i in range(len(pts))]
+            scale = [tuple(a + (b - a) * (t - min(int(t), last - 1)) for a, b in zip(scale[min(int(t), last - 1)], scale[min(int(t), last - 1) + 1])) for t in at_t]
+        bm = bm_sweep(pts, section, up, scale, tip)
+        du, dv = self.rng.random() * 3, self.rng.random() * 3
+        for f in bm.faces:
+            for loop in f.loops:
+                loop[bm.loops.layers.uv.active].uv += Vector((du, dv))
+        return self.add(bm, mat, at, rot, color, keep_uv=True, soft=soft)
+
+    def strands(self, lines, r, mat, seg=4, color=None, closed=False, caps=False):
+        """Beaucoup de brins fins réunis en une seule pièce (franges, osier, tiges). lines = [[point, …], …] ; r = rayon, ou (au départ, au bout)."""
+        bm = bmesh.new()
+        for pts in lines:
+            last = max(1, len(pts) - 1)
+            _merge(bm, bm_tube(pts, [r[0] + (r[1] - r[0]) * i / last for i in range(len(pts))] if isinstance(r, tuple) else r, seg, closed, caps))
+        return self.add(bm, mat, color=color, keep_uv=True)
+
     def sphere(self, radius, at, mat, scale=(1, 1, 1), sub=3, color=None, rot=(0, 0, 0)):
         bm = bmesh.new()
         bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=radius)
@@ -661,9 +733,22 @@ class Kit:
     def cushion(self, w, d, h, at, mat, r=0.05, crown=0.03, res=0.09, rot=(0, 0, 0), color=None):
         return self.add(bm_cushion(w, d, h, r, crown, res), mat, at, rot, color, soft=True)
 
-    def pillow(self, w, d, at, mat, puff=0.16, rot=(0, 0, 0), color=None, res=0.032, soft=0.5, budget=900):
-        """Oreiller ou coussin gonflé (simulation : deux toiles cousues, sous pression). at = centre de la base."""
-        me = simulate_pillow(w, d, puff, res, soft, self.rng.randint(0, 9999), budget)
+    def boxed(self, w, d, h, at, mat, soft=0.4, res=0.07, bow=0.08, piping=0.0045, both=True, rot=(0, 0, 0), color=None, seam=None, grain=None, corner=0.0):
+        """Coussin à plate-bande (assise, dossier) : boîte de toile gonflée puis détendue, passepoil sur les coutures.
+        soft = 0 boîte tendue, 0.4 assise, 0.6 dossier moelleux ; bow = côtés bombés vus de dessus ; both = passepoil aussi en bas.
+        grain = axe en travers des côtes d'un velours côtelé ; corner = coins émoussés (0 vifs, 0.6 bien ronds)."""
+        me, seams = simulate_boxed(w, d, h, soft, res, bow, self.rng.randint(0, 9999), corner)
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+        o = self.add(bm, mat, at, rot, color, soft=True, grain=grain)
+        for line in seams[:(2 if both else 1) if piping else 0]:
+            self.add(bm_tube(line, piping, 5, True), mat, at, rot, seam or color, keep_uv=True, soft=True)
+        return o
+
+    def pillow(self, w, d, at, mat, puff=0.16, rot=(0, 0, 0), color=None, res=0.032, soft=0.5, budget=900, bow=0.0):
+        """Oreiller ou coussin gonflé (simulation : deux toiles cousues, sous pression). at = centre de la base. bow = côtés bombés (0.25 : coins pleins)."""
+        me = simulate_pillow(w, d, puff, res, soft, self.rng.randint(0, 9999), budget, bow)
         return self.add_mesh(me, mat, at, rot, color, "pillow")
 
     def drape(self, w, d, at, mat, colliders, res=0.035, frames=60, thick=0.008, stiffness=8.0, rot=0.0, budget=3500, color=None, wrinkle=0.012):
@@ -672,6 +757,17 @@ class Kit:
         return self.add_mesh(me, mat, (0, 0, 0), (0, 0, 0), color, "drape")
 
     # ---- informations
+    def fit(self, w, d, h):
+        """Met le meuble aux cotes exactes par un étirement de quelques pour cent : à appeler en dernier."""
+        co = [o.matrix_world @ v.co for o in self.parts for v in o.data.vertices]
+        size = [max(c[a] for c in co) - min(c[a] for c in co) for a in range(3)]
+        k = [a / b for a, b in zip((w, d, h), size)]
+        assert all(0.9 < s < 1.1 for s in k), f"cotes trop loin du but : {[round(s, 3) for s in size]}"
+        for o in self.parts:
+            o.data.transform(Matrix.Diagonal((*k, 1)) @ o.matrix_world)
+            o.matrix_world = Matrix.Identity(4)
+        self.surfaces = [s * k[2] for s in self.surfaces]
+
     def surface(self, z):
         """Hauteur d'un plateau où l'on peut poser des objets."""
         self.surfaces.append(round(z, 3))
@@ -774,7 +870,54 @@ def simulate_drape(w, d, at, rot, colliders, res, frames, thick, stiffness, seed
     return _finish_soft(out, budget, thick, 2)
 
 
-def simulate_pillow(w, d, puff, res, soft, seed, budget):
+def simulate_boxed(w, d, h, soft, res, bow, seed, corner=0.0):
+    """Boîte de toile gonflée sans gravité, puis ramenée vers la boîte de départ (soft = part gardée). Rend le maillage et ses deux coutures."""
+    rng = random.Random(seed)
+    n = [max(3, round(w / res)), max(3, round(d / res)), max(2, round(h / res))]
+    bm, grid = bmesh.new(), {}
+
+    def pas(i, c):                                           # coins émoussés : première et dernière mailles deux fois plus étroites
+        return 2 * (0 if i == 0 else c - 1 if i == c else i - 0.5) / (c - 1) - 1 if corner and c > 2 else 2 * i / c - 1
+
+    def vert(*ijk):
+        if ijk not in grid:
+            u, v, t = (pas(i, c) for i, c in zip(ijk, n))
+            x, y = u * (1 - bow + bow * math.sqrt(1 - v * v / 2)), v * (1 - bow + bow * math.sqrt(1 - u * u / 2))
+            grid[ijk] = bm.verts.new([s * c / 2 + rng.uniform(-0.0015, 0.0015) for s, c in zip((w, d, h), (x, y, t))])
+        return grid[ijk]
+
+    for a, b, c in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
+        for i in range(n[a]):
+            for j in range(n[b]):
+                for side in (0, n[c]):
+                    quad = []
+                    for da, db in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                        ijk = [0, 0, 0]
+                        ijk[a], ijk[b], ijk[c] = i + da, j + db, side
+                        quad.append(vert(*ijk))
+                    bm.faces.new(quad if side else quad[::-1])
+    bm.verts.index_update()
+    nx, ny, nz = n
+    lap = [(i, 0) for i in range(nx)] + [(nx, j) for j in range(ny)] + [(i, ny) for i in range(nx, 0, -1)] + [(0, j) for j in range(ny, 0, -1)]
+    seams = [[grid[(i, j, k)].index for i, j in lap] for k in (nz, 0)]
+    coins = [grid[(i, j, k)].index for i in (0, nx) for j in (0, ny) for k in range(nz + 1)] if corner else []
+    me = bpy.data.meshes.new("boxed")
+    bm.to_mesh(me)
+    bm.free()
+    start = [v.co.copy() for v in me.vertices]
+    o = bpy.data.objects.new("boxed", me)
+    bpy.context.scene.collection.objects.link(o)
+    out = _run_cloth(o, 26, (), gravity=0.0, mass=0.25, tension_stiffness=15, compression_stiffness=15, shear_stiffness=9,
+                     bending_stiffness=0.3, use_pressure=True, uniform_pressure_force=5.0, air_damping=3.0, quality=6)
+    for v, p in zip(out.vertices, start):
+        v.co = p.lerp(v.co, soft) + Vector((0, 0, h / 2))
+    voisins = {i: [out.vertices[j].co.copy() for e in out.edges if i in e.vertices for j in e.vertices if j != i] for i in coins}
+    for i, autour in voisins.items():
+        out.vertices[i].co = out.vertices[i].co.lerp(sum(autour, Vector((0, 0, 0))) / len(autour), corner)
+    return out, [[out.vertices[i].co.copy() for i in line] for line in seams]
+
+
+def simulate_pillow(w, d, puff, res, soft, seed, budget, bow=0.0):
     """Deux toiles cousues au bord, gonflées sans gravité ; l'épaisseur est ensuite ramenée à `puff`."""
     nx, ny = max(6, round(w / res)), max(6, round(d / res))
     rng = random.Random(seed)
@@ -791,7 +934,8 @@ def simulate_pillow(w, d, puff, res, soft, seed, budget):
                     row.append(layers[0][j][i])
                 else:
                     z = 0 if edge else s * 0.012 + rng.uniform(-0.002, 0.002)
-                    row.append(bm.verts.new((w * (i / nx - 0.5), d * (j / ny - 0.5), z)))
+                    u, v = i / nx - 0.5, j / ny - 0.5
+                    row.append(bm.verts.new((w * u * (1 - 2 * bow * v * v), d * v * (1 - 2 * bow * u * u), z)))
             V.append(row)
         layers.append(V)
         for j in range(ny):
@@ -884,7 +1028,7 @@ def bake_shade(obj, sheer, near=0.07, far=0.42, strength=0.85):
     buf = []
     for li, s in enumerate(shade):
         r, g, bl, _a = tone[li].color
-        buf.extend((r * s, g * s, bl * s, 1.0))
+        buf.extend((min(1.0, r * s), min(1.0, g * s), min(1.0, bl * s), 1.0))   # le .glb borne à 1 : l'aperçu et la vignette aussi
     col.data.foreach_set("color", buf)
     me.attributes.remove(me.attributes["tone"])
     me.color_attributes.active_color = me.color_attributes["Color"]

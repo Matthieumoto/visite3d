@@ -241,21 +241,23 @@ describe('sans plan', () => {
   });
 });
 
-describe('150 objets', () => {
-  /** Le vrai logement, rempli jusqu'à 150 objets avec tout le catalogue. */
+const CROWD = 250;
+
+describe('250 objets', () => {
+  /** Le vrai logement, rempli jusqu'à 250 objets avec tout le catalogue. */
   async function crowded() {
     const context = setup({ layout: realLayout(), catalog: realCatalog(), plan: realPlan() });
     const { manager } = context;
     await manager.init();
     const models = realCatalog().items.filter((d) => (d.file || d.procedural) && !d.hidden);
     const rooms = realPlan().levels.flatMap((l) => l.rooms.map((r) => ({ level: l.index, at: r.polygon[0] })));
-    for (let i = 0; manager.items().length < 150 && i < 3000; i++) await manager.add(models[i % models.length].id, rooms[(i * 7) % rooms.length]);
+    for (let i = 0; manager.items().length < CROWD && i < 3000; i++) await manager.add(models[i % models.length].id, rooms[(i * 7) % rooms.length]);
     return context;
   }
 
   test('un déplacement complet prend moins de 2 ms', async () => {
     const { manager } = await crowded();
-    expect(manager.items().length).toBe(150);
+    expect(manager.items().length).toBe(CROWD);
     const times: number[] = [];
     for (const uid of ['sejour_table', 'sejour_sofa', 'sejour_plant']) {
       const { x, z } = manager.get(uid)!.node.position;
