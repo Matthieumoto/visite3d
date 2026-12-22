@@ -89,9 +89,10 @@ def four_pizza(k: Kit) -> None:
 
     k.rumple(k.add(voute(R, H, yc, z0, trou, 9, 36, True), m, soft=True), 0.01, 0.16)                                  # voûte enduite, puis sa brique noircie dedans
     k.paint(k.add(voute(R - 0.07, H - 0.08, yc, z0, trou, 6, 20, False), brique, soft=True), lambda x, y, z: [v * max(0.12, 1 - 2.6 * max(0, z - z0 - 0.08)) for v in linear("#9a6a52")])
-    k.lathe([(0.4, 0), (0.4, 0.027), (0, 0.027)], (0, yc, z0), brique, 24, color="#b99683")
-    gorge = arche(demi, jambe, fleche, 0.005, 12) + arche(demi, jambe, fleche, 0.078, 12)[::-1]                        # tunnel d'enfournement enduit
-    k.add(bm_prism(gorge[::-1], 0.34, 0.003, 1), m, (0, -0.09, seuil), (90, 0, 0), color="#e9e2d7")
+    k.lathe([(0.39, 0), (0.39, 0.027), (0, 0.027)], (0, yc, z0), brique, 20, color="#b99683")                          # sole ronde, prolongée jusqu'au seuil
+    k.box((0.386, 0.12, 0.026), (0, -0.32, z0), brique, r=0, color="#b99683")
+    gorge = arche(demi, jambe, fleche, 0.005, 12) + arche(demi, jambe, fleche, 0.078, 12)[::-1]                        # tunnel enduit : il affleure entre les briques de l'arc et fait leurs joints
+    k.add(bm_prism(gorge[::-1], 0.379, 0.003, 1), m, (0, -0.09, seuil), (90, 0, 0), color="#d9d1c4")
     suie = k.loft([[(x, y, seuil + z) for x, z in arche(demi, jambe, fleche, 0.003, 12)] for y in (-0.377, -0.23, -0.088)], brique, caps=(False, False), closed=False)
     k.paint(suie, lambda x, y, z: [v * (1 - 0.85 * (y + 0.377) / 0.289) for v in linear("#c98f74")])
     dedans, dehors = arche(demi, jambe, fleche, 0.0, 11), arche(demi, jambe, fleche, 0.088, 11)
@@ -121,7 +122,7 @@ def four_pizza(k: Kit) -> None:
         buche(k, a, b, r, fendue=1)
     for x, yy, h, r, phase in ((-0.03, 0.03, 0.24, 0.026, 0.4), (0.04, 0.0, 0.2, 0.023, 2.1), (-0.1, 0.02, 0.17, 0.022, 3.7)):
         langue(k, x, yy, z + 0.02, h, r, phase, penche=0.15, jaune=0.45)
-    k.light((0, -0.22, z0 + 0.14), "#ff9d57", 3.2, 2.8)
+    k.light((0, -0.95, z0 + 0.1), "#ff9d57", 1.5, 2.8)        # devant la bouche : dedans, elle brûlerait les flammes et passerait à travers la dalle
 
     debut = len(k.parts)                                      # pelle à enfourner, appuyée contre la dalle
     k.add(bm_prism([(-0.014, 0), (0.014, 0), (0.014, 0.95), (0.05, 0.985), (0.12, 1.0), (0.14, 1.02), (0.14, 1.25), (0.128, 1.28), (0.1, 1.29), (-0.1, 1.29), (-0.128, 1.28), (-0.14, 1.25), (-0.14, 1.02), (-0.12, 1.0), (-0.05, 0.985), (-0.014, 0.95)], 0.013, 0.004, 1), "lib_paper", color="#cfa877")

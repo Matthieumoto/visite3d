@@ -28,7 +28,8 @@ def melange(a: tuple, b: tuple, t: float) -> tuple:
 
 
 def fond(k: Kit, contour: list, z0: float, zo: float, z1: float, sec: str = "#a9d3e2", clair: str = "#b9f0ec", profond: str = "#4bb9cb", arrondi: float = 0.05) -> object:
-    """Liner d'un bassin vu de dedans, du bord (z1) au fond (z0), eau à zo : clair sous la surface, de plus en plus bleu en descendant."""
+    """Liner d'un bassin vu de dedans, du bord (z1) au fond (z0), eau à zo : clair sous la surface, de plus en plus bleu en descendant.
+    z0 >= 0.11 : le site dessine l'ombre de contact au ras du sol, mais tirée vers l'œil ; de loin, elle noircirait un fond plus bas."""
     rayon = max(math.hypot(x, y) for x, y in contour)
     bas = 1 - arrondi / rayon
     anneaux = [at_z(contour, z1), at_z(contour, zo + 0.006), at_z(contour, zo - 0.002), at_z(contour, zo - 0.35 * (zo - z0)), at_z(contour, z0 + arrondi), at_z(contour, z0 + 0.2 * arrondi, k=0.4 + 0.6 * bas), at_z(contour, z0, k=bas)]
@@ -152,12 +153,12 @@ def piscine_ronde_360(k: Kit) -> None:
         tore(k, R + 0.004, 0.0345, zr, m, None, a + math.radians(2.7), a + math.radians(27.3), 3, 8)          # fourreau : la toile enroulée sur le tube
         k.lathe([(0.034, 0), (0.036, 0.02), (0.0215, 0.036), (0.0215, 0.775), (0.0275, 0.778), (0.0275, 0.862)], ((R + 0.031) * c, (R + 0.031) * s, 0), TUBE, 8, color="#e4e7e7")
         k.tube([((R + 0.006) * math.cos(a + d), (R + 0.006) * math.sin(a + d), zr) for d in (-0.05, 0.05)], 0.0305, TUBE, seg=9, color="#e4e7e7")
-    fond(k, cercle2(R - 0.012, 40), 0.008, zo, zr)
+    fond(k, cercle2(R - 0.012, 40), 0.12, zo, zr)
     eau(k, cercle2(R - 0.013, 40), zo)
 
     for s in (-1, 1):                                         # échelle à cheval sur le bord
         x = s * 0.225
-        ligne = coudes([(x * 1.13, -R - 0.44, 0.0), (x, -R - 0.13, 1.03), (x, -R - 0.09, 1.2), (x, -R + 0.13, 1.2), (x, -R + 0.17, 1.03), (x * 1.13, -R + 0.42, 0.03)], 0.085, 3)
+        ligne = coudes([(x * 1.13, -R - 0.44, 0.0), (x, -R - 0.13, 1.03), (x, -R - 0.09, 1.2), (x, -R + 0.13, 1.2), (x, -R + 0.17, 1.03), (x * 1.116, -R + 0.394, 0.135)], 0.085, 3)
         k.tube(ligne, 0.0165, TUBE, seg=8, color="#e4e7e7")
         k.cyl(0.024, 0.022, 0.035, (x * 1.13, -R - 0.44, 0), "lib_plastic", seg=12, color="#5b6468")
     for z in (0.26, 0.52, 0.78):
@@ -194,7 +195,7 @@ def piscine_bois_500(k: Kit) -> None:
                 k.prism([(s * x, s * y) for x, y in coin], 0.028, (0, 0, haut), m, 0.004, color=nuance(k, force=0.1))
 
     paroi = decoupe([(-a + 0.026, -b + 0.026), (a - 0.026, -b + 0.026), (a - 0.026, b - 0.026), (-a + 0.026, b - 0.026)], 0.48)
-    fond(k, paroi, 0.03, zo, haut + 0.004, sec="#bcd9de")
+    fond(k, paroi, 0.12, zo, haut + 0.004, sec="#bcd9de")
     eau(k, paroi, zo, ample=0.007, taille=0.5)
 
     xe, l = 1.25, 0.36                                        # escalier de bois : limons, quatre marches, mains courantes
@@ -244,7 +245,7 @@ def spa_190(k: Kit) -> None:
     def tour(w: float, p: float, z: float, creux: float = 0.0, leve: float = 0.0) -> list:
         return [(x * (1 - creux * bosse(math.atan2(y, x))), y * (1 - creux * bosse(math.atan2(y, x))), z + leve * bosse(math.atan2(y, x))) for x, y in oval(w, w, n, p)]
     peau = k.loft([tour(1.84, 11, 0.752), tour(1.9, 11, 0.762), tour(1.9, 11, 0.795), tour(1.875, 10.5, 0.815), tour(1.61, 5.8, 0.818), tour(1.565, 5.2, 0.8), tour(1.545, 5, zo + 0.004), tour(1.543, 5, zo - 0.004),
-                   tour(1.52, 5, 0.6, 0.02), tour(1.44, 4.6, 0.45, 0.06, 0.05), tour(1.32, 4.2, 0.395, 0.1, 0.12), tour(0.98, 3.2, 0.385, 0.04, 0.1), tour(0.88, 3, 0.34), tour(0.76, 3, 0.1), [(0, 0, 0.09)]], coque, caps=(False, False), soft=True)
+                   tour(1.52, 5, 0.6, 0.02), tour(1.44, 4.6, 0.45, 0.06, 0.05), tour(1.32, 4.2, 0.395, 0.1, 0.12), tour(0.98, 3.2, 0.385, 0.04, 0.1), tour(0.88, 3, 0.34), tour(0.76, 3, 0.125), [(0, 0, 0.115)]], coque, caps=(False, False), soft=True)
     blanc, clair, profond = linear("#ffffff"), linear("#a8e4e6"), linear("#3f9fb4")
     k.paint(peau, lambda x, y, z: blanc if z > zo else melange(clair, profond, (zo - z) / 0.5))
 
@@ -299,7 +300,7 @@ def spa_190(k: Kit) -> None:
 @piece("pataugeoire", "Pataugeoire et ses canards", "outdoor", "outdoor_decor", variants=[("turquoise", "Turquoise", "#4fb3bd"), ("corail", "Corail", "#ea7d66"), ("jaune", "Jaune", "#f0c24d"), ("bleu", "Bleu", "#4f86bd")], styles=["jardin", "bord-de-mer"],
        tags=["jardin", "terrasse", "pataugeoire", "piscine", "gonflable", "enfant", "bébé", "jeux", "eau", "canard", "été"])
 def pataugeoire(k: Kit) -> None:
-    m, R, r, pas, zo = "tint_plastic", 0.645, 0.062, 0.1, 0.178
+    m, R, r, pas, zf, zo = "tint_plastic", 0.645, 0.062, 0.1, 0.11, 0.205          # zf = dessus du fond gonflé, zo = niveau de l'eau
     for i, mat in enumerate((m, PVC, m)):                     # trois boudins soudés, froncés du côté de l'eau
         tore(k, R, r, r + pas * i, mat, None, n=44, m=9, plis=0.05)
     pois = []
@@ -309,8 +310,8 @@ def pataugeoire(k: Kit) -> None:
         pois.append((n0 * (R + r - 0.0006) + HAUT * (r + pas), n0))
     for j, ton in enumerate((CORAIL, JAUNE, "#3f8fb0")):
         semis(k, pois[j::3], 0.021, 0.0022, PVC, 12, ton)
-    fond(k, cercle2(R - 0.012, 40), 0.012, zo, 0.2, sec="#eaf7f4", clair="#d6f5ee", profond="#8fdcdc", arrondi=0.03)
-    bosses = [(Vector((q * math.cos(a), q * math.sin(a), 0.0125)), HAUT) for q, n in ((0.12, 5), (0.27, 10), (0.42, 16)) for a in (math.tau * (i + 0.5) / n for i in range(n))]
+    fond(k, cercle2(R - 0.012, 40), zf, zo, zo + 0.022, sec="#eaf7f4", clair="#d6f5ee", profond="#8fdcdc", arrondi=0.03)
+    bosses = [(Vector((q * math.cos(a), q * math.sin(a), zf + 0.0005)), HAUT) for q, n in ((0.12, 5), (0.27, 10), (0.42, 16)) for a in (math.tau * (i + 0.5) / n for i in range(n))]
     semis(k, bosses, 0.05, 0.02, "lib_pool", 9, "#c3efe9")    # fond gonflé, à petits coussins
     eau(k, cercle2(R - 0.03, 40), zo, "#4cc1cc", "#a6e8e4", 0.004, 0.16, (1, 0.8, 0.55, 0.28))
     k.lathe([(0.012, 0), (0.012, 0.006), (0.009, 0.01), (0, 0.0105)], ((R + 0.02) * 0.94, (R + 0.02) * 0.34, 2 * r + 2 * pas - 0.004), PVC, 10, color=CREME)      # valve
