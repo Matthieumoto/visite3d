@@ -9,6 +9,7 @@ const FILE: LibMaterialFile = {
     glass: { color: '#dce9ea', roughness: 0.04, opacity: 0.2 },
     leaf: { color: '#4c7440', roughness: 0.62, doubleSide: true },
     bulb: { color: '#fff4e0', roughness: 0.4, emissive: '#ffd9a6', lamp: 3 },
+    blown: { color: '#c5842f', roughness: 0.05, opacity: 0.4, emissive: '#ffb066', lamp: 0.16 },
     poster: { color: '#ffffff', roughness: 0.9, map: 'poster.webp', unit: true },
   },
 };
@@ -117,6 +118,20 @@ describe('LibMaterials', () => {
     lib.setLamps(1);
     expect(bulb.emissiveIntensity).toBe(3);
     expect(lib.get('bulb', { color: '#ffffff' })!.emissiveIntensity).toBe(3);
+  });
+
+  it('allumé, un verre teinté luit de sa couleur au lieu de blanchir sous son ampoule', () => {
+    const { lib } = setup();
+    const green = lib.get('blown', { color: '#2f7a4a' })!;
+    const day = green.color.clone();
+    lib.setLamps(1);
+    expect(green.color.g).toBeLessThan(day.g * 0.05);
+    expect(green.emissive.getHexString()).toBe('2f7a4a');
+    expect(green.emissiveIntensity).toBeGreaterThan(0.5);
+    expect(lib.get('blown', { color: '#a03030' })!.color.r).toBeLessThan(0.02);
+    lib.setLamps(0);
+    expect(green.color.getHexString()).toBe('2f7a4a');
+    expect(green.emissiveIntensity).toBe(0);
   });
 
   it('renvoie null pour une matière inconnue', () => {

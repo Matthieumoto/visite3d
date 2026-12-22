@@ -49,13 +49,27 @@ interface Picture {
 
 type MapSlot = 'map' | 'normalMap';
 
+interface Entry {
+  readonly def: LibMaterialDef;
+  readonly material: MeshStandardMaterial;
+  /** Couleur de la matière, lampes éteintes. */
+  readonly color: Color;
+}
+
+/** Part de sa couleur qu'un verre renvoie encore quand son ampoule est allumée : à 10 cm d'elle, il serait tout blanc. */
+const LIT_GLASS = 0.02;
+/** Il luit alors de sa propre couleur, plus sombre que l'éclat d'une ampoule : il lui en faut davantage. */
+const GLASS_GLOW = 5;
+
+const isGlass = (def: LibMaterialDef): boolean => def.opacity !== undefined && def.opacity < 1;
+
 export function parseLibName(materialName: string): { name: string; tint: boolean } | null {
   const m = /^(lib|tint)_(\w+)$/.exec(materialName);
   return m ? { name: m[2], tint: m[1] === 'tint' } : null;
 }
 
 export class LibMaterials {
-  private readonly materials = new Map<string, { def: LibMaterialDef; material: MeshStandardMaterial }>();
+  private readonly materials = new Map<string, Entry>();
   private readonly pictures = new Map<string, Picture>();
   private readonly load: (url: string) => Promise<Texture>;
   private lamps = 0;
@@ -76,7 +90,9 @@ export class LibMaterials {
     const known = this.materials.get(key);
     if (known) return known.material;
     const material = this.create(name, def, color ?? def.color, vertexColors);
-    this.materials.set(key, { def, material });
+    const entry: Entry = { def, material, color: material.color.clone() };
+    this.materials.set(key, entry);
+    this.shine(entry);
     this.options.patch?.(material);
     return material;
   }
@@ -93,7 +109,7 @@ export class LibMaterials {
   /** Éclat des ampoules et des abat-jour : 0 éteint, 1 allumé. */
   setLamps(level: number) {
     this.lamps = level;
-    for (const { def, material } of this.materials.values()) if (def.lamp) material.emissiveIntensity = def.lamp * level;
+    for (const entry of this.materials.values()) this.shine(entry);
   }
 
   dispose() {
@@ -104,6 +120,14 @@ export class LibMaterials {
     this.pictures.clear();
   }
 
+  /** Règle l'éclat d'une matière de lampe. Un verre teinté laisse passer la lumière : allumé, il luit de sa couleur. */
+  private shine({ def, material, color }: Entry): void {
+    if (!def.lamp) return;
+    const glass = isGlass(def);
+    material.emissiveIntensity = def.lamp * this.lamps * (glass ? GLASS_GLOW : 1);
+    if (glass) material.color.copy(color).multiplyScalar(1 - (1 - LIT_GLASS) * this.lamps);
+  }
+
   private create(name: string, def: LibMaterialDef, color: string, vertexColors: boolean) {
     const material = new MeshStandardMaterial({ name: `lib_${name}`, color, roughness: def.roughness, metalness: def.metalness ?? 0, vertexColors });
     if (def.map) this.wear(material, 'map', this.picture(def, def.map, true));
@@ -111,12 +135,9 @@ export class LibMaterials {
       this.wear(material, 'normalMap', this.picture(def, def.normalMap, false));
       material.normalScale = new Vector2(def.normalScale ?? 1, def.normalScale ?? 1);
     }
-    if (def.opacity !== undefined && def.opacity < 1) Object.assign(material, { transparent: true, opacity: def.opacity, depthWrite: false });
+    if (isGlass(def)) Object.assign(material, { transparent: true, opacity: def.opacity, depthWrite: false });
     if (def.doubleSide) material.side = DoubleSide;
-    if (def.emissive) {
-      material.emissive = new Color(def.emissive);
-      material.emissiveIntensity = (def.lamp ?? 1) * (def.lamp ? this.lamps : 1);
-    }
+    if (def.emissive) material.emissive = new Color(def.lamp && isGlass(def) ? color : def.emissive);
     return material;
   }
 
