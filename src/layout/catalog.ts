@@ -215,10 +215,11 @@ function shadeScore(name: string, words: readonly Word[]): number {
 
 /** Coloris nommé dans une recherche : le « Bleu nuit » d'un canapé pour « canapé bleu ». Les mots qui parlent du meuble lui-même ne comptent pas. */
 export function variantAsked(def: FurnitureDef, query: string): string | undefined {
-  const { name, tags, around } = fieldsOf(def);
+  const { name, tags, around, colours } = fieldsOf(def);
   const known = new Set([...name, ...tags, ...around]);
-  const readings = readingsOf(query).map((words) => words.filter((word) => !known.has(word.stem)));
-  if (!readings.some((words) => words.length)) return undefined;
+  const named = (word: Word) => !known.has(word.stem) && (colours.includes(word.stem) || isShade(colours, word));
+  const readings = readingsOf(query).map((words) => words.filter(named));
+  if (!readings.some((words) => words.length)) return undefined;   // le plus souvent : à chaque lettre tapée, sur tout le catalogue
   const usual = def.variants.filter((v) => v.id === def.defaultVariant);
   let best: string | undefined, most = 0;
   for (const variant of [...usual, ...def.variants]) {
