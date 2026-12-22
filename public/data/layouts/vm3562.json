@@ -4244,6 +4244,32 @@
       ],
       "rot": 25,
       "why": "Assis près du canapé, il guette la porte du séjour."
+    },
+    {
+      "uid": "cuisine_gamelles",
+      "slot": "decor",
+      "model": "gamelles",
+      "label": "Gamelles du chat et du chien",
+      "level": 0,
+      "at": [
+        -0.58,
+        3.565
+      ],
+      "rot": 0,
+      "why": "Contre le mur, à côté de la porte du jardin : par là que le chien rentre, et hors du passage."
+    },
+    {
+      "uid": "ch4_poisson",
+      "slot": "decor",
+      "model": "bocal_poisson",
+      "label": "Bocal du poisson rouge",
+      "level": 1,
+      "at": [
+        -2.76,
+        -3.33
+      ],
+      "rot": 180,
+      "why": "Sur le bureau des enfants, loin du bord et à l'opposé de la lampe."
     }
   ]
 }

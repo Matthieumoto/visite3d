@@ -85,7 +85,7 @@ def coussin_chat(k):
 # --------------------------------------------------------------------------- assis
 
 @piece("chat_assis", "Chat assis", "leisure", "decor", variants=CHATS, budget=6000,
-       tags=["animal", "chat", "tigré", "assis", "compagnie", "salon", "chambre", "entrée", "cuisine"])
+       tags=["animal", "chat", "tigré", "assis", "compagnie", "salon", "chambre", "entrée", "cuisine", "terrasse"])
 def chat_assis(k):
     g = Glaise(0.0026, sol=0.0)
     m = chat_assis_corps(g)
