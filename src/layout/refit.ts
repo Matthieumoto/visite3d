@@ -5,7 +5,7 @@
  */
 import type { LayoutStateV2 } from '../types';
 import { arrange, follow, type Bodies } from './arrangement';
-import { bodyAt, shapeOf, swapPose, type Body, type Pose } from './bodies';
+import { bodyAt, carries, shapeOf, swapPose, type Body, type Pose } from './bodies';
 import type { LevelSpace } from './level';
 import { blockersOf, isFree, settle, touches, type Scene } from './placement';
 import { nearestWallPose, snapPose } from './snap';
@@ -50,10 +50,11 @@ export function refit(ctx: LayoutContext, state: LayoutStateV2, uids: readonly s
   return next;
 }
 
-/** Place d'un objet dont le modèle change. null : il reste exactement où il est. */
-function movedBy(was: ResolvedItem, now: ResolvedItem, scene: Scene): Move | null {
+/** Place d'un objet dont le modèle change. `body` : là où il se trouve. null : il reste exactement où il est. */
+function movedBy(was: ResolvedItem, now: ResolvedItem, scene: Scene, body: Body | undefined): Move | null {
   const shape = shapeOf(now.uid, now.level, now.def), old = shapeOf(was.uid, was.level, was.def);
-  if (shape.mount !== old.mount) {
+  const support = body && supportOf(scene.others, body);
+  if (shape.mount !== old.mount || (support && !carries(support, shape))) {
     const [x, y] = now.at;
     const { x: nx, y: ny, rot, z } = suggestPose(scene, shape, [x, y], now.rot) ?? { x, y, rot: now.rot, z: defaultZ(scene.space, shape) };
     return { at: [nx, ny], rot, z };
@@ -72,8 +73,8 @@ export function adaptModels(ctx: LayoutContext, before: LayoutStateV2, after: La
   let next = after;
   for (const now of changed) {
     if (!isPlaced(ctx, after, now.uid)) continue;   // sa place dans ce style est déjà la bonne
-    const scene = sceneAround(arrange(resolveItems(ctx, next), spaceOf), now.uid, now.level, spaceOf);
-    const move = movedBy(old.get(now.uid)!, now, scene);
+    const bodies = arrange(resolveItems(ctx, next), spaceOf);
+    const move = movedBy(old.get(now.uid)!, now, sceneAround(bodies, now.uid, now.level, spaceOf), bodies.get(now.uid));
     if (move) next = moveItems(ctx, next, { [now.uid]: move });
   }
   return changed.length ? refit(ctx, next, changed.map((r) => r.uid), spaceOf) : after;

@@ -32,6 +32,8 @@ const catalog = {
     fakeDef('etagere_profonde', { slot: 'shelf', mount: 'wall', mountHeight: 1.4, dimensions: [0.8, 0.3, 0.3] }),
     fakeDef('bibliotheque', { slot: 'shelf', dimensions: [0.8, 1.8, 0.35] }),
     fakeDef('vase', { slot: 'shelf', mount: 'surface', dimensions: [0.2, 0.3, 0.2] }),
+    fakeDef('pont', { slot: 'bath_accessory', category: 'bathroom', mount: 'surface', dimensions: [0.75, 0.19, 0.21] }),
+    fakeDef('bougies', { slot: 'bath_accessory', category: 'bathroom', mount: 'surface', dimensions: [0.3, 0.13, 0.15] }),
     fakeDef('baignoire', { slot: 'bathtub', dimensions: [1.7, 0.85, 0.86], surfaces: [0.75] }),
   ] satisfies FurnitureDef[],
 };
@@ -242,6 +244,31 @@ describe('un modèle en remplace un autre', () => {
     const back = bodyOf(swap(onFloor, hung.uid, 'etagere_murale'), hung.uid);
     expect(back.pose.z).toBeCloseTo(1.4, 3);
     expect(back.pose.y).toBeGreaterThan(2.88);
+  });
+
+  describe('sur une baignoire', () => {
+    const tub = addItem(ctx, start, { model: 'baignoire', level: 0, at: [1.6, 1.2], rot: 0 });
+    const on = (model: string, z?: number) => addItem(ctx, tub.state, { model, level: 0, at: [1.4, 1.2], rot: 90, z });
+
+    test('le pont remplacé par des bougies : elles quittent le bord, une place libre à côté', () => {
+      const tray = on('pont', 0.75), next = swap(tray.state, tray.uid, 'bougies');
+      expect(bodyOf(next, tray.uid).pose.z).toBe(0);
+      expect(next.added[1].z).toBe(0);
+      expect(freeIn(next, tray.uid)).toBe(true);
+    });
+
+    test('des bougies enregistrées sur le bord y restent si on ne change qu’autre chose ; un pont à leur place aussi', () => {
+      const old = on('bougies', 0.75);
+      expect(bodyOf(swap(old.state, 'canape', 'canape_angle'), old.uid).pose).toMatchObject({ x: 1.4, y: 1.2, z: 0.75 });
+      expect(bodyOf(swap(old.state, old.uid, 'pont'), old.uid).pose).toMatchObject({ x: 1.4, y: 1.2, z: 0.75 });
+    });
+
+    test('posé sur une table ou par terre, l’objet remplacé ne bouge pas', () => {
+      for (const [at, z] of [[[5.2, 1.5], 0.75], [[3.4, 0.5], 0]] as const) {
+        const { state, uid } = addItem(ctx, tub.state, { model: 'pont', level: 0, at: [...at], rot: 0, z });
+        expect(bodyOf(swap(state, uid, 'bougies'), uid).pose).toMatchObject({ x: at[0], y: at[1], z });
+      }
+    });
   });
 
   test('sans aucune place, l’objet reste là, à la bonne hauteur', () => {
