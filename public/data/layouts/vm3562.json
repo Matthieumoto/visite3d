@@ -1985,12 +1985,12 @@
       "label": "Lapin en peluche",
       "level": 1,
       "at": [
-        4.0,
-        -3.15
+        3.84,
+        -3.02
       ],
-      "rot": 200,
+      "rot": 215,
       "z": 0,
-      "why": "Assis sur le tapis."
+      "why": "Assis au bord du tapis."
     },
     {
       "uid": "ch5_cubes",
@@ -1999,12 +1999,12 @@
       "label": "Cubes",
       "level": 1,
       "at": [
-        4.25,
-        -3.2
+        4.28,
+        -2.82
       ],
       "rot": 15,
       "z": 0,
-      "why": "Sur le tapis."
+      "why": "Sur le tapis, à portée de main."
     },
     {
       "uid": "ch5_fanions",
@@ -4165,6 +4165,33 @@
       ],
       "rot": 25,
       "why": "Au fond, au soleil et à l'écart des jeux ; le linge du jour sèche."
+    },
+    {
+      "uid": "garage_draisienne",
+      "slot": "toy",
+      "model": "draisienne",
+      "label": "Draisienne",
+      "level": 0,
+      "at": [
+        4.93,
+        0.2
+      ],
+      "rot": 84,
+      "why": "À côté du grand vélo, prête à sortir."
+    },
+    {
+      "uid": "ch5_eveil",
+      "slot": "toy",
+      "model": "tapis_eveil",
+      "variant": "moutarde",
+      "label": "Tapis d'éveil",
+      "level": 1,
+      "at": [
+        4.62,
+        -3.52
+      ],
+      "rot": 20,
+      "why": "Au milieu du tapis rond, loin des meubles et face à la fenêtre."
     }
   ]
 }
