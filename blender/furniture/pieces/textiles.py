@@ -559,23 +559,6 @@ def rideaux_lin_100(k):
             k.sheet([[(x + e, y, z) for e in (-0.016, 0.016)] for y, z in tour], "tint_linen", thick=0.0022, soft=True, color="#e9e6e0")
 
 
-@piece("rideaux_courts_100", "Rideaux courts à volant", "textile", "curtain", mount="wall", mount_height=0.8, styles=["classique", "scandinave"],
-       variants=[("ecru", "Écru", "#efe5d3"), ("ciel", "Bleu ciel", "#a8bfcd"), ("rose", "Rose poudré", "#e0bcb0"), ("moutarde", "Moutarde", "#d1a654")], tags=["rideaux", "courts", "volant", "coton", "fenêtre", "chambre", "enfant", "cuisine"])
-def rideaux_courts_100(k):
-    haut, couture = 1.505, 0.175
-    tringle(k, 1.32, haut, 0.0095, "lib_wood_painted", "boule", (-0.44, 0.44))
-    for s in (-1, 1):
-        def place(t, s=s):
-            a, b = 0.4 - 0.02 * (1 - t), 0.645 + 0.015 * (1 - t)
-            return (a, b) if s > 0 else (-b, -a)
-
-        def prof(t):                                          # fronces serrées sur la tringle, tête en petit volant
-            return 0.013 + 0.004 * doux((t - 0.975) / 0.02) + 0.021 * doux((0.955 - t) / 0.3)
-        pan(k, "tint_cotton", 1.545 - couture, 6, place, prof, cols=6, z=couture, etages=(0, 0.15, 0.4, 0.65, 0.84, 0.945, 0.968, 0.985, 1))
-        x0, x1 = place(0)
-        pan(k, "tint_cotton", couture + 0.012, 10, lambda t, a=x0, b=x1: (a - 0.014 * (1 - t), b + 0.014 * (1 - t)), lambda t: 0.007 + 0.032 * doux((1 - t) / 0.75), cols=5, y=-0.012, etages=(0, 0.09, 0.45, 0.85, 1), libre=0.7)
-
-
 @piece("store_bateau_90", "Store bateau", "textile", "curtain", mount="wall", mount_height=1.72, styles=["scandinave", "classique"],
        variants=[("lin", "Lin naturel", "#d8c9ae"), ("blanc", "Blanc cassé", "#f2ede2"), ("sauge", "Vert sauge", "#9aa88f"), ("marine", "Bleu marine", "#4a5b75")], tags=["store", "bateau", "lin", "fenêtre", "cuisine", "chambre", "bureau"])
 def store_bateau_90(k):

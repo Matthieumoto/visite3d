@@ -6191,59 +6191,61 @@
     },
     {
       "id": "rideaux_courts_100",
-      "name": "Rideaux courts à volant",
+      "name": "Rideaux courts unis",
       "category": "textile",
       "slot": "curtain",
       "mount": "wall",
       "file": "rideaux_courts_100.glb",
       "thumb": "rideaux_courts_100.webp",
       "dimensions": [
-        1.422,
-        1.545,
-        0.135
+        1.447,
+        1.527,
+        0.123
       ],
-      "triangles": 5888,
+      "triangles": 4600,
       "variants": [
         {
-          "id": "ecru",
-          "name": "Écru",
-          "color": "#efe5d3"
+          "id": "lin",
+          "name": "Lin naturel",
+          "color": "#dccdb3"
         },
         {
-          "id": "ciel",
-          "name": "Bleu ciel",
-          "color": "#a8bfcd"
+          "id": "blanc",
+          "name": "Blanc cassé",
+          "color": "#f2ede2"
         },
         {
-          "id": "rose",
-          "name": "Rose poudré",
-          "color": "#e0bcb0"
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#9aa88f"
         },
         {
-          "id": "moutarde",
-          "name": "Moutarde",
-          "color": "#d1a654"
+          "id": "nuit",
+          "name": "Bleu nuit",
+          "color": "#4a5b75"
         }
       ],
-      "defaultVariant": "ecru",
+      "defaultVariant": "lin",
       "brand": "Modèle maison",
       "price": null,
       "currency": "EUR",
       "styles": [
-        "classique",
-        "scandinave"
+        "scandinave",
+        "japandi",
+        "contemporain",
+        "bord-de-mer"
       ],
       "tags": [
         "rideaux",
         "courts",
-        "volant",
-        "coton",
+        "lin",
+        "anneaux",
         "fenêtre",
         "chambre",
-        "enfant",
-        "cuisine"
+        "cuisine",
+        "bureau"
       ],
-      "tint": "cotton",
+      "tint": "linen",
       "mountHeight": 0.8
     },
     {
@@ -17275,6 +17277,240 @@
       ],
       "tint": "oak",
       "mountHeight": 1.05
+    },
+    {
+      "id": "rideaux_volant_100",
+      "name": "Rideaux courts à volant",
+      "category": "textile",
+      "slot": "curtain",
+      "mount": "wall",
+      "file": "rideaux_volant_100.glb",
+      "thumb": "rideaux_volant_100.webp",
+      "dimensions": [
+        1.422,
+        1.545,
+        0.135
+      ],
+      "triangles": 5888,
+      "variants": [
+        {
+          "id": "ecru",
+          "name": "Écru",
+          "color": "#efe5d3"
+        },
+        {
+          "id": "ciel",
+          "name": "Bleu ciel",
+          "color": "#a8bfcd"
+        },
+        {
+          "id": "rose",
+          "name": "Rose poudré",
+          "color": "#e0bcb0"
+        },
+        {
+          "id": "moutarde",
+          "name": "Moutarde",
+          "color": "#d1a654"
+        }
+      ],
+      "defaultVariant": "ecru",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "classique",
+        "mediterraneen"
+      ],
+      "tags": [
+        "rideaux",
+        "courts",
+        "volant",
+        "coton",
+        "fenêtre",
+        "chambre",
+        "enfant",
+        "cuisine",
+        "campagne"
+      ],
+      "tint": "cotton",
+      "mountHeight": 0.8
+    },
+    {
+      "id": "rideaux_bicolores_150",
+      "name": "Rideaux bicolores",
+      "category": "textile",
+      "slot": "curtain",
+      "mount": "wall",
+      "file": "rideaux_bicolores_150.glb",
+      "thumb": "rideaux_bicolores_150.webp",
+      "dimensions": [
+        2.162,
+        2.343,
+        0.129
+      ],
+      "triangles": 5840,
+      "variants": [
+        {
+          "id": "lin",
+          "name": "Lin naturel",
+          "color": "#dccdb3"
+        },
+        {
+          "id": "blanc",
+          "name": "Blanc cassé",
+          "color": "#f2ede2"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#9aa88f"
+        },
+        {
+          "id": "moutarde",
+          "name": "Moutarde",
+          "color": "#d1a654"
+        }
+      ],
+      "defaultVariant": "lin",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "scandinave",
+        "retro"
+      ],
+      "tags": [
+        "rideaux",
+        "bicolores",
+        "deux tons",
+        "anneaux",
+        "tringle",
+        "baie",
+        "salon",
+        "chambre"
+      ],
+      "tint": "linen",
+      "mountHeight": 0.02
+    },
+    {
+      "id": "store_enrouleur_90",
+      "name": "Store enrouleur",
+      "category": "textile",
+      "slot": "curtain",
+      "mount": "wall",
+      "file": "store_enrouleur_90.glb",
+      "thumb": "store_enrouleur_90.webp",
+      "dimensions": [
+        0.936,
+        0.759,
+        0.056
+      ],
+      "triangles": 1064,
+      "variants": [
+        {
+          "id": "blanc",
+          "name": "Blanc cassé",
+          "color": "#f2ede2"
+        },
+        {
+          "id": "sable",
+          "name": "Sable",
+          "color": "#d8c9ae"
+        },
+        {
+          "id": "ardoise",
+          "name": "Gris ardoise",
+          "color": "#6f757b"
+        },
+        {
+          "id": "sauge",
+          "name": "Vert sauge",
+          "color": "#9aa88f"
+        }
+      ],
+      "defaultVariant": "blanc",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "contemporain",
+        "scandinave",
+        "japandi"
+      ],
+      "tags": [
+        "store",
+        "enrouleur",
+        "tamisant",
+        "fenêtre",
+        "bureau",
+        "cuisine",
+        "chambre",
+        "salle de bain"
+      ],
+      "tint": "cotton",
+      "mountHeight": 1.5
+    },
+    {
+      "id": "store_bambou_90",
+      "name": "Store en bambou",
+      "category": "textile",
+      "slot": "curtain",
+      "mount": "wall",
+      "file": "store_bambou_90.glb",
+      "thumb": "store_bambou_90.webp",
+      "dimensions": [
+        0.94,
+        0.822,
+        0.09
+      ],
+      "triangles": 3220,
+      "variants": [
+        {
+          "id": "naturel",
+          "name": "Bambou naturel",
+          "color": "#c9a56f"
+        },
+        {
+          "id": "miel",
+          "name": "Miel",
+          "color": "#a97a45"
+        },
+        {
+          "id": "fume",
+          "name": "Bambou fumé",
+          "color": "#6d4f36"
+        },
+        {
+          "id": "blanchi",
+          "name": "Blanchi",
+          "color": "#dfd3bd"
+        }
+      ],
+      "defaultVariant": "naturel",
+      "brand": "Modèle maison",
+      "price": null,
+      "currency": "EUR",
+      "styles": [
+        "japandi",
+        "jardin",
+        "mediterraneen",
+        "bord-de-mer"
+      ],
+      "tags": [
+        "store",
+        "bambou",
+        "bois",
+        "naturel",
+        "roulé",
+        "fenêtre",
+        "véranda",
+        "cuisine",
+        "chambre"
+      ],
+      "tint": "oak",
+      "mountHeight": 1.45
     }
   ]
 }

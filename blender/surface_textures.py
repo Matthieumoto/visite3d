@@ -227,9 +227,9 @@ def brick_red():
     """Brique rouge, joint à la chaux."""
     c = Canvas(0.92, 0.9, 1024, 44)
     ids, on, height = brick_height(c)
-    clay = np.array([rgb(h) for h in ("#a5523a", "#b4654a", "#8c4231", "#bf7a5a", "#9a4a38", "#76392d")])[c.rng.integers(0, 6, int(ids.max()) + 1)][ids]
-    face = clay * (1 + 0.05 * c.noise(0.02) + 0.05 * c.noise(0.004))[..., None]
-    lime = rgb("#cbbfab") * (1 + 0.05 * c.noise(0.004))[..., None]
+    clay = np.array([rgb(h) for h in ("#86604f", "#8f6a55", "#795444", "#96755f", "#815a49", "#6d4a3d")])[c.rng.integers(0, 6, int(ids.max()) + 1)][ids]
+    face = clay * (1 + 0.045 * c.noise(0.02) + 0.035 * c.noise(0.004))[..., None]
+    lime = rgb("#b3a897") * (1 + 0.045 * c.noise(0.004))[..., None]
     return c, Maps(mix(lime, face, on), height, relief=1.0)
 
 

@@ -18,6 +18,7 @@ from textures import noise, smooth  # noqa: E402
 OUT = os.path.join(os.path.dirname(HERE), "public", "textures")
 #: Calcul deux fois plus fin, puis réduction : des joints et des motifs nets, sans escalier.
 OVERSAMPLE = 2
+NORMAL_MAX = 230_000                    # octets : au-delà, un relief est compressé davantage
 TAU = 2 * np.pi
 
 
@@ -109,15 +110,15 @@ def rgb(hex_color: str) -> np.ndarray:
     return np.array([int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)])
 
 
-def boards(c: Canvas, grain: Grain, ids, along, across, edge, *, spread=0.055, joint=0.42, gap=0.0016, depth=0.7) -> Maps:
-    """Lames de bois : chacune sa nuance et son bout de veinage, chant légèrement abattu."""
+def boards(c: Canvas, grain: Grain, ids, along, across, edge, *, spread=0.055, joint=0.42, gap=0.0016, depth=0.7, vein=0.58) -> Maps:
+    """Lames de bois : chacune sa nuance et son bout de veinage, chant légèrement abattu. `vein` dose le contraste du fil."""
     n = int(ids.max()) + 1
     shift = c.rng.random((n, 2)) * [Grain.LENGTH, Grain.WIDTH]
     a, b = along + shift[ids, 0], across + shift[ids, 1]
-    tone, pores = grain.read(grain.tone, a, b), grain.read(grain.pores, a, b)
+    tone, pores = vein * grain.read(grain.tone, a, b), vein * grain.read(grain.pores, a, b)
     face = smooth(0.0002, gap, edge)
     shade = 0.9 * (1 + c.per(ids, spread)) + tone
-    color = tint(shade * (1 - joint * (1 - face)), 0.018 + c.per(ids, 0.014) - 0.12 * tone)
+    color = tint(shade * (1 - joint * (1 - face)), 0.018 + c.per(ids, 0.010) - 0.12 * tone)
     height = -depth * (1 - smooth(0, 0.0035, edge)) - 0.09 * pores + 0.25 * tone
     return Maps(color, height, rough=0.8 + 0.5 * pores - 0.6 * tone, relief=1.6)
 
@@ -152,6 +153,16 @@ def write(path: str, img: np.ndarray, quality: int) -> int:
     return os.path.getsize(path)
 
 
+def write_light(path: str, img: np.ndarray) -> int:
+    """Relief : la meilleure qualité qui tient dans NORMAL_MAX. Un grain serré (enduit, brique) cache très bien la compression."""
+    size = 0
+    for quality in (86, 76, 66, 56, 46, 36):
+        size = write(path, img, quality)
+        if size <= NORMAL_MAX:
+            break
+    return size
+
+
 def save(name: str, c: Canvas, m: Maps, *, color: bool = True) -> None:
     """Écrit public/textures/<name>/{color,normal,rough}.webp."""
     folder = os.path.join(OUT, name)
@@ -162,7 +173,7 @@ def save(name: str, c: Canvas, m: Maps, *, color: bool = True) -> None:
     if m.height is not None:
         n = reduce(normals(m.height, c.mm_per_px, m.relief))
         n /= np.linalg.norm(n, axis=2, keepdims=True)
-        size += write(os.path.join(folder, "normal.webp"), n * 0.5 + 0.5, 86)
+        size += write_light(os.path.join(folder, "normal.webp"), n * 0.5 + 0.5)
     if m.rough is not None:
         size += write(os.path.join(folder, "rough.webp"), reduce(m.rough, OVERSAMPLE * 2), 78)
     print(f"{name:28s} {c.w:.2f} x {c.h:.2f} m  {c.nx // OVERSAMPLE}x{c.ny // OVERSAMPLE}  {size / 1024:.0f} Ko")

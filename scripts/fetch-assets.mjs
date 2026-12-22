@@ -10,7 +10,7 @@
  *             géométrie Draco ; vignette public/models/furniture/thumbs/<id>.webp ;
  *             furniture.json : file, dimensions réelles, source (fournisseur, licence, auteur, URL).
  *             Le viewer charge ces fichiers à la volée (src/three/FurnitureManager.ts).
- * Textures -> public/textures/<dossier>/<materialId>/{color,normal,roughness}.ktx2 (couleur 2K max, autres 1K)
+ * Textures -> public/textures/<dossier>/<materialId>/{color,normal,roughness}.webp (poids plafonné : c'est ce que la visite charge d'abord)
  *             + materials.json : matériau ajouté/mis à jour avec `maps` et `source`.
  * assets/sources.json est complété (url, license, author) pour garder la trace des licences.
  *
@@ -23,8 +23,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, getBounds, prune, simplify, weld } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
-import { encodeToKTX2 } from 'ktx2-encoder';
-import { imageDecoder, optimize } from './optimize-glb.mjs';
+import { optimize } from './optimize-glb.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const API = process.env.POLYHAVEN_API || 'https://api.polyhaven.com';
@@ -128,21 +127,19 @@ const MAPS = {
   roughnessMap: ['Rough', 'rough', 'Roughness'],
 };
 // Pas d'AO pour l'architecture (surfaces planes : gain visuel nul, 0,5 Mo de plus par matériau).
-const FILE_NAMES = { map: 'color.ktx2', normalMap: 'normal.ktx2', roughnessMap: 'roughness.ktx2' };
+const FILE_NAMES = { map: 'color.webp', normalMap: 'normal.webp', roughnessMap: 'roughness.webp' };
+const LIMITS = { map: { size: 1280, max: 260_000 }, normalMap: { size: 1024, max: 230_000 }, roughnessMap: { size: 768, max: 70_000 } };
 
-async function toKtx2(rawPath, slot, size) {
-  const png = await sharp(rawPath).resize(size, size, { fit: 'inside' }).png().toBuffer();
-  return encodeToKTX2(new Uint8Array(png), {
-    imageDecoder,
-    generateMipmap: true,
-    needSupercompression: true,
-    isUASTC: slot === 'normalMap',
-    enableRDO: slot === 'normalMap',
-    rdoQualityLevel: 2,
-    isNormalMap: slot === 'normalMap',
-    qualityLevel: 180,
-    isSetKTX2SRGBTransferFunc: slot === 'map',
-  });
+/** Image réduite, à la meilleure qualité qui tient dans le poids prévu. */
+async function toWebp(raw, slot) {
+  const { size, max } = LIMITS[slot];
+  const image = sharp(raw).resize(size, size, { fit: 'inside', withoutEnlargement: true });
+  let out = null;
+  for (const quality of [84, 74, 64, 54, 44]) {
+    out = await image.clone().webp({ quality, effort: 6 }).toBuffer();
+    if (out.length <= max) break;
+  }
+  return out;
 }
 
 async function fetchTextures() {
@@ -153,7 +150,6 @@ async function fetchTextures() {
     n++;
     const folder = `${src.folder}/${src.materialId}`;
     const outDir = resolve(root, 'public/textures', folder);
-    const size = src.resolution === '1k' ? 1024 : 2048; // budget : 2K maximum
     try {
       const { info, source } = await provenance(src.polyhaven);
       // reliefOnly : on ne garde que le relief (normale + rugosité) ; la couleur vient de `color` (peinture unie).
@@ -169,7 +165,7 @@ async function fetchTextures() {
           const raw = resolve(tmp, 'tex', `${src.polyhaven}_${slot}`);
           await download(url, raw);
           mkdirSync(outDir, { recursive: true });
-          writeFileSync(resolve(outDir, FILE_NAMES[slot]), await toKtx2(raw, slot, slot === 'map' ? size : Math.min(size, 1024)));
+          writeFileSync(resolve(outDir, FILE_NAMES[slot]), await toWebp(raw, slot));
         }
       }
       const maps = {};
@@ -188,7 +184,7 @@ async function fetchTextures() {
         bank.materials.splice(last + 1, 0, def);
       }
       Object.assign(src, { url: source.url, license: source.license, author: source.author });
-      console.log(`  ✔ ${src.materialId} ← ${src.polyhaven} (${def.tileSizeM} m, ${size} px)`);
+      console.log(`  ✔ ${src.materialId} ← ${src.polyhaven} (${def.tileSizeM} m)`);
       ok++;
     } catch (e) {
       console.warn(`  ✖ ${src.materialId} ← ${src.polyhaven} : ${e.message}`);
