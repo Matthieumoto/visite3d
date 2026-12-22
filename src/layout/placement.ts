@@ -5,7 +5,7 @@
  */
 import type { Point2 } from '../types';
 import { bodyAt, isParasolTable, ROOTED, shifted, straddles, tucksUnder, type Body, type Shape } from './bodies';
-import { containsPoint, extentAlong, insideBounds, penetration, segmentHitsObb, toBox, type Obb, type Push } from './geometry';
+import { containsPoint, extentAlong, penetration, segmentHitsObb, toBox, type Obb, type Push } from './geometry';
 import { onFloor, type LevelSpace } from './level';
 
 /** Recouvrement toléré entre deux objets, ou avec un mur (m). */
@@ -22,6 +22,10 @@ const TURN_SHIFT = 0.35;
 const MAST_PLAY = 0.05;
 /** Un élément mural plus épais que ça gêne un meuble haut placé dessous (m). */
 const BULKY_WALL_UNIT = 0.15;
+/** Un meuble qui entre de moins que ça devant une porte ne la barre pas (m). */
+const DOORSTEP = 0.2;
+/** Largeur d'un seul tenant qu'il faut laisser pour passer une porte (m). */
+const WALKWAY = 0.55;
 const MAX_PUSHES = 12;
 /** Un déplacement plus petit que ça ne compte pas (m). */
 const STILL = 0.002;
@@ -33,14 +37,17 @@ export interface Scene {
   readonly others: readonly Body[];
 }
 
-/** Sol qui ne convient pas : hors de la maison, dans une pièce alors que l'objet se plante, ou sous un plafond trop bas. */
+/** Sol qui ne convient pas : hors de la maison ou du terrain, dans une pièce alors que l'objet se plante, ou sous un plafond trop bas. */
 type Misplaced = 'outside' | 'rooted' | 'tall';
 
 export interface Blocker {
   readonly kind: 'wall' | 'furniture' | 'passage' | Misplaced;
   /** Mur, porte ou uid du meuble. */
   readonly name: string;
-  /** Poussée qui dégage l'objet ; absente quand c'est le sol qui ne convient pas, ou pour un objet accroché (il glisse le long du mur). */
+  /**
+   * Poussée qui dégage l'objet, ou le ramène dans le terrain ; absente quand c'est le sol qui ne convient pas, ou pour un
+   * objet accroché (il glisse le long du mur).
+   */
   readonly push?: Push;
 }
 
@@ -90,14 +97,32 @@ const isTooTall = ({ height }: LevelSpace, { mount, size }: Shape): boolean => m
 /** N'a rien à faire dans une pièce : planté en pleine terre, ou plus haut que le plafond. */
 export const mustStayOut = (space: LevelSpace, shape: Shape): boolean => ROOTED.has(shape.slot) || isTooTall(space, shape);
 
-/** Pourquoi l'endroit ne convient pas (sol, ou plafond pour ce qui y pend), ou null s'il convient. */
-function misplaced(space: LevelSpace | null, body: Body): Misplaced | null {
-  if (!space || body.mount === 'wall' || body.mount === 'surface') return null;
-  const { x, y } = body.box;
-  if (!onFloor(space, x, y)) return space.ground && isOutdoor(body) && insideBounds(space.garden, x, y) ? null : 'outside';
-  if (ROOTED.has(body.slot)) return 'rooted';
-  return isTooTall(space, body) ? 'tall' : null;
+/** De combien l'emprise dépasse du terrain, et par où la rentrer ; null si elle y tient tout entière. */
+function overflow({ garden }: LevelSpace, { box }: Body): Push | null {
+  const w = extentAlong(box, 1, 0), d = extentAlong(box, 0, 1);
+  const sides: Push[] = [
+    { nx: 1, ny: 0, depth: garden.minX - box.x + w }, { nx: -1, ny: 0, depth: box.x + w - garden.maxX },
+    { nx: 0, ny: 1, depth: garden.minY - box.y + d }, { nx: 0, ny: -1, depth: box.y + d - garden.maxY },
+  ];
+  const worst = sides.reduce((a, b) => (b.depth > a.depth ? b : a));
+  return worst.depth > TOLERANCE ? worst : null;
 }
+
+/** Pourquoi l'endroit ne convient pas (sol, terrain, ou plafond pour ce qui y pend), ou null s'il convient. */
+function misplaced(space: LevelSpace | null, body: Body): Blocker | null {
+  if (!space || body.mount === 'wall' || body.mount === 'surface') return null;
+  const wrong = (kind: Misplaced): Blocker => ({ kind, name: '' });
+  if (!onFloor(space, body.box.x, body.box.y)) {
+    if (!space.ground || !isOutdoor(body)) return wrong('outside');
+    const push = overflow(space, body);
+    return push && { ...wrong('outside'), push };
+  }
+  if (ROOTED.has(body.slot)) return wrong('rooted');
+  return isTooTall(space, body) ? wrong('tall') : null;
+}
+
+/** Déjà mal placé, il peut bouger tant que ça n'empire pas : `now` ne dépasse pas plus du terrain que `before`. */
+const noWorse = (now: Blocker, before: Blocker): boolean => !now.push || !before.push || before.push.depth > now.push.depth - 1e-3;
 
 /** `part` : la partie de l'objet qui compte, toute son emprise ou l'un de ses pieds. */
 type Visit = (kind: Blocker['kind'], name: string, box: Obb, allowed: number, part: (body: Body) => Obb) => void;
@@ -132,8 +157,8 @@ export function blockersOf(scene: Scene, body: Body, from?: Body): Blocker[] {
     // Sous une table on garde la partie permise ; ailleurs on dégage complètement.
     found.push({ kind, name, push: { ...push, depth: push.depth - (allowed > TOLERANCE ? allowed : 0) } });
   });
-  const wrong = misplaced(scene.space, body);
-  if (wrong && !(from && misplaced(scene.space, from))) found.push({ kind: wrong, name: '' });
+  const wrong = misplaced(scene.space, body), before = from && misplaced(scene.space, from);
+  if (wrong && !(before && noWorse(wrong, before))) found.push(wrong);
   return [...found, ...covered(scene, body, from)];
 }
 
@@ -166,6 +191,40 @@ export function warningsOf({ space, others }: Scene, body: Body): PlacementWarni
   if (leans) return [...inWay, ...near.filter((o) => o.mount === 'floor' && !straddles(body, o)).flatMap((o) => o.feet.flatMap((foot) => touched('beside', o.uid, foot)))];
   const above = near.filter((o) => (o.mount === 'ceiling' || (o.mount === 'wall' && o.size[2] > BULKY_WALL_UNIT)) && !straddles(o, body));
   return [...inWay, ...above.flatMap((o) => touched('overlap', o.uid, o.box))];
+}
+
+// ------------------------------------------------------------------ portes
+
+/** Ce pied entre-t-il pour de bon dans le passage ? Un meuble mince, plaqué contre l'ouverture, y est dès qu'il y tient tout entier. */
+function enters(foot: Obb, door: Obb): boolean {
+  if (!penetration(foot, door)) return false;
+  const [u, v] = toBox(door, foot.x, foot.y).map(Math.abs);
+  const deep = extentAlong(foot, -door.s, door.c);
+  return door.hw + extentAlong(foot, door.c, door.s) - u > DOORSTEP && (door.hd + deep - v > DOORSTEP || v + deep <= door.hd);
+}
+
+/** La plus large bande libre d'une porte, une fois ôté ce que ces pieds occupent (m). */
+function widestGap(door: Obb, feet: readonly Obb[]): number {
+  const taken = feet.filter((foot) => (penetration(foot, door)?.depth ?? 0) > TOLERANCE).map((foot) => {
+    const [u] = toBox(door, foot.x, foot.y), half = extentAlong(foot, door.c, door.s);
+    return [u - half, u + half] as const;
+  }).sort((a, b) => a[0] - b[0]);
+  let widest = 0, edge = -door.hw;
+  for (const [start, end] of taken) {
+    widest = Math.max(widest, start - edge);
+    edge = Math.max(edge, end);
+  }
+  return Math.max(widest, door.hw - edge);
+}
+
+/**
+ * Ce meuble barre-t-il une porte ? Oui s'il entre dans son passage et n'y laisse plus de quoi marcher. `others` : ceux qui y
+ * sont peut-être déjà, à deux on barre aussi bien. Ce n'est pas interdit : c'est ce qu'on ne propose jamais.
+ */
+export function shutsDoor(space: LevelSpace | null, body: Body, others: readonly Body[] = []): boolean {
+  if (!space || body.mount !== 'floor') return false;
+  return space.passages.some(({ box }) => body.feet.some((foot) => enters(foot, box))
+    && widestGap(box, [body, ...others.filter((o) => o.mount === 'floor' && o.uid !== body.uid)].flatMap((b) => b.feet)) < WALKWAY);
 }
 
 // ------------------------------------------------------------------ trajets

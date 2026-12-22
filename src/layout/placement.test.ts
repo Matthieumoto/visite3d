@@ -1,11 +1,18 @@
 import { describe, expect, test } from 'vitest';
+import type { PlanData } from '../types';
 import { boxPlan, placed } from './__fixtures__/boxPlan';
 import { bodyAt, shifted, type Body } from './bodies';
 import { penetration } from './geometry';
 import { levelSpace } from './level';
-import { blockersOf, isFree, march, pathClear, settle, turned, warningsOf, type Scene } from './placement';
+import { blockersOf, isFree, march, pathClear, settle, shutsDoor, turned, warningsOf, type Scene } from './placement';
 
 const space = levelSpace(boxPlan(), 0)!;
+/** La porte « rue » de la maquette, deux fois plus large. */
+const widePlan = (): PlanData => {
+  const plan = boxPlan(), [level] = plan.levels;
+  const walls = level!.walls.map((w) => (w.name === 'sud' ? { ...w, openings: w.openings.map((o) => ({ ...o, width: 1.6 })) } : w));
+  return { ...plan, levels: [{ ...level!, walls }] };
+};
 const scene = (...others: Body[]): Scene => ({ space, others });
 const kinds = (s: Scene, b: Body, from?: Body) => blockersOf(s, b, from).map((x) => x.kind);
 
@@ -143,6 +150,33 @@ describe('parcelle', () => {
     expect(isFree(large, placed('arbre', [1, 4, 1], [3, 31], garden))).toBe(false);
     expect(isFree(large, placed('arbre', [1, 4, 1], [-4.5, 2], garden))).toBe(false);
   });
+
+  /** Sans parcelle connue, le jardin de la maquette va jusqu'à x = 12,3 et y = 8,2. */
+  const pergola = (x: number, y = 6, rot = 0) => placed('pergola', [3.5, 2.4, 3], [x, y], { category: 'outdoor', slot: 'outdoor_decor' }, { rot });
+
+  test('il y tient tout entier : son centre dedans ne suffit pas', () => {
+    expect(isFree(scene(), pergola(10.5))).toBe(true);
+    expect(kinds(scene(), pergola(11))).toEqual(['outside']);
+    // De travers, ce sont ses coins qui dépassent.
+    expect(kinds(scene(), pergola(10.5, 5.5, 45))).toEqual(['outside']);
+  });
+
+  test('une haie plantée sur la limite est à sa place, à 2 cm près', () => {
+    const hedge = (x: number) => placed('haie', [4, 1.6, 0.7], [x, 5], { category: 'outdoor', slot: 'hedge' }, { rot: 90 });
+    expect(isFree(scene(), hedge(12.3 - 0.35 + 0.015))).toBe(true);
+    expect(kinds(scene(), hedge(12.3 - 0.35 + 0.03))).toEqual(['outside']);
+  });
+
+  test('tiré au-delà de la clôture, il la longe au lieu de rester coincé', () => {
+    const end = march(scene(), pergola(9, 5), 12, 6.5);
+    expect(end.box.x).toBeCloseTo(12.3 - 1.75, 1);
+    expect(end.box.y).toBeCloseTo(6.5, 1);
+    expect(isFree(scene(), end)).toBe(true);
+  });
+
+  test('un meuble d’intérieur sorti par erreur n’est pas repoussé vers la clôture : c’est dehors qui ne convient pas', () => {
+    expect(blockersOf(scene(), placed('m', [1, 0.8, 0.5], [3, 6]))).toEqual([{ kind: 'outside', name: '' }]);
+  });
 });
 
 describe('ce qui n’a pas sa place dans une pièce', () => {
@@ -253,6 +287,45 @@ describe('portes', () => {
     const lamp = placed('suspension', [0.5, 0.9, 0.5], [2.5, 1.6], { mount: 'ceiling', slot: 'lamp_ceiling' }, { z: 1.6 });
     expect(warningsOf(scene(lamp), placed('armoire', [1, 2, 0.6], [2.5, 1.5]))).toEqual([{ kind: 'overlap', name: 'suspension', depth: expect.any(Number) }]);
     expect(warningsOf(scene(lamp), placed('table', [1.6, 0.75, 0.9], [2.5, 1.5]))).toEqual([]);
+  });
+});
+
+describe('porte barrée', () => {
+  /** Devant la porte « rue », large de 0,8 m : son passage va de x = 0,6 à 1,4 et de y = 0 à 0,7. */
+  const box = (x: number, y: number, size: [number, number, number] = [0.6, 0.5, 0.4]) => placed('bas', size, [x, y]);
+
+  test('un meuble, même bas, en plein devant : oui ; à côté, ou au bord du passage : non', () => {
+    expect(shutsDoor(space, box(1, 0.3))).toBe(true);
+    expect(shutsDoor(space, box(2.2, 0.3))).toBe(false);
+    // 15 cm dans le passage, qui en fait 70 : on entre encore.
+    expect(shutsDoor(space, box(1, 0.75))).toBe(false);
+  });
+
+  test('il reste de quoi passer d’un côté : non ; un peu de chaque côté ne suffit pas', () => {
+    const wide = levelSpace(widePlan(), 0)!;                          // la même porte, large de 1,6 m
+    expect(shutsDoor(wide, box(0.5, 0.3, [0.6, 0.5, 0.4]))).toBe(false);
+    expect(shutsDoor(wide, box(1, 0.3, [0.6, 0.5, 0.4]))).toBe(true);
+  });
+
+  test('un meuble mince collé contre l’ouverture la barre aussi', () => {
+    expect(shutsDoor(space, box(1, 0.1, [0.7, 0.7, 0.17]))).toBe(true);
+  });
+
+  test('deux meubles ne la barrent pas à eux deux', () => {
+    const wide = levelSpace(widePlan(), 0)!;
+    const left = placed('gauche', [0.7, 0.5, 0.4], [0.5, 0.3]), right = placed('droite', [0.7, 0.5, 0.4], [1.5, 0.3]);
+    expect([shutsDoor(wide, left), shutsDoor(wide, right)]).toEqual([false, false]);
+    expect(shutsDoor(wide, right, [left])).toBe(true);
+  });
+
+  test('on passe entre les pieds d’une pergola, et sur un tapis', () => {
+    const posts: [number, number, number, number][] = [[-1.4, 0, 0.1, 0.1], [1.4, 0, 0.1, 0.1]];
+    expect(shutsDoor(space, placed('pergola', [3, 2.4, 0.2], [1, -0.7], { category: 'outdoor', slot: 'outdoor_decor', feet: posts }))).toBe(false);
+    expect(shutsDoor(space, placed('t', [0.6, 0.01, 0.4], [1, 0.3], { mount: 'rug', slot: 'rug' }))).toBe(false);
+  });
+
+  test('sans plan, il n’y a pas de porte à barrer', () => {
+    expect(shutsDoor(null, box(1, 0.3))).toBe(false);
   });
 });
 
