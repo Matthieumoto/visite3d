@@ -64,6 +64,7 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | 23/12 | Dans une iframe (`?integre=1`), rien ne mène à l'accueil ni aux maisons des autres agences. Le bouton en haut à gauche ouvre la visite en grand. | Claude |
 | 23/12 | Hébergement conseillé : **un seul sous-domaine neutre pour toutes les visites**, pas un par agence ni par maison. Nom à choisir. En attendant : GitHub Pages. | Claude, à valider |
 | 23/12 | Sur c-claire.fr, la maison est branchée par sa référence dans `content/visites-3d.json` (hors synchronisation Netty). Le bloc ouvre un nouvel onglet : une iframe demande de changer `frame-src` dans `public/.htaccess`, à faire une fois l'adresse définitive connue. | Claude |
+| 23/12 | **En ligne sur c-claire.fr** : bloc « La maison en 3D » dans la fiche VM3562, à côté de la visite Giraffe360 existante. Code : dépôt `c-claire.fr`, branche `feat/visite-3d` (part de `fix/securite-audit`, la version en ligne). Envoi par le connecteur PulseHeberg, chaque fichier sauvegardé (`pulse_restore`). | Matthieu |
 
 ## 3. Déjà corrigé (ne pas refaire)
 
