@@ -40,9 +40,10 @@ describe('recherche', () => {
     expect(ids(items, { query: 'table' })).toEqual(['chevet', 'table']);
   });
 
-  test('tous les mots doivent être trouvés, dans n’importe quel ordre', () => {
+  test('l’ordre des mots ne compte pas ; un mot que rien n’a n’écarte pas le meuble nommé, mais seul il ne trouve rien', () => {
     expect(ids(items, { query: 'ronde table' })).toEqual(['table']);
-    expect(ids(items, { query: 'table volante' })).toEqual([]);
+    expect(ids(items, { query: 'table volante' })).toEqual(['chevet', 'table']);
+    expect(ids(items, { query: 'volante' })).toEqual([]);
   });
 
   test('un mot se cherche par son début, pas au milieu d’un autre', () => {

@@ -1,6 +1,6 @@
 /** Les mots d'une recherche, comparés à ceux du catalogue : sans accent ni accord, avec leurs synonymes, et s'il le faut à une faute près. */
 import { normalizeText } from './rooms';
-import { DETAILS, FORMS, QUALITIES, SHADES, SYNONYMS, TONES } from './synonyms';
+import { DETAILS, FORMS, PLACES, QUALITIES, SHADES, SYNONYMS, TONES } from './synonyms';
 
 /** Petits mots qui ne disent rien de ce que l'on cherche. « x » et « cm » vont avec une mesure. */
 const SMALL: ReadonlySet<string> = new Set('a au aux avec cm couleur d dans de des du en et l la le les pour sous sur un une x'.split(' '));
@@ -28,6 +28,8 @@ export interface Word {
   readonly nuanced: string | undefined;
   /** Clair ou foncé. */
   readonly tone: boolean;
+  /** Il décrit sans rien nommer : une mesure, une qualité, ou le début d'une s'il est le dernier. */
+  readonly describes: boolean;
   /** Le catalogue ne l'écrit nulle part : c'est peut-être une faute. */
   readonly typo?: boolean;
   /** Il peut manquer. */
@@ -67,14 +69,19 @@ const SHADES_OF: ReadonlyMap<string, readonly string[]> = new Map([...SHADES, ..
 const COLOUR_NAMES: readonly string[] = [...SHADES, ...TONES].map(([colour]) => normalizeText(colour));
 const COLOURS: ReadonlySet<string> = new Set(stemsOf(SHADES.flat().join(' ')));
 /** Ce mot nomme une couleur : « bleu », « moutarde », et non « nuit » ou « perle », qui la précisent. */
-const isColourName = (stem: string): boolean => COLOURS.has(stem);
+export const isColourName = (stem: string): boolean => COLOURS.has(stem);
 /** La matière n'est pas une couleur : un lit blanc est en bois aussi. */
 const WOOD = stemOf('bois');
 const DETAIL: ReadonlySet<string> = new Set(stemsOf(DETAILS));
-const SPARE: readonly string[] = [...SMALL, ...splitText([DETAILS, QUALITIES, ...SHADES.flat()].join(' '))];
-/** Ce mot peut manquer si rien ne répond : un nombre, une couleur, une qualité, un petit mot, ou leur début. « turq » deviendra « turquoise ». */
-const canMiss = ({ stem, begins }: Word): boolean =>
-  [stem, ...begins].some((start) => /^\d/.test(start) || SPARE.some((word) => word.startsWith(start)));
+const QUALITY_NAMES: readonly string[] = splitText(QUALITIES);
+const QUALITY: ReadonlySet<string> = new Set([...DETAIL, ...stemsOf(QUALITIES)]);
+const PLACE: ReadonlySet<string> = new Set(stemsOf(PLACES));
+/** Ce mot peut dire où va un meuble. */
+export const isPlace = (stem: string): boolean => PLACE.has(stem);
+/** Ce mot décrit sans rien nommer : une mesure, une qualité. */
+const isQuality = (stem: string): boolean => QUALITY.has(stem) || /^\d/.test(stem);
+/** Le mot d'un nom qui dit ce que c'est : « bureau » pour « Petit bureau et sa chaise », « bout » pour « bout de canapé ». */
+export const nounOf = (name: string): string | undefined => stemsOf(name).find((stem) => !isQuality(stem));
 
 const keyOf = (words: readonly string[]): string => words.map(stemOf).join(' ');
 const MEANINGS: ReadonlyMap<string, readonly string[]> = new Map(
@@ -88,14 +95,16 @@ function meaningOf(words: readonly string[], unfinished: boolean): readonly stri
   return MEANINGS.get(key) ?? (unfinished ? [...MEANINGS].find(([known]) => known.startsWith(key))?.[1] : undefined);
 }
 
-/** Les mêmes mots, dits comme le catalogue. Le plus long synonyme d'abord : un « meuble tv » n'est pas une télévision. */
+const NUANCES: ReadonlySet<string> = new Set(stemsOf(TONES.map(([, shades]) => shades).join(' ')));
+/** Les mêmes mots, dits comme le catalogue. Le plus long synonyme d'abord : un « meuble tv » n'est pas une télévision, ni « vert sapin » un arbre. */
 function translated(words: readonly string[], unfinished: boolean): string[] {
   if (!words.length) return [];
   for (let size = Math.min(LONGEST, words.length); size > 0; size--) {
     const meaning = meaningOf(words.slice(0, size), unfinished && size === words.length);
     if (meaning) return [...meaning, ...translated(words.slice(size), unfinished)];
   }
-  return [words[0]!, ...translated(words.slice(1), unfinished)];
+  const kept = isColourName(stemOf(words[0]!)) && NUANCES.has(stemOf(words[1] ?? '')) ? 2 : 1;
+  return [...words.slice(0, kept), ...translated(words.slice(kept), unfinished)];
 }
 
 /** Ce que chaque mot fait dans la recherche. */
@@ -104,10 +113,12 @@ function read(words: readonly string[]): Word[] {
   const isColour = (i: number) => SHADES_OF.has(stems[i] ?? '');
   return words.map((typed, i) => {
     const stem = stems[i]!, tone = isColour(i) && !isColourName(stem);
+    const optional = DETAIL.has(stem) || (i > 0 && isColour(i)) || (i > 1 && isColour(i - 1));   // en tête, « bois de chauffage » parle du bois
+    const unfinished = i === words.length - 1 && QUALITY_NAMES.some((name) => name.startsWith(typed));
     return {
-      typed, stem,
+      typed, stem, optional,
+      describes: optional || unfinished || isQuality(stem),
       begins: IRREGULAR.filter(([form]) => form.startsWith(typed)).map(([, kept]) => kept),
-      optional: DETAIL.has(stem) || (i > 0 && isColour(i)) || (i > 1 && isColour(i - 1)),   // en tête, « bois de chauffage » parle du bois
       colour: isColour(i) && COLOUR_NAMES.some((name) => typed.startsWith(name)),
       thing: i === 0 && !isColourName(stem) && !tone,
       nuanced: isColour(i - 1) && !isColourName(stem) ? stems[i - 1] : undefined,
@@ -122,12 +133,30 @@ export function readingsOf(query: string, unfinished = false): Word[][] {
   return [words, translated(words, unfinished)].map(read);
 }
 
+/** Ce que le catalogue sait d'un mot. */
+export interface Lexicon {
+  /** Il l'écrit : ce n'est pas une faute, « chaise » n'est pas « chat ». */
+  readonly writes: (stem: string) => boolean;
+  /** L'un de ses mots y ressemble, ou commence ainsi. */
+  readonly knows: (word: Word) => boolean;
+}
+
+/** Le mot qui dit ce que l'on cherche, le premier que le catalogue connaît : « table » pour « longue table basse ». Aucun, si tous décrivent. */
+export const subjectOf = (words: readonly Word[], { knows }: Lexicon): Word | undefined => words.find((word) => !word.describes && knows(word));
+
 /**
- * Les mêmes, quand rien ne répond : le dernier mot n'est peut-être pas fini, celui que le catalogue n'écrit pas est peut-être une faute, une
- * couleur ou une qualité peut manquer, et ce que l'on cherche se lit aussi dans les coloris (« cerise »).
+ * Les mêmes, quand rien ne répond : le dernier mot n'est peut-être pas fini, celui que le catalogue n'écrit pas est peut-être une faute, et ce
+ * que l'on cherche se lit aussi dans les coloris (« cerise »). Seul le mot qui dit ce que l'on cherche est alors obligatoire : un « vélo
+ * électrique » reste un vélo.
  */
-export const guessesOf = (query: string, isWritten: (stem: string) => boolean): Word[][] =>
-  readingsOf(query, true).map((words) => words.map((word) => ({ ...word, typo: !isWritten(word.stem), spare: canMiss(word), thing: false })));
+export function guessesOf(query: string, lexicon: Lexicon): Word[][] {
+  const unfinished = !lexicon.writes(stemsOf(query).at(-1) ?? '');
+  return readingsOf(query, unfinished).map((words) => {
+    const guessed = words.map((word) => ({ ...word, typo: !lexicon.writes(word.stem), thing: false }));
+    const subject = subjectOf(guessed, lexicon);
+    return guessed.map((word) => ({ ...word, spare: word !== subject }));
+  });
+}
 
 /**
  * Les mots tapés qui peuvent nommer une couleur. Ni la matière, ni l'usage ou le contenu d'un meuble (« table de nuit », « bac à sable »), sauf
@@ -141,6 +170,14 @@ export function hintsOf(query: string): Word[] {
 
 /** L'un de ces mots est une nuance de celui-ci : « Sable » pour beige. */
 export const isShade = (stems: readonly string[], stem: string): boolean => !!SHADES_OF.get(stem)?.some((shade) => stems.includes(shade));
+
+const [LIGHT, DARK] = TONES.map(([tone]) => stemsOf(tone)[0]!);
+/** Ce coloris est foncé quand on le veut clair, ou l'inverse : « Anthracite » pour « gris clair ». */
+export function clashes(stems: readonly string[], { stem }: Word): boolean {
+  const opposite = stem === LIGHT ? DARK : stem === DARK ? LIGHT : undefined;
+  const has = (tone: string) => stems.includes(tone) || isShade(stems, tone);
+  return !!opposite && has(opposite) && !has(stem);
+}
 
 /** Une faute au plus sépare ces mots : une lettre oubliée, en trop ou changée, ou deux voisines échangées. La première est la bonne. */
 function almostSame(a: string, b: string): boolean {
