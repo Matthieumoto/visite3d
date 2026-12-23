@@ -42,7 +42,8 @@ const ORDINARY: readonly [RegExp, string][] = [
   [/^shelf:/, 'bibliothèque, bibliotheque, étagère, étagères, étagère murale, étagère salon'],
   [/:etagere_/, 'étagère bois, étagère cuisine, étagère salle de bain, étagère enfant'],
   [/^shelf:porte_manteau/, 'porte manteau, portemanteau, porte-manteaux, patère'],
-  [/^sideboard:/, 'buffet, bahut, vaisselier, vitrine, enfilade, buffet bas, buffet long, buffet 2 portes, buffet en métal'],
+  [/^sideboard:/, 'buffet, bahut, vaisselier, vitrine, enfilade, buffet long, buffet 2 portes, buffet en métal'],
+  [/^(sideboard|media):/, 'buffet bas'],
   [/^console:/, 'console, console d’entrée, console étroite'],
   [/^wardrobe:/, 'armoire, armoir, penderie, dressing, placard, garde-robe, portant, armoire blanche, armoire taupe, armoire d’angle, armoire enfant'],
   [/^dresser:commode/, 'commode, comode, commode blanche, commode anthracite, commode basse, commode 6 tiroirs, semainier'],
@@ -116,7 +117,7 @@ describe('recherches ordinaires', () => {
 
   test('sans réponse exacte, on montre ceux à qui il manque le moins de mots, et jamais plus de meubles qu’avant le mot de trop', () => {
     for (const [asked, shown] of [
-      ['table basse turquoise', 'table basse'], ['canapé d’angle confortable', 'canapé d’angle'], ['tabouret haut 80 cm', 'tabouret haut'], ['buffet bas', 'buffet'],
+      ['table basse turquoise', 'table basse'], ['canapé d’angle confortable', 'canapé d’angle'], ['tabouret haut 80 cm', 'tabouret haut'], ['buffet long', 'buffet'],
     ] as const) expect(ids(asked), asked).toEqual(ids(shown));
   });
 

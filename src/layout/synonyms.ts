@@ -142,6 +142,6 @@ export const TONES: readonly Entry[] = [
 /** Mots qui précisent sans écarter : une « grande table » reste une table, un « canapé moderne » un canapé. */
 export const DETAILS = 'grand, petit, carré, rectangulaire, clair, foncé, scandinave, classique, industriel, contemporain, rétro, japandi, méditerranéen';
 
-/** Qualités que peu de fiches précisent : elles comptent, sauf si rien n'y répond. Un « buffet bas » est d'abord un buffet. */
+/** Qualités que peu de fiches précisent : elles comptent, sauf si rien n'y répond. Un « buffet long » reste un buffet. */
 export const QUALITIES = `long, large, étroit, haut, bas, épais, profond, mural, angle, pliant, extensible, empilable, confortable, relax,
   enfant, ado, bébé, gamer, verre, marbre, métal, cuir, tissu, velours, rotin, plastique`;
