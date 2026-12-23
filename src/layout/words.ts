@@ -10,6 +10,8 @@ const BEFORE_USE: ReadonlySet<string> = new Set('a au aux d de des du'.split(' '
 const LONG_ENOUGH = 5;
 /** Ce que vaut un mot dont on n'a que le début, ou une faute près. */
 const PARTLY = 0.25;
+/** Plus court, le début d'une couleur est aussi celui de trop d'autres mots : « ro » de « rond ». */
+const COLOUR_START = 3;
 
 /** Un mot cherché. */
 export interface Word {
@@ -107,13 +109,17 @@ function translated(words: readonly string[], unfinished: boolean): string[] {
   return [...words.slice(0, kept), ...translated(words.slice(kept), unfinished)];
 }
 
+/** Le début d'une couleur : « bla » deviendra « blanc » ou « blanche ». Pas d'une nuance : « lav » n'est pas « lavande ». */
+const startsColour = (typed: string): boolean => typed.length >= COLOUR_START
+  && (COLOUR_NAMES.some((name) => name.startsWith(typed)) || IRREGULAR.some(([form, kept]) => form.startsWith(typed) && SHADES_OF.has(kept)));
+
 /** Ce que chaque mot fait dans la recherche. */
 function read(words: readonly string[]): Word[] {
   const stems = words.map(stemOf);
   const isColour = (i: number) => SHADES_OF.has(stems[i] ?? '');
   return words.map((typed, i) => {
     const stem = stems[i]!, tone = isColour(i) && !isColourName(stem);
-    const optional = DETAIL.has(stem) || (i > 0 && isColour(i)) || (i > 1 && isColour(i - 1));   // en tête, « bois de chauffage » parle du bois
+    const optional = DETAIL.has(stem) || (i > 0 && (isColour(i) || startsColour(typed))) || (i > 1 && isColour(i - 1));   // en tête, « bois de chauffage » parle du bois
     const unfinished = i === words.length - 1 && QUALITY_NAMES.some((name) => name.startsWith(typed));
     return {
       typed, stem, optional,
@@ -188,10 +194,14 @@ function almostSame(a: string, b: string): boolean {
   return swapped || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i + 1);
 }
 
+/** Un mot sans ses lettres doubles : « chaisse » et « chaise » n'en font qu'un, alors que leurs formes simples diffèrent de deux lettres. */
+const singled = (stem: string): string => rootOf(stem.replace(/(.)\1/g, '$1'));
+
 /** À quel point ce mot du catalogue est le mot cherché : 1 si c'est lui, un peu s'il commence pareil, ou à une faute près. */
 export function likeness(stem: string, asked: Word): number {
   if (stem === asked.stem) return 1;
   if (asked.colour) return 0;   // « vert » n'est pas le début de « vertical »
   if (stem.startsWith(asked.typed) || asked.begins.includes(stem)) return PARTLY;
-  return asked.typo && asked.typed.length >= LONG_ENOUGH && almostSame(stem, asked.stem) ? PARTLY : 0;
+  if (!asked.typo || asked.typed.length < LONG_ENOUGH) return 0;
+  return almostSame(stem, asked.stem) || singled(stem) === singled(asked.stem) ? PARTLY : 0;
 }

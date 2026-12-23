@@ -189,6 +189,10 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Grand meuble posé à ses pieds, à pied | Dans une pièce pleine, la seule place libre est celle où l'on se tient : on ne voyait que l'assise | On recule d'un pas, dans la même pièce, pour le voir en entier (`src/layout/stance.ts`) |
 | Seize meubles sans mots-clés (les premiers téléchargés) | « fauteuil » ne trouvait pas la bergère | Chacun a les siens, dans `furniture.json` |
 | Recherche de meubles | « canapé bleu », « sofa », « fauteil », « tv » ne donnaient rien ou presque | Coloris, styles, synonymes, féminins et pluriels, une faute pardonnée si rien d'exact ; la couleur demandée est écrite sur la vignette et posée |
+| Recherche, un mot de trop | « barbecue gaz », « meuble de jardin », « chaise ergonomique » : rien. « vélo électrique » : une guitare | Seul le mot qui dit ce que l'on cherche est obligatoire (`subjectOf`) ; un mot que rien n'a n'écarte plus personne |
+| Recherche, une qualité qui cache les vrais meubles | « armoire haute » : une colonne de salle de bains. « table longue » : deux suspensions | Ceux qui s'appellent ainsi passent devant (`missesSubject`), les autres suivent |
+| Recherche, coloris | « blanc cassé » : une échelle à casseroles d'abord. « gris clair » : Anthracite | Le nom entier d'un coloris passe devant ; clair et foncé s'excluent (`clashes`) |
+| Recherche, pendant qu'on tape | « canapé bla » perdait 29 canapés sur 31, « chaisse » donnait des caisses à outils | Un début de couleur n'écarte personne dès trois lettres (`startsColour`), une lettre doublée à tort est pardonnée (`singled`) |
 | « Pour cette pièce » | Porte-manteau et console d'entrée d'abord, au séjour comme dans les chambres | Un meuble par type, dans l'ordre où l'on meuble : canapé au séjour, lit dans une chambre (`suggestionsFor`) |
 | Message avec un long bouton, sur téléphone | Le texte se réduisait à une colonne de mots | Le bouton passe sous le texte |
 | Accueil, phrase sur le soleil | Elle promettait « l'heure qu'il est vraiment », alors que la visite s'ouvre un soir d'été | « À sa vraie place, à l'heure que vous choisissez » |
@@ -236,6 +240,8 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | Montrer un objet d'en haut avec `viewer.lookAt` | 79 objets sur 417 restaient cachés derrière un mur | Se placer devant l'objet (`reveal`) |
 | Chercher une place « pas à travers un mur » avec les portes percées | Une baie vitrée laissait passer du jardin au séjour | Comparer aussi la pièce de départ et celle d'arrivée (`stance.ts`) |
 | Un test de vitesse sur un ordinateur occupé | Il échouait une fois sur trois sans que le code ait changé | Garder la limite, refaire la mesure deux fois au plus (`retry`) |
+| Régler la recherche sur quelques mots bien choisis | Chaque règle ajoutée en cassait une autre, et des mots courants ne donnaient rien | Rejouer ensemble les 500 recherches de `search.test.ts`, lettre par lettre, et comparer la liste avant et après |
+| Lancer les tests quand le Mac s'endort | 13 échecs, tous des délais dépassés, sans défaut dans le code | Les relancer Mac réveillé : 17 secondes, tout passe |
 
 ## 5. Questions déjà posées, réponses
 

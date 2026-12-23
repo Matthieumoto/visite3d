@@ -33,7 +33,7 @@ const ORDINARY: readonly [RegExp, string][] = [
   [/^dining_table:table_ronde/, 'table ronde'],
   [/^dining_table:table_haute/, 'table haute'],
   [/^side_table:/, 'bout de canapé, table d’appoint, guéridon, desserte'],
-  [/^chair:/, 'chaise, chaises, chaise en bois, chaise noire, chaises blanches, chaise en plastique, chaise confortable, chaise empilable, chaise légère, chaise de salle de bain'],
+  [/^chair:/, 'chaise, chaises, chaisse, chaise en bois, chaise noire, chaises blanches, chaise en plastique, chaise confortable, chaise empilable, chaise légère, chaise de salle de bain'],
   [/^chair:chaise_haute/, 'chaise haute, chaise bébé'],
   [/^bench:/, 'banc, banc d’entrée'],
   [/^(sofa|bench):banquette/, 'banquette'],
@@ -46,7 +46,7 @@ const ORDINARY: readonly [RegExp, string][] = [
   [/^(sideboard|media):/, 'buffet bas'],
   [/^console:/, 'console, console d’entrée, console étroite'],
   [/^wardrobe:/, 'armoire, armoire haute, armoire étroite, armoir, penderie, dressing, placard, garde-robe, portant, armoire blanche, armoire taupe, armoire d’angle, armoire enfant'],
-  [/^dresser:commode/, 'commode, comode, commode blanche, commode anthracite, commode basse, commode ronde, commode de salon, commode d’entrée, semainier'],
+  [/^dresser:commode/, 'commode, comode, comodde, commode blanche, commode anthracite, commode basse, commode ronde, commode de salon, commode d’entrée, semainier'],
   [/^dresser:commode_6/, 'commode 6 tiroirs, commode six tiroirs'],
   [/^dresser:meuble_chaussures/, 'meuble à chaussures, range chaussures, rangement chaussures'],
   [/^dresser:(coiffeuse|table_a_langer)/, 'coiffeuse, table à langer'],
@@ -59,8 +59,8 @@ const ORDINARY: readonly [RegExp, string][] = [
   [/^nightstand:/, 'chevet, table de nuit, table de chevet, chevet enfant, chevet double, chevet en verre'],
   [/^desk:/, 'bureau, bureau blanc, bureau d’angle, bureau étroit, bureau gamer, bureau gaming, bureau long, bureau rond, bureau en verre, grand bureau avec rangement, secrétaire'],
   [/^desk:bureau_enfant/, 'bureau enfant'],
-  [/^desk_chair:/, 'chaise de bureau, fauteuil de bureau, chaise gamer, fauteuil gaming, chaise ergonomique, fauteuil ergonomique'],
-  [/^rug:tapis_(?!bain)/, 'tapis, tapis rond, tapis berbère, tapis de salon, tapis 160x230, tapis 200 x 300 cm, tapis long, carpette'],
+  [/^desk_chair:/, 'chaise de bureau, chaisse de bureau, fauteuil de bureau, chaise gamer, fauteuil gaming, chaise ergonomique, fauteuil ergonomique'],
+  [/^rug:tapis_(?!bain)/, 'tapis, tapis be, tapis rond, tapis berbère, tapis de salon, tapis 160x230, tapis 200 x 300 cm, tapis long, carpette'],
   [/^rug:tapis_bain/, 'tapis de bain, tapis salle de bain'],
   [/^rug:paillasson/, 'paillasson'],
   [/^curtain:/, 'rideau, rideaux, rideaux blancs, rideau occultant, voilage, store, volet, tringle à rideau, rideau long'],
@@ -93,11 +93,11 @@ const ORDINARY: readonly [RegExp, string][] = [
   [/^bathtub:/, 'baignoire, baignoir'],
   [/^radiator:/, 'radiateur, sèche serviette, chauffage'],
   [/^(bath_accessory|utility):pan/, 'panier à linge, corbeille à linge'],
-  [/^appliance:lave_linge/, 'lave linge, lave-linge, machine à laver'],
+  [/^appliance:lave_linge/, 'lave linge, lave-linge, machine à lav, machine à laver'],
   [/^utility:/, 'sèche linge, aspirateur, aspirateur robot, table à repasser, étendoir, chauffe eau, vélo, voiture, établi, escabeau, tondeuse'],
   [/^utility:velo/, 'vélo électrique, vélo adulte'],
   [/^utility:tondeuse/, 'tondeuse à gazon, tondeuse électrique'],
-  [/:.*outils/, 'outils, caisse à outils'],
+  [/:.*outils/, 'outils, caisse à outils, caise à outils'],
   [/^toy:/, 'jouet, jouets, jeux, jeu, jeu de société, jeux enfant, peluche, doudou, nounours, maison de poupée, train, poussette, parc bébé'],
   [/^toy:(babyfoot|billard|console|borne)/, 'baby foot, babyfoot, billard, console de jeux, jeux vidéo, playstation'],
   [/^decor:.*(chat|chien|aquarium|poisson)/, 'chat, chien, aquarium, poisson rouge'],
@@ -198,6 +198,14 @@ describe('à chaque lettre tapée', () => {
     expect(ids('bah'), 'début de « bahut »').toEqual(ids('bahut'));
     expect(ids('lit 140x'), 'début de « lit 140x190 »').toEqual(ids('lit 140'));
     expect(ids('canapé turq'), 'aucun n’est turquoise').toEqual(ids('canapé'));
+  });
+
+  test('un début de couleur ne retire aucun meuble : « canapé bla » montre déjà tous les canapés, « canapé blanc » aussi', () => {
+    for (const [thing, colour] of [['canapé', 'blanche'], ['canapé', 'noir'], ['fauteuil', 'verte'], ['commode', 'grise'], ['table', 'rouge'], ['tapis', 'bleu']] as const)
+      for (let end = 3; end <= colour.length; end++) {
+        const query = `${thing} ${colour.slice(0, end)}`;
+        expect(ids(query).sort(), query).toEqual(ids(thing).sort());
+      }
   });
 
   test('une qualité inachevée ne cache pas non plus ce que l’on cherche', () => {
@@ -356,6 +364,11 @@ describe('une faute de frappe', () => {
   test('une lettre oubliée, en trop, changée, ou deux voisines échangées', () => {
     for (const query of ['fauteil', 'fauteuuil', 'fautauil', 'fauetuil', 'fauteiul']) expect(found(query), query).toEqual(['fauteuil']);
     expect(found('bufet')).toEqual(['buffet']);
+  });
+
+  test('une lettre doublée à tort, ou l’inverse, trouve tout ce que trouve le mot juste', () => {
+    for (const [typed, right] of [['chaisse', 'chaise'], ['tappis', 'tapis'], ['comodde', 'commode'], ['fautteuil', 'fauteuil'], ['comode', 'commode']] as const)
+      expect(ids(typed), typed).toEqual(expect.arrayContaining(ids(right)));
   });
 
   test('pas deux fautes, ni un mot court, ni une autre première lettre', () => {
