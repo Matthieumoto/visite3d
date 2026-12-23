@@ -84,7 +84,9 @@ export function Visit({ data, property, params }: Props) {
   const scene = useRef<HTMLDivElement>(null);
   const tools = useRef<HTMLElement>(null);
   const [note, say] = useNote();
-  const [tab, setTab] = useState<Tab | null>(() => (matches(WIDE) && !params.has('piece') ? 'meubles' : null));
+  /** Dans l'annonce d'une agence : la maison d'abord, le catalogue si on le demande. */
+  const embedded = params.has('integre');
+  const [tab, setTab] = useState<Tab | null>(() => (matches(WIDE) && !params.has('piece') && !embedded ? 'meubles' : null));
   const [selected, setSelected] = useState<string | null>(null);
   /** La fiche du meuble choisi est ouverte ; sinon le catalogue reste affiché. */
   const [editing, setEditing] = useState(false);
@@ -102,7 +104,7 @@ export function Visit({ data, property, params }: Props) {
   /** Le visiteur sait marcher : plus besoin de lui dire comment. */
   const [learnt, setLearnt] = useState(false);
   const onLearnt = useCallback(() => setLearnt(true), []);
-  const forgetLink = useCallback(() => window.history.replaceState(null, '', href.visit(property.id, { h })), [property.id, h]);
+  const forgetLink = useCallback(() => window.history.replaceState(null, '', href.visit(property.id, { h, integre: embedded ? '1' : undefined })), [property.id, h, embedded]);
 
   const house = useHouse(scene, data, property, params.get('a'), {
     onFurniture: (uid) => {
@@ -316,7 +318,7 @@ export function Visit({ data, property, params }: Props) {
     }),
   });
 
-  if (house.error) return <div className="attente"><h1>{nameOf(property)}</h1><p>{house.error}</p><a className="btn" href={href.home}>Retour à l’accueil</a></div>;
+  if (house.error) return <div className="attente"><h1>{nameOf(property)}</h1><p>{house.error}</p>{!embedded && <a className="btn" href={href.home}>Retour à l’accueil</a>}</div>;
   const level = plan?.levels.find((l) => l.index === house.level);
   const doorAction = house.door?.open ? 'Fermer la porte' : 'Ouvrir la porte';
   const hint = walking && house.ready && !learnt && !placed && <WalkHint touch={matches(TOUCH)} walker={walker} onDone={onLearnt} />;
@@ -328,7 +330,7 @@ export function Visit({ data, property, params }: Props) {
 
       <div className="dessus">
         <TopBar
-          name={nameOf(property)} price={formatPrice(property.price)} onShare={() => void share()}
+          name={nameOf(property)} price={formatPrice(property.price)} fullPage={embedded ? href.visit(property.id, { h }) : undefined} onShare={() => void share()}
           onUndo={layout?.canUndo ? undo.run : undefined} onRedo={layout?.canRedo ? () => { layout.redo(); } : undefined}
         />
         {layout && house.ready && <LayoutNotice layout={layout} revision={house.revision} onShare={() => void share()} onSettled={forgetLink} say={say} />}

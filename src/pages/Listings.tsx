@@ -3,6 +3,7 @@ import { SITE } from '../config';
 import { formatPrice } from '../data';
 import { href } from '../router';
 import type { AppData, Property } from '../types';
+import { AgencyLinks } from '../ui/AgencyLinks';
 import { Nav } from '../ui/Nav';
 import { Icon } from '../ui/icons';
 import '../styles/listings.css';
@@ -17,6 +18,7 @@ function House({ property: p }: { property: Property }) {
         <p>{p.city}, {p.livingArea} m², {p.bedrooms} chambres{p.landArea ? `, terrain de ${p.landArea} m²` : ''}</p>
         <strong>{formatPrice(p.price)}</strong>
         {open ? <a className="btn fort" href={href.visit(p.id)}>Visiter en 3D<Icon name="arrow" /></a> : <span className="bientot">Bientôt en 3D</span>}
+        {open && <AgencyLinks id={p.id} name={p.title} />}
       </div>
     </article>
   );

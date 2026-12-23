@@ -19,6 +19,7 @@ const SHAPES = {
   reset: <path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7L4.5 8.5m0-4v4h4" />,
   info: <><circle cx="12" cy="12" r="8" /><path d="M12 11.2V16M12 8.1v.1" /></>,
   arrow: <path d="M4.5 12h15m0 0L14 6.5m5.5 5.5L14 17.5" />,
+  expand: <path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5l-6 6M4.5 19.5l6-6" />,
   left: <path d="M14.5 5.5 8 12l6.5 6.5" />,
   right: <path d="M9.5 5.5 16 12l-6.5 6.5" />,
   up: <path d="M5.5 14.5 12 8l6.5 6.5" />,

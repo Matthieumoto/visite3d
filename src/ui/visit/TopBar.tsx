@@ -5,17 +5,21 @@ import { Icon } from '../icons';
 interface Props {
   name: string;
   price: string;
+  /** Dans l'annonce d'une agence : adresse de la visite seule, à ouvrir en grand à la place du retour à l'accueil. */
+  fullPage?: string;
   /** Absents : rien à annuler, ou rien à rétablir. */
   onUndo?: () => void;
   onRedo?: () => void;
   onShare: () => void;
 }
 
-export function TopBar({ name, price, onUndo, onRedo, onShare }: Props) {
+export function TopBar({ name, price, fullPage, onUndo, onRedo, onShare }: Props) {
   return (
     <div className="haut">
       <header className="entete">
-        <a className="retour-accueil" href={href.home} aria-label="Accueil"><Icon name="left" /></a>
+        {fullPage
+          ? <a className="retour-accueil" href={fullPage} target="_blank" rel="noopener" aria-label="Ouvrir en grand (nouvel onglet)" title="Ouvrir en grand"><Icon name="expand" /></a>
+          : <a className="retour-accueil" href={href.home} aria-label="Accueil"><Icon name="left" /></a>}
         <h1 className="plaque"><span>{name}</span></h1>
         <span className="prix">{price}</span>
       </header>

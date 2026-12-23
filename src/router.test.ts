@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { href, parseRoute, visitKey } from './router';
+import { href, isEmbedded, parseRoute, visitKey } from './router';
 
 describe('parseRoute', () => {
   test('reconnaît l’accueil, la liste et une visite', () => {
@@ -80,5 +80,17 @@ describe('rouvrir la maison', () => {
 
   test('changer de pièce ou d’étage ne la recharge pas', () => {
     expect(keyOf('#/bien/vm3562?piece=ch1', 2)).toBe(keyOf('#/bien/vm3562?niveau=1', 1));
+  });
+});
+
+describe('visite intégrée dans une annonce', () => {
+  test('régler l’heure ne la fait pas sortir de son cadre', () => {
+    expect(href.withHour('#/bien/vm3562?integre=1', '2-2230')).toBe('#/bien/vm3562?integre=1&h=2-2230');
+  });
+
+  test('seule l’adresse d’une visite peut être intégrée', () => {
+    expect(isEmbedded(parseRoute('#/bien/vm3562?integre=1'))).toBe(true);
+    expect(isEmbedded(parseRoute('#/bien/vm3562'))).toBe(false);
+    expect(isEmbedded(parseRoute('#/biens?integre=1'))).toBe(false);
   });
 });

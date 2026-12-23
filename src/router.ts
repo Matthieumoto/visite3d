@@ -37,8 +37,14 @@ export function useRoute(): { route: Route; nth: number } {
   return current;
 }
 
-/** Réglages d'un lien de visite : pièce de départ, étage ouvert, aménagement partagé, heure et lampes (`h`, voir `moment.ts`)… */
-export type VisitParams = Partial<Record<'piece' | 'niveau' | 'toit' | 'meubles' | 'a' | 'h', string>>;
+/**
+ * Réglages d'un lien de visite : pièce de départ, étage ouvert, aménagement partagé, heure et lampes (`h`, voir `moment.ts`),
+ * `integre` quand la visite s'affiche dans la page d'une agence…
+ */
+export type VisitParams = Partial<Record<'piece' | 'niveau' | 'toit' | 'meubles' | 'a' | 'h' | 'integre', string>>;
+
+/** Affichée dans l'annonce d'une agence : rien n'y mène au reste du site, ni aux maisons des autres. */
+export const isEmbedded = (route: Route): boolean => route.name === 'visit' && route.params.has('integre');
 
 export const href = {
   home: '#/',
