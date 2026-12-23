@@ -15,6 +15,7 @@ const catalog = {
     fakeDef('sofa_a', { slot: 'sofa' }), fakeDef('sofa_b', { slot: 'sofa' }), fakeDef('sofa_c', { slot: 'sofa', variants: [], defaultVariant: '' }),
     fakeDef('tapis_a', { slot: 'rug', mount: 'rug' }), fakeDef('tapis_b', { slot: 'rug', mount: 'rug' }),
     fakeDef('evier', { slot: 'kitchen_base' }), fakeDef('vide', { slot: 'desk', file: null }), fakeDef('vieux', { slot: 'desk', hidden: true }),
+    fakeDef('pommier', { slot: 'tree', category: 'outdoor' }),
   ],
 };
 const layout: Layout = {
@@ -154,12 +155,45 @@ describe('modifier', () => {
 });
 
 describe('vider, remeubler, changer de style', () => {
-  test('vider masque les meubles d’origine, sauf les équipements fixes ; les ajouts restent', () => {
-    const added = addItem(ctx, start, { model: 'sofa_a', level: 0, at: [0, 0], rot: 0 });
-    const emptied = withEmptied(added.state, true);
-    expect(resolveItems(ctx, emptied).filter((r) => !r.hidden).map((r) => r.uid)).toEqual(['evier', added.uid]);
-    expect(withEmptied(emptied, false)).toEqual(added.state);
+  const visible = (s: LayoutStateV2) => resolveItems(ctx, s).filter((r) => !r.hidden).map((r) => r.uid);
+
+  test('vider met de côté les meubles d’origine et les ajouts ; les équipements fixes et les arbres restent', () => {
+    const sofa = addItem(ctx, start, { model: 'sofa_a', level: 0, at: [0, 0], rot: 0, z: 0.4 });
+    const tree = addItem(ctx, sofa.state, { model: 'pommier', level: 0, at: [9, 9], rot: 0 });
+    const emptied = withEmptied(frozen(tree.state), true);
+    expect(visible(emptied)).toEqual(['evier', tree.uid]);
     expect(withEmptied(emptied, true)).toBe(emptied);
+    // Aller-retour : le même aménagement, écrit pareil.
+    expect(JSON.stringify(withEmptied(frozen(emptied), false))).toBe(JSON.stringify(tree.state));
+  });
+
+  test('ce qu’on ajoute dans la maison vide reste sous les yeux, jusqu’à ce qu’on la vide de nouveau', () => {
+    const before = addItem(ctx, start, { model: 'sofa_a', level: 0, at: [0, 0], rot: 0 });
+    const mine = addItem(ctx, withEmptied(before.state, true), { model: 'sofa_b', level: 0, at: [3, 3], rot: 0 });
+    expect(visible(mine.state)).toEqual(['evier', mine.uid]);
+    expect(visible(withEmptied(withEmptied(mine.state, false), true))).toEqual(['evier']);
+  });
+
+  test('ce qu’on déplace ou remplace dans la maison vide est noté, pour passer avant les meubles qui reviendront', () => {
+    const tree = addItem(ctx, moveItems(ctx, start, { evier: { rot: 90 } }), { model: 'pommier', level: 0, at: [9, 9], rot: 0 });
+    const emptied = frozen(withEmptied(tree.state, true));
+    expect(emptied.overrides).toEqual({ evier: { rot: 90 } });
+    const moved = moveItems(ctx, emptied, { evier: { at: [2, 2] }, [tree.uid]: { at: [8, 8] } });
+    expect(moved.overrides).toEqual({ evier: { at: [2, 2], rot: 90, recent: true } });
+    expect(moved.added).toEqual([{ ...tree.state.added[0], at: [8, 8] }]);
+    expect(replaceItem(ctx, emptied, 'evier', 'sofa_a').overrides.evier).toEqual({ model: 'sofa_a', rot: 90, recent: true });
+    expect(replaceItem(ctx, emptied, tree.uid, 'sofa_a').added[0]).not.toHaveProperty('away');
+    // Au retour des meubles, la note s'efface : il ne reste que le choix du visiteur.
+    expect(withEmptied(frozen(moved), false)).toEqual(moveItems(ctx, tree.state, { evier: { at: [2, 2] }, [tree.uid]: { at: [8, 8] } }));
+  });
+
+  test('une couleur choisie dans la maison vide n’est pas notée : elle ne gêne personne', () => {
+    expect(recolorItem(ctx, withEmptied(start, true), 'evier', 'fonce').overrides).toEqual({ evier: { variant: 'fonce' } });
+  });
+
+  test('une sauvegarde d’avant, sans la marque, montre ses ajouts comme avant', () => {
+    const { state, uid } = addItem(ctx, start, { model: 'sofa_a', level: 0, at: [0, 0], rot: 0 });
+    expect(visible({ ...state, emptied: true })).toEqual(['evier', uid]);
   });
 
   test('changer de style ne touche que les emplacements sans modèle imposé dont le style a un meuble', () => {

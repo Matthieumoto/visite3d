@@ -40,6 +40,9 @@ function plus(spec: Omit<NewItem, 'level' | 'rot'> & Partial<NewItem>) {
   return addItem(ctx, start, { level: 0, rot: 0, ...spec });
 }
 
+/** Une maison vidée avant que les ajouts ne soient mis de côté : ils sont restés sous les yeux. */
+const emptiedBefore = (state: LayoutStateV2): LayoutStateV2 => ({ ...state, emptied: true });
+
 describe('hauteur de chaque objet affiché', () => {
   test('au sol, au mur, au plafond ou sur le meuble du dessous', () => {
     const heightOf = (model: string, z?: number) => {
@@ -85,7 +88,7 @@ describe('hauteur de chaque objet affiché', () => {
     const seen = (s: LayoutStateV2) => arrange(resolveItems(tub, s), () => space);
     expect(seen(state).get(uid)!.z0).toBe(0.58);
     expect(follow(seen(state), seen(moveItems(tub, state, { bain: { at: [5.2, 1.5] } })))[uid]!.at![0]).toBeCloseTo(5.2);
-    expect(seen(withEmptied(state, true)).get(uid)!.z0).toBe(0);
+    expect(seen(emptiedBefore(state)).get(uid)!.z0).toBe(0);
   });
 
   test('un objet au plafond y reste, même si une autre hauteur est écrite', () => {
@@ -105,10 +108,11 @@ describe('hauteur de chaque objet affiché', () => {
 
   test('un objet masqué n’existe plus pour les autres ; ce qui était posé dessus descend par terre', () => {
     const { state, uid } = plus({ model: 'vase', at: [1.8, 1.5], z: 0.75 });
-    const empty = bodiesOf(withEmptied(state, true));
+    const empty = bodiesOf(emptiedBefore(state));
     expect([...empty.keys()]).toEqual([uid]);
     expect(empty.get(uid)!.z0).toBe(0);
     expect(bodiesOf(state).get(uid)!.z0).toBe(0.75);
+    expect([...bodiesOf(withEmptied(state, true)).keys()]).toEqual([]);
   });
 
   test('deux tapis qui se recouvrent ne sont pas exactement à la même hauteur', () => {

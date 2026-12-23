@@ -155,16 +155,29 @@ describe('retirer, remettre, vider', () => {
     expect([manager.get(vase)?.def.id, manager.isHidden('table')]).toEqual(['vase', false]);
   });
 
-  test('vider le logement laisse les équipements fixes et les ajouts', async () => {
+  test('vider le logement ne laisse que les équipements fixes ; les ajouts reviennent avec les meubles', async () => {
     const { manager, onChange } = await ready();
-    const chair = (await manager.add('chaise', { level: 0, at: [1, 1.5], rot: 0 }))!;
+    const chair = (await manager.add('chaise', { level: 0, at: [1, 1.5], rot: 0 }))!, home = manager.exportState();
     onChange.mockClear();
     void manager.setEmptied(true);
-    expect(manager.items().filter((p) => p.node.visible).map((p) => p.uid)).toEqual(['evier', chair]);
-    expect([manager.emptied, manager.state.emptied]).toEqual([true, true]);
+    expect(manager.items().filter((p) => p.node.visible).map((p) => p.uid)).toEqual(['evier']);
+    expect([manager.emptied, manager.state.emptied, manager.isHidden(chair)]).toEqual([true, true, true]);
     void manager.setEmptied(false);
     expect(manager.items().every((p) => p.node.visible)).toBe(true);
+    expect(manager.exportState()).toEqual(home);
     expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  test('vider puis remettre : une étape chacun, annuler et rétablir rendent l’état exact', async () => {
+    const { manager } = await ready();
+    await manager.add('vase', { level: 0, at: [5.6, 1.5] });
+    await manager.add('table', { level: 0, at: [1.2, 1.2], rot: 0 });
+    const full = manager.exportState();
+    void manager.setEmptied(true);
+    const empty = manager.exportState();
+    void manager.setEmptied(false);
+    const steps = [() => manager.undo(), () => manager.undo(), () => manager.redo(), () => manager.redo()];
+    expect(steps.map((step) => { step(); return manager.exportState(); })).toEqual([empty, full, empty, full]);
   });
 
   test('remettre les meubles : ils reviennent autour de ceux du visiteur, en une étape', async () => {
@@ -368,12 +381,14 @@ describe('ajouter et dupliquer', () => {
     expect(at(manager, uid)[1]).toBeCloseTo(1.7, 6);
   });
 
-  test('au-delà de la limite, on refuse au lieu d’écraser', async () => {
+  test('au-delà de la limite, on refuse au lieu d’écraser ; ce qui est mis de côté compte aussi', async () => {
     const { manager } = await ready();
     const many = Array.from({ length: 150 }, (_, i) => ({ uid: `a${i + 1}`, model: 'vase', level: 0, at: [1, 1] as [number, number], rot: 0 }));
     await manager.importState({ ...manager.exportState(), added: many }, { persist: false });
     expect([await manager.add('chaise', { level: 0, at: [2, 1.2] }), manager.refusal]).toEqual([null, expect.stringMatching(/150/)]);
     expect([await manager.duplicate('a1'), manager.refusal]).toEqual([null, expect.stringMatching(/150/)]);
+    void manager.setEmptied(true);
+    expect([await manager.add('chaise', { level: 0, at: [2, 1.2] }), manager.refusal]).toEqual([null, expect.stringMatching(/150/)]);
   });
 
   test('dupliquer : même modèle, même coloris, juste à côté', async () => {

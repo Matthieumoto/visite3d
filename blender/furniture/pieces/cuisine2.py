@@ -381,7 +381,7 @@ def niche_ilot(k, x0, x1):
 
 
 @piece("ilot_180_bar", "Îlot bar à lattes 180", "kitchen", "kitchen_base", variants=LISSES, styles=["contemporain", "japandi", "scandinave"],
-       tags=["cuisine", "îlot", "bar", "snack", "plan de travail", "quartz", "lattes", "tiroirs"], budget=9000)
+       tags=["cuisine", "îlot", "bar", "snack", "plan de travail", "quartz", "lattes", "tiroirs"], budget=9000, legroom=0.3)
 def ilot_180_bar(k):
     debut, m, n = len(k.parts), 0.88, 0.29
     for x0, x1 in ((-m, -n), (n, m)):

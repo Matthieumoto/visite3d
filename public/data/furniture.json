@@ -22,6 +22,15 @@
         "retro",
         "japandi"
       ],
+      "tags": [
+        "salon",
+        "bureau",
+        "fauteuil",
+        "cuir",
+        "bois",
+        "accoudoirs",
+        "lecture"
+      ],
       "thumb": "armchair_scandi.webp",
       "triangles": 8916,
       "source": {
@@ -52,6 +61,14 @@
         "scandinave",
         "contemporain",
         "industriel"
+      ],
+      "tags": [
+        "salon",
+        "table basse",
+        "béton",
+        "bois",
+        "chêne",
+        "rectangulaire"
       ],
       "thumb": "coffee_scandi.webp",
       "triangles": 4504,
@@ -84,6 +101,15 @@
         "scandinave",
         "japandi"
       ],
+      "tags": [
+        "salon",
+        "meuble télé",
+        "buffet",
+        "bois",
+        "lattes",
+        "portes coulissantes",
+        "bas"
+      ],
       "thumb": "media_scandi.webp",
       "triangles": 12117,
       "source": {
@@ -114,6 +140,15 @@
         "scandinave",
         "retro",
         "jardin"
+      ],
+      "tags": [
+        "salle à manger",
+        "séjour",
+        "cuisine",
+        "table",
+        "repas",
+        "4 personnes",
+        "bois"
       ],
       "thumb": "table_scandi.webp",
       "triangles": 196,
@@ -146,6 +181,15 @@
         "bord-de-mer",
         "jardin"
       ],
+      "tags": [
+        "salle à manger",
+        "séjour",
+        "cuisine",
+        "chaise",
+        "bois",
+        "peinte",
+        "barreaux"
+      ],
       "thumb": "chair_scandi.webp",
       "triangles": 724,
       "source": {
@@ -175,6 +219,13 @@
       "styles": [
         "industriel",
         "classique"
+      ],
+      "tags": [
+        "salon",
+        "canapé",
+        "cuir",
+        "capitonné",
+        "boutons"
       ],
       "thumb": "sofa_indus.webp",
       "triangles": 2728,
@@ -207,6 +258,14 @@
         "contemporain",
         "industriel"
       ],
+      "tags": [
+        "salon",
+        "bureau",
+        "fauteuil",
+        "cuir",
+        "lounge",
+        "pivotant"
+      ],
       "thumb": "armchair_indus.webp",
       "triangles": 6148,
       "source": {
@@ -235,6 +294,14 @@
       "currency": "EUR",
       "styles": [
         "industriel"
+      ],
+      "tags": [
+        "salon",
+        "table basse",
+        "bois",
+        "acier",
+        "métal",
+        "atelier"
       ],
       "thumb": "coffee_indus.webp",
       "triangles": 13420,
@@ -266,6 +333,16 @@
         "industriel",
         "scandinave"
       ],
+      "tags": [
+        "salon",
+        "bureau",
+        "étagère",
+        "tiroirs",
+        "bois",
+        "acier",
+        "atelier",
+        "rangement"
+      ],
       "thumb": "media_indus.webp",
       "triangles": 7991,
       "source": {
@@ -296,6 +373,14 @@
         "industriel",
         "classique"
       ],
+      "tags": [
+        "salle à manger",
+        "séjour",
+        "cuisine",
+        "chaise",
+        "cuir",
+        "capitonné"
+      ],
       "thumb": "chair_indus.webp",
       "triangles": 5999,
       "source": {
@@ -324,6 +409,14 @@
       "currency": "EUR",
       "styles": [
         "classique"
+      ],
+      "tags": [
+        "salon",
+        "canapé",
+        "style Louis XV",
+        "tissu",
+        "bois sculpté",
+        "ancien"
       ],
       "thumb": "sofa_classique.webp",
       "triangles": 4101,
@@ -354,6 +447,15 @@
       "styles": [
         "classique"
       ],
+      "tags": [
+        "salon",
+        "chambre",
+        "fauteuil",
+        "bergère",
+        "tissu",
+        "bois sculpté",
+        "ancien"
+      ],
       "thumb": "armchair_classique.webp",
       "triangles": 5626,
       "source": {
@@ -382,6 +484,12 @@
       "currency": "EUR",
       "styles": [
         "classique"
+      ],
+      "tags": [
+        "salon",
+        "console",
+        "bois sculpté",
+        "ancien"
       ],
       "thumb": "media_classique.webp",
       "triangles": 7566,
@@ -412,6 +520,15 @@
       "styles": [
         "classique"
       ],
+      "tags": [
+        "salle à manger",
+        "séjour",
+        "cuisine",
+        "chaise",
+        "bois sculpté",
+        "accoudoirs",
+        "ancien"
+      ],
       "thumb": "chair_classique.webp",
       "triangles": 6000,
       "source": {
@@ -436,6 +553,14 @@
         "bord-de-mer",
         "jardin",
         "scandinave"
+      ],
+      "tags": [
+        "chambre",
+        "chevet",
+        "table de nuit",
+        "bois",
+        "peint",
+        "tiroir"
       ],
       "file": "nightstand_scandi.glb",
       "thumb": "nightstand_scandi.webp",
@@ -465,6 +590,14 @@
       "slot": "nightstand",
       "styles": [
         "classique"
+      ],
+      "tags": [
+        "chambre",
+        "chevet",
+        "table de nuit",
+        "niche",
+        "bois sculpté",
+        "ancien"
       ],
       "file": "nightstand_classique.glb",
       "thumb": "nightstand_classique.webp",
@@ -1324,6 +1457,7 @@
         "snack"
       ],
       "tint": "lacquer",
+      "legroom": 0.25,
       "surfaces": [
         0.91
       ]
@@ -17531,6 +17665,7 @@
         "tiroirs"
       ],
       "tint": "lacquer",
+      "legroom": 0.3,
       "surfaces": [
         0.91
       ]

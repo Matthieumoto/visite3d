@@ -1,6 +1,7 @@
 /** Vraie maison, meubles posés n'importe où par le visiteur : on n'est jamais coincé, ni envoyé dans une autre pièce. */
 import { describe, expect, test } from 'vitest';
-import { enter, inside, loadHouse, loadPlan, middleOf, planDoors, report } from './__fixtures__/house';
+import { enter, inside, loadHouse, loadPlan, middleOf, planDoors, realFurniture, report } from './__fixtures__/house';
+import { PLAYER_RADIUS } from './constants';
 import type { Obstacle } from './types';
 
 const FRAME = 1 / 60;
@@ -72,5 +73,61 @@ describe('meubles dans la vraie maison', () => {
     const lost = landings.filter((l) => !l.isBeside).map((l) => `${l.from} → ${l.to}`);
     report('téléportation dans une pièce pleine', `${landings.filter((l) => l.from === l.to).length} dans la pièce, ${landings.filter((l) => l.isBeside && l.from !== l.to).length} devant sa porte, ${lost.length} ailleurs`);
     expect(lost).toEqual([]);
+  });
+});
+
+describe('un tabouret sur le chemin, dans la maison meublée', () => {
+  /** Tabouret haut de l'îlot, au point (x, y) du plan. */
+  const stoolAt = (x: number, y: number, floor: number): Obstacle => ({ x, z: -y, halfX: 0.185, halfZ: 0.185, rot: 0, minY: floor, maxY: floor + 0.66 });
+  // Ceux de la maison peuvent changer de place : on pose les nôtres.
+  const others = realFurniture((uid) => !uid.startsWith('cuisine_tabouret'));
+
+  /** Marche tout droit depuis le point (x, y) du plan, portes automatiques ; rend chaque image, en coordonnées du plan. */
+  function stroll(stools: Obstacle[], [x, y, floor]: [number, number, number], yaw: number, seconds: number) {
+    const visit = enter(root, () => [...others, ...stools]);
+    visit.walk.teleport(x, floor, -y);
+    const path: { x: number; y: number; height: number }[] = [];
+    for (let t = 0; t < seconds; t += FRAME) {
+      visit.walk.update(FRAME, { forward: 1, strafe: 0 }, yaw);
+      visit.doors.update(FRAME, visit.walk.player);
+      path.push({ x: visit.walk.feet.x, y: -visit.walk.feet.z, height: visit.walk.feet.y });
+    }
+    return path;
+  }
+
+  /** Plus long arrêt (s) : le temps passé dans un cercle de 5 cm. */
+  function longestStop(path: { x: number; y: number }[]): number {
+    let anchor = 0, longest = 0;
+    path.forEach((p, i) => {
+      if (Math.hypot(p.x - path[anchor].x, p.y - path[anchor].y) > 0.05) anchor = i;
+      longest = Math.max(longest, i - anchor);
+    });
+    return longest * FRAME;
+  }
+
+  // Vu trois fois : on avance du vestibule vers le jardin et l'on s'arrête net, sans voir pourquoi.
+  test.each([-6, -3, 0, 3, 6])('deux tabourets au bout de l’îlot : du vestibule au jardin, à %d° de l’axe, on les dépasse sans s’arrêter', (degrees) => {
+    const stools = [stoolAt(0.13, 1.68, 0), stoolAt(0.13, 2.1, 0)];
+    const path = stroll(stools, [0.13, -3.15, 0], (degrees * Math.PI) / 180, 6);
+    const past = path.findIndex((p) => p.y > 2.1 + 0.185 + PLAYER_RADIUS);
+    report(`deux tabourets, à ${degrees}° de l’axe`, `dépassés en ${(past * FRAME).toFixed(2)} s, plus long arrêt ${longestStop(path.slice(0, past)).toFixed(2)} s, écart au plus ${Math.max(...path.slice(0, past).map((p) => Math.abs(p.x - 0.13))).toFixed(2)} m`);
+    expect(past).toBeGreaterThan(0);
+    expect(longestStop(path.slice(0, past))).toBeLessThan(0.3);
+  });
+
+  // Le plus court serait par l'est : le garde-corps, puis les marches.
+  test('en haut de l’escalier, un tabouret au bord : on passe côté palier, sans descendre une marche', () => {
+    const path = stroll([stoolAt(0.15, -0.15, 2.7)], [0.17, -1.1, 2.7], 0, 1.2);
+    expect(Math.min(...path.map((p) => p.height))).toBeGreaterThan(2.69);
+    expect(path[path.length - 1].y).toBeGreaterThan(0.2);
+    expect(Math.min(...path.map((p) => p.x))).toBeLessThan(-0.2);
+  });
+
+  test('entre le garde-corps et le mur, un tabouret bouche le passage : on s’arrête, on ne passe pas au-dessus du vide', () => {
+    const path = stroll([stoolAt(1.4, -1.66, 2.7)], [0.2, -1.7, 2.7], -Math.PI / 2, 3);
+    const late = path.slice(-60);
+    expect(Math.min(...path.map((p) => p.height))).toBeGreaterThan(2.69);
+    expect(late[59].x).toBeCloseTo(1.4 - 0.185 - PLAYER_RADIUS, 1);
+    expect(Math.hypot(late[59].x - late[0].x, late[59].y - late[0].y)).toBeLessThan(0.01);
   });
 });

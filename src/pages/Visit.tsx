@@ -1,10 +1,11 @@
 /** Page d'un bien : la maison en plein écran, et de quoi la visiter, la meubler, la peindre, l'éclairer et la partager. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { roomAt } from '../layout/rooms';
 import { href } from '../router';
 import { SITE } from '../config';
 import { formatPrice } from '../data';
+import { NO_ROOM } from '../three/FurnitureManager';
 import type { Touched, ViewMode } from '../three/HouseViewer';
+import { reveal } from '../three/onScreen';
 import type { LampMode } from '../three/render/lighting';
 import type { AppData, FurnitureDef, Property } from '../types';
 import { Choice } from '../ui/controls';
@@ -19,22 +20,25 @@ import { HouseTab } from '../ui/visit/HouseTab';
 import { ItemBar } from '../ui/visit/ItemBar';
 import { Joystick } from '../ui/visit/Joystick';
 import { LayoutNotice } from '../ui/visit/LayoutNotice';
-import { DEFAULT_MOMENT, LightTab, dateOf, type Moment } from '../ui/visit/LightTab';
+import { LightTab } from '../ui/visit/LightTab';
 import { Message, useNote } from '../ui/visit/Message';
 import { MiniMap, type Walker } from '../ui/visit/MiniMap';
 import { roomOf } from '../ui/visit/inventory';
+import { DEFAULT_LIGHT, dateOf, momentCode, momentFrom, type LightSetting, type Moment } from '../ui/visit/moment';
 import { stepToward, STEP, type Direction } from '../ui/visit/nudge';
 import { PaintTab, type Painting } from '../ui/visit/PaintTab';
 import { Rail, type Tab } from '../ui/visit/Rail';
 import { TopBar } from '../ui/visit/TopBar';
 import { WalkHint } from '../ui/visit/WalkHint';
+import { walkBack } from '../ui/visit/walkBack';
 import { catchFocus, focusSoon } from '../ui/visit/focus';
 import { parsePlace, placeGroups, placeOf, roomPlace, type Place } from '../ui/visit/places';
-import { wishFor } from '../ui/visit/placing';
+import { noRoomFor, sameSide, whereIs, wishFor } from '../ui/visit/placing';
 import { sendLink, shareLink } from '../ui/visit/shareLink';
 import { DEFAULT_SITE, useHouse } from '../ui/visit/useHouse';
 import { usePanelInset } from '../ui/visit/usePanelInset';
 import { useShortcuts } from '../ui/visit/useShortcuts';
+import { inText, named } from '../ui/visit/wording';
 import '../styles/visit.css';
 
 const WIDE = '(min-width: 1081px)';
@@ -52,6 +56,8 @@ const matches = (query: string) => window.matchMedia(query).matches;
 const LOOK: Record<Direction, [number, number]> = { left: [0.2, 0], right: [-0.2, 0], up: [0, 0.12], down: [0, -0.12] };
 /** Sans nouvel appui pendant ce temps, le déplacement est terminé (ms). */
 const PUSH_PAUSE = 400;
+/** L'adresse attend que le curseur de l'heure s'arrête (ms) : Safari lève une erreur au-delà de 100 écritures en 30 s. */
+const HOUR_PAUSE = 300;
 
 const VIEWS = [
   { value: 'model', label: 'Maquette', icon: 'model' },
@@ -61,13 +67,16 @@ const VIEWS = [
 
 const NOWHERE: Walker = { at: [0, 0], yaw: 0 };
 
+/** Heure et lampes que demande l'adresse. */
+const lightIn = (params: URLSearchParams): LightSetting => momentFrom(params.get('h')) ?? DEFAULT_LIGHT;
+
 /** Nom court : « Myosotis, maison familiale » ou « Maison de village « Myosotis » » → « Myosotis ». */
 const nameOf = ({ title }: Property) => /«\s*(.+?)\s*»/.exec(title)?.[1] ?? title.split(',')[0];
 
 interface Props {
   data: AppData;
   property: Property;
-  /** Réglages de l'adresse : `piece`, `niveau`, `toit=0`, `meubles=0`, `a` (aménagement partagé), `fps`. */
+  /** Réglages de l'adresse : `piece`, `niveau`, `toit=0`, `meubles=0`, `a` (aménagement partagé), `h` (heure et lampes), `fps`. */
   params: URLSearchParams;
 }
 
@@ -85,13 +94,15 @@ export function Visit({ data, property, params }: Props) {
   const [focus, setFocus] = useState<number | null>(null);
   const [view, setView] = useState<ViewMode>('model');
   const [furnished, setFurnished] = useState(true);
-  const [moment, setMoment] = useState(DEFAULT_MOMENT);
+  const [moment, setMoment] = useState(() => lightIn(params).moment);
   const [sun, setSun] = useState<{ altitude: number; azimuth: number } | null>(null);
-  const [lamps, setLamps] = useState<LampMode>('auto');
+  const [lamps, setLamps] = useState(() => lightIn(params).lamps);
+  /** Heure et lampes, comme l'adresse et le lien partagé les portent. */
+  const h = momentCode(moment, lamps);
   /** Le visiteur sait marcher : plus besoin de lui dire comment. */
   const [learnt, setLearnt] = useState(false);
   const onLearnt = useCallback(() => setLearnt(true), []);
-  const forgetLink = useCallback(() => window.history.replaceState(null, '', href.visit(property.id)), [property.id]);
+  const forgetLink = useCallback(() => window.history.replaceState(null, '', href.visit(property.id, { h })), [property.id, h]);
 
   const house = useHouse(scene, data, property, params.get('a'), {
     onFurniture: (uid) => {
@@ -134,16 +145,30 @@ export function Visit({ data, property, params }: Props) {
     setMoment(next);
     setSun(viewer?.setSun(dateOf(next, new Date().getFullYear()), property.site ?? DEFAULT_SITE) ?? null);
   }, [viewer, property]);
+  const lightLamps = useCallback((next: LampMode) => {
+    setLamps(next);
+    viewer?.setLampMode(next);
+  }, [viewer]);
+  // Rechargée ou envoyée, l'adresse garde l'heure. `replaceState` ne prévient pas le routeur : la maison ne se recharge pas.
+  useEffect(() => {
+    const writing = window.setTimeout(() => window.history.replaceState(null, '', href.withHour(window.location.hash, h)), HOUR_PAUSE);
+    return () => window.clearTimeout(writing);
+  }, [h]);
   usePanelInset(tools, viewer);
   const walker = useCallback(() => viewer?.place ?? NOWHERE, [viewer]);
 
   // En changeant de façon de voir, on retrouve toute la maison.
   useEffect(() => setViewedRoom(null), [mode]);
+  /** Après une première marche, « À pied » ramène où l'on était, et non plus à l'entrée. */
+  const hasWalked = useRef(false);
+  useEffect(() => { if (walking) hasWalked.current = true; }, [walking]);
 
   // Une fois la maison chargée : sa lumière, puis ce que demande l'adresse.
   useEffect(() => {
     if (!viewer) return;
-    light(DEFAULT_MOMENT);
+    const asked = lightIn(params);
+    light(asked.moment);
+    lightLamps(asked.lamps);
     const room = params.get('piece');
     const level = params.get('toit') === '0' ? property.levels.at(-1)?.index : params.has('niveau') ? Number(params.get('niveau')) : undefined;
     if (params.get('meubles') === '0') showFurniture(false);
@@ -151,11 +176,18 @@ export function Visit({ data, property, params }: Props) {
       viewer.setMode('walk');
       viewer.goTo(room);
     } else if (property.levels.some((l) => l.index === level)) openLevel(level!);
-  }, [viewer, params, property, light, showFurniture, openLevel]);
+  }, [viewer, params, property, light, lightLamps, showFurniture, openLevel]);
 
   function choose(uid: string | null) {
     viewer?.selectUid(uid);
     setSelected(uid);
+  }
+  function changeMode(next: typeof mode) {
+    choose(null);
+    setEditing(false);
+    if (next !== 'walk') return viewer?.setMode(next);
+    if (viewer) walkBack(viewer, { room: viewedRoom, hasWalked: hasWalked.current });
+    setView('model');
   }
   function editItem() {
     setEditing(true);
@@ -210,17 +242,35 @@ export function Visit({ data, property, params }: Props) {
   async function add(def: FurnitureDef, point?: ScreenPoint) {
     if (!viewer || !layout) return;
     const target = point && viewer.planPointAt(point.x, point.y);
-    if (point && !target) return say('Lâchez le meuble dans la maison.');
+    if (point && !target) return say('Lâchez le meuble dans la maison ou au jardin.');
     if (!furnished) showFurniture(true);
-    const uid = await layout.add(def.id, target || wishFor(def, plan, { walker: walking ? viewer.place : null, room: viewedRoom, level: focus }));
-    const item = uid ? layout.get(uid)?.item : null;
-    if (!uid || !item) return say(layout.refusal ?? 'Ce meuble n’a pas pu être posé.');
-    choose(uid);
-    setEditing(false);
-    if (!walking && focus === null) openLevel(item.level);
-    if (matches(SHEET)) setTab(null);
-    const room = roomAt(plan, item.level, item.at)?.name.toLowerCase();
-    say({ text: room ? `${def.name} : c’est posé (${room}).` : `${def.name} : c’est posé.`, actions: [undo] });
+    const spot = target ? { ...target, aimed: true } : wishFor(def, plan, { walker: walking ? viewer.place : null, room: viewedRoom, level: focus });
+    // Proposé dans un seul coloris (« canapé bleu ») : il se pose dans celui-là. Sinon, celui de l'ambiance.
+    const wish = { ...spot, variant: def.variants.length === 1 ? def.defaultVariant : undefined };
+    const present = (uid: string | null) => layout.presentItems().find((i) => i.uid === uid);
+    const refused = () => say(layout.refusal ?? 'Ce meuble n’a pas pu être posé.');
+    const show = (uid: string) => {
+      const item = present(uid), placed = layout.get(uid);
+      if (!item || !placed) return;
+      const there = whereIs(plan, item), here = viewer.getMode() === 'walk' ? whereIs(plan, viewer.place) : null;
+      if (!here && !there.outside && viewer.getFocusLevel() !== item.level) openLevel(item.level);
+      choose(uid);
+      setEditing(false);
+      if (matches(SHEET)) setTab(null);
+      const stance = here && !target ? layout.stance(uid, viewer.place.at) : null;
+      if (!target && (!here || sameSide(here, there)) && reveal(viewer, placed, there, stance) && there.outside) setViewedRoom(null);
+      say({ text: `${def.name} : c’est posé${there.name ? ` (${inText(there.name)})` : ''}.`, actions: [undo] });
+    };
+    const swap = async (old: string) => ((await layout.replace(old, def.id, wish.variant)) ? show(old) : refused());
+
+    const uid = await layout.add(def.id, wish);
+    if (uid) return show(uid);
+    if (layout.refusal !== NO_ROOM) return refused();
+    const rival = present(layout.rival(def.id, wish));
+    say({
+      text: noRoomFor(def, plan, wish, { touch: matches(TOUCH), rival }),
+      actions: rival && [{ label: `Remplacer ${named(rival.label)}`, run: () => void swap(rival.uid) }],
+    });
   }
   async function duplicate() {
     const uid = selected && (await layout?.duplicate(selected));
@@ -246,7 +296,7 @@ export function Visit({ data, property, params }: Props) {
   }
   async function share() {
     try {
-      const url = layout ? await shareLink(property.id, layout.exportState()) : window.location.href;
+      const url = layout ? await shareLink(property.id, layout.exportState(), h) : window.location.href;
       const outcome = await sendLink(`${nameOf(property)}, en 3D`, url, matches(TOUCH));
       if (outcome === 'copied') say('Lien copié. Il ouvre la maison telle que vous l’avez arrangée.');
       if (outcome === 'refused') window.prompt('Copiez ce lien :', url);
@@ -310,7 +360,7 @@ export function Visit({ data, property, params }: Props) {
           )}
           <div className="quai">
             <Choice
-              label="Façon de voir la maison" value={mode} onChange={(m) => { choose(null); setEditing(false); viewer?.setMode(m); if (m === 'walk') setView('model'); }}
+              label="Façon de voir la maison" value={mode} onChange={changeMode}
               options={[{ value: 'orbit', label: 'D’en haut', icon: 'home' }, { value: 'walk', label: 'À pied', icon: 'walk' }]}
             />
             {!walking && <div className="vues">{views}</div>}
@@ -337,7 +387,7 @@ export function Visit({ data, property, params }: Props) {
           />
         )}
         {tab === 'lumiere' && (
-          <LightTab value={moment} onChange={light} sun={sun} note={property.site?.note} lamps={lamps} onLamps={(m) => { setLamps(m); viewer?.setLampMode(m); }} />
+          <LightTab value={moment} onChange={light} sun={sun} note={property.site?.note} lamps={lamps} onLamps={lightLamps} />
         )}
         {tab === 'bien' && <HouseTab data={data} property={property} onRoom={goTo}>{!walking && <div className="vues-telephone">{views}</div>}</HouseTab>}
       </Rail>

@@ -8,6 +8,7 @@ import { Toggle } from '../controls';
 import { Icon } from '../icons';
 import { Catalogue, type ScreenPoint } from './Catalogue';
 import { Inspector } from './Inspector';
+import { leftOut } from './leftOut';
 import type { Say } from './notes';
 import type { Direction } from './nudge';
 import { RoomItems } from './RoomItems';
@@ -43,11 +44,11 @@ export function FurnitureTab({ layout, data, plan, edited, room, furnished, onFu
     say({ text, actions: [undo] });
   };
   const putBack = async () => {
-    const before = layout.removedItems().length;
-    await layout.setEmptied(false);
-    const left = layout.removedItems().length - before;
-    if (left > 1) say({ text: `${left} meubles n’avaient plus la place : ils sont dans « Meubles retirés ».`, actions: [undo] });
-    if (left === 1) say({ text: 'Un meuble n’avait plus la place : il est dans « Meubles retirés ».', actions: [undo] });
+    const before = layout.state;
+    const shown = layout.setEmptied(false);
+    const text = leftOut(before, layout.state, (model) => data.furniture.items.find((d) => d.id === model)?.name);
+    await shown;
+    if (text) say({ text, actions: [undo] });
   };
   return (
     <>

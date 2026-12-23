@@ -24,6 +24,7 @@ dans un ordre variable. Ne livrer que les meubles vraiment changés.
 |---|---|
 | `mount` | `floor` (gêne le passage), `rug`, `wall`, `ceiling`, `surface` (posé sur un meuble) |
 | `mount_height` | hauteur du bas pour un objet mural |
+| `legroom` | îlot qui déborde côté dos : profondeur où un tabouret s'avance |
 | `slot` | famille d'objets interchangeables (`FurnitureSlot` dans `src/types.ts`) |
 | `variants` | coloris ; ils recolorent les matériaux `tint_*` (les deux vont ensemble) |
 | `k.surface(z)` | plateau où l'on peut poser des objets |

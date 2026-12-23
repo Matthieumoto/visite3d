@@ -146,6 +146,12 @@ describe('objets accrochés ou posés', () => {
     expect(Math.abs(second.pose.y - first.pose.y)).toBeGreaterThan(0.6 + 0.05);
   });
 
+  test('un placard accroché ne traverse pas le plafonnier', () => {
+    const lit = withMore(empty, placed('plafonnier', [0.8, 0.6, 0.8], [3.2, 2.6], { slot: 'lamp_ceiling', mount: 'ceiling' }, { z: 1.9 }));
+    const cupboard = shape([0.8, 0.9, 0.35], { slot: 'utility', mount: 'wall', mountHeight: 1.3 });
+    expect(isFree(lit, bodyAt(cupboard, suggestPose(lit, cupboard, [3.2, 2.8])!))).toBe(true);
+  });
+
   test('ni sur une porte ou une fenêtre, ni derrière une armoire', () => {
     const wardrobe = placed('armoire', [1.4, 2, 0.6], [0.31, 1.5], { slot: 'wardrobe' }, { rot: 90 });
     const pose = suggestPose(withMore(empty, wardrobe), frame('un'), [0.7, 1.5])!;

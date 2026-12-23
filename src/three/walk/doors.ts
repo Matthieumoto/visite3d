@@ -66,6 +66,7 @@ interface Door {
 }
 
 const NOBODY: readonly Obstacle[] = [];
+const NONE: ReadonlySet<string> = new Set();
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 
 export class DoorSystem {
@@ -74,6 +75,7 @@ export class DoorSystem {
   private readonly listeners = new Set<DoorListener>();
   private readonly duration: number;
   private solid: readonly Obstacle[] = NOBODY;
+  private closed: ReadonlySet<string> = NONE;
   private auto = true;
   /** Dernier joueur connu : une fermeture immédiate doit aussi l'épargner. */
   private player: DoorPlayer | null = null;
@@ -162,6 +164,11 @@ export class DoorSystem {
   /** Battants fermés, à donner au solveur. Même tableau tant que rien ne change : ne pas le modifier. */
   blockers(): readonly Obstacle[] {
     return this.solid;
+  }
+
+  /** Noms des portes fermées. Même ensemble tant que rien ne change. */
+  get shut(): ReadonlySet<string> {
+    return this.closed;
   }
 
   // -------------------------------------------------------------- recherche
@@ -265,7 +272,9 @@ export class DoorSystem {
   }
 
   private refreshBlockers(): void {
-    this.solid = [...this.doors.values()].filter((door) => door.state === 'closed').flatMap((door) => door.leaves.map((leaf) => leaf.box));
+    const closed = [...this.doors.values()].filter((door) => door.state === 'closed');
+    this.solid = closed.flatMap((door) => door.leaves.map((leaf) => leaf.box));
+    this.closed = new Set(closed.map((door) => door.id));
   }
 }
 

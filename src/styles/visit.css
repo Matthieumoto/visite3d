@@ -48,7 +48,10 @@
 .bandeau .principal:hover { background: var(--coeur-fonce); }
 .bandeau .fermer { padding: 0 10px; box-shadow: none; }
 
-.message { display: flex; align-items: center; gap: 12px; max-width: 480px; padding: 11px 12px 11px 17px; border-radius: 14px; background: var(--encre); color: var(--craie); box-shadow: var(--ombre); font-size: 15px; line-height: 1.35; animation: poser 0.4s var(--sortie); }
+.message { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; max-width: 480px; padding: 11px 12px 11px 17px; border-radius: 14px; background: var(--encre); color: var(--craie); box-shadow: var(--ombre); font-size: 15px; line-height: 1.35; animation: poser 0.4s var(--sortie); }
+/* Un long bouton passe sous le texte, plutôt que de le réduire à une colonne de mots. */
+.message > span { flex: 999999 1 140px; }
+.reponses { flex: 1 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .message button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 9px; background: var(--coeur); color: var(--encre); font-weight: 700; }
 .message .fermer { background: none; color: inherit; padding: 0 6px; }
 @keyframes poser { from { translate: 0 12px; opacity: 0; } }

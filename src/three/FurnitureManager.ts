@@ -12,11 +12,12 @@ import { follow } from '../layout/arrangement';
 import { bodyAt, shapeOf, type Body } from '../layout/bodies';
 import { normalizeDeg } from '../layout/geometry';
 import { issuesOf, type PlacementIssue } from '../layout/messages';
-import { blockersOf } from '../layout/placement';
+import { blockersOf, type Scene } from '../layout/placement';
 import { adaptModels, refilled, refit } from '../layout/refit';
 import { MAX_ITEMS } from '../layout/sanitize';
 import { LayoutSession } from '../layout/session';
-import { spotFor } from '../layout/spot';
+import { rivalFor, spotFor } from '../layout/spot';
+import { stanceFor } from '../layout/stance';
 import {
   addItem, duplicateItem, finishesOf, houseFinishesOf, initialState, isPlaced, isUsable, layoutContext, moveItems, recolorItem, refurnished, removeItems,
   replaceItem, resetItem, resolveItems, restoreItem, setHouseFinish, setRoomFinishes, withAmbiance, withEmptied, withStyle,
@@ -44,7 +45,8 @@ export type {
   Arrival, FurnitureHost, FurnitureObstacle, FurnitureOptions, FurnitureWarning, PlacedItem, Spot, Standpoint, Wish,
 } from './furniture/types';
 
-const NO_ROOM = 'Pas assez de place ici pour ce meuble.';
+/** Refus faute de place : l'interface peut dire où, et proposer un remplacement (voir `rival`). */
+export const NO_ROOM = 'Pas assez de place ici pour ce meuble.';
 const UNKNOWN = 'Ce meuble n’est pas au catalogue.';
 const GONE = 'Ce meuble n’est plus là.';
 const TOO_MANY = `Pas plus de ${MAX_ITEMS} meubles ajoutés.`;
@@ -183,6 +185,12 @@ export class FurnitureManager {
     return body ? issuesOf(this.display.sceneAt(body.level), body, this.display.labelOf) : [];
   }
 
+  /** Où reculer pour bien voir un grand meuble posé aux pieds du visiteur (`from`, sur le plan) ; null s'il est bien où il est. */
+  stance(uid: string, from: Point2): Point2 | null {
+    const body = this.bodyOf(uid);
+    return body ? stanceFor(this.display.sceneSeen(body.level), body, from) : null;
+  }
+
   /** Raison du dernier refus, à montrer telle quelle ; null si la dernière action a réussi. */
   get refusal(): string | null {
     return this.lastRefusal;
@@ -214,10 +222,19 @@ export class FurnitureManager {
 
   /** Où ce meuble irait, sans rien poser. null s'il n'y a pas la place. `yaw` : direction du regard, en degrés. */
   suggest(modelId: string, wish: Wish): Spot | null {
-    const def = this.ctx.defs.get(modelId);
-    if (!isUsable(def) || !this.host.levelGroup(wish.level)) return null;
-    const level = this.display.spaces.levelFor(def, wish.level);
-    return spotFor(this.display.sceneAt(level), def, { ...wish, level });
+    const asked = this.asked(modelId, wish);
+    return asked && spotFor(asked.scene, asked.def, asked.wish);
+  }
+
+  /**
+   * Quand `suggest` ne trouve pas de place : l'objet déjà là que ce modèle pourrait remplacer, dans la pièce visée. null s'il n'y
+   * en a pas, ou s'ils sont pareils. `variant` : coloris voulu.
+   */
+  rival(modelId: string, { variant, ...wish }: Wish & { variant?: string }): string | null {
+    const asked = this.asked(modelId, wish);
+    if (!asked) return null;
+    const others = this.display.view.items.filter((r) => r.def.id !== modelId || (variant !== undefined && r.variant?.id !== variant));
+    return rivalFor(asked.scene, asked.def, asked.wish, (uid) => others.find((r) => r.uid === uid)?.def);
   }
 
   /**
@@ -265,8 +282,11 @@ export class FurnitureManager {
     return this.bringBack(uid, resetItem(this.ctx, this.session.state, uid));
   }
 
-  /** Remplace un meuble par un autre. L'ancien reste affiché pendant le chargement. Rend false si ça n'a pas pu se faire. */
-  async replace(uid: string, modelId: string): Promise<boolean> {
+  /**
+   * Remplace un meuble par un autre. L'ancien reste affiché pendant le chargement. Rend false si ça n'a pas pu se faire.
+   * `variant` : coloris voulu ; sinon celui de l'ambiance ou du catalogue.
+   */
+  async replace(uid: string, modelId: string, variant?: string): Promise<boolean> {
     const request = Symbol(uid);
     this.requests.set(uid, request);
     const def = await this.loaded(modelId);
@@ -278,7 +298,9 @@ export class FurnitureManager {
       this.refuse(GONE);
       return false;
     }
-    await this.change(adaptModels(this.ctx, state, replaceItem(this.ctx, state, uid, def.id), this.display.spaces.of));
+    const swapped = replaceItem(this.ctx, state, uid, def.id);
+    const next = variant === undefined ? swapped : recolorItem(this.ctx, swapped, uid, variant);
+    await this.change(adaptModels(this.ctx, state, next, this.display.spaces.of));
     return true;
   }
 
@@ -304,8 +326,8 @@ export class FurnitureManager {
   }
 
   /**
-   * Vide le logement (équipements fixes et ajouts restent), ou y remet ce qui y était, autour des meubles du visiteur : ceux qui
-   * n'y tiennent plus restent dans `removedItems`.
+   * Vide le logement (les équipements fixes et les arbres restent), ou y remet ce qui y était, ajouts compris, autour de ce que
+   * le visiteur a posé depuis : les meubles d'origine qui n'y tiennent plus restent dans `removedItems`.
    */
   setEmptied(on: boolean): Promise<void> {
     const { state } = this.session;
@@ -478,6 +500,14 @@ export class FurnitureManager {
 
   private bodyOf(uid: string): Body | undefined {
     return this.display.view.bodies.get(uid);
+  }
+
+  /** Un modèle, et là où l'on voudrait le poser. null : inconnu du catalogue, ou étage absent de la maison. */
+  private asked(modelId: string, wish: Wish): { def: FurnitureDef; scene: Scene; wish: Wish } | null {
+    const def = this.ctx.defs.get(modelId);
+    if (!isUsable(def) || !this.host.levelGroup(wish.level)) return null;
+    const level = this.display.spaces.levelFor(def, wish.level);
+    return { def, scene: this.display.sceneAt(level), wish: { ...wish, level } };
   }
 
   private refuse(reason: string): null {

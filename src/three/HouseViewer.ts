@@ -264,6 +264,7 @@ export class HouseViewer {
       decorate: (placed) => placed.materials.forEach(this.lighting.patch),
       onChange: () => this.refreshLayout(),
       onArrival: (arrival) => this.events.onArrival?.(arrival),
+      shutDoors: () => this.doors?.shut,
     }, this.plan, keep ? {} : { storage: null });
     f.favour(this.standpoint);
     this.furnisher = f;
@@ -438,10 +439,10 @@ export class HouseViewer {
     this.orbit.room({ floor: [Math.min(...xs), Math.max(...xs), -Math.max(...ys), -Math.min(...ys)], y: floor, free: this.freeArea });
   }
 
-  /** Place du visiteur, lue à chaque image par la carte. */
-  get place(): Place {
+  /** Place du visiteur, lue à chaque image par la carte, et inclinaison de sa tête (rad, vers le haut). */
+  get place(): Place & { pitch: number } {
     const { feet } = this;
-    return { level: this.house?.levelAt(feet.y) ?? 0, at: [feet.x, -feet.z], yaw: this.yaw };
+    return { level: this.house?.levelAt(feet.y) ?? 0, at: [feet.x, -feet.z], yaw: this.yaw, pitch: this.pitch };
   }
 
   /** D'où l'on regarde (rad), 0 = depuis la rue, sens trigonométrique vu de dessus. */
@@ -708,8 +709,7 @@ export class HouseViewer {
   }
 
   setDoorsOpen(open: boolean): void {
-    if (open) this.doors?.openAll();
-    else this.doors?.closeAll();
+    this.doors?.[open ? 'openAll' : 'closeAll']();
   }
 
   private look(yaw: number, pitch: number): void {

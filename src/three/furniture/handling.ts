@@ -96,7 +96,7 @@ export class FurnitureHandling {
   dragTo(uid: string, raycaster: Raycaster): boolean {
     const body = this.bodyOf(uid);
     const ray = body && this.display.stage.rayIn(body.level, raycaster);
-    const result = ray && dragged(this.display.sceneAt(body.level), body, ray, this.grabOf(body, ray));
+    const result = ray && dragged(this.display.sceneSeen(body.level), body, ray, this.grabOf(body, ray));
     if (!result) return false;
     this.place(body, result.body);
     return result.reached;

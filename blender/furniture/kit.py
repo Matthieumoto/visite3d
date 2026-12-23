@@ -33,14 +33,14 @@ CATEGORIES = ("seating", "table", "bed", "storage", "kitchen", "bathroom", "text
 MOUNTS = ("floor", "rug", "wall", "ceiling", "surface")
 
 
-def piece(pid, name, category, slot, mount="floor", mount_height=None, styles=(), variants=(), tags=(), budget=6000):
-    """Déclare un meuble. variants = [(id, nom, "#couleur"), …] : la première est celle par défaut."""
+def piece(pid, name, category, slot, mount="floor", mount_height=None, styles=(), variants=(), tags=(), budget=6000, legroom=None):
+    """Déclare un meuble. variants = [(id, nom, "#couleur"), …] : la première est celle par défaut. legroom : place des genoux sous un îlot, côté dos (m)."""
     assert category in CATEGORIES and mount in MOUNTS, (pid, category, mount)
     assert pid not in REGISTRY, f"id en double : {pid}"
 
     def deco(fn):
         REGISTRY[pid] = dict(id=pid, name=name, category=category, slot=slot, mount=mount, mount_height=mount_height,
-                             styles=list(styles), variants=list(variants), tags=list(tags), budget=budget, build=fn)
+                             styles=list(styles), variants=list(variants), tags=list(tags), budget=budget, legroom=legroom, build=fn)
         return fn
     return deco
 
@@ -1182,6 +1182,8 @@ def build_piece(pid: str, thumb=True, size=240, samples=40, thumb_path=None):
         entry["style"] = spec["styles"][0]
     if spec["mount_height"] is not None:
         entry["mountHeight"] = spec["mount_height"]
+    if spec["legroom"]:
+        entry["legroom"] = spec["legroom"]
     if k.surfaces:
         entry["surfaces"] = sorted(set(round(s + shift.z, 3) for s in k.surfaces))
     if k.lights:

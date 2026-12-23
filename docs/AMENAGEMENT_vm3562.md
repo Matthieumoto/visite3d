@@ -10,7 +10,7 @@ placards du plan, arbres et haies).
 |---|---|---|
 | Séjour | Salon côté jardin, repas côté rue, une chaise haute au bout de la table ; le chat dort près de la porte-fenêtre | Option A, détaillée plus bas |
 | Entrée | On pose ses clés et ses chaussures | Meuble à chaussures de 22 cm de profondeur, manteaux dans le placard du vestibule |
-| Cuisine | On cuisine à la lumière, on mange un morceau à l'îlot ; les gamelles du chat et du chien près de la porte du jardin | Évier près de la porte vitrée ; 75 à 80 cm autour de l'îlot |
+| Cuisine | On cuisine à la lumière, on mange un morceau à l'îlot ; les gamelles du chat et du chien près de la porte du jardin | Évier près de la porte vitrée ; 70 à 80 cm autour de l'îlot ; tabourets avancés sous son débord, chemin libre de l'entrée au jardin |
 | WC | Cuvette, réserve de papier, deux cadres | Au fond de la pièce : la porte s'ouvre sans rien toucher |
 | Garage | Une voiture, un vélo et une draisienne, l'atelier au fond, le linge | 75 cm devant la porte, 77 cm pour longer la voiture |
 | Chambre 1 | Les parents | Lit au centre du mur plein, un chevet de chaque côté |

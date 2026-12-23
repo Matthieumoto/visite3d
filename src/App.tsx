@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { loadData } from './data';
 import { Home } from './pages/Home';
 import { Listings } from './pages/Listings';
-import { href, useRoute } from './router';
+import { href, useRoute, visitKey } from './router';
 import type { AppData } from './types';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 
@@ -47,7 +47,7 @@ export function App() {
   return (
     <ErrorBoundary key={property.id} fallback={<Trouble />}>
       <Suspense fallback={<Waiting />}>
-        <Visit key={`${property.id} ${route.params.has('a') ? nth : ''}`} data={data} property={property} params={route.params} />
+        <Visit key={visitKey(property.id, route.params, nth)} data={data} property={property} params={route.params} />
       </Suspense>
     </ErrorBoundary>
   );
