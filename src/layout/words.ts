@@ -1,9 +1,9 @@
 /** Les mots d'une recherche, comparés à ceux du catalogue : sans accent ni accord, avec leurs synonymes, et s'il le faut à une faute près. */
 import { normalizeText } from './rooms';
-import { DETAILS, FORMS, SHADES, SYNONYMS, TONES } from './synonyms';
+import { DETAILS, FORMS, QUALITIES, SHADES, SYNONYMS, TONES } from './synonyms';
 
-/** Petits mots qui ne disent rien de ce que l'on cherche. « x » sépare deux mesures. */
-const SMALL: ReadonlySet<string> = new Set('a au aux avec d dans de des du en et l la le les pour sous sur un une x'.split(' '));
+/** Petits mots qui ne disent rien de ce que l'on cherche. « x » et « cm » vont avec une mesure. */
+const SMALL: ReadonlySet<string> = new Set('a au aux avec cm couleur d dans de des du en et l la le les pour sous sur un une x'.split(' '));
 /** Derrière eux vient l'usage ou le contenu d'un meuble. */
 const BEFORE_USE: ReadonlySet<string> = new Set('a au aux d de des du'.split(' '));
 /** Plus court, un mot ressemble à trop d'autres pour qu'on lui pardonne une faute. */
@@ -26,8 +26,10 @@ export interface Word {
   readonly thing: boolean;
   /** La couleur qu'il suit et ne fait que nuancer : « bleu foncé » n'est pas « Vert bouteille ». */
   readonly nuanced: string | undefined;
-  /** Il a peut-être une faute. */
+  /** Le catalogue ne l'écrit nulle part : c'est peut-être une faute. */
   readonly typo?: boolean;
+  /** Il peut manquer. */
+  readonly spare?: boolean;
 }
 
 const splitList = (list: string): string[] => list.split(',').map((text) => text.trim());
@@ -67,6 +69,10 @@ const isColourName = (stem: string): boolean => COLOURS.has(stem);
 /** La matière n'est pas une couleur : un lit blanc est en bois aussi. */
 const WOOD = stemOf('bois');
 const DETAIL: ReadonlySet<string> = new Set(stemsOf(DETAILS));
+const SPARE: readonly string[] = [...SMALL, ...splitText([DETAILS, QUALITIES, ...SHADES.flat()].join(' '))];
+/** Ce mot peut manquer si rien ne répond : un nombre, une couleur, une qualité, un petit mot, ou leur début. « turq » deviendra « turquoise ». */
+const canMiss = ({ stem, begins }: Word): boolean =>
+  [stem, ...begins].some((start) => /^\d/.test(start) || SPARE.some((word) => word.startsWith(start)));
 
 const keyOf = (words: readonly string[]): string => words.map(stemOf).join(' ');
 const MEANINGS: ReadonlyMap<string, readonly string[]> = new Map(
@@ -114,11 +120,11 @@ export function readingsOf(query: string, unfinished = false): Word[][] {
 }
 
 /**
- * Les mêmes, quand rien ne répond : le dernier mot n'est peut-être pas fini, un autre a peut-être une faute, et ce que l'on cherche se lit
- * aussi dans les coloris (« cerise »).
+ * Les mêmes, quand rien ne répond : le dernier mot n'est peut-être pas fini, celui que le catalogue n'écrit pas est peut-être une faute, une
+ * couleur ou une qualité peut manquer, et ce que l'on cherche se lit aussi dans les coloris (« cerise »).
  */
-export const guessesOf = (query: string): Word[][] =>
-  readingsOf(query, true).map((words) => words.map((word) => ({ ...word, typo: true, thing: false })));
+export const guessesOf = (query: string, isWritten: (stem: string) => boolean): Word[][] =>
+  readingsOf(query, true).map((words) => words.map((word) => ({ ...word, typo: !isWritten(word.stem), spare: canMiss(word), thing: false })));
 
 /**
  * Les mots tapés qui peuvent nommer une couleur. Ni la matière, ni l'usage ou le contenu d'un meuble (« table de nuit », « bac à sable »), sauf

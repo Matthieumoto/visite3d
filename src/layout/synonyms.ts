@@ -7,12 +7,12 @@ export const SYNONYMS: readonly Entry[] = [
   // Assises
   ['canapé', 'sofa, sopha, divan, causeuse'],
   ['canapé convertible', 'canapé lit, clic clac, bz'],
-  ['canapé d’angle', 'canapé 4 places, canapé 5 places, canapé 6 places'],
+  ['canapé d’angle', 'canapé 4 places, canapé 5 places, canapé 6 places, canapé panoramique'],
   ['canapé arrondi', 'canapé rond'],
   ['fauteuil', 'siège'],
   ['fauteuil lounge', 'fauteuil relax, fauteuil relaxation'],
   ['fauteuil à bascule', 'chaise à bascule'],
-  ['fauteuil de bureau', 'chaise gamer, fauteuil gamer, siège de bureau'],
+  ['fauteuil de bureau', 'chaise gamer, fauteuil gamer, chaise gaming, fauteuil gaming, siège de bureau'],
   ['tabouret de bar', 'chaise de bar, siège de bar'],
   ['chaise coque', 'chaise plastique'],
   // Tables et rangements
@@ -31,7 +31,7 @@ export const SYNONYMS: readonly Entry[] = [
   ['lit double', 'grand lit, lit 2 places, lit 2 personnes, lit parental'],
   ['lit simple', 'petit lit, lit 1 place, lit une place, lit 1 personne, lit une personne, lit 90 x 190, lit 90 x 200, lit jumeaux'],
   ['lit 140', 'lit 140 x 190, lit 140 x 200, 140 x 190'],
-  ['lit 160', 'lit 160 x 200, lit 180, lit 180 x 200, 160 x 200'],
+  ['lit 160', 'lit 160 x 200, lit 180, lit 180 x 200, 160 x 200, lit king size'],
   ['lit à tiroirs', 'lit coffre'],
   ['lit bébé', 'berceau, couffin'],
   ['rideau', 'rideau occultant, double rideau'],
@@ -56,6 +56,8 @@ export const SYNONYMS: readonly Entry[] = [
   ['piano droit', 'piano à queue'],
   ['cactus', 'plante grasse'],
   ['plante', 'plante artificielle, fausse plante, plante d’intérieur'],
+  ['plante retombante', 'plante tombante'],
+  ['fleur', 'plante fleurie, plante à fleurs, plante en fleurs'],
   // Luminaires
   ['luminaire', 'éclairage, lumière'],
   ['lampe', 'lampe à poser'],
@@ -82,6 +84,7 @@ export const SYNONYMS: readonly Entry[] = [
   ['douche', 'bac à douche, paroi de douche, rideau de douche'],
   ['panier à linge', 'corbeille à linge'],
   ['chauffe eau', 'chaudière'],
+  ['aspirateur', 'aspirateur robot'],
   // Jeux, sport et animaux
   ['ours en peluche', 'nounours'],
   ['cubes en bois', 'lego, duplo, kapla'],
@@ -118,14 +121,14 @@ export const SHADES: readonly Entry[] = [
   ['gris', 'anthracite, ardoise, graphite, zinc'],
   ['noir', 'ébène, graphite'],
   ['blanc', 'ivoire, écume'],
-  ['bleu', 'indigo, lagon, turquoise'],
-  ['vert', 'kaki, céladon'],
+  ['bleu', 'indigo, lagon, turquoise, marine'],
+  ['vert', 'kaki, céladon, émeraude'],
   ['rouge', 'brique, bordeaux, pourpre'],
   ['rose', 'corail'],
   ['orange', 'terracotta, corail, rouille, abricot, brique, roux'],
   ['jaune', 'moutarde, ocre, miel'],
   ['violet', 'prune, mauve, lavande, pourpre'],
-  ['doré', 'laiton, bronze'],
+  ['doré', 'laiton, bronze, cuivre'],
   ['argenté', 'chrome, nickel, inox, acier'],
   ['bois', 'chêne, noyer, pin, teck, hêtre'],
 ];
@@ -138,3 +141,7 @@ export const TONES: readonly Entry[] = [
 
 /** Mots qui précisent sans écarter : une « grande table » reste une table, un « canapé moderne » un canapé. */
 export const DETAILS = 'grand, petit, carré, rectangulaire, clair, foncé, scandinave, classique, industriel, contemporain, rétro, japandi, méditerranéen';
+
+/** Qualités que peu de fiches précisent : elles comptent, sauf si rien n'y répond. Un « buffet bas » est d'abord un buffet. */
+export const QUALITIES = `long, large, étroit, haut, bas, épais, profond, mural, angle, pliant, extensible, empilable, confortable, relax,
+  enfant, ado, bébé, gamer, verre, marbre, métal, cuir, tissu, velours, rotin, plastique`;
