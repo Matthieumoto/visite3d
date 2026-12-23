@@ -3,7 +3,7 @@ import type { FurnitureCategory, FurnitureDef, FurnitureSlot, PlanRoom, RoomKind
 import { signedArea } from './geometry';
 import { kindIn, roomKindOf } from './rooms';
 import { isUsable } from './state';
-import { isShade, likeness, readingsOf, stemsOf, type Word } from './words';
+import { guessesOf, isShade, likeness, readingsOf, stemsOf, type Word } from './words';
 
 export type { RoomKind } from '../types';
 export { normalizeText, roomKindOf } from './rooms';
@@ -132,18 +132,17 @@ const fieldsOf = perItem((def): Fields => {
   };
 });
 
-const closest = (stems: readonly string[], word: Word, forgiving: boolean): number =>
-  stems.reduce((best, stem) => Math.max(best, likeness(stem, word, forgiving)), 0);
+const closest = (stems: readonly string[], word: Word): number => stems.reduce((best, stem) => Math.max(best, likeness(stem, word)), 0);
 
 /** Note d'un meuble pour une recherche : 0 si un mot manque. */
-function score(def: FurnitureDef, words: readonly Word[], forgiving: boolean): number {
+function score(def: FurnitureDef, words: readonly Word[]): number {
   const fields = fieldsOf(def);
   let total = 0;
   /** Mots du début du nom déjà reconnus, dans l'ordre ; -1 dès que la suite diffère. */
   let opened = 0;
   for (const word of words) {
-    const at = (field: keyof Fields) => POINTS[field] * closest(fields[field], word, forgiving);
-    const opening: number = word.optional || opened < 0 ? 0 : closest(fields.name.slice(opened, opened + 1), word, forgiving);
+    const at = (field: keyof Fields) => POINTS[field] * closest(fields[field], word);
+    const opening: number = word.optional || opened < 0 ? 0 : closest(fields.name.slice(opened, opened + 1), word);
     if (!word.optional) opened = opening ? opened + 1 : -1;
     const shade = [fields.colours, fields.name, fields.tags].some((stems) => isShade(stems, word)) ? POINTS.colours / 2 : 0;
     const points = Math.max(POINTS.opening * opening, at('kind'), at('name'), at('tags'), at('colours'), shade, at('around'));
@@ -195,16 +194,19 @@ function sorted(found: readonly Found[], room: RoomKind | null): FurnitureDef[] 
     .map((r) => r.def);
 }
 
+/** Ceux qui répondent à l'une de ces lectures. */
+const answering = (defs: readonly FurnitureDef[], readings: readonly Word[][]): Found[] => defs
+  .map((def) => ({ def, value: Math.max(...readings.map((words) => score(def, words))) }))
+  .filter((r) => r.value > 0);
+
 /** Meubles à proposer, les plus pertinents d'abord. Une faute de frappe n'est pardonnée que si rien n'est écrit comme ça. */
 export function searchCatalog(items: readonly FurnitureDef[], { query = '', category, room, near = null }: CatalogFilter = {}): FurnitureDef[] {
   const offered = items.filter((d) => isOffered(d) && (!category || d.category === category) && (!room || recommendedRooms(d).includes(room)));
   const readings = readingsOf(query).filter((words) => words.length > 0);
   if (!readings.length) return sorted(offered.map((def) => ({ def, value: 0 })), near);
-  const rank = (forgiving: boolean): Found[] => offered
-    .map((def) => ({ def, value: Math.max(...readings.map((words) => score(def, words, forgiving))) }))
-    .filter((r) => r.value > 0);
-  const exact = rank(false);
-  return sorted(exact.length ? exact : rank(true), kindIn(query) ?? near);
+  const exact = answering(offered, readings);
+  const found = exact.length ? exact : answering(offered, guessesOf(query));
+  return sorted(found, kindIn(query) ?? near);
 }
 
 /** Points d'un mot dans un nom de coloris : « Gris perle » est plus gris qu'« Anthracite », qui l'est plus que « Bleu gris ». */

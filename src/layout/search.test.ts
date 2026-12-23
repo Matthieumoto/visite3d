@@ -2,8 +2,8 @@
 import { describe, expect, test } from 'vitest';
 import type { FurnitureDef } from '../types';
 import { fakeDef, realCatalog } from './__fixtures__/realData';
-import { askedAs, searchCatalog, variantAsked } from './catalog';
-import { SYNONYMS } from './synonyms';
+import { askedAs, isOffered, normalizeText, searchCatalog, variantAsked } from './catalog';
+import { SHADES, SYNONYMS } from './synonyms';
 
 const { items } = realCatalog();
 const search = (query: string) => searchCatalog(items, { query });
@@ -122,6 +122,48 @@ describe('recherches ordinaires', () => {
   test('chaque synonyme mène à un meuble du catalogue', () => {
     const lost = SYNONYMS.flatMap(([catalogue, typed]) => [catalogue, ...typed.split(', ')]).filter((query) => !ids(query).length);
     expect(lost).toEqual([]);
+  });
+});
+
+describe('à chaque lettre tapée', () => {
+  /** Les meubles d'un mot, sous chacun de ses débuts : « mur », « mura », « mural », « murale ». */
+  const startsOf = (defs: readonly FurnitureDef[]) => {
+    const starts = new Map<string, Set<FurnitureDef>>();
+    for (const def of defs)
+      for (const word of normalizeText([def.name, ...(def.tags ?? [])].join(' ')).split(' ').filter((w) => !/^(aux|avec|dans|des|pour|sous|sur|une)$/.test(w)))
+        for (let end = 3; end <= word.length; end++) starts.set(word.slice(0, end), (starts.get(word.slice(0, end)) ?? new Set()).add(def));
+    return starts;
+  };
+
+  test('un mot du nom ou un mot-clé mène à son meuble dès sa troisième lettre', () => {
+    const colours = new Set(SHADES.map(([colour]) => normalizeText(colour)));   // « vert » n'est pas le début de « vertical »
+    const lost = [...startsOf(items.filter(isOffered))].filter(([start, owners]) => {
+      const other = fakeDef('autre', { name: start });   // lui répond toujours : aucune faute n'est alors pardonnée, comme dans le vrai catalogue
+      return !colours.has(start) && searchCatalog([...owners, other], { query: start }).length <= owners.size;
+    }).map(([start]) => start);
+    expect(lost).toEqual([]);
+  });
+
+  test('les toutes premières lettres montrent d’abord ce qui commence ainsi, sans choisir de coloris', () => {
+    for (const typed of ['a', 'b', 'ba', 'br', 'd', 'de', 'e', 'l', 'm', 'o', 'r', 't', 'tr']) {   // « t » n'est pas encore « trois », ni « b » « blanche »
+      const found = search(typed);
+      expect(normalizeText(found[0]!.name), typed).toMatch(new RegExp(`^${typed}`));
+      expect(found.filter((def) => variantAsked(def, typed)).map((def) => def.id), typed).toEqual([]);
+    }
+  });
+
+  test('un mot inachevé ne vide pas la liste, qu’il soit au féminin, au pluriel ou un synonyme', () => {
+    const QUERIES = [
+      'murale', 'canapé trois places', 'sapin', 'canard', 'cerise',
+      'bahut', 'portemanteau', 'clic-clac', 'gazinière', 'lit 2 places', 'lits jumeaux', 'lit 140x190', 'chaise en plastique', 'table ancienne', 'canapé moderne',
+      'commode blanche',
+    ];
+    const typed = QUERIES.flatMap((query) => Array.from({ length: query.length - 2 }, (_, i) => query.slice(0, i + 3)));
+    expect(typed.filter((start) => !ids(start).length)).toEqual([]);
+    expect(ids('mura')).toEqual(ids('mural'));
+    expect(ids('canapé tro')).toContain('canape_3p_tissu');
+    expect(ids('bah'), 'début de « bahut »').toEqual(ids('bahut'));
+    expect(ids('lit 140x'), 'début de « lit 140x190 »').toEqual(ids('lit 140'));
   });
 });
 

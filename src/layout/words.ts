@@ -14,18 +14,26 @@ export interface Word {
   readonly typed: string;
   /** Sa forme simple. */
   readonly stem: string;
+  /** Celles dont il commence une autre forme : « mura » pour « mur », à cause de « murale ». */
+  readonly begins: readonly string[];
   /** Il précise sans écarter : « grand », la couleur après le nom (« canapé rouge », s'il n'y en a pas de rouge), ou ce qui la nuance. */
   readonly optional: boolean;
+  /** Une couleur, tapée en entier. */
+  readonly colour: boolean;
+  /** Il a peut-être une faute. */
+  readonly typo?: boolean;
 }
 
 const splitList = (list: string): string[] => list.split(',').map((text) => text.trim());
 
 /** Un mot sans son accord : « rondes » et « rond », « grise » et « gris », « industrielle » et « industriel » n'en font qu'un. */
 const rootOf = (word: string): string => word.replace(/^(.{3,}?)[esx]+$/, '$1').replace(/([lnt])\1$/, '$1');
-const FORM: ReadonlyMap<string, string> = new Map(FORMS.flatMap(([kept, others]) => splitList(others).map((other) => [rootOf(other), rootOf(kept)] as const)));
+/** [forme irrégulière, forme simple]. */
+const IRREGULAR = FORMS.flatMap(([kept, others]) => splitList(others).map((form) => [normalizeText(form), rootOf(normalizeText(kept))] as const));
+const SIMPLE: ReadonlyMap<string, string> = new Map(IRREGULAR.map(([form, kept]) => [rootOf(form), kept]));
 
-/** Forme simple d'un mot : sans accord, ni féminin irrégulier. */
-const stemOf = (word: string): string => FORM.get(rootOf(word)) ?? rootOf(word);
+/** Forme simple d'un mot : sans accord, ni forme irrégulière. */
+const stemOf = (word: string): string => SIMPLE.get(rootOf(word)) ?? rootOf(word);
 
 /** Mots d'un texte ; « 160x200 » en fait deux. Les petits mots ne comptent que s'il n'y a qu'eux. */
 function wordsOf(text: string): string[] {
@@ -38,6 +46,8 @@ function wordsOf(text: string): string[] {
 export const stemsOf = (text: string): string[] => wordsOf(text).map(stemOf);
 
 const SHADES_OF: ReadonlyMap<string, readonly string[]> = new Map(SHADES.map(([colour, shades]) => [stemsOf(colour)[0]!, stemsOf(shades)]));
+/** Leur nom entier : « gri » peut encore devenir « grille ». */
+const COLOUR_NAMES: readonly string[] = SHADES.map(([colour]) => normalizeText(colour));
 const DETAIL: ReadonlySet<string> = new Set(stemsOf(DETAILS));
 
 const keyOf = (words: readonly string[]): string => words.map(stemOf).join(' ');
@@ -46,26 +56,45 @@ const MEANINGS: ReadonlyMap<string, readonly string[]> = new Map(
 );
 const LONGEST = Math.max(...[...MEANINGS.keys()].map((key) => key.split(' ').length));
 
+/** Ce que veut dire une expression ou, `unfinished`, la première qui commence ainsi : « bah » deviendra « bahut », donc « buffet ». */
+function meaningOf(words: readonly string[], unfinished: boolean): readonly string[] | undefined {
+  const key = keyOf(words);
+  return MEANINGS.get(key) ?? (unfinished ? [...MEANINGS].find(([known]) => known.startsWith(key))?.[1] : undefined);
+}
+
 /** Les mêmes mots, dits comme le catalogue. Le plus long synonyme d'abord : un « meuble tv » n'est pas une télévision. */
-function translated(words: readonly string[]): string[] {
+function translated(words: readonly string[], unfinished: boolean): string[] {
   if (!words.length) return [];
   for (let size = Math.min(LONGEST, words.length); size > 0; size--) {
-    const meaning = MEANINGS.get(keyOf(words.slice(0, size)));
-    if (meaning) return [...meaning, ...translated(words.slice(size))];
+    const meaning = meaningOf(words.slice(0, size), unfinished && size === words.length);
+    if (meaning) return [...meaning, ...translated(words.slice(size), unfinished)];
   }
-  return [words[0]!, ...translated(words.slice(1))];
+  return [words[0]!, ...translated(words.slice(1), unfinished)];
+}
+
+/** Ce que chaque mot fait dans la recherche. */
+function read(words: readonly string[]): Word[] {
+  const stems = words.map(stemOf);
+  const isColour = (i: number) => SHADES_OF.has(stems[i] ?? '');
+  return words.map((typed, i) => {
+    const stem = stems[i]!;
+    return {
+      typed, stem,
+      begins: IRREGULAR.filter(([form]) => form.startsWith(typed)).map(([, kept]) => kept),
+      optional: DETAIL.has(stem) || (i > 0 && isColour(i)) || (i > 1 && isColour(i - 1)),   // en tête, « bois de chauffage » parle du bois
+      colour: isColour(i) && COLOUR_NAMES.some((name) => typed.startsWith(name)),
+    };
+  });
 }
 
 /** Les deux façons de lire une recherche : comme on la tape, et dans les mots du catalogue (« sofa bleu » : « canapé bleu »). */
-export function readingsOf(query: string): Word[][] {
+export function readingsOf(query: string, unfinished = false): Word[][] {
   const words = wordsOf(query);
-  return [words, translated(words)].map((reading) => {
-    const stems = reading.map(stemOf);
-    /** Une couleur, sauf en tête : « bois de chauffage » parle du bois. */
-    const isColour = (i: number) => i > 0 && SHADES_OF.has(stems[i]!);
-    return reading.map((typed, i) => ({ typed, stem: stems[i]!, optional: DETAIL.has(stems[i]!) || isColour(i) || isColour(i - 1) }));
-  });
+  return [words, translated(words, unfinished)].map(read);
 }
+
+/** Les mêmes, quand rien ne répond : le dernier mot n'est peut-être pas fini, et un autre a peut-être une faute. */
+export const guessesOf = (query: string): Word[][] => readingsOf(query, true).map((words) => words.map((word) => ({ ...word, typo: true })));
 
 /** L'un de ces mots est une nuance de ce qu'on cherche : « Sable » pour beige. */
 export const isShade = (stems: readonly string[], { stem }: Word): boolean => !!SHADES_OF.get(stem)?.some((shade) => stems.includes(shade));
@@ -79,10 +108,10 @@ function almostSame(a: string, b: string): boolean {
   return swapped || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i + 1);
 }
 
-/** À quel point ce mot du catalogue est le mot cherché : 1 si c'est lui, un peu s'il commence pareil ou, `forgiving`, à une faute près. */
-export function likeness(stem: string, asked: Word, forgiving = false): number {
+/** À quel point ce mot du catalogue est le mot cherché : 1 si c'est lui, un peu s'il commence pareil, ou à une faute près. */
+export function likeness(stem: string, asked: Word): number {
   if (stem === asked.stem) return 1;
-  if (SHADES_OF.has(asked.stem)) return 0;   // « vert » n'est pas le début de « vertical »
-  if (stem.startsWith(asked.typed)) return PARTLY;
-  return forgiving && asked.typed.length >= LONG_ENOUGH && almostSame(stem, asked.stem) ? PARTLY : 0;
+  if (asked.colour) return 0;   // « vert » n'est pas le début de « vertical »
+  if (stem.startsWith(asked.typed) || asked.begins.includes(stem)) return PARTLY;
+  return asked.typo && asked.typed.length >= LONG_ENOUGH && almostSame(stem, asked.stem) ? PARTLY : 0;
 }
