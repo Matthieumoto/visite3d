@@ -21,7 +21,7 @@ const ORDINARY: readonly [RegExp, string][] = [
   [/^sofa:banquette_lit/, 'canapé convertible, canapé lit, canapé-lit, clic-clac, bz'],
   [/^sofa:(sofa_indus|canape_cuir)/, 'canapé cuir, canapé en cuir'],
   [/^sofa:meridienne/, 'méridienne'],
-  [/^armchair:/, 'fauteuil, fauteil, fauteuils, fauteuil en cuir, fauteuil vert, siège'],
+  [/^armchair:/, 'fauteuil, fauteil, fauteuils, fauteuil en cuir, fauteuil vert, fauteuil bordeaux, siège'],
   [/^armchair:fauteuil_rotin/, 'fauteuil en rotin'],
   [/^armchair:fauteuil_bascule/, 'rocking chair, fauteuil à bascule, chaise à bascule'],
   [/^stool:pouf/, 'pouf'],
@@ -103,7 +103,7 @@ const ORDINARY: readonly [RegExp, string][] = [
   [/^outdoor_decor:abri_jardin/, 'abri de jardin, cabane de jardin'],
   [/^outdoor_decor:jardiniere/, 'jardinière, pot de fleurs, bac à fleurs'],
   [/^outdoor_decor:portillon/, 'portillon, portail'],
-  [/^(tree|hedge):/, 'arbre, olivier de jardin, haie, buisson, sapin, sapin de noël, pelouse'],
+  [/^(tree|hedge):/, 'arbre, olivier de jardin, haie, buisson, sapin, sapin de noël, pelouse, fleurs'],
 ];
 const EVERY = ORDINARY.flatMap(([wanted, queries]) => queries.split(', ').map((query) => [query, wanted] as const));
 
@@ -164,6 +164,11 @@ describe('à chaque lettre tapée', () => {
     expect(ids('canapé tro')).toContain('canape_3p_tissu');
     expect(ids('bah'), 'début de « bahut »').toEqual(ids('bahut'));
     expect(ids('lit 140x'), 'début de « lit 140x190 »').toEqual(ids('lit 140'));
+  });
+
+  test('un féminin irrégulier trouve la même chose que son masculin', () => {
+    const PAIRS = [['meuble basse', 'meuble bas'], ['tapis épaisse', 'tapis épais'], ['chatte rousse', 'chat roux'], ['table longue', 'table long']] as const;
+    for (const [feminine, masculine] of PAIRS) expect(ids(feminine), feminine).toEqual(ids(masculine));
   });
 });
 
@@ -227,6 +232,58 @@ describe('une couleur', () => {
     expect(variantAsked(sofa, 'canapé vert')).toBeUndefined();
     expect(variantAsked(sofa, 'canapé blanc'), 'le tissu est blanc dans tous les coloris').toBeUndefined();
     for (const def of search('plante verte').filter((d) => d.category === 'plant')) expect(variantAsked(def, 'plante verte'), `${def.id} : la plante est verte, pas son pot`).toBeUndefined();
+  });
+
+  test('aucun non plus pour un mot qui dit autre chose : une forme, un usage, un contenu, une matière', () => {
+    const OTHER = [
+      'étagère à cases', 'cases', 'roue',                                                    // ni « blanc cassé », ni « roux »
+      'table de nuit', 'bac à sable', 'rideau de perles', 'chaise de jardin',                // ni « bleu nuit », ni « sable »
+      'poêle à bois', 'cubes en bois', 'étagère en bois', 'table bois',                      // un lit blanc est en bois aussi
+      'lego', 'cheminée', 'poêle à granulés', 'insert',                                      // ni les mots du catalogue, que le visiteur n'a pas tapés
+      'sapin', 'canard', 'perles', 'nuit', 'eau', 'olives', 'bouteilles', 'thé',             // seuls, ce sont des choses
+    ];
+    const wrong = OTHER.flatMap((query) => search(query).map((def) => [query, def.name, colourOf(def, query)] as const)).filter(([, , colour]) => colour);
+    expect(wrong.map((r) => r.join(' → '))).toEqual([]);
+  });
+
+  test('en tête, un mot qui n’en est pas une ne ramène un meuble pour son coloris que si rien d’autre ne répond', () => {
+    expect(ids('sapin')).toEqual(['arbre_pin']);
+    expect(ids('bout de canapé'), 'il existe en « vert bouteille »').not.toContain('canape_cuir_indus');
+    expect(search('cerise').map((def) => colourOf(def, 'cerise'))).toContain('Rouge cerise');
+  });
+
+  test('seule, elle montre tout ce qui existe dans ce coloris', () => {
+    for (const colour of ['gris', 'noyer', 'anthracite']) {
+      const shown = search(colour);
+      const owners = items.filter((def) => isOffered(def) && def.variants.some((v) => normalizeText(v.name).split(' ').includes(colour)));
+      expect(owners.filter((def) => !shown.includes(def)).map((def) => def.id), colour).toEqual([]);
+    }
+  });
+
+  test('claire, foncée ou mate, elle reste celle que l’on demande', () => {
+    const TONED: readonly [string, RegExp][] = [
+      ['canapé bleu foncé', /bleu/i], ['canapé gris clair', /gris/i], ['fauteuil rouge foncé', /rouge|brique|bordeaux/i], ['commode vert clair', /vert/i],
+      ['chevet bois foncé', /noyer|acajou/i], ['table bois clair', /chêne|pin|teck/i], ['meuble bas bleu mat', /bleu/i],
+    ];
+    const wrong = TONED.flatMap(([query, right]) =>
+      search(query).map((def) => colourOf(def, query)).filter((colour) => colour && !right.test(colour)).map((colour) => `${query} → ${colour}`));
+    expect(wrong).toEqual([]);
+    expect(colourOf(search('canapé bleu foncé')[0]!, 'canapé bleu foncé')).toBe('Bleu nuit');
+  });
+
+  test('comprise autrement que par son nom courant : une matière, une nuance, un autre mot', () => {
+    const names = [
+      'Rose poudré', 'Vieux rose', 'Vert sauge', 'Vert d’eau', 'Blanc', 'Blanc cassé', 'Camel', 'Chêne', 'Noyer', 'Moutarde', 'Laiton', 'Terre cuite',
+    ];
+    const chair = fakeDef('fauteuil', { name: 'Fauteuil', tags: ['salon'], variants: names.map((name) => ({ id: name, name, color: '#888' })) });
+    const ASKED: readonly [string, string][] = [
+      ['fauteuil vieux rose', 'Vieux rose'], ['vieux rose', 'Vieux rose'], ['fauteuil poudré', 'Rose poudré'], ['rose', 'Rose poudré'],
+      ['fauteuil vert d’eau', 'Vert d’eau'], ['fauteuil vert', 'Vert sauge'], ['fauteuil sauge', 'Vert sauge'], ['sauge', 'Vert sauge'],
+      ['blanc cassé', 'Blanc cassé'], ['fauteuil blanc', 'Blanc'], ['fauteuil brun', 'Camel'], ['fauteuil or', 'Laiton'], ['fauteuil doré', 'Laiton'],
+      ['fauteuil en chêne', 'Chêne'], ['fauteuil bois foncé', 'Noyer'], ['foncé', 'Noyer'], ['fauteuil beige camel', 'Camel'],
+      ['moutarde', 'Moutarde'], ['fauteuil de salon moutarde', 'Moutarde'], ['terre cuite', 'Terre cuite'],
+    ];
+    expect(ASKED.map(([query]) => [query, colourOf(chair, query)])).toEqual(ASKED);
   });
 });
 

@@ -99,24 +99,22 @@ export const SYNONYMS: readonly Entry[] = [
   ['jardinière', 'pot de fleurs, bac à fleurs, bac à plantes'],
   ['cabanon de jardin', 'abri de jardin, cabane de jardin'],
   ['portillon', 'portail'],
-  // Couleurs et styles
-  ['marron', 'brun'],
-  ['doré', 'or'],
-  ['argenté', 'argent'],
+  // Styles
   ['contemporain', 'moderne, design'],
   ['classique', 'ancien'],
   ['rétro', 'vintage'],
 ];
 
-/** Formes d'un même mot que ni l'accord ni le pluriel n'expliquent : [forme retenue, autres formes]. */
+/** Formes d'un même mot que ni l'accord ni le pluriel n'expliquent, et couleurs qui ont deux noms : [forme retenue, autres formes]. */
 export const FORMS: readonly Entry[] = [
-  ['blanc', 'blanche'], ['long', 'longue'], ['mur', 'mural, muraux'], ['animal', 'animaux'], ['2', 'deux'], ['3', 'trois'],
+  ['blanc', 'blanche'], ['long', 'longue'], ['bas', 'basse'], ['épais', 'épaisse'], ['roux', 'rousse'], ['mur', 'mural, muraux'], ['animal', 'animaux'],
+  ['2', 'deux'], ['3', 'trois'], ['marron', 'brun'], ['doré', 'or'],
 ];
 
-/** [couleur ou aspect, ce qui y répond dans un coloris, un nom ou un mot-clé] : un lit « en noyer » est en bois, et marron. */
+/** [couleur ou matière, ce qui y répond dans un coloris, un nom ou un mot-clé] : un lit « en noyer » est en bois, et marron. */
 export const SHADES: readonly Entry[] = [
   ['beige', 'sable, lin, écru, crème, cachemire, grège'],
-  ['marron', 'brun, chocolat, cognac, camel, noyer, noisette, acajou, fauve, taupe'],
+  ['marron', 'chocolat, cognac, camel, noyer, noisette, acajou, fauve, taupe'],
   ['gris', 'anthracite, ardoise, graphite, zinc'],
   ['noir', 'ébène, graphite'],
   ['blanc', 'ivoire, écume'],
@@ -128,8 +126,12 @@ export const SHADES: readonly Entry[] = [
   ['jaune', 'moutarde, ocre, miel'],
   ['violet', 'prune, mauve, lavande, pourpre'],
   ['doré', 'laiton, bronze'],
-  ['argenté', 'argent, chrome, nickel, inox, acier'],
+  ['argenté', 'chrome, nickel, inox, acier'],
   ['bois', 'chêne, noyer, pin, teck, hêtre'],
+];
+
+/** [aspect, ce qui y répond]. Ces mots nuancent une couleur, sans en nommer une : « sapin » seul est un arbre. */
+export const TONES: readonly Entry[] = [
   ['clair', 'ciel, perle, tendre, pâle, poudré, sauge, écru, crème, camel, chêne, pin, naturel'],
   ['foncé', 'nuit, marine, canard, pétrole, anthracite, ardoise, sapin, forêt, bouteille, chocolat, noyer, acajou'],
 ];
