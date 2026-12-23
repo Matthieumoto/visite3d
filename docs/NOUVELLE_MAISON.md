@@ -43,6 +43,17 @@ Ne **jamais** renommer les objets sans respecter `docs/CONVENTIONS.md`.
 2. `npm run dev` → `http://localhost:5173/#/bien/<id>` : vérifier orbite, étages, visite, meubles.
 3. `npm run build` puis envoyer `dist/` sur le serveur (voir README, section Déploiement).
 
+## 6. Donner la visite à l'agence
+Sur le site, page « Les maisons », ouvrir « Mettre la visite dans une annonce ».
+
+- **Le lien** : pour la case « visite virtuelle » de son logiciel ou d'un portail, un mail, un SMS. Marche partout.
+- **Le code à coller** : une iframe, pour la page de son propre site. Si le cadre reste vide, son site bloque les cadres
+  externes (règle CSP `frame-src`) : il faut y ajouter l'adresse des visites, ou se servir du lien.
+
+Changer le site d'adresse change ces liens : choisir l'adresse définitive avant de les distribuer.
+
+Sur c-claire.fr : ajouter la référence du bien, l'adresse et une image dans `content/visites-3d.json`.
+
 ## Mobilier
 La maison sort vide de Blender. Les meubles vivent dans `public/data/layouts/<id>.json`.
 

@@ -60,6 +60,10 @@ pas lisible depuis le Mac : si une décision n'existe que là-bas, l'ajouter ici
 | 23/12 | Dans une recherche, une couleur ou un style précise sans écarter : « canapé rouge » montre les canapés, même si aucun n'est rouge. | Claude |
 | 23/12 | Un mot ordinaire qui ne donne rien s'ajoute dans `src/layout/synonyms.ts` et dans la liste de `src/layout/search.test.ts`. | Claude |
 | 23/12 | Le site ne remplace jamais un meuble sans demander, et ne refuse jamais une place montrée à la souris si elle est libre. | Claude |
+| 23/12 | Une agence a deux façons de montrer une visite : le **lien** (case « visite virtuelle » de son logiciel ou d'un portail) ou le **code iframe** (page de son site). Les deux se copient sur la page « Les maisons ». | Claude |
+| 23/12 | Dans une iframe (`?integre=1`), rien ne mène à l'accueil ni aux maisons des autres agences. Le bouton en haut à gauche ouvre la visite en grand. | Claude |
+| 23/12 | Hébergement conseillé : **un seul sous-domaine neutre pour toutes les visites**, pas un par agence ni par maison. Nom à choisir. En attendant : GitHub Pages. | Claude, à valider |
+| 23/12 | Sur c-claire.fr, la maison est branchée par sa référence dans `content/visites-3d.json` (hors synchronisation Netty). Le bloc ouvre un nouvel onglet : une iframe demande de changer `frame-src` dans `public/.htaccess`, à faire une fois l'adresse définitive connue. | Claude |
 
 ## 3. Déjà corrigé (ne pas refaire)
 
