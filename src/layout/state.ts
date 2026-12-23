@@ -7,7 +7,7 @@ import type {
   ItemOverride, Layout, LayoutItem, LayoutStateV2, PlanData, Point2, RoomDecor, RoomFinish, SurfaceFinish,
 } from '../types';
 import { ambianceColor, decorOf } from './ambiance';
-import { bodyAt, shapeOf, swapPose } from './bodies';
+import { bodyAt, ROOTED, shapeOf, swapPose } from './bodies';
 import { normalizeDeg } from './geometry';
 import { nearestRoom, roomKindOf } from './rooms';
 import { firstVariant, variantFor } from './variants';
@@ -165,21 +165,24 @@ function resolveOrigin(ctx: LayoutContext, state: LayoutStateV2, item: LayoutIte
     uid: item.uid, origin: 'layout', item, def, level: item.level,
     at: o.at ?? filePlace(ctx, item, def), rot: o.rot ?? item.rot, z: o.z ?? item.z,
     variant: firstVariant(def, o.variant, shadeOf(ctx, state, def, ctx.homes.get(item.uid)), o.model ? undefined : item.variant),
-    hidden: !!o.removed || (state.emptied && !item.fixed),
+    hidden: !!o.removed || (state.emptied && !staysPut(item)),
   };
 }
 
-function resolveAdded(ctx: LayoutContext, a: AddedItem): ResolvedItem | null {
+/** Reste en place quand on vide la maison : l'équipement fixé, et ce qui est planté en pleine terre. */
+export const staysPut = ({ fixed, slot }: LayoutItem): boolean => !!fixed || ROOTED.has(slot);
+
+function resolveAdded(ctx: LayoutContext, state: LayoutStateV2, a: AddedItem): ResolvedItem | null {
   const def = usable(ctx, a.model);
   if (!def) return null;
   const { uid, level, at, rot, z } = a;
   const item: LayoutItem = { uid, slot: def.slot ?? 'decor', model: def.id, label: def.name, level, at, rot };
-  return { uid, origin: 'added', item, def, level, at, rot, z, variant: firstVariant(def, a.variant), hidden: false };
+  return { uid, origin: 'added', item, def, level, at, rot, z, variant: firstVariant(def, a.variant), hidden: state.emptied && !!a.away && !staysPut(item) };
 }
 
 /** Tous les objets de l'aménagement, masqués compris : l'origine d'abord, puis les ajouts. */
 export function resolveItems(ctx: LayoutContext, state: LayoutStateV2): ResolvedItem[] {
-  return [...ctx.layout.items.map((i) => resolveOrigin(ctx, state, i)), ...state.added.map((a) => resolveAdded(ctx, a))]
+  return [...ctx.layout.items.map((i) => resolveOrigin(ctx, state, i)), ...state.added.map((a) => resolveAdded(ctx, state, a))]
     .filter((r): r is ResolvedItem => r !== null);
 }
 
@@ -218,9 +221,12 @@ const without = <T extends object>(record: T, key: PropertyKey): T =>
 const compact = <T extends object>(value: T): T => Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
 
 // Écriture unique (mêmes clés, même ordre, rien de vide) : deux états égaux donnent le même JSON.
-export const tidyOverride = ({ removed, model, variant, at, rot, z }: Edit) => compact({ removed, model, variant, at, rot, z }) as ItemOverride;
-export const tidyAdded = ({ uid, model, level, at, rot, z, variant }: AddedItem & { z?: number | undefined; variant?: string | undefined }) =>
-  compact({ uid, model, level, at, rot, z, variant }) as AddedItem;
+export const tidyOverride = ({ removed, model, variant, at, rot, z, recent }: Edit) => {
+  const edit = compact({ removed, model, variant, at, rot, z });
+  return (recent && Object.keys(edit).length ? { ...edit, recent } : edit) as ItemOverride;   // la marque seule ne dit rien
+};
+export const tidyAdded = ({ uid, model, level, at, rot, z, variant, away }: AddedItem & { z?: number | undefined; variant?: string | undefined }) =>
+  compact({ uid, model, level, at, rot, z, variant, away }) as AddedItem;
 export const tidyFinish = ({ wall, floor }: RoomFinish) => compact({ wall, floor }) as RoomFinish;
 export const tidyState = ({ style, ambiance, emptied, overrides, added, finishes, house }: { [K in keyof LayoutStateV2]: LayoutStateV2[K] | undefined }) =>
   compact({ version: 2, style, ambiance, emptied, overrides, added, finishes, house: house && Object.keys(house).length ? house : undefined }) as LayoutStateV2;
@@ -233,6 +239,9 @@ function editOverride(state: LayoutStateV2, uid: string, edit: Edit): LayoutStat
 function editAdded(state: LayoutStateV2, uid: string, edit: { [K in keyof AddedItem]?: AddedItem[K] | undefined }): LayoutStateV2 {
   return { ...state, added: state.added.map((a) => (a.uid === uid ? tidyAdded({ ...a, ...edit } as AddedItem) : a)) };
 }
+
+/** Ce qu'on touche dans une maison vide compte comme posé depuis : au retour des meubles, ce sont eux qui s'écartent. */
+const since = ({ emptied }: LayoutStateV2) => (emptied ? { recent: true, away: undefined } as const : {});
 
 const isAdded = (state: LayoutStateV2, uid: string) => state.added.some((a) => a.uid === uid);
 
@@ -287,15 +296,16 @@ export function replaceItem(ctx: LayoutContext, state: LayoutStateV2, uid: strin
   if (!usable(ctx, model) || (shown?.def.id === model && !state.overrides[uid]?.removed)) return state;
   if (shown?.origin === 'added') {
     const others = { ...state, added: state.added.filter((a) => a.uid !== uid) };
-    return editAdded(state, uid, { model, variant: shadeAt(ctx, others, model, shown.level, shown.at) });
+    return editAdded(state, uid, { model, variant: shadeAt(ctx, others, model, shown.level, shown.at), ...since(state) });
   }
-  return ctx.origin.has(uid) ? editOverride(state, uid, { model, variant: undefined, removed: undefined }) : state;
+  return ctx.origin.has(uid) ? editOverride(state, uid, { model, variant: undefined, removed: undefined, ...since(state) }) : state;
 }
 
 /** Déplace ou tourne un ou plusieurs objets en une fois. */
 export function moveItems(ctx: LayoutContext, state: LayoutStateV2, moves: Readonly<Record<string, Move>>): LayoutStateV2 {
   return Object.entries(moves).reduce((s, [uid, { at, rot, z }]) => {
-    const edit = compact({ at: at && point(at), rot: rot === undefined ? undefined : normalizeDeg(rot), z: z === undefined ? undefined : millimetres(z) });
+    const place = compact({ at: at && point(at), rot: rot === undefined ? undefined : normalizeDeg(rot), z: z === undefined ? undefined : millimetres(z) });
+    const edit = { ...place, ...since(s) };
     if (isAdded(s, uid)) return editAdded(s, uid, edit);
     return ctx.origin.has(uid) ? editOverride(s, uid, edit) : s;
   }, state);
@@ -332,9 +342,15 @@ export function setHouseFinish(state: LayoutStateV2, target: HouseTarget, finish
   return state.house?.[target] ? tidyState({ ...state, ambiance: state.ambiance, house: without(state.house, target) }) : state;
 }
 
-/** Vide le logement (les équipements fixes et les ajouts restent), ou remontre ce qui était là. */
+/**
+ * Vide le logement (les équipements fixes et les arbres restent), ou remontre ce qui était là. Ce que le visiteur avait ajouté
+ * est mis de côté avec le reste ; ce qu'il ajoute ensuite, dans la maison vide, ne porte pas la marque et reste visible.
+ * Les marques ne servent que tant qu'elle est vide.
+ */
 export function withEmptied(state: LayoutStateV2, emptied: boolean): LayoutStateV2 {
-  return state.emptied === emptied ? state : { ...state, emptied };
+  if (state.emptied === emptied) return state;
+  const overrides = Object.entries(state.overrides).map(([uid, o]) => [uid, tidyOverride({ ...o, recent: undefined })] as const);
+  return { ...state, emptied, overrides: Object.fromEntries(overrides), added: state.added.map((a) => tidyAdded({ ...a, away: emptied || undefined })) };
 }
 
 /**
@@ -376,5 +392,7 @@ export function withAmbiance(ctx: LayoutContext, state: LayoutStateV2, id: strin
     overrides: Object.fromEntries(overrides.filter(([, o]) => Object.keys(o).length)),
     house: INDOOR.reduce<HouseFinishes>((house, target) => without(house, target), state.house ?? {}),
   });
-  return state.added.reduce((s, a) => ({ ...s, added: [...s.added, tidyAdded({ ...a, variant: shadeAt(ctx, s, a.model, a.level, a.at) })] }), bare);
+  // Mis de côté, un ajout prend la couleur qu'il aurait parmi les meubles : c'est avec eux qu'il reviendra.
+  const around = (s: LayoutStateV2, { away }: AddedItem) => (away ? { ...s, emptied: false } : s);
+  return state.added.reduce((s, a) => ({ ...s, added: [...s.added, tidyAdded({ ...a, variant: shadeAt(ctx, around(s, a), a.model, a.level, a.at) })] }), bare);
 }

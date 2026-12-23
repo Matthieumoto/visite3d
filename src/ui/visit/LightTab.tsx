@@ -2,22 +2,7 @@
 import type { LampMode } from '../../three/render/lighting';
 import { Choice } from '../controls';
 import { Icon, type IconName } from '../icons';
-
-export interface Moment {
-  /** Rang dans SEASONS. */
-  season: number;
-  /** Heure légale, en heures décimales. */
-  hour: number;
-}
-
-type DayPart = 'matin' | 'midi' | 'fin' | 'soir';
-
-/** Solstices et équinoxe : le soleil le plus bas, moyen, le plus haut. En fin de journée, il est à une dizaine de degrés. */
-export const SEASONS: readonly { label: string; month: number; day: number; hours: Record<DayPart, number> }[] = [
-  { label: 'Hiver', month: 11, day: 21, hours: { matin: 9.75, midi: 12.75, fin: 15.5, soir: 18.5 } },
-  { label: 'Mi-saison', month: 8, day: 21, hours: { matin: 9, midi: 13.75, fin: 18.5, soir: 20.5 } },
-  { label: 'Été', month: 5, day: 21, hours: { matin: 8, midi: 13.75, fin: 20.5, soir: 22.5 } },
-];
+import { HOURS, SEASONS, momentOf, type DayPart, type Moment } from './moment';
 
 const PARTS: readonly { id: DayPart; label: string; icon: IconName }[] = [
   { id: 'matin', label: 'Matin', icon: 'sunrise' },
@@ -25,17 +10,6 @@ const PARTS: readonly { id: DayPart; label: string; icon: IconName }[] = [
   { id: 'fin', label: 'Fin de journée', icon: 'sunset' },
   { id: 'soir', label: 'Soir', icon: 'moon' },
 ];
-
-/** Un soir d'été : assez bas pour entrer par les portes-fenêtres, assez haut pour éclairer la façade. */
-export const DEFAULT_MOMENT: Moment = { season: 2, hour: 19 };
-
-/** Date du calendrier de cette année-là. */
-export const dateOf = ({ season, hour }: Moment, year: number): Date => {
-  const s = SEASONS[season]!;
-  return new Date(year, s.month, s.day, Math.floor(hour), Math.round((hour % 1) * 60));
-};
-
-export const momentOf = (season: number, part: DayPart): Moment => ({ season, hour: SEASONS[season]!.hours[part] });
 
 const COMPASS = ['au nord', 'au nord-est', 'à l’est', 'au sud-est', 'au sud', 'au sud-ouest', 'à l’ouest', 'au nord-ouest'];
 const clock = (hour: number) => `${Math.floor(hour)} h ${String(Math.round((hour % 1) * 60)).padStart(2, '0')}`;
@@ -69,7 +43,7 @@ export function LightTab({ value, onChange, sun, note, lamps, onLamps }: Props) 
 
       <label className="heure">
         <span>Heure <b>{clock(value.hour)}</b></span>
-        <input type="range" min={6} max={23} step={0.25} value={value.hour} onChange={(e) => onChange({ ...value, hour: Number(e.target.value) })} />
+        <input type="range" min={HOURS.min} max={HOURS.max} step={HOURS.step} value={value.hour} onChange={(e) => onChange({ ...value, hour: Number(e.target.value) })} />
       </label>
 
       <h3>Saison</h3>

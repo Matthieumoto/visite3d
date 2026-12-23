@@ -233,7 +233,7 @@ async function shootNight(browser, url) {
       v.setSun(new Date(year, month, 21, Math.floor(when), Math.round((when % 1) * 60)), v.property.site);
       await new Promise((done) => { setTimeout(done, 1500); });
       v.setActive(false);
-      v.lighting.setWalking(false);   // fenêtres allumées comme vues de dehors…
+      v.lighting.setWalking(false, c.position);   // fenêtres allumées comme vues de dehors…
       v.lighting.sky.group.visible = true;   // … devant le ciel du soir
       c.fov = angle;
       c.setViewOffset(innerWidth, innerHeight, innerWidth * shift[0], innerHeight * shift[1], innerWidth, innerHeight);

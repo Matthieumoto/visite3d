@@ -1,14 +1,15 @@
 /**
  * Où poser un meuble qu'on vient de choisir : dans la pièce visée, au plus près du point demandé, sans rien heurter.
  * On essaie d'abord les places évidentes (chaise à table), puis tous les endroits possibles, du plus proche au plus loin.
- * Un endroit gênant (devant une porte, une fenêtre cachée) coûte des mètres : on ne le prend que faute de mieux.
+ * Un endroit gênant (au bord d'une porte, une fenêtre cachée) coûte des mètres : on ne le prend que faute de mieux.
+ * Barrer une porte ne se propose jamais ; c'est permis là où le visiteur l'a montré.
  */
 import type { PlanRoom, Point2 } from '../types';
 import { anchorPoses } from './anchors';
 import { bodyAt, bridges, canStraddle, carries, isDeck, isWallBacked, KITCHEN, straddles, topsOf, type Body, type Pose, type Shape } from './bodies';
 import { boundsOf, extentAlong, mainAngle, normalizeDeg, penetration, pointInPolygon, type Bounds } from './geometry';
 import { onFloor, type LevelSpace, type WallFace } from './level';
-import { isFree, isOutdoor, mustStayOut, pathClear, sameHeights, warningsOf, type Scene } from './placement';
+import { isFree, isLarge, isOutdoor, mustStayOut, pathClear, sameHeights, shutsDoor, warningsOf, type Scene } from './placement';
 import { distanceToEdge, roomCenter } from './rooms';
 import { against, ceilingZ, hangHeight, hangOn, onFace } from './snap';
 
@@ -45,7 +46,17 @@ const SOFT = new Set(['cushion', 'throw']);
 /** Assises : pour les coussins et les plaids, jamais proposées pour un vase. */
 const SOFT_SUPPORTS = new Set(['sofa', 'bed', 'armchair', 'bench', 'chair', 'outdoor_seat']);
 
-interface Quest {
+/** Ce que l'on sait de l'endroit demandé. */
+export interface Aim {
+  /** Le visiteur l'a montré lui-même : s'il gêne une porte, c'est son choix. */
+  readonly aimed?: boolean;
+  /** Au jardin, où l'on a le droit de poser : la terrasse, derrière la maison… Absent : partout où c'est libre. */
+  readonly within?: (body: Body) => boolean;
+  /** Au jardin, ce qu'on balaie. Absent : tout le terrain. */
+  readonly area?: Bounds;
+}
+
+interface Quest extends Aim {
   readonly scene: Scene;
   readonly shape: Shape;
   readonly point: Point2;
@@ -88,7 +99,7 @@ const overlaps = (a: Body, b: Body) => sameHeights(a, b) && (penetration(a.box, 
 /** Hauteur pleine d'un meuble : le robinet d'un évier ne cache pas la crédence. */
 export const massive = (b: Body): Body => (KITCHEN.has(b.slot) && b.surfaces.length ? { ...b, z1: b.z0 + b.surfaces[b.surfaces.length - 1] } : b);
 
-function floorJudge({ scene, shape, room, near }: Quest): Judge {
+function floorJudge({ scene, shape, room, near, aimed, within }: Quest): Judge {
   const [w, h, d] = shape.size;
   const bare: Scene = { space: scene.space, others: [] };
   const margin = shape.mount === 'rug' ? AROUND_RUG : AROUND_TABLE;
@@ -96,7 +107,8 @@ function floorJudge({ scene, shape, room, near }: Quest): Judge {
     isFree(bare, bodyAt({ ...shape, mount: 'floor', size: [w + 2 * m, 0.5, d + 2 * m] }, body.pose));
   return (body) => {
     if (room && !pointInPolygon([body.box.x, body.box.y], room.polygon)) return null;
-    if (!isFree(scene, body)) return null;
+    if (within && !within(body)) return null;
+    if (!isFree(scene, body) || (!aimed && shutsDoor(scene.space, body, scene.others))) return null;
     let cost = Math.max(0, ...warningsOf(scene, body).map(({ depth }) => COST.door + depth * DOOR_DEPTH));
     if (shape.mount === 'floor' && near.some((o) => o.mount === 'wall' && overlaps(massive(body), o))) cost += COST.wallItem;
     if (MIDDLE.has(shape.slot ?? '')) return cost + (roomy(body, margin) ? 0 : roomy(body, margin / 2) ? COST.tight : COST.stuck);
@@ -204,9 +216,12 @@ function onFloorOrRug(quest: Quest): Pose | null {
   if (obvious) return obvious;
   const judge = floorJudge(quest);
   if (space?.faces.length && quest.room && isWallBacked(shape.slot)) return choose(quest, alongWalls(quest, space), judge);
-  const near = choose(quest, onGrid(quest, turnsOf(quest), 0), judge);
-  if (near || quest.room || !space?.ground || !isOutdoor(shape)) return near;
-  return choose(quest, onGrid(quest, turnsOf(quest), 0, space.garden, GARDEN_STEP), judge);
+  const turns = turnsOf(quest);
+  if (quest.room || !space?.ground || !isOutdoor(shape)) return choose(quest, onGrid(quest, turns, 0), judge);
+  const garden = quest.area ?? space.garden;
+  // Une piscine se cherche à grands pas, sans essayer les demi-tours : même emprise, et chaque essai compte sur un téléphone.
+  if (isLarge(shape) && !quest.aimed) return choose(quest, onGrid(quest, turns.slice(0, 2), 0, garden, GARDEN_STEP), judge);
+  return choose(quest, onGrid(quest, turns, 0), judge) ?? choose(quest, onGrid(quest, turns, 0, garden, GARDEN_STEP), judge);
 }
 
 function onWall(quest: Quest): Pose | null {
@@ -216,7 +231,8 @@ function onWall(quest: Quest): Pose | null {
   const margin = 2 * Math.max(0, spacingOf(shape) - 0.005);
   const crowded = (body: Body) => near.some((o) => o.mount === 'wall' && overlaps(bodyAt({ ...shape, size: [w + margin, h, d] }, body.pose), o));
   const covered = (body: Body) => near.some((o) => o.mount === 'floor' && !straddles(body, o) && overlaps(body, massive(o)));
-  return choose(quest, onWalls(quest, space), (body) => (crowded(body) || covered(body) ? null : 0));
+  // `isFree` : un chauffe-eau accroché ne traverse pas le plafonnier d'un petit placard.
+  return choose(quest, onWalls(quest, space), (body) => (crowded(body) || covered(body) || !isFree(quest.scene, body) ? null : 0));
 }
 
 function onCeiling(quest: Quest): Pose | null {
@@ -270,7 +286,7 @@ function onFurniture(quest: Quest): Pose | null {
 const roomAround = (space: LevelSpace | null, point: Point2): PlanRoom | null => space?.rooms.find((r) => pointInPolygon(point, r.polygon)) ?? null;
 
 /** Pièce visée : celle du point, sinon la plus proche. null pour un meuble de jardin montré dehors ou qui doit y rester, ou sans plan. */
-function targetRoom(space: LevelSpace | null, shape: Shape, point: Point2): PlanRoom | null {
+export function targetRoom(space: LevelSpace | null, shape: Shape, point: Point2): PlanRoom | null {
   if (!space) return null;
   const garden = isOutdoor(shape) && space.ground;
   if (garden && mustStayOut(space, shape)) return null;
@@ -280,18 +296,24 @@ function targetRoom(space: LevelSpace | null, shape: Shape, point: Point2): Plan
   return [...space.rooms].sort((a, b) => distanceToEdge(point, a.polygon) - distanceToEdge(point, b.polygon))[0] ?? null;
 }
 
-function questFor(scene: Scene, shape: Shape, point: Point2, yaw: number): Quest {
-  const room = targetRoom(scene.space, shape, point);
-  const near = room ? scene.others.filter((o) => pointInPolygon([o.box.x, o.box.y], room.polygon)) : scene.others;
-  return { scene, shape, point, yaw, room, near };
+/** Les objets d'une pièce ; `room` null : ceux qui sont dehors, ou tous sans plan. */
+export function bodiesIn({ space, others }: Scene, room: PlanRoom | null): readonly Body[] {
+  if (room) return others.filter((o) => pointInPolygon([o.box.x, o.box.y], room.polygon));
+  return space ? others.filter((o) => !onFloor(space, o.box.x, o.box.y)) : others;
+}
+
+function questFor(scene: Scene, shape: Shape, point: Point2, yaw: number, aim: Aim = {}): Quest {
+  const room = targetRoom(scene.space, shape, point), near = bodiesIn(scene, room);
+  // Au jardin, ce qui est dans la maison ne gêne rien : autant de vérifications en moins.
+  return { scene: room ? scene : { ...scene, others: near }, shape, point, yaw, room, near, ...aim };
 }
 
 /**
  * Meilleure place pour un nouveau meuble, ou null si rien ne rentre dans la pièce visée.
  * `yaw` = direction du regard en degrés (0 = vers le fond, +Y) : un fauteuil se tourne vers le visiteur.
  */
-export function suggestPose(scene: Scene, shape: Shape, point: Point2, yaw = 0): Pose | null {
-  const quest = questFor(scene, shape, point, yaw);
+export function suggestPose(scene: Scene, shape: Shape, point: Point2, yaw = 0, aim: Aim = {}): Pose | null {
+  const quest = questFor(scene, shape, point, yaw, aim);
   switch (shape.mount) {
     case 'wall': return onWall(quest);
     case 'ceiling': return onCeiling(quest);

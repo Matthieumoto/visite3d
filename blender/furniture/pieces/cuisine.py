@@ -447,7 +447,7 @@ def colonne_60(k):
 
 
 @piece("ilot_120", "Îlot de cuisine 120 x 90", "kitchen", "kitchen_base", variants=FACADES, styles=STYLES,
-       tags=["cuisine", "îlot", "plan de travail", "tiroirs", "snack"])
+       tags=["cuisine", "îlot", "plan de travail", "tiroirs", "snack"], legroom=0.25)
 def ilot_120(k):
     debut, m = len(k.parts), 0.57
     caisson(k, -m, 0)

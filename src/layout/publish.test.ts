@@ -89,6 +89,21 @@ describe('après la publication, ce qui datait d’avant s’ouvre encore', () =
     expect(models(stored.state)).toEqual(models(next.state));
   });
 
+  test('meublée après avoir été vidée : chaque chose y est une fois, l’arbre planté comme la table', async () => {
+    const tree = addItem(ctx, withEmptied(composed(), true), { model: 'arbre_erable', level: 0, at: [-5, 15], rot: 0 }).state;
+    const { next, stored } = await readBack(addItem(ctx, tree, { model: 'table_jardin_180', level: 0, at: [0, 6.3], rot: 0 }).state);
+    const models = (state: LayoutStateV2) => seen(next.ctx, state).map((s) => `${s.model} ${s.at}`).sort();
+    expect(models(stored.state)).toEqual(models(next.state));
+  });
+
+  test('publié maison meublée, puis relu depuis une maison vidée : ce qui était mis de côté ne revient pas en double', () => {
+    const { state } = addItem(ctx, composed(), { model: 'vase_fleurs', level: 0, at: [-3.2, -0.52], rot: 0, z: 0.75 });
+    const next = reopened(ctx, state);
+    const stored = readState(withEmptied(state, true), { ctx: next.ctx, plan }, 'lenient');
+    expect(stored).toMatchObject({ dropped: 0, state: { emptied: true, added: [] } });
+    expect(seen(next.ctx, withEmptied(stored.state, false))).toEqual(seen(next.ctx, next.state));
+  });
+
   test('un meuble publié puis déplacé n’efface pas celui qu’on remet à sa place', () => {
     const next = reopened(ctx, composed());
     const tree = next.layout.items.at(-1)!;

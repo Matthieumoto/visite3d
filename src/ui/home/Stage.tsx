@@ -8,7 +8,7 @@ import type { AppData, Property } from '../../types';
 import { inkOn } from '../color';
 import { Icon } from '../icons';
 import { Nav } from '../Nav';
-import { SEASONS, dateOf } from '../visit/LightTab';
+import { SEASONS, dateOf } from '../visit/moment';
 import { Fade } from './Fade';
 import { Paint } from './Paint';
 import { FACADES } from './facades';

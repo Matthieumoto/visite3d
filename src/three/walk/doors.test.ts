@@ -191,6 +191,18 @@ describe('solidité', () => {
     expect(doors.blockers()).toHaveLength(1);
   });
 
+  test('on sait lesquelles sont fermées, sous leur nom dans le plan ; le même ensemble tant que rien ne change', () => {
+    const { doors } = single();
+    const { shut } = doors;
+    doors.update(FRAME, null);
+    expect([[...shut], doors.shut === shut]).toEqual([['ch1'], true]);
+    doors.open('ch1');
+    expect(doors.shut.size).toBe(0);
+    doors.close('ch1');
+    run(doors, 1);
+    expect([...doors.shut]).toEqual(['ch1']);
+  });
+
   test("l'épaisseur du vantail ne compte pas la poignée", () => {
     const { doors } = single({ parts: ['glass', 'handle'] });
     expect(doors.blockers()[0].halfZ).toBeCloseTo(0.02, 5);

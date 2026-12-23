@@ -3,6 +3,7 @@
  * par action, quel que soit le nombre de meubles touchés.
  */
 import { arrange, type Bodies } from '../../layout/arrangement';
+import { withShutDoors } from '../../layout/level';
 import type { Scene } from '../../layout/placement';
 import type { ResolvedItem } from '../../layout/state';
 import type { FurnitureDef, PlanData } from '../../types';
@@ -67,6 +68,12 @@ export class FurnitureDisplay {
   /** Un étage et ce qui s'y trouve, pour les règles de pose. */
   sceneAt(level: number): Scene {
     return { space: this.spaces.of(level), others: [...this.shown.bodies.values()].filter((b) => b.level === level) };
+  }
+
+  /** Le même étage tel qu'on le voit : on ne tire rien à travers une porte fermée. */
+  sceneSeen(level: number): Scene {
+    const { space, others } = this.sceneAt(level), shut = this.host.shutDoors?.();
+    return { space: space && shut ? withShutDoors(space, shut) : space, others };
   }
 
   readonly labelOf = (uid: string): string => this.shown.items.find((r) => r.uid === uid)?.item.label ?? 'un meuble';

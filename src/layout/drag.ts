@@ -3,12 +3,12 @@
  * (sol, mur, plafond ou dessus d'un meuble selon la pose), puis la place permise la plus proche.
  */
 import { bodyAt, bridges, carries, isWallBacked, topsOf, type Body, type Pose } from './bodies';
-import { containsPoint, extentAlong, normalizeDeg, pointInPolygon, toBox, type Bounds } from './geometry';
+import { containsPoint, extentAlong, normalizeDeg, pointInPolygon, toBox, type Bounds, type Obb } from './geometry';
 import type { LevelSpace, WallFace } from './level';
 import { isFree, march, settle, type Scene } from './placement';
 import { against, HANG_GAP, hangHeight, hangOn, onFace, snapPose } from './snap';
 import { DEFAULT_CEILING } from './suggest';
-import { ontoTop } from './support';
+import { holders, ontoTop, supportOf } from './support';
 import { widened } from './yard';
 
 type Point3 = readonly [number, number, number];
@@ -31,6 +31,8 @@ export interface Grab {
   /** Au mur : décalage le long du mur et en hauteur. */
   readonly along: number;
   readonly up: number;
+  /** Objet pris sur un meuble : pendant ce geste, il ne tombe que là où on le voit. */
+  readonly raised: boolean;
 }
 
 export interface DragResult {
@@ -40,7 +42,7 @@ export interface DragResult {
 }
 
 /** Objet tenu par son milieu : il vient se centrer sous le pointeur. */
-export const CENTRED: Grab = { dx: 0, dy: 0, lift: 0, tilt: 0, along: 0, up: 0 };
+export const CENTRED: Grab = { dx: 0, dy: 0, lift: 0, tilt: 0, along: 0, up: 0, raised: false };
 /** Le plan du point saisi ne sert que si l'œil en est assez loin (m) et le regard assez incliné : sinon il fuit à l'infini. */
 const EYE_MARGIN = 0.5;
 const FLAT = 0.1;
@@ -55,6 +57,10 @@ const UNMOVED = 0.005;
 const HEIGHT_MAGNET = 0.05;
 /** Objets muraux dont la hauteur ne se règle pas à la main. */
 const FIXED_HEIGHT = new Set(['kitchen_wall', 'curtain', 'radiator', 'washbasin', 'toilet']);
+/** Un plateau manqué de moins que ça compte encore : l'objet se range au bord (m). */
+const NEAR_EDGE = 0.12;
+/** Un objet plus haut que ça est posé sur un meuble ; une dalle de terrasse n'en fait que 4 cm (m). */
+const ON_FURNITURE = 0.1;
 /** Un objet manqué de moins que ça est quand même saisi là où il est (m) : le doigt a glissé avant que le geste ne commence. */
 const GRAZE = 0.5;
 /** Emprise d'un bien sans plan, autour de l'objet (m). */
@@ -74,22 +80,40 @@ function tilted(ray: Ray, angle: number): Ray {
   return { o: ray.o, d: [ray.d[0] * k, ray.d[1] * k, Math.sin(pitch)] };
 }
 
-/** Entrée du rayon dans la boîte de l'objet, ou null. */
-function entry(ray: Ray, body: Body): Point3 | null {
-  const { box } = body;
+/** Distance à laquelle le rayon entre dans cette boîte : 0 si l'œil est dedans, Infinity s'il passe à côté. */
+function entering(ray: Ray, box: Obb, { z0, z1 }: Body): number {
   const [u, v] = toBox(box, ray.o[0], ray.o[1]);
   const du = ray.d[0] * box.c + ray.d[1] * box.s, dv = ray.d[1] * box.c - ray.d[0] * box.s;
   let near = 0, far = Infinity;
-  for (const [from, step, min, max] of [[u, du, -box.hw, box.hw], [v, dv, -box.hd, box.hd], [ray.o[2], ray.d[2], body.z0, body.z1]]) {
+  for (const [from, step, min, max] of [[u, du, -box.hw, box.hw], [v, dv, -box.hd, box.hd], [ray.o[2], ray.d[2], z0, z1]]) {
     if (Math.abs(step) < 1e-9) {
-      if (from < min || from > max) return null;
+      if (from < min || from > max) return Infinity;
       continue;
     }
     const a = (min - from) / step, b = (max - from) / step;
     near = Math.max(near, Math.min(a, b));
     far = Math.min(far, Math.max(a, b));
   }
-  return near <= far ? along(ray, near) : null;
+  return near <= far ? near : Infinity;
+}
+
+/** Entrée du rayon dans la boîte de l'objet, ou null. */
+function entry(ray: Ray, body: Body): Point3 | null {
+  const t = entering(ray, body.box, body);
+  return t === Infinity ? null : along(ray, t);
+}
+
+/**
+ * Un meuble est-il entre ces deux points ? Un bureau d'angle ou un arbre ne compte que par ses morceaux. Un tapis, un objet posé
+ * ou l'étagère où l'on a le nez ne comptent pas.
+ */
+function screened(others: readonly Body[], o: Point3, to: Point3): boolean {
+  const [dx, dy, dz] = [to[0] - o[0], to[1] - o[1], to[2] - o[2]], length = Math.hypot(dx, dy, dz);
+  const ray: Ray = { o, d: [dx / length, dy / length, dz / length] };
+  return others.filter(({ mount }) => mount !== 'surface' && mount !== 'rug').some((other) => other.feet.some((foot) => {
+    const t = entering(ray, foot, other);
+    return t > 0 && t < length;
+  }));
 }
 
 /** Distance du rayon au plan horizontal de hauteur `z`, ou Infinity s'il ne le coupe pas. */
@@ -122,7 +146,7 @@ export function grabAt(body: Body, ray: Ray): Grab {
     return { ...CENTRED, along: u, up: z - body.z0, lift: body.box.hd - v };
   }
   const foot = body.mount === 'ceiling' ? body.z1 : body.z0;
-  const held = { ...CENTRED, dx: body.box.x - x, dy: body.box.y - y };
+  const held = { ...CENTRED, dx: body.box.x - x, dy: body.box.y - y, raised: body.mount === 'surface' && body.z0 > ON_FURNITURE };
   const inclined = Math.abs(ray.d[2]) > FLAT && (ray.d[2] < 0 || body.mount === 'ceiling');
   if (inclined && Math.abs(ray.o[2] - z) >= EYE_MARGIN) return { ...held, lift: z - foot };
   return { ...held, tilt: pitchOf([x - ray.o[0], y - ray.o[1], foot - ray.o[2]]) - pitchOf(ray.d) };
@@ -293,6 +317,33 @@ function aimedPlate(others: readonly Body[], body: Body, ray: Ray, grab: Grab): 
   return best;
 }
 
+/** L'objet amené au plus près de l'endroit visé sans quitter le meuble qui le porte, et de combien on a manqué le plateau (m). */
+function atEdge(support: Body, body: Body, ray: Ray, { dx, dy, lift }: Grab): { body: Body; missed: number } {
+  const t = toHeight(ray, body.pose.z + lift);
+  if (t === Infinity) return { body, missed: Infinity };
+  const [px, py] = along(ray, t);
+  const { x, y, moved } = ontoTop(support, body.box, px + dx, py + dy);
+  return { body: bodyAt(body, { ...body.pose, x, y }), missed: moved };
+}
+
+/** L'objet par terre à l'endroit visé. Il suit la règle des tapis : il passe sous les meubles, pas dans les murs. */
+function dropped(scene: Scene, body: Body, ray: Ray, grab: Grab): DragResult | null {
+  const aim = aimAt(scene.space, body, ray, grab, grab.lift);
+  if (!aim) return null;
+  const flat: Body = { ...body, mount: 'rug' };
+  const found = reach({ space: scene.space, others: [] }, flat, { ...atWall(flat, aim), z: 0 });
+  return { body: bodyAt(body, { ...found.body.pose, z: 0 }), reached: found.reached };
+}
+
+/**
+ * Verrait-on l'objet tombé là ? Rien ne doit cacher son milieu, ni couper le rayon ramené à son pied : visé devant la façade d'un
+ * meuble, le sol est derrière elle, et l'objet tiré vers soi s'envolerait de l'autre côté.
+ */
+function inSight(others: readonly Body[], { pose: { x, y }, size: [, height] }: Body, { o }: Ray, { dx, dy, lift }: Grab): boolean {
+  return !screened(others, o, [x, y, height / 2]) && !screened(others, [o[0] + dx, o[1] + dy, o[2] - lift], [x, y, 0]);
+}
+
+/** Sur un plateau, sinon par terre. Pris sur un meuble, l'objet attend au bord tant qu'on ne vise pas un sol où on le verrait. */
 function onSurface(scene: Scene, body: Body, ray: Ray, grab: Grab): DragResult | null {
   const plate = aimedPlate(scene.others, body, ray, grab);
   const wall = scene.space && nearestHit(ray, stoppingFaces(scene.space, body, ray), scene.space.height);
@@ -300,12 +351,13 @@ function onSurface(scene: Scene, body: Body, ray: Ray, grab: Grab): DragResult |
     const same = far(plate.pose, body.pose) < UNMOVED && plate.pose.z === body.pose.z;
     return { body: same ? body : bodyAt(body, plate.pose), reached: true };
   }
-  const aim = aimAt(scene.space, body, ray, grab, grab.lift);
-  if (!aim) return null;
-  // Par terre, il suit la règle des tapis : il passe sous les meubles, pas dans les murs.
-  const flat: Body = { ...body, mount: 'rug' };
-  const found = reach({ space: scene.space, others: [] }, flat, { ...atWall(flat, aim), z: 0 });
-  return { body: bodyAt(body, { ...found.body.pose, z: 0 }), reached: found.reached };
+  const support = supportOf(holders(scene.others, body), body);
+  const edge = support && atEdge(support, body, ray, grab);
+  if (edge && edge.missed < NEAR_EDGE) return { body: edge.body, reached: true };
+  const down = dropped(scene, body, ray, grab);
+  if (!edge && !grab.raised) return down;
+  const seen = down && toHeight(ray, grab.lift) !== Infinity && inSight(scene.others, down.body, ray, grab);
+  return seen ? down : { body: edge?.body ?? body, reached: false };
 }
 
 /** Nouvelle place de l'objet pour ce rayon, ou null si le rayon ne vise rien (ciel). */

@@ -37,14 +37,27 @@ export function useRoute(): { route: Route; nth: number } {
   return current;
 }
 
-/** Réglages d'un lien de visite : pièce de départ, étage ouvert, aménagement partagé… */
-export type VisitParams = Partial<Record<'piece' | 'niveau' | 'toit' | 'meubles' | 'a', string>>;
+/** Réglages d'un lien de visite : pièce de départ, étage ouvert, aménagement partagé, heure et lampes (`h`, voir `moment.ts`)… */
+export type VisitParams = Partial<Record<'piece' | 'niveau' | 'toit' | 'meubles' | 'a' | 'h', string>>;
 
 export const href = {
   home: '#/',
   listings: '#/biens',
   visit: (id: string, params: VisitParams = {}) => {
-    const query = new URLSearchParams(params).toString();
+    // Un réglage absent s'écrirait « undefined ».
+    const given = Object.entries(params).filter(([, value]) => value !== undefined);
+    const query = new URLSearchParams(given).toString();
     return `#/bien/${encodeURIComponent(id)}${query && `?${query}`}`;
   },
+  /** La même adresse de visite à une autre heure ; sans `h`, à l'heure d'usage. Ailleurs que dans une visite, rien ne change. */
+  withHour: (hash: string, h: string | undefined): string => {
+    const route = parseRoute(hash);
+    return route.name === 'visit' ? href.visit(route.id, { ...Object.fromEntries(route.params), h }) : hash;
+  },
 };
+
+/**
+ * Clé de la page d'une visite. Un lien qui porte un aménagement ou une heure rouvre la maison, même s'il est déjà ouvert ;
+ * les autres réglages s'appliquent sans la recharger.
+ */
+export const visitKey = (id: string, params: URLSearchParams, nth: number): string => `${id} ${params.has('a') || params.has('h') ? nth : ''}`;
