@@ -23,7 +23,7 @@ const ORDINARY: readonly [RegExp, string][] = [
   [/^sofa:meridienne/, 'méridienne'],
   [/^armchair:/, 'fauteuil, fauteil, fauteuils, fauteuil en cuir, fauteuil vert, fauteuil bordeaux, fauteuil émeraude, fauteuil large, siège'],
   [/^armchair:fauteuil_rotin/, 'fauteuil en rotin'],
-  [/^armchair:fauteuil_bascule/, 'rocking chair, fauteuil à bascule, chaise à bascule'],
+  [/^armchair:fauteuil_bascule/, 'rocking chair, fauteuil à bascule, chaise à bascule, fauteuil violet à bascule'],
   [/^stool:pouf/, 'pouf'],
   [/^stool:tabouret/, 'tabouret, tabouret de bar, tabouret haut, chaise de bar'],
   [/^(dining|coffee)_table:/, 'table, table en bois, table blanche, grande table, table ancienne, table rectangulaire, table noyer, table étroite, table 180 x 90, table 10 personnes'],
@@ -50,6 +50,7 @@ const ORDINARY: readonly [RegExp, string][] = [
   [/^dresser:meuble_chaussures/, 'meuble à chaussures, range chaussures, rangement chaussures'],
   [/^dresser:(coiffeuse|table_a_langer)/, 'coiffeuse, table à langer'],
   [/^bed:/, 'lit, lits, matelas, lit enfant, lit 140, tête de lit, sommier, lit noir, lit en bois, lit 120x190'],
+  [/^bed:lit_(cabane|bebe)/, 'lit rouge enfant'],
   [/^bed:(lit_|futon_)(double|1[46]0|140)/, 'lit double, lit 2 places, lit deux places, grand lit, lit coffre, lit 140x190, lit 160 x 200, lit king size'],
   [/^bed:lit_simple/, 'lit simple, lit 1 place, lit une place, lit 90x190, lits jumeaux'],
   [/^bed:lit_bebe/, 'lit bébé, berceau, lit à barreaux'],
@@ -190,10 +191,13 @@ describe('une couleur', () => {
   });
 
   test('« canapé bleu » : d’abord les canapés qui existent en bleu, et l’on sait lequel de leurs coloris', () => {
-    const blue = search('canapé bleu').filter((d) => d.name.startsWith('Canapé')).map((d) => /bleu/i.test(colourOf(d, 'canapé bleu')));
-    expect(blue.lastIndexOf(true)).toBe(blue.filter(Boolean).length - 1);
-    expect(blue.filter(Boolean).length).toBeGreaterThan(2);
-    expect(blue).toContain(false);
+    // Foncé, mat ou non : un canapé « Brun foncé », une chaise « en bois foncé » ou « Noir mat » ne passent pas devant.
+    for (const [query, name] of [['canapé bleu', 'Canapé'], ['canapé bleu foncé', 'Canapé'], ['chaise bleu foncé', 'Chaise'], ['chaise bleu mat', 'Chaise']] as const) {
+      const blue = search(query).filter((d) => d.name.startsWith(name)).map((d) => /bleu/i.test(colourOf(d, query)));
+      expect(blue.lastIndexOf(true), query).toBe(blue.filter(Boolean).length - 1);
+      expect(blue.filter(Boolean).length, query).toBeGreaterThan(2);
+      expect(blue, query).toContain(false);
+    }
   });
 
   test('que rien n’a : on montre quand même le meuble, sans lui prêter de coloris', () => {
@@ -277,6 +281,8 @@ describe('une couleur', () => {
       search(query).map((def) => colourOf(def, query)).filter((colour) => colour && !right.test(colour)).map((colour) => `${query} → ${colour}`));
     expect(wrong).toEqual([]);
     expect(colourOf(search('canapé bleu foncé')[0]!, 'canapé bleu foncé')).toBe('Bleu nuit');
+    const dark = items.filter((def) => isOffered(def) && def.variants.some((v) => /foncé/.test(v.name))).map((def) => def.id);
+    expect(ids('foncé'), 'un ton cherché seul se lit aussi dans les coloris').toEqual(expect.arrayContaining(dark));
   });
 
   test('peu courante, elle n’écarte les autres meubles que si l’un d’eux l’a', () => {

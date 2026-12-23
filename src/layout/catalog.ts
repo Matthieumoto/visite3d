@@ -134,6 +134,9 @@ const fieldsOf = perItem((def): Fields => {
 
 const closest = (stems: readonly string[], word: Word): number => stems.reduce((best, stem) => Math.max(best, likeness(stem, word)), 0);
 
+/** Ces mots répondent à celui-ci : ils le portent, ou nomment une de ses nuances. */
+const matches = (stems: readonly string[], stem: string): boolean => stems.includes(stem) || isShade(stems, stem);
+
 /** Le catalogue écrit ce mot : ce n'est pas une faute, « chaise » n'est pas « chat ». */
 const isWritten = (items: readonly FurnitureDef[], stem: string): boolean =>
   items.some((def) => Object.values(fieldsOf(def)).some((stems: readonly string[]) => stems.includes(stem)));
@@ -148,7 +151,7 @@ const NO_MATCH: Note = { points: 0, missing: Infinity };
 
 /** Note d'un meuble pour une recherche : il lui faut tous les mots, sauf ceux qui peuvent manquer. */
 function score(def: FurnitureDef, words: readonly Word[]): Note {
-  const fields = fieldsOf(def);
+  const fields = fieldsOf(def), looks = [fields.colours, fields.name, fields.tags];
   let total = 0, missing = 0;
   /** Mots du début du nom déjà reconnus, dans l'ordre ; -1 dès que la suite diffère. */
   let opened = 0;
@@ -156,9 +159,12 @@ function score(def: FurnitureDef, words: readonly Word[]): Note {
     const at = (field: keyof Fields) => POINTS[field] * closest(fields[field], word);
     const opening: number = word.optional || opened < 0 ? 0 : closest(fields.name.slice(opened, opened + 1), word);
     if (!word.optional) opened = opening ? opened + 1 : -1;
-    const shade = [fields.colours, fields.name, fields.tags].some((stems) => isShade(stems, word.stem)) ? POINTS.colours / 2 : 0;
-    const colour = word.thing ? 0 : at('colours');
-    const points = Math.max(POINTS.opening * opening, at('kind'), at('name'), at('tags'), colour, shade, at('around'));
+    const { nuanced } = word;
+    /** Pour « bleu foncé », ni un coloris « Brun foncé » ni une chaise « en bois foncé » ne valent rien. */
+    const suited = !nuanced || looks.some((stems) => matches(stems, nuanced));
+    const shade = looks.some((stems) => isShade(stems, word.stem)) ? POINTS.colours / 2 : 0;
+    const colour = suited && !word.thing ? at('colours') : 0;
+    const points = word.tone && !suited ? 0 : Math.max(POINTS.opening * opening, at('kind'), at('name'), at('tags'), colour, shade, at('around'));
     if (!points && !word.optional) {
       if (!word.spare) return NO_MATCH;
       missing++;
@@ -228,9 +234,6 @@ export function searchCatalog(items: readonly FurnitureDef[], { query = '', cate
   const found = exact.length ? exact : answering(offered, guessesOf(query, (stem) => isWritten(items, stem)));
   return sorted(found, kindIn(query) ?? near);
 }
-
-/** Ce coloris répond à ce mot : il le porte, ou il en est une nuance. */
-const matches = (stems: readonly string[], stem: string): boolean => stems.includes(stem) || isShade(stems, stem);
 
 /** Points d'un mot dans un nom de coloris : « Gris perle » est plus gris qu'« Anthracite », qui l'est plus que « Bleu gris ». */
 function shadePoints(stems: readonly string[], { stem, nuanced }: Word): number {

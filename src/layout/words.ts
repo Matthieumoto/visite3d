@@ -26,6 +26,8 @@ export interface Word {
   readonly thing: boolean;
   /** La couleur qu'il suit et ne fait que nuancer : « bleu foncé » n'est pas « Vert bouteille ». */
   readonly nuanced: string | undefined;
+  /** Clair ou foncé. */
+  readonly tone: boolean;
   /** Le catalogue ne l'écrit nulle part : c'est peut-être une faute. */
   readonly typo?: boolean;
   /** Il peut manquer. */
@@ -101,14 +103,15 @@ function read(words: readonly string[]): Word[] {
   const stems = words.map(stemOf);
   const isColour = (i: number) => SHADES_OF.has(stems[i] ?? '');
   return words.map((typed, i) => {
-    const stem = stems[i]!;
+    const stem = stems[i]!, tone = isColour(i) && !isColourName(stem);
     return {
       typed, stem,
       begins: IRREGULAR.filter(([form]) => form.startsWith(typed)).map(([, kept]) => kept),
       optional: DETAIL.has(stem) || (i > 0 && isColour(i)) || (i > 1 && isColour(i - 1)),   // en tête, « bois de chauffage » parle du bois
       colour: isColour(i) && COLOUR_NAMES.some((name) => typed.startsWith(name)),
-      thing: i === 0 && !isColourName(stem),
+      thing: i === 0 && !isColourName(stem) && !tone,
       nuanced: isColour(i - 1) && !isColourName(stem) ? stems[i - 1] : undefined,
+      tone,
     };
   });
 }
