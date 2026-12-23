@@ -3,7 +3,7 @@ import type { FurnitureCategory, FurnitureDef, FurnitureSlot, PlanRoom, RoomKind
 import { signedArea } from './geometry';
 import { kindIn, roomKindOf } from './rooms';
 import { isUsable } from './state';
-import { isShade, likeness, readingsOf, stemsOf, type Word } from './words';
+import { guessesOf, hintsOf, isShade, likeness, readingsOf, stemsOf, type Word } from './words';
 
 export type { RoomKind } from '../types';
 export { normalizeText, roomKindOf } from './rooms';
@@ -132,25 +132,46 @@ const fieldsOf = perItem((def): Fields => {
   };
 });
 
-const closest = (stems: readonly string[], word: Word, forgiving: boolean): number =>
-  stems.reduce((best, stem) => Math.max(best, likeness(stem, word, forgiving)), 0);
+const closest = (stems: readonly string[], word: Word): number => stems.reduce((best, stem) => Math.max(best, likeness(stem, word)), 0);
 
-/** Note d'un meuble pour une recherche : 0 si un mot manque. */
-function score(def: FurnitureDef, words: readonly Word[], forgiving: boolean): number {
-  const fields = fieldsOf(def);
-  let total = 0;
+/** Ces mots répondent à celui-ci : ils le portent, ou nomment une de ses nuances. */
+const matches = (stems: readonly string[], stem: string): boolean => stems.includes(stem) || isShade(stems, stem);
+
+/** Le catalogue écrit ce mot : ce n'est pas une faute, « chaise » n'est pas « chat ». */
+const isWritten = (items: readonly FurnitureDef[], stem: string): boolean =>
+  items.some((def) => Object.values(fieldsOf(def)).some((stems: readonly string[]) => stems.includes(stem)));
+
+/** Ce que vaut un meuble pour une recherche. */
+interface Note {
+  readonly points: number;
+  /** Mots qui lui manquent. */
+  readonly missing: number;
+}
+const NO_MATCH: Note = { points: 0, missing: Infinity };
+
+/** Note d'un meuble pour une recherche : il lui faut tous les mots, sauf ceux qui peuvent manquer. */
+function score(def: FurnitureDef, words: readonly Word[]): Note {
+  const fields = fieldsOf(def), looks = [fields.colours, fields.name, fields.tags];
+  let total = 0, missing = 0;
   /** Mots du début du nom déjà reconnus, dans l'ordre ; -1 dès que la suite diffère. */
   let opened = 0;
   for (const word of words) {
-    const at = (field: keyof Fields) => POINTS[field] * closest(fields[field], word, forgiving);
-    const opening: number = word.optional || opened < 0 ? 0 : closest(fields.name.slice(opened, opened + 1), word, forgiving);
+    const at = (field: keyof Fields) => POINTS[field] * closest(fields[field], word);
+    const opening: number = word.optional || opened < 0 ? 0 : closest(fields.name.slice(opened, opened + 1), word);
     if (!word.optional) opened = opening ? opened + 1 : -1;
-    const shade = [fields.colours, fields.name, fields.tags].some((stems) => isShade(stems, word)) ? POINTS.colours / 2 : 0;
-    const points = Math.max(POINTS.opening * opening, at('kind'), at('name'), at('tags'), at('colours'), shade, at('around'));
-    if (!points && !word.optional) return 0;
+    const { nuanced } = word;
+    /** Pour « bleu foncé », ni un coloris « Brun foncé » ni une chaise « en bois foncé » ne valent rien. */
+    const suited = !nuanced || looks.some((stems) => matches(stems, nuanced));
+    const shade = looks.some((stems) => isShade(stems, word.stem)) ? POINTS.colours / 2 : 0;
+    const colour = suited && !word.thing ? at('colours') : 0;
+    const points = word.tone && !suited ? 0 : Math.max(POINTS.opening * opening, at('kind'), at('name'), at('tags'), colour, shade, at('around'));
+    if (!points && !word.optional) {
+      if (!word.spare) return NO_MATCH;
+      missing++;
+    }
     total += points;
   }
-  return total;
+  return { points: total, missing };
 }
 
 /** Sa couleur se change : une matière à teindre, ou plusieurs coloris. */
@@ -195,35 +216,44 @@ function sorted(found: readonly Found[], room: RoomKind | null): FurnitureDef[] 
     .map((r) => r.def);
 }
 
+/** Ceux qui répondent, à qui il manque le moins de mots : une « table basse turquoise » reste une table basse. */
+function answering(defs: readonly FurnitureDef[], readings: readonly Word[][]): Found[] {
+  const notes = defs.map((def) => readings.map((words) => score(def, words)));
+  const least = Math.min(...notes.flat().map((note) => note.missing));
+  return defs
+    .map((def, i) => ({ def, value: Math.max(...notes[i]!.map((note) => (note.missing === least ? note.points : 0))) }))
+    .filter((r) => r.value > 0);
+}
+
 /** Meubles à proposer, les plus pertinents d'abord. Une faute de frappe n'est pardonnée que si rien n'est écrit comme ça. */
 export function searchCatalog(items: readonly FurnitureDef[], { query = '', category, room, near = null }: CatalogFilter = {}): FurnitureDef[] {
   const offered = items.filter((d) => isOffered(d) && (!category || d.category === category) && (!room || recommendedRooms(d).includes(room)));
   const readings = readingsOf(query).filter((words) => words.length > 0);
   if (!readings.length) return sorted(offered.map((def) => ({ def, value: 0 })), near);
-  const rank = (forgiving: boolean): Found[] => offered
-    .map((def) => ({ def, value: Math.max(...readings.map((words) => score(def, words, forgiving))) }))
-    .filter((r) => r.value > 0);
-  const exact = rank(false);
-  return sorted(exact.length ? exact : rank(true), kindIn(query) ?? near);
+  const exact = answering(offered, readings);
+  const found = exact.length ? exact : answering(offered, guessesOf(query, (stem) => isWritten(items, stem)));
+  return sorted(found, kindIn(query) ?? near);
 }
 
 /** Points d'un mot dans un nom de coloris : « Gris perle » est plus gris qu'« Anthracite », qui l'est plus que « Bleu gris ». */
-function shadeScore(name: string, words: readonly Word[]): number {
-  const stems = stemsOf(name);
-  return words.reduce((sum, word) => sum + (stems[0] === word.stem ? 4 : isShade(stems, word) ? 3 : stems.includes(word.stem) ? 2 : 0), 0);
+function shadePoints(stems: readonly string[], { stem, nuanced }: Word): number {
+  if (nuanced && !matches(stems, nuanced)) return 0;
+  if (stems[0] === stem) return 4;
+  if (isShade(stems, stem)) return 3;
+  return stems.includes(stem) ? 2 : 0;
 }
 
 /** Coloris nommé dans une recherche : le « Bleu nuit » d'un canapé pour « canapé bleu ». Les mots qui parlent du meuble lui-même ne comptent pas. */
 export function variantAsked(def: FurnitureDef, query: string): string | undefined {
   const { name, tags, around, colours } = fieldsOf(def);
   const known = new Set([...name, ...tags, ...around]);
-  const named = (word: Word) => !known.has(word.stem) && (colours.includes(word.stem) || isShade(colours, word));
-  const readings = readingsOf(query).map((words) => words.filter(named));
-  if (!readings.some((words) => words.length)) return undefined;   // le plus souvent : à chaque lettre tapée, sur tout le catalogue
+  const hints = hintsOf(query).filter(({ stem }) => !known.has(stem) && matches(colours, stem));
+  if (!hints.length) return undefined;   // le plus souvent : à chaque lettre tapée, sur tout le catalogue
   const usual = def.variants.filter((v) => v.id === def.defaultVariant);
   let best: string | undefined, most = 0;
   for (const variant of [...usual, ...def.variants]) {
-    const value = Math.max(...readings.map((words) => shadeScore(variant.name, words)));
+    const stems = stemsOf(variant.name);
+    const value = hints.reduce((sum, word) => sum + shadePoints(stems, word), 0);
     if (value > most) { best = variant.id; most = value; }
   }
   return best;

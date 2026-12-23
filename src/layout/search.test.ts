@@ -2,8 +2,8 @@
 import { describe, expect, test } from 'vitest';
 import type { FurnitureDef } from '../types';
 import { fakeDef, realCatalog } from './__fixtures__/realData';
-import { askedAs, searchCatalog, variantAsked } from './catalog';
-import { SYNONYMS } from './synonyms';
+import { askedAs, isOffered, normalizeText, searchCatalog, variantAsked } from './catalog';
+import { SHADES, SYNONYMS } from './synonyms';
 
 const { items } = realCatalog();
 const search = (query: string) => searchCatalog(items, { query });
@@ -13,27 +13,27 @@ const firstOf = (query: string) => search(query).slice(0, 1).map((d) => `${d.slo
 
 /** Ce qui doit arriver en tête, et les recherches qui y mènent. */
 const ORDINARY: readonly [RegExp, string][] = [
-  [/^sofa:/, 'canapé, canape, CANAPÉS, sofa, divan, canapé gris, canapé bleu, canapé beige, canapé en velours, canapé scandinave, canapé moderne, grand canapé, petit canapé'],
+  [/^sofa:/, 'canapé, canape, CANAPÉS, sofa, divan, canapé gris, canapé bleu, canapé beige, canapé en velours, canapé scandinave, canapé moderne, grand canapé, petit canapé, canapé turquoise, canapé marine, canapé de couleur bleue, canapé confortable, canapé long, canapé 200 cm'],
   [/^sofa:canape_3p/, 'canapé 3 places, canapé trois places'],
   [/^sofa:canape_2p/, 'canapé 2 places, canapé deux places'],
-  [/^sofa:canape_angle/, 'canapé d’angle, canapé angle'],
+  [/^sofa:canape_angle/, 'canapé d’angle, canapé angle, canapé panoramique'],
   [/^sofa:canape_boucle/, 'canapé rond'],
   [/^sofa:banquette_lit/, 'canapé convertible, canapé lit, canapé-lit, clic-clac, bz'],
   [/^sofa:(sofa_indus|canape_cuir)/, 'canapé cuir, canapé en cuir'],
   [/^sofa:meridienne/, 'méridienne'],
-  [/^armchair:/, 'fauteuil, fauteil, fauteuils, fauteuil en cuir, fauteuil vert, siège'],
+  [/^armchair:/, 'fauteuil, fauteil, fauteuils, fauteuil en cuir, fauteuil vert, fauteuil bordeaux, fauteuil émeraude, fauteuil large, siège'],
   [/^armchair:fauteuil_rotin/, 'fauteuil en rotin'],
-  [/^armchair:fauteuil_bascule/, 'rocking chair, fauteuil à bascule, chaise à bascule'],
+  [/^armchair:fauteuil_bascule/, 'rocking chair, fauteuil à bascule, chaise à bascule, fauteuil violet à bascule'],
   [/^stool:pouf/, 'pouf'],
   [/^stool:tabouret/, 'tabouret, tabouret de bar, tabouret haut, chaise de bar'],
-  [/^(dining|coffee)_table:/, 'table, table en bois, table blanche, grande table, table ancienne, table rectangulaire, table noyer'],
+  [/^(dining|coffee)_table:/, 'table, table en bois, table blanche, grande table, table ancienne, table rectangulaire, table noyer, table étroite, table 180 x 90, table 10 personnes'],
   [/^coffee_table:/, 'table basse, table de salon, table basse en verre'],
   [/^coffee_table:table_basse_ronde/, 'table basse ronde'],
   [/^dining_table:/, 'table à manger, table de salle à manger, table de cuisine, table extensible'],
   [/^dining_table:table_ronde/, 'table ronde'],
   [/^dining_table:table_haute/, 'table haute'],
   [/^side_table:/, 'bout de canapé, table d’appoint, guéridon, desserte'],
-  [/^chair:/, 'chaise, chaises, chaise en bois, chaise noire, chaises blanches, chaise en plastique'],
+  [/^chair:/, 'chaise, chaises, chaise en bois, chaise noire, chaises blanches, chaise en plastique, chaise confortable, chaise empilable'],
   [/^chair:chaise_haute/, 'chaise haute, chaise bébé'],
   [/^bench:/, 'banc, banc d’entrée'],
   [/^(sofa|bench):banquette/, 'banquette'],
@@ -42,36 +42,38 @@ const ORDINARY: readonly [RegExp, string][] = [
   [/^shelf:/, 'bibliothèque, bibliotheque, étagère, étagères, étagère murale, étagère salon'],
   [/:etagere_/, 'étagère bois, étagère cuisine, étagère salle de bain, étagère enfant'],
   [/^shelf:porte_manteau/, 'porte manteau, portemanteau, porte-manteaux, patère'],
-  [/^sideboard:/, 'buffet, bahut, vaisselier, vitrine, enfilade'],
-  [/^console:/, 'console, console d’entrée'],
-  [/^wardrobe:/, 'armoire, armoir, penderie, dressing, placard, garde-robe, portant, armoire blanche'],
-  [/^dresser:commode/, 'commode, comode, commode blanche, semainier'],
+  [/^sideboard:/, 'buffet, bahut, vaisselier, vitrine, enfilade, buffet long, buffet 2 portes, buffet en métal'],
+  [/^(sideboard|media):/, 'buffet bas'],
+  [/^console:/, 'console, console d’entrée, console étroite'],
+  [/^wardrobe:/, 'armoire, armoir, penderie, dressing, placard, garde-robe, portant, armoire blanche, armoire taupe, armoire d’angle, armoire enfant'],
+  [/^dresser:commode/, 'commode, comode, commode blanche, commode anthracite, commode basse, commode 6 tiroirs, semainier'],
   [/^dresser:meuble_chaussures/, 'meuble à chaussures, range chaussures, rangement chaussures'],
   [/^dresser:(coiffeuse|table_a_langer)/, 'coiffeuse, table à langer'],
-  [/^bed:/, 'lit, lits, matelas, lit enfant, lit 140, tête de lit, sommier, lit noir, lit en bois'],
-  [/^bed:(lit_|futon_)(double|1[46]0|140)/, 'lit double, lit 2 places, lit deux places, grand lit, lit coffre, lit 140x190, lit 160 x 200'],
+  [/^bed:/, 'lit, lits, matelas, lit enfant, lit 140, tête de lit, sommier, lit noir, lit en bois, lit 120x190'],
+  [/^bed:lit_(cabane|bebe)/, 'lit rouge enfant'],
+  [/^bed:(lit_|futon_)(double|1[46]0|140)/, 'lit double, lit 2 places, lit deux places, grand lit, lit coffre, lit 140x190, lit 160 x 200, lit king size'],
   [/^bed:lit_simple/, 'lit simple, lit 1 place, lit une place, lit 90x190, lits jumeaux'],
   [/^bed:lit_bebe/, 'lit bébé, berceau, lit à barreaux'],
   [/^bed:lit(s_superposes|_mezzanine|_cabane)/, 'lits superposés, lit superposé, lit mezzanine, lit cabane'],
   [/^nightstand:/, 'chevet, table de nuit, table de chevet'],
-  [/^desk:/, 'bureau, bureau blanc, bureau enfant, bureau d’angle, secrétaire'],
-  [/^desk_chair:/, 'chaise de bureau, fauteuil de bureau, chaise gamer'],
-  [/^rug:tapis_(?!bain)/, 'tapis, tapis rond, tapis berbère, tapis de salon, carpette'],
+  [/^desk:/, 'bureau, bureau blanc, bureau enfant, bureau d’angle, bureau étroit, bureau gamer, secrétaire'],
+  [/^desk_chair:/, 'chaise de bureau, fauteuil de bureau, chaise gamer, fauteuil gaming'],
+  [/^rug:tapis_(?!bain)/, 'tapis, tapis rond, tapis berbère, tapis de salon, tapis 160x230, tapis 200 x 300 cm, tapis long, carpette'],
   [/^rug:tapis_bain/, 'tapis de bain, tapis salle de bain'],
   [/^rug:paillasson/, 'paillasson'],
-  [/^curtain:/, 'rideau, rideaux, rideaux blancs, rideau occultant, voilage, store, volet, tringle à rideau'],
-  [/^cushion:/, 'coussin, coussins, coussin carré, oreiller'],
+  [/^curtain:/, 'rideau, rideaux, rideaux blancs, rideau occultant, voilage, store, volet, tringle à rideau, rideau long'],
+  [/^cushion:/, 'coussin, coussins, coussin carré, coussin couleur moutarde, oreiller'],
   [/^throw:/, 'plaid, couverture, jeté de canapé'],
-  [/^mirror:/, 'miroir, miroire, glace, miroir rond, grand miroir, miroir salle de bain, miroir doré'],
+  [/^mirror:/, 'miroir, miroire, glace, miroir rond, grand miroir, miroir salle de bain, miroir doré, miroir long, miroir 80 cm'],
   [/^wall_art:/, 'cadre, cadres, tableau, affiche, poster, déco murale, peinture'],
-  [/^plant:/, 'plante, plantes, plante verte, plante grasse, cactus, bonsaï, palmier, plante artificielle'],
-  [/^decor:/, 'horloge, horloge murale, pendule, vase, bougie, réveil, statue, paravent, cadre photo'],
+  [/^plant:/, 'plante, plantes, plante verte, plante grasse, cactus, bonsaï, palmier, plante artificielle, plante tombante'],
+  [/^decor:/, 'horloge, horloge murale, pendule, vase, vase haut, bougie, réveil, statue, paravent, cadre photo'],
   [/:livre/, 'livre, livres'],
   [/:(bouquet|vase_fleurs)/, 'bouquet, bouquet de fleurs'],
   [/^decor:poele_bois/, 'cheminée, poêle, poêle à bois, poêle à granulés'],
   [/^decor:(piano|guitare|batterie|enceinte|platine)/, 'piano, guitare, batterie, enceinte, chaîne hifi'],
   [/^decor:ordinateur/, 'ordinateur, ordi, pc'],
-  [/^lamp_/, 'lampe, lampes, luminaire, éclairage, abat-jour, lampe noire, lampe industrielle'],
+  [/^lamp_/, 'lampe, lampes, luminaire, éclairage, abat-jour, lampe noire, lampe en cuivre, lampe industrielle'],
   [/^lamp_table:/, 'lampe de chevet, lampe à poser, veilleuse, lampe de table, lampe sans fil'],
   [/^lamp_table:lampe_bureau/, 'lampe de bureau, lampe bureau'],
   [/^lamp_floor:/, 'lampadaire, lampe sur pied, liseuse, halogène'],
@@ -90,7 +92,7 @@ const ORDINARY: readonly [RegExp, string][] = [
   [/^radiator:/, 'radiateur, sèche serviette, chauffage'],
   [/^(bath_accessory|utility):pan/, 'panier à linge, corbeille à linge'],
   [/^appliance:lave_linge/, 'lave linge, lave-linge, machine à laver'],
-  [/^utility:/, 'sèche linge, aspirateur, table à repasser, étendoir, chauffe eau, vélo, voiture, établi, escabeau, tondeuse'],
+  [/^utility:/, 'sèche linge, aspirateur, aspirateur robot, table à repasser, étendoir, chauffe eau, vélo, voiture, établi, escabeau, tondeuse'],
   [/:.*outils/, 'outils, caisse à outils'],
   [/^toy:/, 'jouet, jouets, jeux, jeu, jeu de société, jeux enfant, peluche, doudou, nounours, maison de poupée, train, poussette, parc bébé'],
   [/^toy:(babyfoot|billard|console|borne)/, 'baby foot, babyfoot, billard, console de jeux, jeux vidéo, playstation'],
@@ -103,7 +105,7 @@ const ORDINARY: readonly [RegExp, string][] = [
   [/^outdoor_decor:abri_jardin/, 'abri de jardin, cabane de jardin'],
   [/^outdoor_decor:jardiniere/, 'jardinière, pot de fleurs, bac à fleurs'],
   [/^outdoor_decor:portillon/, 'portillon, portail'],
-  [/^(tree|hedge):/, 'arbre, olivier de jardin, haie, buisson, sapin, sapin de noël, pelouse'],
+  [/^(tree|hedge):/, 'arbre, olivier de jardin, haie, buisson, sapin, sapin de noël, pelouse, fleurs, plante fleurie'],
 ];
 const EVERY = ORDINARY.flatMap(([wanted, queries]) => queries.split(', ').map((query) => [query, wanted] as const));
 
@@ -114,14 +116,68 @@ describe('recherches ordinaires', () => {
     expect(missed).toEqual([]);
   });
 
+  test('sans réponse exacte, on montre ceux à qui il manque le moins de mots, et jamais plus de meubles qu’avant le mot de trop', () => {
+    for (const [asked, shown] of [
+      ['table basse turquoise', 'table basse'], ['canapé d’angle confortable', 'canapé d’angle'], ['tabouret haut 80 cm', 'tabouret haut'], ['buffet long', 'buffet'],
+    ] as const) expect(ids(asked), asked).toEqual(ids(shown));
+  });
+
   test('« table » ne propose pas le bac à sable, et un mot inconnu ne propose rien', () => {
     expect(ids('table')).not.toContain('bac_a_sable');
-    for (const query of ['hélicoptère', 'constructor', 'zzz']) expect(ids(query), query).toEqual([]);
+    for (const query of ['hélicoptère', 'constructor', 'zzz', 'canapé hélicoptère']) expect(ids(query), query).toEqual([]);
   });
 
   test('chaque synonyme mène à un meuble du catalogue', () => {
     const lost = SYNONYMS.flatMap(([catalogue, typed]) => [catalogue, ...typed.split(', ')]).filter((query) => !ids(query).length);
     expect(lost).toEqual([]);
+  });
+});
+
+describe('à chaque lettre tapée', () => {
+  /** Les meubles d'un mot, sous chacun de ses débuts : « mur », « mura », « mural », « murale ». */
+  const startsOf = (defs: readonly FurnitureDef[]) => {
+    const starts = new Map<string, Set<FurnitureDef>>();
+    for (const def of defs)
+      for (const word of normalizeText([def.name, ...(def.tags ?? [])].join(' ')).split(' ').filter((w) => !/^(aux|avec|dans|des|pour|sous|sur|une)$/.test(w)))
+        for (let end = 3; end <= word.length; end++) starts.set(word.slice(0, end), (starts.get(word.slice(0, end)) ?? new Set()).add(def));
+    return starts;
+  };
+
+  test('un mot du nom ou un mot-clé mène à son meuble dès sa troisième lettre', () => {
+    const colours = new Set(SHADES.map(([colour]) => normalizeText(colour)));   // « vert » n'est pas le début de « vertical »
+    const lost = [...startsOf(items.filter(isOffered))].filter(([start, owners]) => {
+      const other = fakeDef('autre', { name: start });   // lui répond toujours : aucune faute n'est alors pardonnée, comme dans le vrai catalogue
+      return !colours.has(start) && searchCatalog([...owners, other], { query: start }).length <= owners.size;
+    }).map(([start]) => start);
+    expect(lost).toEqual([]);
+  });
+
+  test('les toutes premières lettres montrent d’abord ce qui commence ainsi, sans choisir de coloris', () => {
+    for (const typed of ['a', 'b', 'ba', 'br', 'd', 'de', 'e', 'l', 'm', 'o', 'r', 't', 'tr']) {   // « t » n'est pas encore « trois », ni « b » « blanche »
+      const found = search(typed);
+      expect(normalizeText(found[0]!.name), typed).toMatch(new RegExp(`^${typed}`));
+      expect(found.filter((def) => variantAsked(def, typed)).map((def) => def.id), typed).toEqual([]);
+    }
+  });
+
+  test('un mot inachevé ne vide pas la liste, qu’il soit au féminin, au pluriel, un synonyme, une couleur ou une taille', () => {
+    const QUERIES = [
+      'murale', 'canapé trois places', 'sapin', 'canard', 'cerise',
+      'bahut', 'portemanteau', 'clic-clac', 'gazinière', 'lit 2 places', 'lits jumeaux', 'lit 140x190', 'chaise en plastique', 'table ancienne', 'canapé moderne',
+      'canapé turquoise', 'commode anthracite', 'armoire taupe', 'lampe en cuivre', 'canapé de couleur bleue', 'commode blanche', 'chaise brune', 'coussin carré',
+    ];
+    const typed = QUERIES.flatMap((query) => Array.from({ length: query.length - 2 }, (_, i) => query.slice(0, i + 3)));
+    expect(typed.filter((start) => !ids(start).length)).toEqual([]);
+    expect(ids('mura')).toEqual(ids('mural'));
+    expect(ids('canapé tro')).toContain('canape_3p_tissu');
+    expect(ids('bah'), 'début de « bahut »').toEqual(ids('bahut'));
+    expect(ids('lit 140x'), 'début de « lit 140x190 »').toEqual(ids('lit 140'));
+    expect(ids('canapé turq'), 'aucun n’est turquoise').toEqual(ids('canapé'));
+  });
+
+  test('un féminin irrégulier trouve la même chose que son masculin', () => {
+    const PAIRS = [['meuble basse', 'meuble bas'], ['tapis épaisse', 'tapis épais'], ['chatte rousse', 'chat roux'], ['table longue', 'table long']] as const;
+    for (const [feminine, masculine] of PAIRS) expect(ids(feminine), feminine).toEqual(ids(masculine));
   });
 });
 
@@ -135,10 +191,13 @@ describe('une couleur', () => {
   });
 
   test('« canapé bleu » : d’abord les canapés qui existent en bleu, et l’on sait lequel de leurs coloris', () => {
-    const blue = search('canapé bleu').filter((d) => d.name.startsWith('Canapé')).map((d) => /bleu/i.test(colourOf(d, 'canapé bleu')));
-    expect(blue.lastIndexOf(true)).toBe(blue.filter(Boolean).length - 1);
-    expect(blue.filter(Boolean).length).toBeGreaterThan(2);
-    expect(blue).toContain(false);
+    // Foncé, mat ou non : un canapé « Brun foncé », une chaise « en bois foncé » ou « Noir mat » ne passent pas devant.
+    for (const [query, name] of [['canapé bleu', 'Canapé'], ['canapé bleu foncé', 'Canapé'], ['chaise bleu foncé', 'Chaise'], ['chaise bleu mat', 'Chaise']] as const) {
+      const blue = search(query).filter((d) => d.name.startsWith(name)).map((d) => /bleu/i.test(colourOf(d, query)));
+      expect(blue.lastIndexOf(true), query).toBe(blue.filter(Boolean).length - 1);
+      expect(blue.filter(Boolean).length, query).toBeGreaterThan(2);
+      expect(blue, query).toContain(false);
+    }
   });
 
   test('que rien n’a : on montre quand même le meuble, sans lui prêter de coloris', () => {
@@ -186,6 +245,65 @@ describe('une couleur', () => {
     expect(variantAsked(sofa, 'canapé blanc'), 'le tissu est blanc dans tous les coloris').toBeUndefined();
     for (const def of search('plante verte').filter((d) => d.category === 'plant')) expect(variantAsked(def, 'plante verte'), `${def.id} : la plante est verte, pas son pot`).toBeUndefined();
   });
+
+  test('aucun non plus pour un mot qui dit autre chose : une forme, un usage, un contenu, une matière', () => {
+    const OTHER = [
+      'étagère à cases', 'cases', 'roue',                                                    // ni « blanc cassé », ni « roux »
+      'table de nuit', 'bac à sable', 'rideau de perles', 'chaise de jardin',                // ni « bleu nuit », ni « sable »
+      'poêle à bois', 'cubes en bois', 'étagère en bois', 'table bois',                      // un lit blanc est en bois aussi
+      'lego', 'cheminée', 'poêle à granulés', 'insert',                                      // ni les mots du catalogue, que le visiteur n'a pas tapés
+      'sapin', 'canard', 'perles', 'nuit', 'eau', 'olives', 'bouteilles', 'thé',             // seuls, ce sont des choses
+    ];
+    const wrong = OTHER.flatMap((query) => search(query).map((def) => [query, def.name, colourOf(def, query)] as const)).filter(([, , colour]) => colour);
+    expect(wrong.map((r) => r.join(' → '))).toEqual([]);
+  });
+
+  test('en tête, un mot qui n’en est pas une ne ramène un meuble pour son coloris que si rien d’autre ne répond', () => {
+    expect(ids('sapin')).toEqual(['arbre_pin']);
+    expect(ids('bout de canapé'), 'il existe en « vert bouteille »').not.toContain('canape_cuir_indus');
+    expect(search('cerise').map((def) => colourOf(def, 'cerise'))).toContain('Rouge cerise');
+  });
+
+  test('seule, elle montre tout ce qui existe dans ce coloris', () => {
+    for (const colour of ['gris', 'noyer', 'anthracite']) {
+      const shown = search(colour);
+      const owners = items.filter((def) => isOffered(def) && def.variants.some((v) => normalizeText(v.name).split(' ').includes(colour)));
+      expect(owners.filter((def) => !shown.includes(def)).map((def) => def.id), colour).toEqual([]);
+    }
+  });
+
+  test('claire, foncée ou mate, elle reste celle que l’on demande', () => {
+    const TONED: readonly [string, RegExp][] = [
+      ['canapé bleu foncé', /bleu/i], ['canapé gris clair', /gris/i], ['fauteuil rouge foncé', /rouge|brique|bordeaux/i], ['commode vert clair', /vert/i],
+      ['chevet bois foncé', /noyer|acajou/i], ['table bois clair', /chêne|pin|teck/i], ['meuble bas bleu mat', /bleu/i],
+    ];
+    const wrong = TONED.flatMap(([query, right]) =>
+      search(query).map((def) => colourOf(def, query)).filter((colour) => colour && !right.test(colour)).map((colour) => `${query} → ${colour}`));
+    expect(wrong).toEqual([]);
+    expect(colourOf(search('canapé bleu foncé')[0]!, 'canapé bleu foncé')).toBe('Bleu nuit');
+    const dark = items.filter((def) => isOffered(def) && def.variants.some((v) => /foncé/.test(v.name))).map((def) => def.id);
+    expect(ids('foncé'), 'un ton cherché seul se lit aussi dans les coloris').toEqual(expect.arrayContaining(dark));
+  });
+
+  test('peu courante, elle n’écarte les autres meubles que si l’un d’eux l’a', () => {
+    expect(ids('table en chêne').length).toBeLessThan(ids('table').length);
+    expect(ids('canapé turquoise')).toEqual(ids('canapé'));
+  });
+
+  test('comprise autrement que par son nom courant : une matière, une nuance, un autre mot', () => {
+    const names = [
+      'Rose poudré', 'Vieux rose', 'Vert sauge', 'Vert d’eau', 'Blanc', 'Blanc cassé', 'Camel', 'Chêne', 'Noyer', 'Moutarde', 'Laiton', 'Terre cuite',
+    ];
+    const chair = fakeDef('fauteuil', { name: 'Fauteuil', tags: ['salon'], variants: names.map((name) => ({ id: name, name, color: '#888' })) });
+    const ASKED: readonly [string, string][] = [
+      ['fauteuil vieux rose', 'Vieux rose'], ['vieux rose', 'Vieux rose'], ['fauteuil poudré', 'Rose poudré'], ['rose', 'Rose poudré'],
+      ['fauteuil vert d’eau', 'Vert d’eau'], ['fauteuil vert', 'Vert sauge'], ['fauteuil sauge', 'Vert sauge'], ['sauge', 'Vert sauge'],
+      ['blanc cassé', 'Blanc cassé'], ['fauteuil blanc', 'Blanc'], ['fauteuil brun', 'Camel'], ['fauteuil or', 'Laiton'], ['fauteuil doré', 'Laiton'],
+      ['fauteuil en chêne', 'Chêne'], ['fauteuil bois foncé', 'Noyer'], ['foncé', 'Noyer'], ['fauteuil beige camel', 'Camel'],
+      ['moutarde', 'Moutarde'], ['fauteuil de salon moutarde', 'Moutarde'], ['terre cuite', 'Terre cuite'],
+    ];
+    expect(ASKED.map(([query]) => [query, colourOf(chair, query)])).toEqual(ASKED);
+  });
 });
 
 describe('une faute de frappe', () => {
@@ -204,5 +322,11 @@ describe('une faute de frappe', () => {
   test('seulement si rien n’est écrit comme ça', () => {
     const both = [fakeDef('comode', { name: 'Comode' }), fakeDef('commode', { name: 'Commode' })];
     expect(searchCatalog(both, { query: 'commode' }).map((d) => d.id)).toEqual(['commode']);
+  });
+
+  test('jamais dans un mot bien écrit, même si l’autre ne donne rien', () => {
+    expect(ids('chaise crème'), '« chaise » n’est pas « chat »').toEqual(ids('chaise'));
+    expect(ids('table moutarde')[0], 'ni « table » « taille »').toBe(ids('table')[0]);
+    expect(ids('fauteil turquoise').sort(), 'mais une vraie faute reste pardonnée').toEqual(ids('fauteuil').sort());
   });
 });
