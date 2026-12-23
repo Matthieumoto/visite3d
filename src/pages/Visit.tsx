@@ -391,7 +391,7 @@ export function Visit({ data, property, params }: Props) {
         {tab === 'lumiere' && (
           <LightTab value={moment} onChange={light} sun={sun} note={property.site?.note} lamps={lamps} onLamps={lightLamps} />
         )}
-        {tab === 'bien' && <HouseTab data={data} property={property} onRoom={goTo}>{!walking && <div className="vues-telephone">{views}</div>}</HouseTab>}
+        {tab === 'bien' && <HouseTab data={data} property={property} onRoom={goTo} embedded={embedded}>{!walking && <div className="vues-telephone">{views}</div>}</HouseTab>}
       </Rail>
 
       {params.has('fps') && <FpsMeter />}

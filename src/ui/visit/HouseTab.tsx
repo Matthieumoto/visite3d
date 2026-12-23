@@ -10,16 +10,18 @@ interface Props {
   data: AppData;
   property: Property;
   onRoom: (room: string) => void;
+  /** Dans l'annonce d'une agence, on ne propose pas d'autres maisons. */
+  embedded: boolean;
   /** Placé en tête : les vues de la maison, sur téléphone. */
   children?: ReactNode;
 }
 
 const number = (v: number) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 
-export function HouseTab({ data, property, onRoom, children }: Props) {
+export function HouseTab({ data, property, onRoom, embedded, children }: Props) {
   const [credits, setCredits] = useState(false);
   const agent = data.properties.agents.find((a) => a.id === property.agentId);
-  const others = data.properties.properties.filter((p) => p.id !== property.id && (p.agentId === property.agentId || p.sector === property.sector));
+  const others = embedded ? [] : data.properties.properties.filter((p) => p.id !== property.id && (p.agentId === property.agentId || p.sector === property.sector));
   const facts: [string, string][] = [
     ['Prix', formatPrice(property.price)],
     ['Surface habitable', `${property.livingArea} m²`],
